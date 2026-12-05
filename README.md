@@ -9,7 +9,7 @@
 - **A guide or textbook** – a cover, sections and pages, read from start to finish, built on the [Docsify Open Publishing Starter Kit](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit)
 - **A course** – weekly pages or modules, a schedule and LMS links, built on the [Docsify Open Course Starter Kit](https://github.com/hibbitts-design/docsify-open-course-starter-kit)
 - **Two ways to publish** – as plain Markdown files shown with [Docsify-This](https://docsify-this.net), the simplest to look after, or as a complete Starter Kit site on GitHub Pages or Codeberg Pages, with its own web address and look. Pages can move from one to the other later
-- **Its own look inside an LMS** – optional extra styles for embedded pages, such as a different font, size and colour inside Canvas or Moodle
+- **Ready for your LMS** – links in the sidebar, an optional Schedule whose links go to your LMS's modules, and extra styles for embedded pages, such as a different font, size and colour inside Canvas or Moodle
 - **Math and diagrams** – LaTeX math and Mermaid diagrams, always available in Docsify-This and ready to enable in a Starter Kit
 - **Step-by-step publishing help** – for GitHub or Codeberg, right below the download
 
