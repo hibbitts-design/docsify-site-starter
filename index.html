@@ -472,7 +472,6 @@ Activities</textarea>
         <div class="checks checks-stacked" id="pages">
           <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
           <label><input type="checkbox" value="schedule" checked> Schedule</label>
-          <label><input type="checkbox" value="topics"> Topics index (A–Z)</label>
           <label><input type="checkbox" value="resources" checked> Resources</label>
           <label><input type="checkbox" value="contact" checked> Contact</label>
         </div>
@@ -486,6 +485,11 @@ Activities</textarea>
 Assignments https://lms.example.edu/assignments
 Syllabus https://lms.example.edu/syllabus</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your LMS's pages, one a line: a name, then its address. Each gets an icon to suit its name.</span>
+        <!-- a copy of the Schedule for showing inside the LMS, its links going to its modules (off by default) -->
+        <div id="embedded-schedule-field" class="mt-3">
+          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="embedded-schedule" aria-describedby="embedded-schedule-help"> Also make a Schedule page for inside your LMS</label>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="embedded-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS.</span>
+        </div>
       </fieldset>
 
       </div>
@@ -581,6 +585,12 @@ Putting It into Practice
         <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
         <input type="hidden" id="keep-my-place-guide" value="on">
         <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
+      </fieldset>
+
+      <!-- courses only (guides always have one): a search box in the sidebar, on at first -->
+      <fieldset id="search-fieldset">
+        <legend>Search box</legend>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box" checked> In the sidebar, below the course name</label>
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -893,6 +903,7 @@ function readForm() {
     pages: checkedValues('pages'),
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'glossary', 'about', 'accessibility', 'versions'
     lms: readLmsLinks(),
+    embeddedSchedule: document.getElementById('embedded-schedule').checked,   // embedded-schedule.md, a Schedule for inside the LMS
     customCSS: document.getElementById('custom-css').value.trim(),
     embeddedCSS: document.getElementById('embedded-css').value.trim(),   // embedded pages only, on top of customCSS
     // LaTeX math and Mermaid diagrams, switched on in a Starter Kit (Docsify-This always has them)
@@ -903,6 +914,7 @@ function readForm() {
     scheme: document.getElementById('colour-scheme').value,   // 'auto' (follows each reader's device), 'light' or 'dark'
     // the Continue reading link on the home page: guides only, as students go by the week (the course kits start it off too)
     keepMyPlace: kind === 'guide' && document.getElementById('keep-my-place').checked,
+    search: kind === 'guide' || document.getElementById('search-box').checked,   // a search box in the sidebar (guides always)
     colours: colours,
     destination: document.querySelector('input[name="destination"]:checked').value
   };
@@ -1153,6 +1165,7 @@ function makeCoursePages(course) {
       '| Add the date | Add what moved – newest first |\n\n</details>\n\n' +
       '| ' + course.unit + ' | Topic' + (dates ? ' | Dates' : '') + ' | Due |\n' +
       '| :--- | :--- ' + (dates ? '| :--- ' : '') + '| :--- |\n';
+    var lmsSchedule = schedule;
     modules.forEach(function (module, index) {
       var number = index + 1;
       var topicCell = course.topics[index] || 'Add a topic';
@@ -1163,21 +1176,13 @@ function makeCoursePages(course) {
         // the column is already called Due, so the badge shows just the day, such as "Fri Jan 8"
         dueBadge = ' <span class=\'badge\'>' + dueDate(course.start, number).replace('Due ', '') + '</span>';
       }
-      schedule += '| [' + course.unit + ' ' + number + '](' + module.file.replace('.md', '') + ')' +
-        ' | ' + topicCell +
-        datesCell +
-        ' | Add what\'s due' +
-        dueBadge + ' |\n';
+      var rest = ' | ' + topicCell + datesCell + ' | Add what\'s due' + dueBadge + ' |\n';
+      schedule += '| [' + course.unit + ' ' + number + '](' + module.file.replace('.md', '') + ')' + rest;
+      // the copy for inside the LMS links to the week's LMS module instead
+      lmsSchedule += '| [' + course.unit + ' ' + number + '](' + lmsModuleAddress(course, number) + ')' + rest;
     });
     pages['schedule.md'] = schedule;
-  }
-  if (has('topics')) {
-    // an A–Z index of the concepts the course covers (finer than each week's topic), each linked to its week;
-    // the example links to week 3, or the last week in a shorter course
-    var exampleWeek = modules[Math.min(2, modules.length - 1)].file.replace('.md', '');
-    pages['topics.md'] = '# Topics\n\nA|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z\n\n' +
-      'Add each concept the course covers, A to Z, with a link to the ' + course.unit.toLowerCase() +
-      ' it\'s in – such as [Journey Maps](' + exampleWeek + ').\n';
+    if (course.embeddedSchedule) pages['embedded-schedule.md'] = lmsSchedule;
   }
   if (has('resources')) {
     pages['resources.md'] = '# Resources\n\n' +
@@ -1192,7 +1197,7 @@ function makeCoursePages(course) {
 
   // the navbar: the other pages chosen
   var navbar = '';
-  [['schedule', 'Schedule'], ['topics', 'Topics'], ['resources', 'Resources'], ['contact', 'Contact']].forEach(function (item) {
+  [['schedule', 'Schedule'], ['resources', 'Resources'], ['contact', 'Contact']].forEach(function (item) {
     if (has(item[0])) navbar += '* [' + item[1] + '](' + item[0] + '.md)\n';
   });
   pages['_navbar.md'] = navbar;
@@ -1375,6 +1380,11 @@ function makeGuidePages(course) {
   return pages;
 }
 
+// A placeholder for a week's LMS module, such as https://lms.example.edu/week-1, for embedded-schedule.md
+function lmsModuleAddress(course, number) {
+  return 'https://lms.example.edu/' + course.unit.toLowerCase() + '-' + number;
+}
+
 // How to add a page after the download, for a README: for a guide, a page or a section; for a course, a week (or
 // module or unit)
 function addingLaterNote(course) {
@@ -1387,10 +1397,12 @@ function addingLaterNote(course) {
   var next = 'module-' + String(course.count + 1).padStart(2, '0') + '.md';
   var scheduleToo = '';
   if (course.pages.indexOf('schedule') !== -1) {
-    scheduleToo = ' and `schedule.md`';
+    scheduleToo = course.embeddedSchedule ? ', `schedule.md` and `embedded-schedule.md`' : ' and `schedule.md`';
   }
   return 'To add a ' + unit + ' later, copy the last ' + unit + '\'s file (such as `' + last + '` to `' + next + '`), change its heading and dates, ' +
-    'then add a line for it in `_sidebar.md`' + scheduleToo + '.\n';
+    'then add a line for it in `_sidebar.md`' + scheduleToo + '. ' +
+    'Once the ' + unit + 's are written, an A–Z Topics page can link each concept to the ' + unit + ' it\'s in: add `topics.md` and a line for it in `_navbar.md`, ' +
+    'as in the [Open Course Starter Kit demo](https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/#/topics).\n';
 }
 
 // The zip's files, as a folder list
@@ -1744,6 +1756,7 @@ function makeFramedPage() {
   html = kitKeepMyPlace(html, course);   // the Continue reading link, on or off, as in the download
   html = kitEditLink(html, course);      // the Edit this Page link, as in the download
   html = kitMathDiagrams(html, course);  // LaTeX math and Mermaid diagrams, as in the download
+  html = kitSearch(html, course);        // the search box, as in the download
 
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
@@ -2201,7 +2214,7 @@ function docsifyThisLink(course, pages, basePath) {
   }
   // keep-my-place: a Continue reading link on the home page, as the Starter Kits have
   var keepMyPlaceSetting = course.keepMyPlace ? '&keep-my-place=true' : '';
-  link += '&pagination=true' + stickyPaginationSetting(course) + '&searchbox=true' + keepMyPlaceSetting +
+  link += '&pagination=true' + stickyPaginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting +
     darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
@@ -2234,6 +2247,17 @@ function kitMathDiagrams(html, course) {
   if (!course.mathDiagrams) return html;
   return html.replace(/<!-- (<script src="[^"]*(mathjax|docsify-latex)[^"]*"><\/script>) -->/g, '$1')
              .replace('var mermaidDiagrams = false;', 'var mermaidDiagrams = true;');
+}
+
+// The search box: the Open Course Starter Kit has its line commented out, so it's switched on when chosen
+// (the Open Publishing Starter Kit already has it on), and placed below the site's name as in the Publishing kit
+function kitSearch(html, course) {
+  if (!course.search) return html;
+  html = html.replace(/<!-- (<script src="[^"]*search\.min\.js"><\/script>) -->/, '$1');
+  if (html.indexOf("insertBefore: '.sidebar-nav'") === -1) {
+    html = html.replace('search: {', 'search: {\n        insertBefore: \'.sidebar-nav\', // the search box goes below the site name');
+  }
+  return html;
 }
 
 function kitKeepMyPlace(html, course) {
@@ -2274,7 +2298,7 @@ function webPageBuilderLink(course, pages, homeFile) {
     link += '&loadFooter=true';
   }
   var keepMyPlaceSetting = course.keepMyPlace ? '&keep-my-place=true' : '';
-  link += '&pagination=true' + stickyPaginationSetting(course) + '&searchbox=true' + keepMyPlaceSetting +
+  link += '&pagination=true' + stickyPaginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting +
     darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
@@ -2511,6 +2535,12 @@ function editSection(course, folder) {
     'such as a Canvas External URL module item or a Moodle URL resource set to Embed, or add it in an `<iframe>` as in ' +
     '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms). ' +
     'For an "On this page" box at the top of the page, add `&toc=true` to the address, as in ' + tocAddress + '.\n';
+  // the Schedule's copy for inside the LMS: what to change, and the address to show it
+  if (course.embeddedSchedule && course.pages.indexOf('schedule') !== -1) {
+    text += '\n`' + folder + 'embedded-schedule.md` is a copy of the Schedule for inside your LMS, with links to its modules instead of this course\'s pages, ' +
+      'so students stay in the LMS. Replace each `https://lms.example.edu/...` placeholder with the address of its LMS module, then show it as above, such as ' +
+      embedAddress(course).replace('module-01', 'embedded-schedule') + '.\n';
+  }
   // the way on to Grav, when a guide or course needs more than Docsify
   text += '\nOutgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
     ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.\n';
@@ -2636,6 +2666,7 @@ function buildKitZip(zip) {
           html = kitKeepMyPlace(html, course);           // the Continue reading link, on or off
           html = kitEditLink(html, course);              // the Edit this Page link, to the repository
           html = kitMathDiagrams(html, course);          // LaTeX math and Mermaid diagrams, on or off
+          html = kitSearch(html, course);                // the search box, on or off
           // the kit's footer is off by default; with a license line in _footer.md, it's switched on
           if (pages['_footer.md']) {
             html = html.replace('var footer = false;', 'var footer = true;');
@@ -3289,6 +3320,7 @@ function showFieldsFor(kind) {
   ['guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
+  document.getElementById('search-fieldset').hidden = isGuide;
   // the license: a main choice for guides (an open textbook is defined by its license), in More options for courses;
   // the Edit this Page link: guides only, a main choice beside it (readers suggest corrections; students rarely do)
   var editLinkFieldset = document.getElementById('edit-link-fieldset');
@@ -3305,7 +3337,10 @@ function showFieldsFor(kind) {
   // a course's banner is for its Course Welcome page, so it's hidden without one
   var hasWelcome = document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
-  var moreOptions = (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, custom CSS and favicon';
+  // the Schedule's copy for inside the LMS only when there's a Schedule
+  var hasSchedule = document.querySelector('#other-pages-fieldset input[value="schedule"]').checked;
+  document.getElementById('embedded-schedule-field').hidden = !hasSchedule;
+  var moreOptions = (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'cover photo, other pages, Continue reading link, custom CSS and favicon';
   }
@@ -3369,7 +3404,7 @@ function update() {
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
   document.getElementById('week-sections-help').textContent = 'One a line, in order. Others you might use: Videos, Discussion, Assessment. Every ' +
     unitName + ' starts with these – change any of them later.';
-  // the Topics field named after the weeks, modules or units, so it isn't mistaken for the Topics index page below
+  // the Topics field named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('topics-help').textContent = 'One a line, numbered or not, as in "2. Key Concepts" – each becomes its ' + unitName +

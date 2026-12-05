@@ -118,6 +118,7 @@ function kitDifferences(kit, html) {
     ['assets/favicon/favicon.png', 'the assets/favicon/favicon.png link'],
     ["var gitLinkRepoURL = '';", "the empty var gitLinkRepoURL = ''; line (for the Edit this Page link)"],
     ['var standalone = false;', 'var standalone = false; (for the Embedded view in the preview)'],
+    ['search: {', 'the search settings, search: { (the search box is placed below the site name)'],
     ['var mermaidDiagrams = false;', 'var mermaidDiagrams = false; (switched on for Math and diagrams)'],
     ["getURLParameterByName('toc')", "the toc setting in the address (for the On this page box that the README mentions)"]
   ];
@@ -133,6 +134,10 @@ function kitDifferences(kit, html) {
   // the two commented math script lines (MathJax and docsify-latex), switched on for Math and diagrams
   if ((html.match(/<!-- <script src="[^"]*(mathjax|docsify-latex)[^"]*"><\/script> -->/g) || []).length !== 2) {
     differences.push('no longer has the two commented math script lines (MathJax and docsify-latex)');
+  }
+  // the search box's script line, commented out or not (Site Starter switches it on where it's commented out)
+  if (!/<script src="[^"]*search\.min\.js"><\/script>/.test(html)) {
+    differences.push('no longer has the search box script line (assets/js/search.min.js)');
   }
   // Keep My Place (the Continue reading link): its script line and the comment above it, taken out when it's
   // switched off
