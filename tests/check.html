@@ -115,7 +115,7 @@ function kitDifferences(kit, html) {
     [kit.nameLine, 'the site name line ' + kit.nameLine],
     ['var footer = false;', 'var footer = false;'],
     ['docsify@5/dist/docsify.min.js', 'the docsify@5/dist/docsify.min.js script'],
-    ['assets/css/custom.css', 'the assets/css/custom.css link'],
+    ['<link rel="stylesheet" href="assets/css/custom.css">', 'the assets/css/custom.css link, as <link rel="stylesheet" href="assets/css/custom.css">'],
     ['assets/favicon/favicon.png', 'the assets/favicon/favicon.png link'],
     ["var gitLinkRepoURL = '';", "the empty var gitLinkRepoURL = ''; line (for the Edit this Page link)"],
     ['var standalone = false;', 'var standalone = false; (for the Embedded view in the preview)']
@@ -164,6 +164,23 @@ document.getElementById('app').addEventListener('load', function () {
         report('The example ' + kind + '\'s pages are the same as before', pageDifferences(expected, made), kind + '.json', made);
       });
   });
+
+  // 1b. embedded pages' extra styles: for Docsify-This, embedded.css has custom.css's styles first, then its own
+  var embeddedDifferences = [];
+  try {
+    var embedded = app.docsifyThisEmbeddedCSS({ customCSS: 'a { color: red; }', embeddedCSS: 'a { color: blue; }' });
+    var siteAt = embedded.indexOf('a { color: red; }');
+    var embeddedAt = embedded.indexOf('a { color: blue; }');
+    if (siteAt === -1 || embeddedAt === -1 || siteAt > embeddedAt) {
+      embeddedDifferences.push('embedded.css is:\n' + embedded);
+    }
+    if (app.kitEmbeddedCSSLoader.indexOf('assets/css/embedded.css') === -1) {
+      embeddedDifferences.push('the Starter Kit line that loads embedded.css no longer names it');
+    }
+  } catch (error) {
+    embeddedDifferences.push(String(error));
+  }
+  report('The extra styles for embedded pages come after the site\'s', embeddedDifferences);
 
   // 2. each kit still has what Site Starter relies on (each kit's latest release)
   Promise.all(pageChecks).then(function () {

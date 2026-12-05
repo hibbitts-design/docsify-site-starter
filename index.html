@@ -239,6 +239,11 @@
   .view-tab[aria-pressed="true"] { background: #fff; border-color: #e2e8f0; border-bottom-color: #fff; color: #166534; font-weight: 600; }
   /* GitHub | Codeberg under "How to publish it": the same switch as Light | Dark | Auto, a little larger */
   .publish-switch .mode-button { font-size: 15px; padding: 0.35rem 0.9rem; }
+  /* Site view | Embedded view tabs in Custom CSS */
+  .css-tabs { padding: 0; margin-bottom: 0.75rem; }
+  /* a dot on a tab whose box has styles */
+  .css-tabs .view-tab.has-css::after { content: ' •'; color: #166534; }
+  @media (prefers-color-scheme: dark) { .css-tabs .view-tab.has-css::after { color: #86efac; } }
   .view-tab-file { margin-left: auto; align-self: center; font-size: 12px; color: #64748b; }
   /* bigger tabs on touch screens, easier to tap */
   @media (pointer: coarse) { .view-tab { padding: 10px 16px; font-size: 0.9rem; } }
@@ -600,10 +605,23 @@ Putting It into Practice
 
       <fieldset>
         <legend>Custom CSS <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the whole course</label>
-        <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=":root { --font-family: Charter, Cambria, serif; }"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colors, use "Try a color" above the preview.</span>
-        <button type="button" class="use-example" data-example-for="custom-css" data-watches="custom-css">Use the example</button>
+        <!-- Site view (custom.css) | Embedded view (embedded.css, added on top for embedded pages) -->
+        <div class="view-tabs css-tabs" role="group" aria-label="Which view the styles are for">
+          <button type="button" id="css-tab-site" class="view-tab" aria-pressed="true" aria-controls="css-panel-site">Site view</button>
+          <button type="button" id="css-tab-embedded" class="view-tab" aria-pressed="false" aria-controls="css-panel-embedded">Embedded view</button>
+        </div>
+        <div id="css-panel-site" class="css-panel">
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the site</label>
+          <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=":root { --font-family: Georgia, serif; --heading-color: light-dark(#8c1d40, #f28ba8); }"></textarea>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code>, also used by embedded pages – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colors, use "Try a color" above the preview.</span>
+          <button type="button" class="use-example" data-example-for="custom-css" data-watches="custom-css">Use the example</button>
+        </div>
+        <div id="css-panel-embedded" class="css-panel" hidden>
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="embedded-css">Extra styles for embedded pages, such as inside an LMS</label>
+          <textarea id="embedded-css" aria-describedby="embedded-css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=":root { --theme-color: #0f6cbf !important; --link-color: #0f6cbf !important; } body .markdown-section { font-family: system-ui, sans-serif; font-size: 15px; }"></textarea>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="embedded-css-help">Saved as <code>embedded.css</code>, added on top of the site's – try the Embedded view above the preview. <code>!important</code> lets a color here win over "Try a color".</span>
+          <button type="button" class="use-example" data-example-for="embedded-css" data-watches="embedded-css">Use the example</button>
+        </div>
       </fieldset>
 
       <!-- an optional favicon (the browser tab's icon): made into a PNG in the browser, and kept with the form -->
@@ -892,6 +910,7 @@ function readForm() {
     lms: readLmsLinks(),
     homeCard: readHomeCard(),   // { url, heading } for the home page's preview card, or null for none
     customCSS: document.getElementById('custom-css').value.trim(),
+    embeddedCSS: document.getElementById('embedded-css').value.trim(),   // embedded pages only, on top of customCSS
     favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
     photo: document.getElementById('photo-data-' + kind).value,   // your own cover or banner, a JPEG data: address ('' for the drawn one)
     photoPortrait: kind === 'guide' && document.getElementById('photo-portrait-guide').value === 'yes',   // a portrait cover, shown whole
@@ -1412,6 +1431,9 @@ function makeFileList(course, pages) {
       var added = course.customCSS ? 'CSS' : 'colors';
       lines.push('  assets/css/custom.css <span class="dim">the kit’s, with your ' + added + ' added</span>');
     }
+    if (course.embeddedCSS) {
+      lines.push('  assets/css/embedded.css <span class="dim">your styles for embedded pages</span>');
+    }
     if (course.favicon) {
       lines.push('  assets/favicon/favicon.png <span class="dim">your favicon</span>');
     }
@@ -1420,6 +1442,9 @@ function makeFileList(course, pages) {
   } else {
     if (course.customCSS) {
       lines.push('custom.css <span class="dim">your CSS</span>');
+    }
+    if (course.embeddedCSS) {
+      lines.push('embedded.css <span class="dim">your CSS for embedded pages</span>');
     }
     if (course.favicon) {
       lines.push('favicon.png <span class="dim">your favicon</span>');
@@ -1458,6 +1483,9 @@ function docsifyThisSettingsNote(course) {
   if (course.customCSS) {
     settings.push('loadCSS=custom.css');
   }
+  if (course.embeddedCSS) {
+    settings.push('loadCSS=embedded.css in the link for embedded pages');
+  }
   if (course.favicon) {
     settings.push('loadFavicon=favicon.png');
   }
@@ -1478,6 +1506,24 @@ function kitCustomCSS(course) {
   }
   return css;
 }
+
+// Docsify-This loads one CSS file, so embedded.css holds the site's styles, then the embedded ones
+function docsifyThisEmbeddedCSS(course) {
+  var css = '';
+  if (course.customCSS) {
+    css += '/* The site\'s styles, copied from custom.css (Docsify-This loads one CSS file) – keep the two in step */\n' +
+      course.customCSS + '\n\n';
+  }
+  return css + '/* Extra styles for embedded pages */\n' + course.embeddedCSS + '\n';
+}
+
+// Added to a kit's index.html: loads embedded.css only on embedded pages (?embedded=true)
+var kitEmbeddedCSSLoader = '\n  <!-- Extra styles for embedded pages, such as inside an LMS (?embedded=true), added by Docsify Site Starter -->\n' +
+  '  <script>\n' +
+  '    if (/[?&](embedded|standalone)=true/.test(location.href)) {\n' +
+  '      document.write(\'<link rel="stylesheet" href="assets/css/embedded.css">\');\n' +
+  '    }\n' +
+  '  <\/script>';   // "<\/" so this line can't end Site Starter's own script
 
 // ---- the preview ----
 // The Open Course Starter Kit's own index.html runs in a frame. Its CSS, fonts and plugins load from the kit on
@@ -1753,6 +1799,9 @@ function makeFramedPage() {
 
   // 4. the course's colours and CSS, right after the kit's custom.css ("</" is escaped so the CSS can't end the style tag)
   var extraCSS = kitCustomCSS(course);
+  if (previewView === 'embedded' && course.embeddedCSS) {
+    extraCSS += course.embeddedCSS + '\n';   // embedded.css, on top of custom.css, as on a real site
+  }
   if (extraCSS) {
     var style = '\n<style id="site-css">\n' + extraCSS.replace(/<\//g, '<\\/') + '</style>';
     var customLink = html.indexOf('assets/css/custom.css');
@@ -2362,6 +2411,12 @@ function embedAddress(course) {
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
   }
+  // embedded.css includes custom.css's styles, so only one is needed
+  if (course.embeddedCSS) {
+    link += '&loadCSS=embedded.css';
+  } else if (course.customCSS) {
+    link += '&loadCSS=custom.css';
+  }
   return link;
 }
 
@@ -2520,6 +2575,9 @@ function buildDocsifyThisZip(zip) {
   if (course.customCSS) {
     zip.file('custom.css', course.customCSS + '\n');
   }
+  if (course.embeddedCSS) {
+    zip.file('embedded.css', docsifyThisEmbeddedCSS(course));
+  }
   addFavicon(zip, 'favicon.png');   // at the top, where the Web Page Builder's favicon setting looks for it
   zip.file('README.md', makeReadme(course, pages));
   return addPhotos(zip, '');
@@ -2586,6 +2644,10 @@ function buildKitZip(zip) {
           if (pages['_footer.md']) {
             html = html.replace('var footer = false;', 'var footer = true;');
           }
+          // load embedded.css right after custom.css
+          if (course.embeddedCSS) {
+            html = html.replace('<link rel="stylesheet" href="assets/css/custom.css">', function (link) { return link + kitEmbeddedCSSLoader; });
+          }
           zip.file(path, html);
         });
       }
@@ -2607,6 +2669,9 @@ function buildKitZip(zip) {
             css = css.trimEnd() + '\n\n/* Added by Docsify Site Starter */\n' + added;
           }
           zip.file(path, css);
+          if (course.embeddedCSS) {
+            zip.file('docs/assets/css/embedded.css', '/* Extra styles for embedded pages (?embedded=true), on top of custom.css */\n' + course.embeddedCSS + '\n');
+          }
         });
       }
       return fetchFile(kitRoot + path, false).then(function (data) {
@@ -3351,11 +3416,44 @@ document.querySelectorAll('.use-example[data-example-for]').forEach(function (bu
   });
 });
 
+// The Custom CSS tabs, each with its own box
+var cssTabs = [
+  { tab: 'css-tab-site', box: 'custom-css', name: 'Site view' },
+  { tab: 'css-tab-embedded', box: 'embedded-css', name: 'Embedded view' }
+];
+
+// Marks each tab whose box has styles (a dot, and words for screen readers)
+function markCssTabs() {
+  cssTabs.forEach(function (item) {
+    var hasCss = document.getElementById(item.box).value.trim() !== '';
+    var tab = document.getElementById(item.tab);
+    tab.classList.toggle('has-css', hasCss);
+    tab.setAttribute('aria-label', hasCss ? item.name + ' (has styles)' : item.name);
+  });
+}
+
+// Shows the chosen tab's box and hides the other (both boxes are always saved)
+function showCssTab(chosenId) {
+  cssTabs.forEach(function (item) {
+    var tab = document.getElementById(item.tab);
+    var chosen = item.tab === chosenId;
+    tab.setAttribute('aria-pressed', chosen ? 'true' : 'false');
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !chosen;
+  });
+}
+
+cssTabs.forEach(function (item) {
+  document.getElementById(item.tab).addEventListener('click', function () {
+    showCssTab(item.tab);
+  });
+});
+
 // Each "Use the example" link shows only while its field (data-watches) is empty, so it can't replace what's there
 function showExampleLinks() {
   document.querySelectorAll('.use-example[data-watches]').forEach(function (button) {
     button.hidden = document.getElementById(button.getAttribute('data-watches')).value.trim() !== '';
   });
+  markCssTabs();
 }
 
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
