@@ -652,7 +652,7 @@ Putting It into Practice
     </div>
     <!-- Starter Kit only (Docsify-This always has them): LaTeX math and Mermaid diagrams -->
     <div id="math-field" class="mb-4" hidden>
-      <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="math-diagrams" aria-describedby="math-diagrams-help"> Switch on LaTeX math and Mermaid diagrams</label>
+      <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="math-diagrams" aria-describedby="math-diagrams-help"> Enable the LaTeX math and Mermaid diagram plugins</label>
       <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="math-diagrams-help">Math goes between <code>$</code> signs, such as <code>$E = mc^2$</code>, and diagrams in <code>mermaid</code> code blocks.</span>
     </div>
     <div id="repo-field" class="mb-4">
@@ -2489,13 +2489,16 @@ function editSection(course, folder) {
       '`This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).`, then ' +
       switchOn + (course.kind === 'guide' ? ', and copy ' + footerFile + ' into each section\'s folder' : '') + '.\n';
   }
-  // how to write math and diagrams: always there in Docsify-This, and in a Starter Kit when switched on
+  // how to write math and diagrams: always there in Docsify-This, and in a Starter Kit when its plugins are enabled
   var diagramExample = 'A diagram is a `mermaid` code block, such as:\n\n```mermaid\nflowchart LR\n  Read --> Discuss --> Apply\n```\n';
   if (course.destination !== 'kit') {
     text += '\nMath and diagrams work as is. Write math between `$` signs, such as `$E = mc^2$` (or `$$` for a line of its own). ' + diagramExample;
   } else if (course.mathDiagrams) {
-    text += '\nMath and diagrams are switched on. Write math between `$` signs, such as `$E = mc^2$` (or `$$` for a line of its own), ' +
+    text += '\nThe LaTeX math and Mermaid diagram plugins are enabled. Write math between `$` signs, such as `$E = mc^2$` (or `$$` for a line of its own), ' +
       'and a dollar sign on its own as `\\$`. ' + diagramExample;
+  } else {
+    // a Starter Kit without them: how to enable them later
+    text += '\nTo use LaTeX math or Mermaid diagrams later, uncomment the two LaTeX plugin lines and change `var mermaidDiagrams = false;` to `true` in `docs/index.html`.\n';
   }
   // reusing a page elsewhere, such as inside an LMS, with a ready-made address for the first week or the guide's first page
   var embedPage = course.kind === 'course' ? 'module-01' : embedExamplePage(course).replace('.md', '');
