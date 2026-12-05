@@ -517,8 +517,25 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">other pages, Continue reading link, cover photo, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">cover photo, other pages, Continue reading link, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
+      <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
+           keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait -->
+      <fieldset id="photo-fieldset">
+        <legend><span id="photo-legend">Cover photo</span></legend>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label">Your own cover, in place of the drawn one</label>
+        <div class="flex items-center gap-3 flex-wrap">
+          <input type="file" id="photo-file" accept="image/*" aria-describedby="photo-help" class="text-[15px]">
+          <img id="photo-preview" alt="Your photo" height="48" class="rounded max-h-12 w-auto" hidden>
+          <button type="button" id="photo-change" aria-label="Change photo" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
+          <button type="button" id="photo-remove" aria-label="Remove photo" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
+        </div>
+        <input type="hidden" id="photo-data-guide" value="">
+        <input type="hidden" id="photo-portrait-guide" value="">
+        <input type="hidden" id="photo-data-course" value="">
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="photo-help"></span>
+      </fieldset>
+
       <!-- showFieldsFor() moves the license under Sections and pages for guides, as open textbooks are defined by theirs -->
       <fieldset id="license-fieldset">
         <legend>License</legend>
@@ -557,18 +574,6 @@ Putting It into Practice
         </div>
       </fieldset>
 
-      <!-- a reading, video, slides or other page shown as a preview card on the home page, as in the Open Course Starter Kit -->
-      <fieldset id="home-card-fieldset">
-        <legend>Preview card on the home page <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="home-card-url">Address</label>
-        <input type="url" id="home-card-url" aria-describedby="home-card-help" class="field-input" placeholder="https://creativecommons.org/about/cclicenses/">
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-3 mb-1" for="home-card-heading">Heading above it <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="home-card-heading" class="field-input" placeholder="Required Reading or Watch Before Class">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="home-card-help">Shown under Looking Ahead to Next Week as an Embedly preview card, with the page's title, image and summary.</span>
-        <!-- fills in the example address and a heading, so people can see a card in the preview before choosing their own -->
-        <button type="button" id="home-card-example" class="use-example" data-watches="home-card-url">Use the example</button>
-      </fieldset>
-
       <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
       <fieldset id="continue-fieldset">
         <legend>Continue reading link</legend>
@@ -586,25 +591,8 @@ Putting It into Practice
 
       <input type="hidden" id="colour-scheme" value="light">   <!-- set by the Light | Dark | Auto switch on the preview -->
 
-      <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
-           keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait -->
-      <fieldset id="photo-fieldset">
-        <legend><span id="photo-legend">Cover photo</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label">Your own cover, in place of the drawn one</label>
-        <div class="flex items-center gap-3 flex-wrap">
-          <input type="file" id="photo-file" accept="image/*" aria-describedby="photo-help" class="text-[15px]">
-          <img id="photo-preview" alt="Your photo" height="48" class="rounded max-h-12 w-auto" hidden>
-          <button type="button" id="photo-change" aria-label="Change photo" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
-          <button type="button" id="photo-remove" aria-label="Remove photo" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
-        </div>
-        <input type="hidden" id="photo-data-guide" value="">
-        <input type="hidden" id="photo-portrait-guide" value="">
-        <input type="hidden" id="photo-data-course" value="">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="photo-help"></span>
-      </fieldset>
-
       <fieldset>
-        <legend>Custom CSS <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <legend>Custom CSS</legend>
         <!-- Site view (custom.css) | Embedded view (embedded.css, added on top for embedded pages) -->
         <div class="view-tabs css-tabs" role="group" aria-label="Which view the styles are for">
           <button type="button" id="css-tab-site" class="view-tab" aria-pressed="true" aria-controls="css-panel-site">Site view</button>
@@ -626,7 +614,7 @@ Putting It into Practice
 
       <!-- an optional favicon (the browser tab's icon): made into a PNG in the browser, and kept with the form -->
       <fieldset>
-        <legend>Favicon <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <legend>Favicon</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="favicon-file">Your own icon for the browser tab</label>
         <div class="flex items-center gap-3 flex-wrap">
           <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="text-[15px]">
@@ -661,6 +649,11 @@ Putting It into Practice
         <span class="kind-card-title" id="kit-option-name">Docsify Starter Kit</span>
         <span class="kind-card-text" id="kit-card-text">Your own site on GitHub Pages or Codeberg Pages, with its own web address (or your domain) and look</span>
       </label>
+    </div>
+    <!-- Starter Kit only (Docsify-This always has them): LaTeX math and Mermaid diagrams -->
+    <div id="math-field" class="mb-4" hidden>
+      <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="math-diagrams" aria-describedby="math-diagrams-help"> Switch on LaTeX math and Mermaid diagrams</label>
+      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="math-diagrams-help">Math goes between <code>$</code> signs, such as <code>$E = mc^2$</code>, and diagrams in <code>mermaid</code> code blocks.</span>
     </div>
     <div id="repo-field" class="mb-4">
       <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repository's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -846,14 +839,6 @@ function dueDate(start, weekNumber) {
   return 'Due ' + dayNames[due.getUTCDay()] + ' ' + monthNames[due.getUTCMonth()] + ' ' + due.getUTCDate();
 }
 
-// The home page's preview card: its address and the heading above it, or null when there's no usable web address
-function readHomeCard() {
-  var url = document.getElementById('home-card-url').value.trim();
-  if (!/^https?:\/\/\S+$/.test(url)) return null;
-  // the heading on one line, as Markdown headings are
-  return { url: url, heading: document.getElementById('home-card-heading').value.replace(/\s+/g, ' ').trim() };
-}
-
 // The form's answers, tidied up
 // Each week's topic from the Topics box, one a line: topics[0] is week 1's. A line can start with its week's number,
 // as in "3. Putting Ideas into Practice" or "Week 3: Review", which puts it in that week; a line without one is the next week's.
@@ -908,9 +893,10 @@ function readForm() {
     pages: checkedValues('pages'),
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'glossary', 'about', 'accessibility', 'versions'
     lms: readLmsLinks(),
-    homeCard: readHomeCard(),   // { url, heading } for the home page's preview card, or null for none
     customCSS: document.getElementById('custom-css').value.trim(),
     embeddedCSS: document.getElementById('embedded-css').value.trim(),   // embedded pages only, on top of customCSS
+    // LaTeX math and Mermaid diagrams, switched on in a Starter Kit (Docsify-This always has them)
+    mathDiagrams: document.querySelector('input[name="destination"]:checked').value === 'kit' && document.getElementById('math-diagrams').checked,
     favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
     photo: document.getElementById('photo-data-' + kind).value,   // your own cover or banner, a JPEG data: address ('' for the drawn one)
     photoPortrait: kind === 'guide' && document.getElementById('photo-portrait-guide').value === 'yes',   // a portrait cover, shown whole
@@ -1112,18 +1098,12 @@ function makeCoursePages(course) {
   if (has('welcome')) {
     welcomeReminder = '* Start with the [Course Welcome](course-welcome) page\n';
   }
-  // next week's heading (when there is a next week), then the preview card or a line to replace
+  // next week's heading (when there is a next week), then a line to replace
   var nextWeek = '';
-  var cardHeadingLevel = '##';
   if (modules[1]) {
     nextWeek = '## ' + modules[1].name + '\n';
-    cardHeadingLevel = '###';
   }
-  if (course.homeCard) {
-    nextWeek += homeCardLine(course.homeCard, cardHeadingLevel);
-  } else {
-    nextWeek += 'Let your students know what to read or prepare for next week.\n';
-  }
+  nextWeek += 'Let your students know what to read or prepare for next week.\n';
   pages['home.md'] = '<blockquote class="announcement announcement-card">\n\n# What’s Happening This Week\n\n' +
     '## ' + modules[0].name + '\n\n' +
     '### Important Reminders\n' + welcomeReminder +
@@ -1763,6 +1743,7 @@ function makeFramedPage() {
   var html = switchOnDarkMode(kit.page.replace(/(src|href)="assets\//g, '$1="' + kitAddress + 'assets/'));
   html = kitKeepMyPlace(html, course);   // the Continue reading link, on or off, as in the download
   html = kitEditLink(html, course);      // the Edit this Page link, as in the download
+  html = kitMathDiagrams(html, course);  // LaTeX math and Mermaid diagrams, as in the download
 
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
@@ -1771,21 +1752,12 @@ function makeFramedPage() {
 
   // 3. just before Docsify loads: pages and images come from the kit's address, the site's name is the course's,
   //    and the name links to the home page (Docsify's default link is the page's own address, which a blob: page can't use)
-  var cardTheme = previewIsDark() ? 'dark' : 'light';
   var settings = '<script>window.$docsify.basePath = ' + asScriptValue(kitAddress) +
     '; window.$docsify.name = ' + asScriptValue(course.title) +
     '; window.$docsify.nameLink = "#/";' +
     // links to other sites open in a new tab, even in the Embedded view (where the kit opens them in the whole
     // window, which here would replace Site Starter itself)
-    ' window.$docsify.externalLinkTarget = "_blank";' +
-    // Embedly finds its cards by itself on a real site, but not in this blob: preview, so after each page the
-    // preview asks it to draw them (trying again for a few seconds while Embedly's script loads), light or dark as the
-    // preview is (the kit's own light-or-dark check can't see its stylesheets here, as the preview builds them in)
-    ' window.$docsify.plugins = (window.$docsify.plugins || []).concat(function (hook) { hook.doneEach(function () {' +
-    ' var tries = 0; (function drawCards() { var cards = document.querySelectorAll("a.embedly-card"); if (!cards.length) return;' +
-    ' if (window.embedly) { cards.forEach(function (card) { card.setAttribute("data-card-theme", ' + asScriptValue(cardTheme) + ');' +
-    ' window.embedly("card", card); }); }' +
-    ' else if (tries++ < 20) { setTimeout(drawCards, 250); } })(); }); });</' + 'script>\n';
+    ' window.$docsify.externalLinkTarget = "_blank";</' + 'script>\n';
   var docsifyScript = html.lastIndexOf('<script', html.indexOf('docsify@5/dist/docsify.min.js'));
   html = html.slice(0, docsifyScript) + settings + html.slice(docsifyScript);
   // the footer (license line) shows, as in the download
@@ -2044,9 +2016,6 @@ function publishSteps(course) {
     if (course.pages.indexOf('welcome') !== -1 && !course.photo) {
       ownPhoto += ' The Course Welcome page\'s banner, <code>' + docsFolder + welcomeImage + '</code>, is replaced the same way.';
     }
-    if (course.homeCard) {
-      ownPhoto += ' To show a different preview card, change the address in the <code>embedly-card</code> line in <code>home.md</code>, or copy that line for more cards.';
-    }
   } else if (course.photo) {
     ownPhoto = 'Your cover is <code>' + photoPath + '</code> – to change it later, replace that file, keeping the same name.';
   } else {
@@ -2161,6 +2130,7 @@ function codebergPagesAddress(owner, name) {
 }
 
 function showDownloadDetails() {
+  document.getElementById('math-field').hidden = course.destination !== 'kit';   // a Starter Kit setting
   document.getElementById('file-list').innerHTML = makeFileList(course, pages);
   var steps = publishSteps(course);
   // each list's steps as list items (steps that don't apply are null and left out)
@@ -2257,6 +2227,13 @@ function kitEditLink(html, course) {
   if (!course.editLink || !repo) return html;
   var address = (repo.site === 'codeberg' ? 'https://codeberg.org/' : 'https://github.com/') + repo.owner + '/' + repo.name;
   return html.replace("var gitLinkRepoURL = '';", function () { return 'var gitLinkRepoURL = ' + asScriptValue(address) + ';'; });
+}
+
+// LaTeX math and Mermaid diagrams: the kit's two commented math script lines, and its mermaidDiagrams setting
+function kitMathDiagrams(html, course) {
+  if (!course.mathDiagrams) return html;
+  return html.replace(/<!-- (<script src="[^"]*(mathjax|docsify-latex)[^"]*"><\/script>) -->/g, '$1')
+             .replace('var mermaidDiagrams = false;', 'var mermaidDiagrams = true;');
 }
 
 function kitKeepMyPlace(html, course) {
@@ -2491,9 +2468,10 @@ function editSection(course, folder) {
     if (course.pages.indexOf('welcome') !== -1 && !course.photo) {
       text += '\nThe Course Welcome page\'s banner, `' + folder + welcomeImage + '`, is replaced the same way.\n';
     }
-    if (course.homeCard) {
-      text += '\nTo show a different preview card, change the address in the `embedly-card` line in `' + folder + 'home.md`, or copy that line for more cards.\n';
-    }
+    // a preview card (Embedly) of a reading or video, as the Open Course Starter Kit shows on its home page
+    text += '\nTo show a preview card of an article or video under next week, such as a required reading, add a line like this to `' + folder +
+      'home.md`, with your own address in both places:\n\n' +
+      '```html\n<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="https://example.com/an-article">https://example.com/an-article</a>\n```\n';
   } else if (course.photo) {
     text += 'The cover is `' + folder + photo + '` – to change it later, replace that file, keeping the same name.\n';
   } else {
@@ -2511,11 +2489,25 @@ function editSection(course, folder) {
       '`This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).`, then ' +
       switchOn + (course.kind === 'guide' ? ', and copy ' + footerFile + ' into each section\'s folder' : '') + '.\n';
   }
+  // how to write math and diagrams: always there in Docsify-This, and in a Starter Kit when switched on
+  var diagramExample = 'A diagram is a `mermaid` code block, such as:\n\n```mermaid\nflowchart LR\n  Read --> Discuss --> Apply\n```\n';
+  if (course.destination !== 'kit') {
+    text += '\nMath and diagrams work as is. Write math between `$` signs, such as `$E = mc^2$` (or `$$` for a line of its own). ' + diagramExample;
+  } else if (course.mathDiagrams) {
+    text += '\nMath and diagrams are switched on. Write math between `$` signs, such as `$E = mc^2$` (or `$$` for a line of its own), ' +
+      'and a dollar sign on its own as `\\$`. ' + diagramExample;
+  }
   // reusing a page elsewhere, such as inside an LMS, with a ready-made address for the first week or the guide's first page
   var embedPage = course.kind === 'course' ? 'module-01' : embedExamplePage(course).replace('.md', '');
+  // the same address with an "On this page" box (toc=true), right after ?embedded=true for a Starter Kit
+  var tocAddress = course.destination === 'kit'
+    ? embedAddress(course).replace('?embedded=true', '?embedded=true&toc=true')
+    : embedAddress(course) + '&toc=true';
   text += '\nThe same pages can be reused elsewhere, such as inside your LMS. For ' + (course.kind === 'course' ? course.unit + ' 1' : 'the first page') +
-    ', use ' + embedAddress(course) + ' – change `' + embedPage + '` for another page. Add it as a link, or in an `<iframe>` as in ' +
-    '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms).\n';
+    ', use ' + embedAddress(course) + ' – change `' + embedPage + '` for another page. Many LMSs show a page from its address alone, ' +
+    'such as a Canvas External URL module item or a Moodle URL resource set to Embed, or add it in an `<iframe>` as in ' +
+    '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms). ' +
+    'For an "On this page" box at the top of the page, add `&toc=true` to the address, as in ' + tocAddress + '.\n';
   // the way on to Grav, when a guide or course needs more than Docsify
   text += '\nOutgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
     ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.\n';
@@ -2640,6 +2632,7 @@ function buildKitZip(zip) {
           html = kitColourScheme(html, course.scheme);   // light, dark, or following each reader's device
           html = kitKeepMyPlace(html, course);           // the Continue reading link, on or off
           html = kitEditLink(html, course);              // the Edit this Page link, to the repository
+          html = kitMathDiagrams(html, course);          // LaTeX math and Mermaid diagrams, on or off
           // the kit's footer is off by default; with a license line in _footer.md, it's switched on
           if (pages['_footer.md']) {
             html = html.replace('var footer = false;', 'var footer = true;');
@@ -2896,20 +2889,6 @@ updateHeader();
 updateHeaderHeight();
 
 // ---- remembering the form in this browser ----
-// The preview card as the Open Course Starter Kit writes it: an Embedly card link, which the kit and Docsify-This
-// turn into a preview of the page (light card, no share buttons, aligned left), with the page's own title and image.
-// The address is the link's text, shown until the card loads (and on GitHub, which doesn't draw cards).
-// level is the heading's level: "###", a level below next week's name (as in the kit: "### Week 5 Required Reading"),
-// or "##" when there's no next week (a one-week course), right under "# Looking Ahead to Next Week"
-function homeCardLine(card, level) {
-  var headingLine = '';
-  if (card.heading) {
-    headingLine = level + ' ' + card.heading + '\n';
-  }
-  return headingLine + '<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="' +
-    escapeHtml(card.url) + '">' + escapeHtml(card.url) + '</a>\n';
-}
-
 // Every field is saved (in localStorage) after each change and filled back in next time. If the browser
 // doesn't allow saving (a private window, for example), the page works as usual, it just doesn't remember.
 var savedFormKey = 'docsify-course-and-guide-jumpstart';
@@ -3304,7 +3283,6 @@ function showFieldsFor(kind) {
   var isGuide = kind === 'guide';
   document.getElementById('course-fields').hidden = isGuide;
   // options inside More options for one or the other
-  document.getElementById('home-card-fieldset').hidden = isGuide;
   ['guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
@@ -3320,10 +3298,13 @@ function showFieldsFor(kind) {
     continueFieldset.parentNode.insertBefore(licenseFieldset, continueFieldset);
   }
   editLinkFieldset.hidden = !isGuide;
-  // in the same order as the form: what's in it, how it's shared and read, then how it looks
-  var moreOptions = 'a preview card, license, Course Welcome banner, custom CSS and favicon';
+  // in the same order as the form: the picture first, then what's in it, how it's shared and read, and how it looks
+  // a course's banner is for its Course Welcome page, so it's hidden without one
+  var hasWelcome = document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
+  document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
+  var moreOptions = (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'other pages, Continue reading link, cover photo, custom CSS and favicon';
+    moreOptions = 'cover photo, other pages, Continue reading link, custom CSS and favicon';
   }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
@@ -3395,18 +3376,7 @@ function update() {
   showMarkdown();
 }
 
-// "Use the example": fills in the example address (the field's placeholder) and a heading, if there isn't one yet.
-// The input event updates the preview and saves the form, as typing would.
-document.getElementById('home-card-example').addEventListener('click', function () {
-  var address = document.getElementById('home-card-url');
-  var heading = document.getElementById('home-card-heading');
-  if (address.value.trim()) return;   // only fills an empty field, so nothing typed is lost
-  address.value = address.placeholder;
-  if (!heading.value.trim()) heading.value = 'Required Reading';
-  address.dispatchEvent(new Event('input', { bubbles: true }));
-});
-
-// Other "Use the example" links: each fills its field (data-example-for) with the field's placeholder, the same way
+// "Use the example" links: each fills its field (data-example-for) with the field's placeholder, the same way
 document.querySelectorAll('.use-example[data-example-for]').forEach(function (button) {
   button.addEventListener('click', function () {
     var field = document.getElementById(button.getAttribute('data-example-for'));
@@ -3468,8 +3438,10 @@ document.getElementById('repo').addEventListener('input', function () {
 document.getElementById('download-card').addEventListener('change', function () {
   saveForm();
   document.getElementById('download-status').textContent = '';
+  var hadMath = course.mathDiagrams;
   course = readForm();
   showDownloadDetails();
+  if (course.mathDiagrams !== hadMath) showSiteSoon();   // math and diagrams on or off in the preview too
 });
 
 loadAnswers();

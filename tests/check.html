@@ -49,7 +49,6 @@ var answers = {
     count: 6, unit: 'Week', topics: [], start: new Date('2027-01-04T00:00:00Z'),
     sections: ['Overview', 'Slides', 'Readings', 'Activities'],
     pages: ['welcome', 'schedule', 'resources', 'contact'], lms: lmsExamples,
-    homeCard: { url: 'https://example.com/an-article', heading: 'Required Reading' },
     customCSS: '', colours: null, destination: 'docsify-this'
   },
   guide: {
@@ -118,7 +117,9 @@ function kitDifferences(kit, html) {
     ['<link rel="stylesheet" href="assets/css/custom.css">', 'the assets/css/custom.css link, as <link rel="stylesheet" href="assets/css/custom.css">'],
     ['assets/favicon/favicon.png', 'the assets/favicon/favicon.png link'],
     ["var gitLinkRepoURL = '';", "the empty var gitLinkRepoURL = ''; line (for the Edit this Page link)"],
-    ['var standalone = false;', 'var standalone = false; (for the Embedded view in the preview)']
+    ['var standalone = false;', 'var standalone = false; (for the Embedded view in the preview)'],
+    ['var mermaidDiagrams = false;', 'var mermaidDiagrams = false; (switched on for Math and diagrams)'],
+    ["getURLParameterByName('toc')", "the toc setting in the address (for the On this page box that the README mentions)"]
   ];
   var differences = needed.filter(function (item) {
     return html.indexOf(item[0]) === -1;
@@ -128,6 +129,10 @@ function kitDifferences(kit, html) {
   // the commented Core Dark stylesheet that the Starter Kit zip switches on
   if (!/<!--\s*<link[^>]*core-dark\.min\.css[^>]*>\s*-->/.test(html)) {
     differences.push('no longer has the commented Core Dark stylesheet');
+  }
+  // the two commented math script lines (MathJax and docsify-latex), switched on for Math and diagrams
+  if ((html.match(/<!-- <script src="[^"]*(mathjax|docsify-latex)[^"]*"><\/script> -->/g) || []).length !== 2) {
+    differences.push('no longer has the two commented math script lines (MathJax and docsify-latex)');
   }
   // Keep My Place (the Continue reading link): its script line and the comment above it, taken out when it's
   // switched off
