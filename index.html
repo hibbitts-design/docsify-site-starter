@@ -487,9 +487,9 @@ Assignments https://lms.example.edu/assignments
 Syllabus https://lms.example.edu/syllabus</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your LMS's pages, one a line: a name, then its address. Each gets an icon to suit its name.</span>
         <!-- a copy of the Schedule for showing inside the LMS, its links going to its modules (off by default) -->
-        <div id="embedded-schedule-field" class="mt-3">
-          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="embedded-schedule" aria-describedby="embedded-schedule-help"> Also make a Schedule page for inside your LMS</label>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="embedded-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS.</span>
+        <div id="lms-schedule-field" class="mt-3">
+          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="lms-schedule" aria-describedby="lms-schedule-help"> Also make a Schedule page for inside your LMS</label>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS.</span>
         </div>
       </fieldset>
 
@@ -904,7 +904,7 @@ function readForm() {
     pages: checkedValues('pages'),
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'glossary', 'about', 'accessibility', 'versions'
     lms: readLmsLinks(),
-    embeddedSchedule: document.getElementById('embedded-schedule').checked,   // embedded-schedule.md, a Schedule for inside the LMS
+    lmsSchedule: document.getElementById('lms-schedule').checked,   // lms-schedule.md, a Schedule for inside the LMS
     customCSS: document.getElementById('custom-css').value.trim(),
     embeddedCSS: document.getElementById('embedded-css').value.trim(),   // embedded pages only, on top of customCSS
     // LaTeX math and Mermaid diagrams, switched on in a Starter Kit (Docsify-This always has them)
@@ -1166,7 +1166,7 @@ function makeCoursePages(course) {
       '| Add the date | Add what moved – newest first |\n\n</details>\n\n' +
       '| ' + course.unit + ' | Topic' + (dates ? ' | Dates' : '') + ' | Due |\n' +
       '| :--- | :--- ' + (dates ? '| :--- ' : '') + '| :--- |\n';
-    var lmsSchedule = schedule;
+    var lmsScheduleText = schedule;
     modules.forEach(function (module, index) {
       var number = index + 1;
       var topicCell = course.topics[index] || 'Add a topic';
@@ -1180,10 +1180,10 @@ function makeCoursePages(course) {
       var rest = ' | ' + topicCell + datesCell + ' | Add what\'s due' + dueBadge + ' |\n';
       schedule += '| [' + course.unit + ' ' + number + '](' + module.file.replace('.md', '') + ')' + rest;
       // the copy for inside the LMS links to the week's LMS module instead
-      lmsSchedule += '| [' + course.unit + ' ' + number + '](' + lmsModuleAddress(course, number) + ')' + rest;
+      lmsScheduleText += '| [' + course.unit + ' ' + number + '](' + lmsModuleAddress(course, number) + ')' + rest;
     });
     pages['schedule.md'] = schedule;
-    if (course.embeddedSchedule) pages['embedded-schedule.md'] = lmsSchedule;
+    if (course.lmsSchedule) pages['lms-schedule.md'] = lmsScheduleText;
   }
   if (has('resources')) {
     pages['resources.md'] = '# Resources\n\n' +
@@ -1381,7 +1381,7 @@ function makeGuidePages(course) {
   return pages;
 }
 
-// A placeholder for a week's LMS module, such as https://lms.example.edu/week-1, for embedded-schedule.md
+// A placeholder for a week's LMS module, such as https://lms.example.edu/week-1, for lms-schedule.md
 function lmsModuleAddress(course, number) {
   return 'https://lms.example.edu/' + course.unit.toLowerCase() + '-' + number;
 }
@@ -1398,7 +1398,7 @@ function addingLaterNote(course) {
   var next = 'module-' + String(course.count + 1).padStart(2, '0') + '.md';
   var scheduleToo = '';
   if (course.pages.indexOf('schedule') !== -1) {
-    scheduleToo = course.embeddedSchedule ? ', `schedule.md` and `embedded-schedule.md`' : ' and `schedule.md`';
+    scheduleToo = course.lmsSchedule ? ', `schedule.md` and `lms-schedule.md`' : ' and `schedule.md`';
   }
   return 'To add a ' + unit + ' later, copy the last ' + unit + '\'s file (such as `' + last + '` to `' + next + '`), change its heading and dates, ' +
     'then add a line for it in `_sidebar.md`' + scheduleToo + '. ' +
@@ -2537,10 +2537,10 @@ function editSection(course, folder) {
     '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms). ' +
     'For an "On this page" box at the top of the page, add `&toc=true` to the address, as in ' + tocAddress + '.\n';
   // the Schedule's copy for inside the LMS: what to change, and the address to show it
-  if (course.embeddedSchedule && course.pages.indexOf('schedule') !== -1) {
-    text += '\n`' + folder + 'embedded-schedule.md` is a copy of the Schedule for inside your LMS, with links to its modules instead of this course\'s pages, ' +
+  if (course.lmsSchedule && course.pages.indexOf('schedule') !== -1) {
+    text += '\n`' + folder + 'lms-schedule.md` is a copy of the Schedule for inside your LMS, with links to its modules instead of this course\'s pages, ' +
       'so students stay in the LMS. Replace each `https://lms.example.edu/...` placeholder with the address of its LMS module, then show it as above, such as ' +
-      embedAddress(course).replace('module-01', 'embedded-schedule') + '.\n';
+      embedAddress(course).replace('module-01', 'lms-schedule') + '.\n';
   }
   // the way on to Grav, when a guide or course needs more than Docsify
   text += '\nOutgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
@@ -3340,7 +3340,7 @@ function showFieldsFor(kind) {
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
   // the Schedule's copy for inside the LMS only when there's a Schedule
   var hasSchedule = document.querySelector('#other-pages-fieldset input[value="schedule"]').checked;
-  document.getElementById('embedded-schedule-field').hidden = !hasSchedule;
+  document.getElementById('lms-schedule-field').hidden = !hasSchedule;
   var moreOptions = (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'cover photo, other pages, Continue reading link, custom CSS and favicon';
