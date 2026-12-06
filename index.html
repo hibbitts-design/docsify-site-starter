@@ -522,7 +522,7 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show More Site Options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">cover photo, other pages, Continue reading link, custom CSS and favicon</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">cover photo, other pages, Continue reading link, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
            keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait -->
@@ -2997,7 +2997,7 @@ try {
 moreOptionsBox.addEventListener('toggle', function () {
   // the label says what a click does, as in Docsify-This's "Show More Page Appearance Options"
   document.getElementById('more-options-label').textContent =
-    moreOptionsBox.open ? 'Show Fewer Site Options' : 'Show More Site Options';
+    moreOptionsBox.open ? 'Show fewer site options' : 'Show more site options';
   try {
     localStorage.setItem(moreOptionsKey, moreOptionsBox.open ? 'open' : 'closed');
   } catch (error) { /* saving isn't allowed here */ }
