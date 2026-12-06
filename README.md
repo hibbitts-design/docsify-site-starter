@@ -6,12 +6,14 @@
 
 ## What You Get
 
-- **A guide or textbook** – a cover, sections and pages, read from start to finish, built on the [Docsify Open Publishing Starter Kit](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit)
+- **A guide or textbook** – a cover, sections and pages, read from start to finish, with an optional Preface and a Glossary, built on the [Docsify Open Publishing Starter Kit](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit)
 - **A course** – weekly pages or modules, a schedule and LMS links, built on the [Docsify Open Course Starter Kit](https://github.com/hibbitts-design/docsify-open-course-starter-kit)
-- **Two ways to publish** – as plain Markdown files shown with [Docsify-This](https://docsify-this.net), the simplest to look after, or as a complete Starter Kit site on GitHub Pages or Codeberg Pages, with its own web address and look. Pages can move from one to the other later
+- **Course dates and assignments** – each week's dates, a break week, and assignments with due dates on their week's page and in the schedule
+- **Two ways to publish** – as plain Markdown files shown with [Docsify-This](https://docsify-this.net), the simplest to look after, or as a complete Starter Kit site on GitHub Pages or Codeberg Pages, with its own web address and style. Pages can move from one to the other later
 - **Ready for your LMS** – links in the sidebar, an optional Schedule whose links go to your LMS's modules, and extra styles for embedded pages, such as a different font, size and colour inside Canvas or Moodle
 - **Math and diagrams** – LaTeX math and Mermaid diagrams, always available in Docsify-This and ready to enable in a Starter Kit
 - **Step-by-step publishing help** – for GitHub or Codeberg, right below the download
+- **Pick up where you left off** – save your setup as a file and open it on another computer, or share it as a link
 
 Everything runs in your browser – nothing you add is uploaded.
 
