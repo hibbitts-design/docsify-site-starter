@@ -694,6 +694,11 @@ Putting It into Practice
         <span class="kind-card-text" id="kit-card-text">Your own site on GitHub Pages or Codeberg Pages, with its own web address (or your domain) and style</span>
       </label>
     </div>
+    <div id="repo-field" class="mb-4">
+      <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repository's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+      <input type="url" id="repo" aria-describedby="repo-help" class="field-input" placeholder="https://github.com/your-name/your-course">
+      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Create the repository first (step 1 below) and paste its address here, so the README's Docsify-This link is ready to use and the steps link to its upload page.</span>
+    </div>
     <!-- Starter Kit only (Docsify-This always has them): LaTeX math and Mermaid diagrams -->
     <div id="math-field" class="mb-4" hidden>
       <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="math-diagrams" aria-describedby="math-diagrams-help"> Enable the LaTeX math and Mermaid diagram plugins</label>
@@ -709,11 +714,6 @@ Putting It into Practice
       </div>
       <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="ai-tools-help">Your pages stay public either way – the README explains both.</span>
     </fieldset>
-    <div id="repo-field" class="mb-4">
-      <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repository's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-      <input type="url" id="repo" aria-describedby="repo-help" class="field-input" placeholder="https://github.com/your-name/your-course">
-      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Create the repository first (step 1 below) and paste its address here, so the README's Docsify-This link is ready to use and the steps link straight to its upload page.</span>
-    </div>
     <details class="mb-5">
       <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What's in the zip</summary>
       <pre class="pv-tree mt-2" id="file-list"></pre>
@@ -2367,10 +2367,10 @@ function showDownloadDetails() {
   document.getElementById('repo').placeholder = exampleRepo;
   var repoHelp;
   if (course.destination === 'kit') {
-    repoHelp = 'Create the repository first (step 1 below) and paste its address here, so the steps link straight to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '.';
+    repoHelp = 'Create the repository first (step 1 below) and paste its address here, so the steps link to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '.';
   } else {
     // creating the repository first saves replacing YOUR-NAME and YOUR-REPO in the README's links by hand
-    repoHelp = 'Create the repository first (step 1 below) and paste its address here, so the README\'s Docsify-This link is ready to use and the steps link straight to its upload page.';
+    repoHelp = 'Create the repository first (step 1 below) and paste its address here, so the README\'s Docsify-This link is ready to use and the steps link to its upload page.';
   }
   document.getElementById('repo-help').textContent = repoHelp;
   // an address that isn't a GitHub or Codeberg repo's (a typo, another site) is left out, so say so
