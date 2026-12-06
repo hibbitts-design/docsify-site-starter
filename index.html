@@ -209,7 +209,7 @@
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e293b; color: #cbd5e1; } }
   /* the Light | Dark | Auto switch on the preview */
   .mode-switch { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 0.5rem; overflow: hidden; }
-  /* Save as a file and Open a file: small and outlined, so they don't compete with Download */
+  /* Save setup and Open setup: small and outlined, so they don't compete with Download */
   .file-button { font-size: 14px; font-weight: 500; padding: 0.3rem 0.75rem; border: 1px solid #d6d3d1; border-radius: 0.5rem;
     background: transparent; color: #44403c; cursor: pointer; white-space: nowrap; }
   .file-button:hover { background: #f5f5f4; border-color: #a8a29e; }
@@ -340,7 +340,6 @@
       </ul>
       <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Your guide or course stays yours either way: plain files you can edit anywhere, and move to Grav later with the <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Docsify Bridge</a>.</p>
       <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
-      <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2" style="text-wrap: pretty">Already have a Pressbooks book or an LMS course? Convert it with the <a href="https://grav-pressbooks-converter.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Pressbooks Converter</a> or the <a href="https://grav-common-cartridge-converter.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Common Cartridge Converter</a> – each gives you a download for Docsify-This or a Starter Kit.</p>
     </details>
   </div>
 
@@ -416,13 +415,13 @@
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-1">
       <h2 class="text-[19px] font-semibold">Your guide or course</h2>
       <div class="flex gap-2">
-        <button type="button" id="save-answers" class="file-button">Save as a file</button>
-        <button type="button" id="open-answers" class="file-button">Open a file</button>
+        <button type="button" id="save-answers" class="file-button">Save setup</button>
+        <button type="button" id="open-answers" class="file-button">Open setup…</button>
       </div>
     </div>
     <input type="file" id="open-answers-file" accept=".json,application/json" hidden>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Everything but the title is optional. The preview shows it as a site, and changes as you go.
-      <span class="block text-[15px] mt-1">Kept in this browser as you go – save it as a file to keep working on it elsewhere.</span>
+      <span class="block text-[15px] mt-1">Your answers are kept in this browser – save your setup to keep working on another computer.</span>
       <span class="block text-[15px] mt-1" id="setup-file-status" role="status"></span></p>
 
     <form id="course-form">
@@ -727,7 +726,7 @@ Putting It into Practice
     </div>
     <!-- the site setup, kept quiet at the end: save it, share it as a link, or start over -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-6 pt-4 border-t border-stone-200 dark:border-stone-700">
-      Your site setup: <button type="button" id="save-answers-end" class="whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Save as a file</button> ·
+      Your site setup: <button type="button" id="save-answers-end" class="whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Save</button> ·
       <button type="button" id="copy-answers" class="whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Copy a link to share it</button> ·
       <button type="button" id="start-over" class="whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button>
       <span class="block mt-1" id="setup-status" role="status"></span>
@@ -3372,7 +3371,7 @@ document.getElementById('copy-answers').addEventListener('click', function () {
       if (leftOut.length > 1) {
         them = 'them';
       }
-      message += ', all but its ' + leftOut.join(' and ') + ' (a saved file keeps ' + them + ')';
+      message += ', all but its ' + leftOut.join(' and ') + ' (a saved setup keeps ' + them + ')';
     }
     showSetupStatus(message + '.');
   }, function () {
