@@ -1154,33 +1154,24 @@ function makeCoursePages(course) {
   });
 
   if (has('schedule')) {
-    // the whole term in a table: a row for each week, linked to its page, with its topic (or a place to add one), its
-    // dates (when there's a first day) and what's due, with a due-date badge as in the Open Course Starter Kit.
-    // Topic comes right after the linked week: the kits give the column after a link-only cell extra room, which
-    // suits topics, as they're often long, while dates take just the room they need
+    // the whole term, a week at a time, as in the Open Course Starter Kit: each week's heading links to its page,
+    // with its dates (when there's a first day), then its topic (or a place to add one) and an example assignment,
+    // with a due-date badge as on the week's page. A list reads well on phones, and a week's readings or assignments
+    // are one more line each
     var dates = !!course.start;
-    // first a note that it may change, and a changelog (folded away) for anything that moves, as real course sites have
+    // first a note that it may change, as real course sites have
     var schedule = '# Schedule\n\n' +
-      '> [!NOTE]\n> This schedule may change as the term goes on – check back regularly, and see the Changelog for anything that moved.\n\n' +
-      '<details>\n<summary>Changelog</summary>\n\n| Date | What changed |\n| :--- | :--- |\n' +
-      '| Add the date | Add what moved – newest first |\n\n</details>\n\n' +
-      '| ' + course.unit + ' | Topic' + (dates ? ' | Dates' : '') + ' | Due |\n' +
-      '| :--- | :--- ' + (dates ? '| :--- ' : '') + '| :--- |\n';
+      '> [!NOTE]\n> This schedule may change as the term goes on – check back regularly.\n';
     var lmsScheduleText = schedule;
     modules.forEach(function (module, index) {
       var number = index + 1;
-      var topicCell = course.topics[index] || 'Add a topic';
-      var datesCell = '';
-      var dueBadge = '';
-      if (dates) {
-        datesCell = ' | ' + dateRange(course.start, number);
-        // the column is already called Due, so the badge shows just the day, such as "Fri Jan 8"
-        dueBadge = ' <span class=\'badge\'>' + dueDate(course.start, number).replace('Due ', '') + '</span>';
-      }
-      var rest = ' | ' + topicCell + datesCell + ' | Add what\'s due' + dueBadge + ' |\n';
-      schedule += '| [' + course.unit + ' ' + number + '](' + module.file.replace('.md', '') + ')' + rest;
+      var dueBadge = dates ? ' <span class=\'badge\'>' + dueDate(course.start, number) + '</span>' : '';
+      var lines = '**' + (course.topics[index] || 'Add a topic') + '**\n' +
+        '* Add an assignment' + dueBadge + '\n';
+      // the heading is the sidebar's name, such as "Week 1 (Jan 4 – 10)"
+      schedule += '\n## [' + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n' + lines;
       // the copy for inside the LMS links to the week's LMS module instead
-      lmsScheduleText += '| [' + course.unit + ' ' + number + '](' + lmsModuleAddress(course, number) + ')' + rest;
+      lmsScheduleText += '\n## [' + module.sidebarName + '](' + lmsModuleAddress(course, number) + ')\n' + lines;
     });
     pages['schedule.md'] = schedule;
     if (course.lmsSchedule) pages['lms-schedule.md'] = lmsScheduleText;
@@ -1398,7 +1389,7 @@ function addingLaterNote(course) {
   var next = 'module-' + String(course.count + 1).padStart(2, '0') + '.md';
   var scheduleToo = '';
   if (course.pages.indexOf('schedule') !== -1) {
-    scheduleToo = course.lmsSchedule ? ', `schedule.md` and `lms-schedule.md`' : ' and `schedule.md`';
+    scheduleToo = course.lmsSchedule ? ', and its lines in `schedule.md` and `lms-schedule.md`' : ', and its lines in `schedule.md`';
   }
   return 'To add a ' + unit + ' later, copy the last ' + unit + '\'s file (such as `' + last + '` to `' + next + '`), change its heading and dates, ' +
     'then add a line for it in `_sidebar.md`' + scheduleToo + '. ' +
@@ -2451,7 +2442,7 @@ function editSection(course, folder) {
   // when no topics were given: where a week's topic goes, the same places Site Starter puts it
   if (course.kind === 'course' && !course.topics.some(Boolean)) {
     text += 'To show a ' + course.unit.toLowerCase() + '\'s topic, make it the heading in its file, such as `# Introduction`' +
-      (course.pages.indexOf('schedule') !== -1 ? ', and add it to its row in `schedule.md`' : '') + '.\n\n';
+      (course.pages.indexOf('schedule') !== -1 ? ', and under its heading in `schedule.md`' : '') + '.\n\n';
   }
   // with dates: where they are, for teaching the course again next term (a week's heading has them only without a topic)
   if (course.kind === 'course' && course.start) {
