@@ -209,6 +209,14 @@
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e293b; color: #cbd5e1; } }
   /* the Light | Dark | Auto switch on the preview */
   .mode-switch { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 0.5rem; overflow: hidden; }
+  /* Save as a file and Open a file: small and outlined, so they don't compete with Download */
+  .file-button { font-size: 14px; font-weight: 500; padding: 0.3rem 0.75rem; border: 1px solid #d6d3d1; border-radius: 0.5rem;
+    background: transparent; color: #44403c; cursor: pointer; white-space: nowrap; }
+  .file-button:hover { background: #f5f5f4; border-color: #a8a29e; }
+  @media (prefers-color-scheme: dark) {
+    .file-button { border-color: #57534e; color: #e7e5e4; }
+    .file-button:hover { background: #292524; border-color: #78716c; }
+  }
   .mode-button { font-size: 14px; padding: 0.3rem 0.6rem; background: transparent; color: #475569; cursor: pointer; }
   .mode-button[aria-pressed="true"] { background: #158740; color: #fff; }
   @media (prefers-color-scheme: dark) {
@@ -332,6 +340,7 @@
       </ul>
       <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Your guide or course stays yours either way: plain files you can edit anywhere, and move to Grav later with the <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Docsify Bridge</a>.</p>
       <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
+      <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2" style="text-wrap: pretty">Already have a Pressbooks book or an LMS course? Convert it with the <a href="https://grav-pressbooks-converter.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Pressbooks Converter</a> or the <a href="https://grav-common-cartridge-converter.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Common Cartridge Converter</a> – each gives you a download for Docsify-This or a Starter Kit.</p>
     </details>
   </div>
 
@@ -403,9 +412,18 @@
 
   <div class="jumpstart-form">
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]">
-    <h2 class="text-[19px] font-semibold mb-1">Your guide or course</h2>
+    <!-- the heading, with Save and Open for the answers file (up top, where someone coming back looks first) -->
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-1">
+      <h2 class="text-[19px] font-semibold">Your guide or course</h2>
+      <div class="flex gap-2">
+        <button type="button" id="save-answers" class="file-button">Save as a file</button>
+        <button type="button" id="open-answers" class="file-button">Open a file</button>
+      </div>
+    </div>
+    <input type="file" id="open-answers-file" accept=".json,application/json" hidden>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Everything but the title is optional. The preview shows it as a site, and changes as you go.
-      <span class="block text-[15px] mt-1">Kept in this browser as you go · <button type="button" id="start-over" class="underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button></span></p>
+      <span class="block text-[15px] mt-1">Kept in this browser as you go – save it as a file to keep working on it elsewhere.</span>
+      <span class="block text-[15px] mt-1" id="setup-file-status" role="status"></span></p>
 
     <form id="course-form">
       <fieldset>
@@ -455,10 +473,23 @@
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="start">First day <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name – or leave it empty for a course you'll teach again, term after term.</span>
+        <!-- a break in the term, such as a holiday or reading week: shown once there's a first day -->
+        <div id="break-field" hidden>
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="break-after">Break week <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+          <select id="break-after" aria-describedby="break-help" class="field-input" style="width:auto">
+            <option value="">No break</option>
+          </select>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="break-help">A week off, such as a reading week – the weeks after it move on by a week.</span>
+        </div>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One a line, numbered or not, as in "2. Key Concepts" – each becomes its week's page title, and shows on the home page and in the schedule.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
+        <!-- assignments, each starting with its week's number -->
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments">Assignments <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Usability Test Report"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One a line, starting with its week, as in "3. Project Proposal" – each is listed with a due date on its week's page and in the schedule.</span>
+        <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
         <!-- the headings every week's page starts with (one list for all weeks, a starting point to change later), one a line -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
         <textarea id="week-sections" aria-describedby="week-sections-help" rows="4" class="field-input">Overview
@@ -574,6 +605,7 @@ Putting It into Practice
       <fieldset id="guide-pages-fieldset">
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="guide-pages">
+          <label><input type="checkbox" value="preface"> Preface</label>
           <label><input type="checkbox" value="glossary" checked> Glossary</label>
           <label><input type="checkbox" value="about" checked> About</label>
           <label><input type="checkbox" value="accessibility"> Accessibility Statement</label>
@@ -693,10 +725,12 @@ Putting It into Practice
       <h4 class="text-[16px] font-semibold mt-5">Making it yours</h4>
       <ol id="later-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
     </div>
-    <!-- sharing a starting point: kept quiet, at the end, for people who set up sites for others -->
+    <!-- the site setup, kept quiet at the end: save it, share it as a link, or start over -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-6 pt-4 border-t border-stone-200 dark:border-stone-700">
-      Want to share this with someone? <button type="button" id="copy-answers" class="underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Copy a link to this site setup</button>
-      <span class="block mt-1" id="copy-answers-status" role="status"></span>
+      Your site setup: <button type="button" id="save-answers-end" class="whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Save as a file</button> ·
+      <button type="button" id="copy-answers" class="whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Copy a link to share it</button> ·
+      <button type="button" id="start-over" class="whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button>
+      <span class="block mt-1" id="setup-status" role="status"></span>
     </p>
   </div>
   </div>
@@ -852,7 +886,51 @@ function dueDate(start, weekNumber) {
   return 'Due ' + dayNames[due.getUTCDay()] + ' ' + monthNames[due.getUTCMonth()] + ' ' + due.getUTCDate();
 }
 
+// The course's break week as { after, dates }, or null when there's none.
+// after: the week it follows, such as 4. dates: its days, such as "Feb 1 – 7".
+function readBreak(course) {
+  if (!course.start || !course.breakAfter) return null;
+  if (course.breakAfter >= course.count) return null;   // the last week has nothing after it to move on
+  return { after: course.breakAfter, dates: dateRange(course.start, course.breakAfter + 1) };
+}
+
+// The week of the term a course week's dates come from: one later once the break week has passed
+function calendarWeek(course, weekNumber) {
+  var courseBreak = readBreak(course);
+  if (courseBreak && weekNumber > courseBreak.after) {
+    return weekNumber + 1;
+  }
+  return weekNumber;
+}
+
+// The Break week menu's choices: "After Week 1" up to the second-last week, keeping the one chosen if it's still there
+function fillBreakChoices(count, unit) {
+  var menu = document.getElementById('break-after');
+  var chosen = menu.value;
+  menu.length = 1;   // keeps "No break"
+  for (var n = 1; n < count; n++) {
+    menu.add(new Option('After ' + unit + ' ' + n, String(n)));
+  }
+  menu.value = chosen;
+  if (menu.value !== chosen) menu.value = '';   // the course got shorter
+}
+
 // The form's answers, tidied up
+
+// A line starting with its week's number, such as "3. Review" or "Week 3: Review".
+// The number is in group 1 or 2, the rest of the line in group 3. ("3D Printing" doesn't count: it needs punctuation.)
+var numberedLine = /^(?:(?:week|module|unit)\s+(\d+)\s*[.:)\u2013-]?|(\d+)\s*[.:)\u2013-])\s*(.*)$/i;
+
+// Returns { week, text } for a numbered line (week counts from 0), or null when there's no week number from 1 to 52
+function splitWeekNumber(line) {
+  var match = line.match(numberedLine);
+  if (!match) return null;
+  var number = parseInt(match[1], 10);   // "Week 3: Review"
+  if (!match[1]) number = parseInt(match[2], 10);   // "3. Review"
+  if (number < 1 || number > 52) return null;
+  return { week: number - 1, text: match[3] };
+}
+
 // Each week's topic from the Topics box, one a line: topics[0] is week 1's. A line can start with its week's number,
 // as in "3. Putting Ideas into Practice" or "Week 3: Review", which puts it in that week; a line without one is the next week's.
 // A blank line leaves a week without a topic. (A number counts only with punctuation after it, so "3D Printing" stays.)
@@ -861,18 +939,34 @@ function readTopics(text) {
   var week = 0;   // the position of the next week, counting from 0
   text.split('\n').forEach(function (line) {
     line = line.trim();
-    var numbered = line.match(/^(?:(?:week|module|unit)\s+(\d+)\s*[.:)\u2013-]?|(\d+)\s*[.:)\u2013-])\s*(.*)$/i);
+    var numbered = splitWeekNumber(line);
     if (numbered) {
-      var number = parseInt(numbered[1] || numbered[2], 10);
-      if (number >= 1 && number <= 52) {
-        week = number - 1;
-        line = numbered[3];
-      }
+      week = numbered.week;
+      line = numbered.text;
     }
     topics[week] = line;
     week++;
   });
   return topics;
+}
+
+// Each week's assignment names from the Assignments box, such as "3. Project Proposal": assignments[2] lists week 3's.
+// A line without a week number is left out.
+function readAssignments(text) {
+  var assignments = [];
+  text.split('\n').forEach(function (line) {
+    var numbered = splitWeekNumber(line.trim());
+    if (!numbered || !numbered.text.trim()) return;
+    if (!assignments[numbered.week]) assignments[numbered.week] = [];
+    assignments[numbered.week].push(numbered.text.trim());
+  });
+  return assignments;
+}
+
+// True when at least one assignment was typed in
+function hasAnyAssignments(course) {
+  if (!course.assignments) return false;
+  return course.assignments.some(function (names) { return names && names.length; });
 }
 
 function readForm() {
@@ -900,11 +994,13 @@ function readForm() {
     count: count,
     unit: document.getElementById('unit').value,   // 'Week', 'Module' or 'Unit'
     topics: readTopics(document.getElementById('topics').value),
+    assignments: readAssignments(document.getElementById('assignments').value),   // each week's assignment names
     editLink: kind === 'guide' && document.getElementById('edit-link').checked,   // an Edit this Page link on each page (guides only)
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
+    breakAfter: Number(document.getElementById('break-after').value),   // the week before the break week, or 0 for none
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     pages: checkedValues('pages'),
-    guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'glossary', 'about', 'accessibility', 'versions'
+    guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
     lms: readLmsLinks(),
     lmsSchedule: document.getElementById('lms-schedule').checked,   // lms-schedule.md, a Schedule for inside the LMS
     customCSS: document.getElementById('custom-css').value.trim(),
@@ -1055,8 +1151,9 @@ function makeModules(course) {
       name += ': ' + topic;
     }
     if (course.start) {
-      name += ' (' + dateRange(course.start, n) + ')';
-      sidebarName += ' (' + dateRange(course.start, n) + ')';
+      var dates = dateRange(course.start, calendarWeek(course, n));
+      name += ' (' + dates + ')';
+      sidebarName += ' (' + dates + ')';
     }
     modules.push({
       name: name,
@@ -1113,6 +1210,22 @@ function makeCoursePages(course) {
   if (has('welcome')) {
     welcomeReminder = '* Start with the [Course Welcome](course-welcome) page\n';
   }
+  var courseBreak = readBreak(course);
+  // without assignments typed in, the pages keep their "Add an assignment" examples
+  var hasAssignments = hasAnyAssignments(course);
+  // a week's assignments as list lines, each with the badge given
+  function assignmentLines(index, badge) {
+    if (!course.assignments || !course.assignments[index]) return '';
+    return course.assignments[index].map(function (name) {
+      return '* ' + name + badge + '\n';
+    }).join('');
+  }
+  // week 1's reminders: its assignments, or an example line to replace
+  var firstBadge = ' <span class=\'badge\'>' + dueDate(course.start, calendarWeek(course, 1)) + '</span>';
+  var firstReminders = assignmentLines(0, firstBadge);
+  if (!firstReminders) {
+    firstReminders = '* Add a reminder, such as an assignment' + firstBadge + '\n';
+  }
   // next week's heading (when there is a next week), then a line to replace
   var nextWeek = '';
   if (modules[1]) {
@@ -1121,8 +1234,7 @@ function makeCoursePages(course) {
   nextWeek += 'Let your students know what to read or prepare for next week.\n';
   pages['home.md'] = '<blockquote class="announcement announcement-card">\n\n# What’s Happening This Week\n\n' +
     '## ' + modules[0].name + '\n\n' +
-    '### Important Reminders\n' + welcomeReminder +
-    '* Add a reminder, such as an assignment <span class=\'badge\'>' + dueDate(course.start, 1) + '</span>\n\n' +
+    '### Important Reminders\n' + welcomeReminder + firstReminders + '\n' +
     '### Required Reading\n* List this week\'s required reading\n\n' +
     '[View ' + course.unit + ' 1 »](' + modules[0].file.replace('.md', '') + ' \':class=button-rounded\')\n\n' +
     '</blockquote>\n\n# Looking Ahead to Next Week\n' +
@@ -1143,33 +1255,55 @@ function makeCoursePages(course) {
   modules.forEach(function (module, index) {
     var heading = module.topic || module.name;   // just the topic, when there is one (the sidebar shows the week)
     var text = '![Image Description](' + moduleImage(module) + ' \':class=banner-image\')\n\n# ' + heading + '\n';
+    var badge = ' <span class=\'badge\'>' + dueDate(course.start, calendarWeek(course, index + 1)) + '</span>';
+    // assignments go under Activities, or else the last heading
+    var assignmentSection = course.sections[course.sections.length - 1];
+    if (course.sections.indexOf('Activities') !== -1) {
+      assignmentSection = 'Activities';
+    }
     course.sections.forEach(function (section) {
       // a heading typed in gets a general hint that suits any wording, such as "Before Class" or "Lab"
       var hint = sectionHints[section] || 'Add what goes here this week.';
       text += '\n## ' + section + '\n' + hint.replace('this week', 'this ' + course.unit.toLowerCase()) + '\n';
-      // an example assignment with a due-date badge, as in the Open Course Starter Kit
-      if (section === 'Activities') {
-        text += '* Add an assignment <span class=\'badge\'>' + dueDate(course.start, index + 1) + '</span>\n';
+      if (hasAssignments && section === assignmentSection) {
+        text += assignmentLines(index, badge);
+      }
+      if (!hasAssignments && section === 'Activities') {
+        text += '* Add an assignment' + badge + '\n';   // an example, as in the Open Course Starter Kit
       }
     });
+    // with no headings at all, they follow the title
+    if (hasAssignments && !course.sections.length) text += '\n' + assignmentLines(index, badge);
     pages[module.file] = text;
   });
 
   if (has('schedule')) {
     // the whole term, a week at a time, as in the Open Course Starter Kit: each week's heading links to its page,
-    // with its dates (when there's a first day), then its topic (or a place to add one) and an example assignment,
-    // with a due-date badge as on the week's page. A list reads well on phones, and a week's readings or assignments
-    // are one more line each
-    var dates = !!course.start;
+    // then its topic and assignments (or placeholders). A list reads well on phones
     // first a note that it may change, as real course sites have
     var schedule = '# Schedule\n\n' +
       '> [!NOTE]\n> This schedule may change as the term goes on – check back regularly.\n';
     var lmsScheduleText = schedule;
     modules.forEach(function (module, index) {
       var number = index + 1;
-      var dueBadge = dates ? ' <span class=\'badge\'>' + dueDate(course.start, number) + '</span>' : '';
-      var lines = '**' + (course.topics[index] || 'Add a topic') + '**\n' +
-        '* Add an assignment' + dueBadge + '\n';
+      // the same badge as on the week's page, so one find and replace changes both
+      var dueBadge = ' <span class=\'badge\'>' + dueDate(course.start, calendarWeek(course, number)) + '</span>';
+      var assignmentText = '* Add an assignment' + dueBadge + '\n';
+      if (hasAssignments) {
+        assignmentText = assignmentLines(index, dueBadge);
+      }
+      // each week's own placeholder, such as "Add week 2's topic", so each can be replaced on its own
+      var topicText = course.topics[index];
+      if (!topicText) {
+        topicText = 'Add ' + course.unit.toLowerCase() + ' ' + number + '\'s topic';
+      }
+      var lines = '**' + topicText + '**\n' + assignmentText;
+      // the break week goes before the first week it moves on
+      if (courseBreak && courseBreak.after === index) {
+        var breakLines = '\n## Break (' + courseBreak.dates + ')\nNo class this week.\n';
+        schedule += breakLines;
+        lmsScheduleText += breakLines;
+      }
       // the heading is the sidebar's name, such as "Week 1 (Jan 4 – 10)"
       schedule += '\n## [' + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n' + lines;
       // the copy for inside the LMS links to the week's LMS module instead
@@ -1256,6 +1390,14 @@ function readOutline(text) {
 var hideSidebar = '<!-- Hides the sidebar on this page -->\n<style>aside.sidebar, button.sidebar-toggle { display: none !important; } ' +
   'section.content { left: 0 !important; transition: none !important; }</style>\n';
 
+// The glossary's two sample entries
+var sampleGlossaryTerms = [
+  { term: 'Open educational resource', id: 'glossary-open-educational-resource',
+    definition: 'Teaching and learning materials that are free to use and openly licensed, so others can keep, adapt and share them.' },
+  { term: 'Open license', id: 'glossary-open-license',
+    definition: 'A license, such as a Creative Commons license, that lets anyone reuse, adapt and share a work on the conditions it sets.' }
+];
+
 // A guide: a cover, then a folder per section with an overview and its pages,
 // laid out like the Open Publishing Starter Kit
 function makeGuidePages(course) {
@@ -1263,6 +1405,13 @@ function makeGuidePages(course) {
   var label = course.sectionLabel || 'Section';   // what sections are called, such as "Chapter"
 
   var pages = {};
+  var hasGlossary = course.guidePages.indexOf('glossary') !== -1;
+  var hasPreface = course.guidePages.indexOf('preface') !== -1;
+  // where reading starts: the preface, or the first section's overview
+  var firstPage = sections[0].folder + '/README.md';
+  if (hasPreface) {
+    firstPage = 'preface.md';
+  }
 
   // the home page: the cover, an introduction, a card for each section and a Start Reading link (with no sidebar),
   // as in the Open Publishing Starter Kit
@@ -1273,28 +1422,41 @@ function makeGuidePages(course) {
   if (licenses[course.license]) {
     cover += '[' + course.licenseLabel + '](https://creativecommons.org/licenses/' + course.license + '/4.0/ ":class=navpill")\n\n';
   }
-  cover += '[Start Reading](' + sections[0].folder + '/README.md ":class=button :class=primary")\n\n</div>\n\n</div>\n\n';
+  cover += '[Start Reading](' + firstPage + ' ":class=button :class=primary")\n\n</div>\n\n</div>\n\n';
   cover += (course.description || 'Introduce your guide here – who it\'s for and what your readers will get from it.') + '\n\n';
   cover += '<div class="card-list-rows">\n\n';
+  // the preface's card first, unnumbered, as in a Pressbooks book
+  if (hasPreface) {
+    cover += '<div class="card">\n\n## [Preface](preface.md) <!-- {docsify-ignore} -->\n\nWhy this guide was written and how to use it.\n\n</div>\n\n';
+  }
   sections.forEach(function (section, index) {
     cover += '<div class="card">\n\n' + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
-      '/README.md) <!-- {docsify-ignore} -->\n\nDescribe what this section covers.\n\n</div>\n\n';
+      '/README.md) <!-- {docsify-ignore} -->\n\nDescribe what ' + section.title + ' covers.\n\n</div>\n\n';   // each its own, for find and replace
   });
-  cover += '</div>\n\n**[Start Reading →](' + sections[0].folder + '/README.md)**\n\n';
+  // then the glossary's card, unnumbered, as in a Pressbooks book
+  if (hasGlossary) {
+    cover += '<div class="card">\n\n## [Glossary](glossary.md) <!-- {docsify-ignore} -->\n\nTerms used in this guide.\n\n</div>\n\n';
+  }
+  cover += '</div>\n\n**[Start Reading →](' + firstPage + ')**\n\n';
   cover += hideSidebar;
   pages['home.md'] = cover;
 
-  // the sidebar: each section's name, its overview and its pages, then the glossary
+  // the sidebar: the preface, each section's name, its overview and its pages, then the glossary
   var sidebar = '';
+  if (hasPreface) sidebar += '- [Preface](preface.md)\n';
   sections.forEach(function (section) {
     sidebar += '- ' + section.title + '\n  - [Overview](' + section.folder + '/README.md)\n';
     section.pages.forEach(function (page) {
       sidebar += '  - [' + page.title + '](' + section.folder + '/' + page.file + ')\n';
     });
   });
-  var hasGlossary = (course.guidePages || []).indexOf('glossary') !== -1;
   if (hasGlossary) sidebar += '- [Glossary](glossary.md)\n';
   pages['_sidebar.md'] = sidebar;
+
+  // the preface: in the reading order, before the first section
+  if (hasPreface) {
+    pages['preface.md'] = '# Preface\n\nSay why you wrote this guide, who it\'s for and how readers might use it.\n';
+  }
 
   // each section's overview, then its pages
   sections.forEach(function (section, index) {
@@ -1332,13 +1494,12 @@ function makeGuidePages(course) {
   pages[calloutPage] += '\n> [!TIP]\n> **Exercise**\n>\n> Give your readers something to try – a question to answer or a task to do.\n\n' +
     '> [!NOTE]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n';
 
-  // the glossary: two sample entries, in the form Docsify-This and the Starter Kits style
+  // the glossary: two samples. Each entry is an anchor (for links), the term in bold, then its definition
   if (hasGlossary) {
     pages['glossary.md'] = '# Glossary\n\nTerms used in this guide. In the guide, a term with a dotted underline links to its entry here.\n\n' +
-      '<a id="glossary-open-educational-resource"></a>**Open educational resource**<br>\n' +
-      'Teaching and learning materials that are free to use and openly licensed, so others can keep, adapt and share them.\n\n' +
-      '<a id="glossary-open-license"></a>**Open license**<br>\n' +
-      'A license, such as a Creative Commons license, that lets anyone reuse, adapt and share a work on the conditions it sets.\n\n' +
+      sampleGlossaryTerms.map(function (entry) {
+        return '<a id="' + entry.id + '"></a>**' + entry.term + '**<br>\n' + entry.definition + '\n\n';
+      }).join('') +
       '<!-- Add more terms like the ones above, in A–Z order: an <a id="glossary-…"></a> line, the term in bold, then its definition. -->\n';
   }
 
@@ -2123,6 +2284,29 @@ var publishSite = 'github';
   });
 });
 
+// The README's tip on changing the same words in every file at once: github.dev for GitHub, a desktop editor for
+// Codeberg (both when the site isn't known)
+function replaceEverywhereTip(course) {
+  var example = 'a name or "Add a learning objective"';
+  var unitWord = 'Section';
+  if (course.sectionLabel) unitWord = course.sectionLabel;
+  if (course.kind === 'course') {
+    example = 'a date or "Add an assignment"';
+    unitWord = course.unit;
+  }
+  var gitHub = 'press `.` on this repository\'s page to open it in github.dev, use **Search** (the magnifying glass) to replace ' +
+    'them in every file, then **Commit & Push** under **Source Control**';
+  var desktop = 'a desktop editor with Replace in Files, such as VS Code';
+  var start = 'To change the same words in many files at once, such as ' + example + ', ';
+  // whole words, so "Week 1" isn't changed inside "Week 10"
+  var wholeWord = ' Turn on **Match Whole Word** (the `ab` button in the search box) first, so "' + unitWord + ' 1" doesn\'t also change "' +
+    unitWord + ' 10".';
+  var site = readmeSite();
+  if (site === 'github') return start + gitHub + '.' + wholeWord;
+  if (site === 'codeberg') return start + 'download the repository and use ' + desktop + ', then upload the changed files.' + wholeWord;
+  return start + 'on GitHub ' + gitHub + ' (on Codeberg, use ' + desktop + ').' + wholeWord;
+}
+
 // The site the README is written for: the repo address's, or null when it isn't known (the README then covers both)
 function readmeSite() {
   var repo = repoParts(document.getElementById('repo').value.trim());
@@ -2431,6 +2615,7 @@ function editSection(course, folder) {
   var editButton = { github: 'the pencil (**Edit**)', codeberg: '**Edit**' }[readmeSite()] || '**Edit** (the pencil on GitHub)';
   text += 'When you want to change a page, open its `.md` file in this repository, choose ' + editButton + ', then **Commit changes** – ' +
     'the ' + course.kind + ' updates within a few minutes.\n\n';
+  text += replaceEverywhereTip(course) + '\n\n';
   // a course's one weekly task: the home page's This Week box is filled in for the first week only
   if (course.kind === 'course') {
     var unitWord = course.unit.toLowerCase();
@@ -2444,24 +2629,35 @@ function editSection(course, folder) {
   // "generative AI" as in the Course Welcome page's policy)
   text += 'Drafting with help from a generative AI tool? Markdown is the plain text these tools already use, so a draft drops straight in and stays easy to edit by hand. Ask it to reply in Markdown, then assess and modify as required before adding it to the page\'s `.md` file.\n\n';
   text += addingLaterNote(course) + '\n';
+  // how to link a term to its glossary entry
+  if (course.kind === 'guide' && course.guidePages.indexOf('glossary') !== -1) {
+    var linkTerm = sampleGlossaryTerms[1];   // Open license
+    text += 'To link a term in a page to its glossary entry, use the id above the entry in `' + folder + 'glossary.md`, as in ' +
+      '`[' + linkTerm.term + '](glossary.md?id=' + linkTerm.id + ' "Its definition")` – the definition shows on hover. ' +
+      'Link a term only the first time it\'s used in the guide.\n\n';
+  }
   // when no topics were given: where a week's topic goes, the same places Site Starter puts it
   if (course.kind === 'course' && !course.topics.some(Boolean)) {
-    text += 'To show a ' + course.unit.toLowerCase() + '\'s topic, make it the heading in its file, such as `# Introduction`' +
-      (course.pages.indexOf('schedule') !== -1 ? ', and under its heading in `schedule.md`' : '') + '.\n\n';
+    var topicPlaces = 'make it the heading in its file, such as `# Introduction`';
+    if (course.pages.indexOf('schedule') !== -1) {
+      topicPlaces += ', and in `schedule.md` in place of its placeholder, such as **Add ' + course.unit.toLowerCase() + ' 2\'s topic**';
+    }
+    text += 'To show a ' + course.unit.toLowerCase() + '\'s topic, ' + topicPlaces + '.\n\n';
   }
   // with dates: where they are, for teaching the course again next term (a week's heading has them only without a topic)
   if (course.kind === 'course' && course.start) {
     var dateFiles = ['`' + folder + '_sidebar.md`', '`' + folder + 'home.md`'];
     if (course.pages.indexOf('schedule') !== -1) dateFiles.push('`' + folder + 'schedule.md`');
-    if (course.sections.indexOf('Activities') !== -1) {
-      dateFiles.push('the due-date badges in each ' + course.unit.toLowerCase() + '\'s file');   // in its Activities section
+    if (course.sections.indexOf('Activities') !== -1 || hasAnyAssignments(course)) {
+      dateFiles.push('the due-date badges in each ' + course.unit.toLowerCase() + '\'s file');
     }
     var everyTopic = true;
     for (var n = 0; n < course.count; n++) {
       if (!course.topics[n]) everyTopic = false;
     }
     if (!everyTopic) dateFiles.push('the heading of any ' + course.unit.toLowerCase() + ' without a topic');
-    text += 'Teaching it again? The dates are in ' + dateFiles.slice(0, -1).join(', ') + ' and ' + dateFiles[dateFiles.length - 1] + '.\n\n';
+    text += 'Teaching it again? The dates are in ' + dateFiles.slice(0, -1).join(', ') + ' and ' + dateFiles[dateFiles.length - 1] +
+      ' – change each one everywhere at once, as above.\n\n';
   }
   text += stickyPaginationTip(course) + '\n\n';
   // a kit's Edit this Page link needs the repository's address, which wasn't entered
@@ -3094,21 +3290,91 @@ window.addEventListener('hashchange', function () {
   }
 });
 
+// ---- the answers as a file ----
+// Every answer, photos and favicon included, saved as a file such as my-open-course.site-starter.json, to keep
+// working on another computer, or on more than one site. Opening it fills the form back in.
+var answersFileType = 'docsify-site-starter';   // marks a file as saved by the Site Starter
+
+// Shows a message in the line with this id ('setup-file-status' at the top, 'setup-status' at the end).
+// It's cleared first, so a screen reader announces it every time.
+function showSetupStatus(message, where) {
+  if (!where) where = 'setup-status';
+  var status = document.getElementById(where);
+  status.textContent = '';
+  setTimeout(function () {
+    status.textContent = message;
+  }, 100);
+}
+
+// Saves the answers file; 'where' is the id of the message line by the button used
+function saveAnswersFile(where) {
+  var course = readForm();
+  var today = new Date().toISOString().slice(0, 10);   // such as 2026-12-06
+  var saved = { type: answersFileType, saved: today, answers: readValues() };
+  var blob = new Blob([JSON.stringify(saved, null, 2) + '\n'], { type: 'application/json' });
+  var link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = slugify(course.title) + '.site-starter.json';
+  link.click();
+  setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+  showSetupStatus('Saved as ' + link.download + ' – open it here any time to keep working on this ' + course.kind +
+    '. Once it\'s published, make changes in its repository.', where);
+}
+document.getElementById('save-answers').addEventListener('click', function () {
+  saveAnswersFile('setup-file-status');   // by the form's heading
+});
+document.getElementById('save-answers-end').addEventListener('click', function () {
+  saveAnswersFile('setup-status');   // at the end of the download card
+});
+
+document.getElementById('open-answers').addEventListener('click', function () {
+  document.getElementById('open-answers-file').click();
+});
+
+document.getElementById('open-answers-file').addEventListener('change', function () {
+  var input = this;
+  var file = input.files[0];
+  input.value = '';   // so the same file can be opened again
+  if (!file) return;
+  file.text().then(function (text) {
+    var saved = JSON.parse(text);
+    if (!saved || saved.type !== answersFileType || typeof saved.answers !== 'object') throw new Error('not a saved file');
+    var hasOwnAnswers = JSON.stringify(readValues()) !== JSON.stringify(defaultValues);
+    if (hasOwnAnswers && !window.confirm('Open ' + file.name + '? It replaces what\'s in the form now.')) return;
+    // keep the answers in this browser, then reload, as Start over does
+    try {
+      localStorage.setItem(savedFormKey, JSON.stringify(saved.answers));
+    } catch (error) {
+      showSetupStatus('This browser isn\'t keeping answers (a private window, perhaps), so the file can\'t be opened here.', 'setup-file-status');
+      return;
+    }
+    window.location.reload();
+  }).catch(function () {
+    showSetupStatus(file.name + ' isn\'t a file saved by the Site Starter – choose one ending in .site-starter.json.', 'setup-file-status');
+  });
+});
+
 document.getElementById('copy-answers').addEventListener('click', function () {
   var link = answersLink();
-  var status = document.getElementById('copy-answers-status');
   if (!navigator.clipboard) {
     window.prompt('Copy this link to your site setup:', link);   // a browser that doesn't allow copying
     return;
   }
   navigator.clipboard.writeText(link).then(function () {
-    var message = 'Link copied – opening it fills in this site setup' +
-      (readValues()['favicon-data'] ? ' (all but the favicon).' : '.');
-    // cleared first, so a screen reader announces it again on every copy
-    status.textContent = '';
-    setTimeout(function () {
-      status.textContent = message;
-    }, 100);
+    // images are too long for a link, so say which were left out
+    var values = readValues();
+    var leftOut = [];
+    if (values['photo-data-guide'] || values['photo-data-course']) leftOut.push('photo');
+    if (values['favicon-data']) leftOut.push('favicon');
+    var message = 'Link copied – opening it fills in this site setup';
+    if (leftOut.length) {
+      var them = 'it';
+      if (leftOut.length > 1) {
+        them = 'them';
+      }
+      message += ', all but its ' + leftOut.join(' and ') + ' (a saved file keeps ' + them + ')';
+    }
+    showSetupStatus(message + '.');
   }, function () {
     window.prompt('Copy this link to your site setup:', link);
   });
@@ -3378,6 +3644,7 @@ function showSummaries(course) {
   var pageCount = sections.reduce(function (total, section) { return total + section.pages.length; }, 0);
   var sectionWord = (course.sectionLabel || 'Section').toLowerCase();   // such as "chapter"
   var guideParts = ['cover', plural(sections.length, sectionWord), plural(pageCount, 'page')];
+  if (course.guidePages.indexOf('preface') !== -1) guideParts.splice(1, 0, 'preface');   // after the cover
   if (course.guidePages.indexOf('glossary') !== -1) guideParts.push('glossary');
   document.getElementById('guide-summary').textContent = guideParts.join(' · ');
 }
@@ -3401,6 +3668,15 @@ function update() {
     startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')".';
   }
   document.getElementById('start-help').textContent = startHelp;
+  document.getElementById('break-field').hidden = !course.start;
+  fillBreakChoices(course.count, course.unit);
+  var breakHelp = 'A week off, such as a reading week – the ' + unitName + 's after it move on by a week.';
+  var courseBreak = readBreak(course);
+  if (courseBreak) {
+    breakHelp = 'No class ' + courseBreak.dates + ', then ' + course.unit + ' ' + (courseBreak.after + 1) +
+      ' is ' + dateRange(course.start, courseBreak.after + 2) + '.';
+  }
+  document.getElementById('break-help').textContent = breakHelp;
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
   document.getElementById('week-sections-help').textContent = 'One a line, in order. Others you might use: Videos, Discussion, Assessment. Every ' +
     unitName + ' starts with these – change any of them later.';
@@ -3409,6 +3685,8 @@ function update() {
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('topics-help').textContent = 'One a line, numbered or not, as in "2. Key Concepts" – each becomes its ' + unitName +
     '\'s page title, and shows on the home page and in the schedule.';
+  document.getElementById('assignments-help').textContent = 'One a line, starting with its ' + unitName + ', as in "3. Project Proposal" – each is listed with a due date on its ' +
+    unitName + '\'s page and in the schedule.';
   showDownloadDetails();
   showSiteSoon();
   showMarkdown();
@@ -3482,6 +3760,7 @@ document.getElementById('download-card').addEventListener('change', function () 
   if (course.mathDiagrams !== hadMath) showSiteSoon();   // math and diagrams on or off in the preview too
 });
 
+fillBreakChoices(52, document.getElementById('unit').value);   // every choice, so a saved one can come back
 loadAnswers();
 showExampleLinks();
 showFavicon();

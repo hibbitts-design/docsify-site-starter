@@ -48,7 +48,7 @@ var answers = {
     outline: '',
     count: 6, unit: 'Week', topics: [], start: new Date('2027-01-04T00:00:00Z'),
     sections: ['Overview', 'Slides', 'Readings', 'Activities'],
-    pages: ['welcome', 'schedule', 'resources', 'contact'], lms: lmsExamples,
+    pages: ['welcome', 'schedule', 'resources', 'contact'], lms: lmsExamples, breakAfter: 0,
     customCSS: '', colours: null, destination: 'docsify-this'
   },
   guide: {
@@ -59,6 +59,20 @@ var answers = {
     count: 6, unit: 'Week', topics: [], start: null, sections: [], pages: [], guidePages: ['glossary', 'about'], lms: [],
     customCSS: '', colours: null, destination: 'docsify-this'
   }
+};
+
+// assignments for the example course: week 1 (also on the home page), two in week 2, week 5, and a line without a number
+var assignmentsTyped = '1. Course Survey\n2. Reading Reflection\nWeek 2: Quiz 1\n5) Project Proposal\nA line without a number';
+
+// a break week for the example course (its first day is Mon Jan 4): after week 4, so Feb 1 – 7
+var weekOff = { breakAfter: 4 };
+
+// each set of pages, as named in the results
+var checkNames = {
+  course: 'example course\'s pages',
+  'course-assignments': 'example course\'s pages, with assignments and a week off,',
+  guide: 'example guide\'s pages',
+  'guide-preface': 'example guide\'s pages, with a preface,'
 };
 
 var results = document.getElementById('results');
@@ -155,7 +169,9 @@ document.getElementById('app').addEventListener('load', function () {
   results.innerHTML = '';
 
   // 1. the pages for each, compared with the saved copies
-  var pageChecks = ['course', 'guide'].map(function (kind) {
+  answers['course-assignments'] = Object.assign({}, answers.course, weekOff, { assignments: app.readAssignments(assignmentsTyped) });
+  answers['guide-preface'] = Object.assign({}, answers.guide, { guidePages: ['preface'].concat(answers.guide.guidePages) });
+  var pageChecks = ['course', 'course-assignments', 'guide', 'guide-preface'].map(function (kind) {
     var made;
     try {
       made = app.makePages(answers[kind]);
@@ -165,13 +181,13 @@ document.getElementById('app').addEventListener('load', function () {
       }
     } catch (error) {
       // Site Starter's own script didn't run, or failed while making the pages
-      report('The example ' + kind + '\'s pages could be made', [String(error)]);
+      report('The ' + checkNames[kind] + ' could be made', [String(error)]);
       return Promise.resolve();
     }
     return fetch('expected/' + kind + '.json', { cache: 'no-store' })
       .then(function (response) { return response.ok ? response.json() : {}; })
       .then(function (expected) {
-        report('The example ' + kind + '\'s pages are the same as before', pageDifferences(expected, made), kind + '.json', made);
+        report('The ' + checkNames[kind] + ' are the same as before', pageDifferences(expected, made), kind + '.json', made);
       });
   });
 
