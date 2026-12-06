@@ -699,6 +699,16 @@ Putting It into Practice
       <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="math-diagrams" aria-describedby="math-diagrams-help"> Enable the LaTeX math and Mermaid diagram plugins</label>
       <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="math-diagrams-help">Math goes between <code>$</code> signs, such as <code>$E = mc^2$</code>, and diagrams in <code>mermaid</code> code blocks.</span>
     </div>
+    <!-- Starter Kit only: point AI tools to the pages' Markdown (llms.txt), or ask them not to use the pages (robots.txt) -->
+    <fieldset id="ai-field" class="mb-4" hidden>
+      <legend class="text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1">AI use of your pages</legend>
+      <div class="checks checks-stacked">
+        <label><input type="radio" name="ai-tools" value="none" aria-describedby="ai-tools-help" checked> No preference</label>
+        <label><input type="radio" name="ai-tools" value="welcome" aria-describedby="ai-tools-help"> Point them to my pages (adds llms.txt)</label>
+        <label><input type="radio" name="ai-tools" value="decline" aria-describedby="ai-tools-help"> Ask them not to use my pages (adds robots.txt)</label>
+      </div>
+      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="ai-tools-help">Your pages stay public either way – the README explains both.</span>
+    </fieldset>
     <div id="repo-field" class="mb-4">
       <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repository's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
       <input type="url" id="repo" aria-describedby="repo-help" class="field-input" placeholder="https://github.com/your-name/your-course">
@@ -968,6 +978,13 @@ function hasAnyAssignments(course) {
   return course.assignments.some(function (names) { return names && names.length; });
 }
 
+// The AI tools choice: only a Starter Kit gets the files, so it's 'none' for Docsify-This
+function readAITools() {
+  var destination = document.querySelector('input[name="destination"]:checked').value;
+  if (destination !== 'kit') return 'none';
+  return document.querySelector('input[name="ai-tools"]:checked').value;
+}
+
 function readForm() {
   var kind = document.querySelector('input[name="kind"]:checked').value;
   var startValue = document.getElementById('start').value;
@@ -1014,6 +1031,7 @@ function readForm() {
     keepMyPlace: kind === 'guide' && document.getElementById('keep-my-place').checked,
     search: kind === 'guide' || document.getElementById('search-box').checked,   // a search box in the sidebar (guides always)
     colours: colours,
+    aiTools: readAITools(),   // 'none', 'welcome' (llms.txt) or 'decline' (robots.txt), for a Starter Kit
     destination: document.querySelector('input[name="destination"]:checked').value
   };
 }
@@ -1585,6 +1603,12 @@ function makeFileList(course, pages) {
     }
     if (course.favicon) {
       lines.push('  assets/favicon/favicon.png <span class="dim">your favicon</span>');
+    }
+    if (course.aiTools === 'welcome') {
+      lines.push('  llms.txt <span class="dim">points AI tools to your pages’ Markdown</span>');
+    }
+    if (course.aiTools === 'decline') {
+      lines.push('  robots.txt <span class="dim">asks AI crawlers not to use your pages</span>');
     }
     lines.push('README.md <span class="dim">how to publish yours, then the kit’s README</span>');
     lines.push('LICENSE, .gitignore <span class="dim">from the kit</span>');
@@ -2324,6 +2348,7 @@ function codebergPagesAddress(owner, name) {
 
 function showDownloadDetails() {
   document.getElementById('math-field').hidden = course.destination !== 'kit';   // a Starter Kit setting
+  document.getElementById('ai-field').hidden = course.destination !== 'kit';     // also a Starter Kit setting
   document.getElementById('file-list').innerHTML = makeFileList(course, pages);
   var steps = publishSteps(course);
   // each list's steps as list items (steps that don't apply are null and left out)
@@ -2659,6 +2684,24 @@ function editSection(course, folder) {
       ' – change each one everywhere at once, as above.\n\n';
   }
   text += stickyPaginationTip(course) + '\n\n';
+  // a Docsify-This site: what search engines and AI crawlers are asked, and where the Markdown is
+  if (course.destination !== 'kit') {
+    var hostRules = 'GitHub\'s or Codeberg\'s';
+    if (readmeSite() === 'github') hostRules = 'GitHub\'s';
+    if (readmeSite() === 'codeberg') hostRules = 'Codeberg\'s';
+    text += 'docsify-this.net asks search engines and AI crawlers to skip its page addresses, including your ' + course.kind + '\'s. ' +
+      'Your Markdown files are in this repository, where ' + hostRules + ' own rules apply.\n\n';
+  }
+  // the AI tools files, when chosen (Starter Kit only)
+  if (course.aiTools === 'welcome') {
+    text += '`' + folder + 'llms.txt` points AI tools to your pages\' Markdown. AI tools look for it at the top of a site\'s own domain, ' +
+      'so it takes effect once your ' + course.kind + ' has one. Delete it if you\'d rather not have it.\n\n';
+  }
+  if (course.aiTools === 'decline') {
+    text += '`' + folder + 'robots.txt` and a `noai` line in `' + folder + 'index.html` ask AI tools not to use your pages. ' +
+      'They\'re requests that well-known AI crawlers follow, not locks, as your pages stay public. Crawlers only read robots.txt ' +
+      'at the top of a site\'s own domain, so it takes effect once your ' + course.kind + ' has one; the noai line works at any address.\n\n';
+  }
   // a kit's Edit this Page link needs the repository's address, which wasn't entered
   if (course.editLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim())) {
     text += 'To show the Edit this Page link on each page, put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.\n\n';
@@ -2823,6 +2866,37 @@ function addPhotos(zip, folder) {
   return Promise.resolve();
 }
 
+// AI crawlers asked not to use the pages: the ones that gather pages for AI models and answers
+var aiCrawlers = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Claude-Web', 'Google-Extended', 'Google-CloudVertexBot',
+  'Applebot-Extended', 'CCBot', 'PerplexityBot', 'Bytespider', 'Amazonbot', 'meta-externalagent', 'cohere-ai',
+  'MistralAI-Training', 'Diffbot', 'omgili'];
+
+// The AI tools files for a Starter Kit's docs folder, as file name => text (none for "No preference")
+function aiFiles(course) {
+  var files = {};
+  if (course.aiTools === 'welcome') {
+    // llms.txt: the site's name and description, then where its Markdown is
+    var summary = course.description;
+    if (!summary) summary = 'A ' + course.kind + ' made with Docsify.';
+    files['llms.txt'] = '# ' + course.title + '\n\n> ' + summary + '\n\n' +
+      'Every page is a Markdown file: add .md to a link in _sidebar.md to get that page\'s Markdown.\n\n' +
+      '## Pages\n\n- [Home](home.md): the home page\n- [Sidebar](_sidebar.md): every page, in order\n';
+  }
+  if (course.aiTools === 'decline') {
+    // robots.txt: search engines are welcome, the AI crawlers are asked to stay away
+    var robots = '# Search engines are welcome\nUser-agent: *\nAllow: /\n\n# AI crawlers are asked not to use these pages\n';
+    aiCrawlers.forEach(function (name) {
+      robots += 'User-agent: ' + name + '\n';
+    });
+    files['robots.txt'] = robots + 'Disallow: /\n';
+  }
+  return files;
+}
+
+// The same request in each page: a noai line in index.html, which works at any web address (robots.txt only works
+// at the top of a site's own domain)
+var noAIMeta = '<meta name="robots" content="noai, noimageai">';
+
 // Is this one of the kit's files to leave out? Its sample pages and sample images (replaced by the generated
 // pages and the drawn images; images in assets/ are kept), its README screenshots and its CHANGELOG
 function leaveOutOfKit(path) {
@@ -2859,6 +2933,9 @@ function buildKitZip(zip) {
           html = kitEditLink(html, course);              // the Edit this Page link, to the repository
           html = kitMathDiagrams(html, course);          // LaTeX math and Mermaid diagrams, on or off
           html = kitSearch(html, course);                // the search box, on or off
+          if (course.aiTools === 'decline') {
+            html = html.replace(/<head>/i, function (head) { return head + '\n  ' + noAIMeta; });
+          }
           // the kit's footer is off by default; with a license line in _footer.md, it's switched on
           if (pages['_footer.md']) {
             html = html.replace('var footer = false;', 'var footer = true;');
@@ -2900,6 +2977,10 @@ function buildKitZip(zip) {
   }).then(function () {
     Object.keys(pages).forEach(function (name) {
       zip.file('docs/' + name, pages[name]);
+    });
+    var extraFiles = aiFiles(course);   // llms.txt or robots.txt, when chosen
+    Object.keys(extraFiles).forEach(function (name) {
+      zip.file('docs/' + name, extraFiles[name]);
     });
     addFavicon(zip, 'docs/assets/favicon/favicon.png');   // replaces the kit's
     return addPhotos(zip, 'docs/');
