@@ -1404,6 +1404,9 @@ function makeFileList(course, pages) {
   if (course.destination === 'kit') {
     lines.push('docs/');
     lines.push('  index.html, assets/ <span class="dim">from the kit</span>');
+    // GitHub Pages needs it to publish _sidebar.md and the other _ files. It's hidden on a Mac, so it's easy to
+    // think it's missing; it goes up with the docs folder
+    lines.push('  .nojekyll <span class="dim">an empty file GitHub Pages needs (hidden on a Mac)</span>');
     lines.push('  ' + photoListLine(course));
     indent = '  ';
   }
