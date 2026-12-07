@@ -207,6 +207,19 @@
     .steps-arrive { animation: none; }
   }
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e293b; color: #cbd5e1; } }
+  /* the photo and favicon pickers: the browser's own Choose File button, outlined to match the rest of the form.
+     "No file chosen" is hidden (the Change and Remove links take over once there's a picture) */
+  .file-picker { color: transparent; font-size: 15px; cursor: pointer; }
+  .file-picker::file-selector-button { font: inherit; font-weight: 500; color: #44403c; padding: 0.4rem 0.9rem; margin-right: 0;
+    border: 1px solid #d6d3d1; border-radius: 0.5rem; background: #fff; cursor: pointer; }
+  .file-picker:hover::file-selector-button { background: #f5f5f4; border-color: #a8a29e; }
+  /* the focus ring goes round the button only, as the hidden text still takes up room */
+  .file-picker:focus-visible { outline: none; }
+  .file-picker:focus-visible::file-selector-button { outline: 2px solid var(--link); outline-offset: -2px; }   /* inside the edge, so it isn't cut off */
+  @media (prefers-color-scheme: dark) {
+    .file-picker::file-selector-button { color: #e7e5e4; border-color: #57534e; background: #292524; }
+    .file-picker:hover::file-selector-button { background: #44403c; border-color: #78716c; }
+  }
   /* the Light | Dark | Auto switch on the preview */
   .mode-switch { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 0.5rem; overflow: hidden; }
   .mode-button { font-size: 14px; padding: 0.3rem 0.6rem; background: transparent; color: #475569; cursor: pointer; }
@@ -549,7 +562,7 @@ Putting It into Practice
         <legend><span id="photo-legend">Cover photo</span></legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label">Your own cover, in place of the drawn one</label>
         <div class="flex items-center gap-3 flex-wrap">
-          <input type="file" id="photo-file" accept="image/*" aria-describedby="photo-help" class="text-[15px]">
+          <input type="file" id="photo-file" accept="image/*" aria-describedby="photo-help" class="file-picker">
           <img id="photo-preview" alt="Your photo" height="48" class="rounded max-h-12 w-auto" hidden>
           <button type="button" id="photo-change" aria-label="Change photo" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
           <button type="button" id="photo-remove" aria-label="Remove photo" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
@@ -648,7 +661,7 @@ Putting It into Practice
         <legend>Favicon</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="favicon-file">Your own icon for the browser tab (favicon.png)</label>
         <div class="flex items-center gap-3 flex-wrap">
-          <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="text-[15px]">
+          <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="file-picker">
           <img id="favicon-preview" alt="Your favicon" width="32" height="32" class="rounded" hidden>
           <button type="button" id="favicon-change" aria-label="Change favicon" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
           <button type="button" id="favicon-remove" aria-label="Remove favicon" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
