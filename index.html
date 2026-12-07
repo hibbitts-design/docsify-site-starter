@@ -2005,6 +2005,18 @@ function routeHasPage(route) {
   });
 }
 
+// The preview's Continue reading link goes to the last page read: once that page is taken away (such as an
+// unticked Preface), it's forgotten too, so the link doesn't lead to a missing page
+function forgetRemovedPlace() {
+  try {
+    Object.keys(localStorage).forEach(function (key) {
+      if (key.indexOf('docsify-keep-my-place|site-creator-preview|') !== 0) return;
+      var place = JSON.parse(localStorage.getItem(key));
+      if (!place || !routeHasPage('#' + place.path)) localStorage.removeItem(key);
+    });
+  } catch (error) { /* saving isn't allowed here */ }
+}
+
 // The loading message over the preview: shown while a kit loads, hidden once the preview has loaded
 function showLoading(text) {
   document.getElementById('site-loading-text').textContent = text;
@@ -2111,6 +2123,7 @@ function showSite() {
     route = currentRoute();
   }
   if (!routeHasPage(route)) route = '';   // its page was taken away (such as an unticked page or a removed week)
+  forgetRemovedPlace();
   shownKit = kit;
   var oldAddress = siteAddress;
   siteAddress = URL.createObjectURL(new Blob([makeFramedPage()], { type: 'text/html' }));
