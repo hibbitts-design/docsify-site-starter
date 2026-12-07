@@ -730,6 +730,8 @@ Putting It into Practice
       </div>
       <p id="next-steps-account" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       <ol id="next-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
+      <!-- what to check when the site doesn't show yet, after the steps, as only some people need it -->
+      <p id="next-steps-check" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       <!-- after it's live: the placeholder images and changing pages, kept apart so publishing looks as short as it is -->
       <h4 class="text-[16px] font-semibold mt-5">Making it yours</h4>
       <ol id="later-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
@@ -2141,7 +2143,8 @@ document.getElementById('open-full').addEventListener('click', function () {
 // ---- the download ----
 
 // The steps to publish the download, for each choice: { account: the sign-up line above them,
-// publish: the steps under "How to publish it", later: the steps under "Making it yours" }
+// publish: the steps under "How to publish it", check: the "Not showing?" line after them,
+// later: the steps under "Making it yours" }
 function publishSteps(course) {
   var thing = course.kind;   // "course" or "guide"
   var onGitHub = publishSite === 'github';
@@ -2162,12 +2165,12 @@ function publishSteps(course) {
   // for people without an account yet, a free sign-up link on the same site
   var signUpAddress = onGitHub ? 'https://github.com/signup' : 'https://codeberg.org/user/sign_up';
   var signUp = 'New to ' + (onGitHub ? 'GitHub' : 'Codeberg') + '? <a href="' + signUpAddress +
-    '" target="_blank" rel="noopener">Sign up free</a> first – it takes a minute.';
+    '" target="_blank" rel="noopener">Sign up free</a> first.';
   var newRepoStep;
   if (onGitHub) {
-    newRepoStep = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> on GitHub – the link fills in its name, ' + name + '.';
+    newRepoStep = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> – the link fills in its name, ' + name + '.';
   } else {
-    newRepoStep = '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> on Codeberg, named ' + name + '.';
+    newRepoStep = '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> named ' + name + '.';
   }
   // with the repo's address, straight to its upload page (GitHub: upload, Codeberg: _upload)
   var uploadPage;
@@ -2176,10 +2179,9 @@ function publishSteps(course) {
     uploadPage = 'Open <a href="' + repoPage(repo, uploadPath) + '" target="_blank" rel="noopener">your repository\'s upload page</a>';
   } else {
     var addFileMenu = onGitHub ? '<strong>Add file › Upload files</strong>' : '<strong>Add File › Upload File</strong>';
-    uploadPage = 'In your new repository, choose ' + addFileMenu;
+    uploadPage = 'In your repository, choose ' + addFileMenu;
   }
-  var upload = '<strong>Unzip</strong> the download. ' + uploadPage + ' and drag in everything <em>inside</em> the unzipped folder – ' +
-    'its files and folders, not the folder itself';
+  var upload = '<strong>Unzip</strong> the download. ' + uploadPage + ', drag in everything <em>inside</em> the unzipped folder';
   // GitHub's upload page takes up to 100 files at a time. A long course goes over that (a 52-week Starter Kit course
   // has about 150 files, a third of them images), so the images folder goes up on its own, after everything else.
   // The count: the pages and the drawn images (one per week, plus the welcome banner or a guide's cover), then
@@ -2195,25 +2197,24 @@ function publishSteps(course) {
   var imagesFolder = '<code>' + docsFolder + 'images</code>';
   var tooManyFiles = onGitHub && fileCount > 100;
   if (tooManyFiles) {
-    upload = '<strong>Unzip</strong> the download. Your ' + thing + ' has about ' + fileCount + ' files, and GitHub takes up to 100 at a time, ' +
-      'so it goes up in two parts. ' + uploadPage + ' and drag in everything <em>inside</em> the unzipped folder – its files and folders, ' +
-      'not the folder itself – except the ' + imagesFolder + ' folder';
+    upload = '<strong>Unzip</strong> the download. Your ' + thing + ' has about ' + fileCount + ' files and GitHub takes 100 at a time, ' +
+      'so it goes up in two parts. ' + uploadPage + ', drag in everything <em>inside</em> the unzipped folder except ' + imagesFolder;
   }
   // the sample photo can be swapped for your own: same name, so nothing else needs changing
   var photoPath = docsFolder + coverImage;   // a guide's cover photo
   var ownPhoto;
   if (course.kind === 'course') {
     // each week has its own placeholder banner, named after its page
-    ownPhoto = 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + docsFolder +
-      'images/module-01.jpg</code> for <code>module-01.md</code>. When you have your own photo, replace it, keeping the name, and in the first line of that file ' +
-      'change <code>Image Description</code> to a few words describing it.';
+    ownPhoto = 'Replace a ' + course.unit.toLowerCase() + '\'s placeholder banner, such as <code>' + docsFolder +
+      'images/module-01.jpg</code>, with your own photo of the same name, and describe it in place of <code>Image Description</code> ' +
+      'on that page\'s first line.';
     if (course.pages.indexOf('welcome') !== -1 && !course.photo) {
-      ownPhoto += ' The Course Welcome page\'s banner, <code>' + docsFolder + welcomeImage + '</code>, is replaced the same way.';
+      ownPhoto += ' The Course Welcome banner, <code>' + docsFolder + welcomeImage + '</code>, works the same way.';
     }
   } else if (course.photo) {
     ownPhoto = 'Your cover is <code>' + photoPath + '</code> – to change it later, replace that file, keeping the same name.';
   } else {
-    ownPhoto = 'The cover is a placeholder – when you have your own, replace <code>' + photoPath + '</code> with it, keeping the same name. ' +
+    ownPhoto = 'The cover is a placeholder – replace <code>' + photoPath + '</code> with your own, keeping the same name. ' +
       // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
       'For a portrait cover, such as a book cover, change <code>&lt;div class="guide-cover"&gt;</code> in <code>home.md</code> to ' +
       '<code>&lt;div class="guide-cover guide-cover-portrait"&gt;</code>, so it shows whole.';
@@ -2227,23 +2228,25 @@ function publishSteps(course) {
     ' <strong>Add file › Upload files</strong> again, drag in the ' + imagesFolder.replace('docs/', '') + ' folder and choose <strong>Commit changes</strong>.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
-  var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>Links in the sidebar</strong>, under LMS), or clear them, before you share the link.';
+  var lmsStep = 'Swap the example LMS links for your own (<strong>Links in the sidebar</strong>, under LMS), or clear them.';
   // after publishing, the repository holds the pages, so changes are made there (a new download here wouldn't have them)
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
   var editButton = onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>';
-  var editStep = 'From here, your repository holds your ' + thing + ', so make changes there: open a page\'s <code>.md</code> file' + inDocsFolder +
-    ', choose ' + editButton + ', then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes. ' +
-    // the same tip as in the README, where people learn how to change their pages
-    'Drafting with help from a generative AI tool? Ask it to reply in Markdown, then assess and modify as required before adding it to your page.';
+  var editStep = 'To change a page, open its <code>.md</code> file' + inDocsFolder + ' in your repository, choose ' + editButton +
+    ', then <strong>Commit changes</strong> – the ' + thing + ' updates in a few minutes. ' +
+    // a shorter form of the README's tip
+    'Drafting with an AI tool? Ask for Markdown, and check it before adding it.';
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
-  var topFiles = course.destination === 'kit' ? 'the <code>docs</code> folder is' : '<code>README.md</code> and <code>home.md</code> are';
-  var pagesCheck = '';
-  if (course.destination === 'kit' && onGitHub) {
-    pagesCheck = ', and that Pages uses <strong>/docs</strong>';   // GitHub Pages is set up by hand, in the steps
+  var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a minute.';
+  if (course.destination === 'kit') {
+    notShowing = 'Not showing? Check that the repository is public and the <code>docs</code> folder is at its top level, then try again in a minute.';
   }
-  var notShowing = 'Not showing? Check that the repository is public' + (pagesCheck ? ', that ' : ' and that ') + topFiles +
-    ' at its top level, not inside a folder' + pagesCheck + ', then try again in a minute.';
+  if (course.destination === 'kit' && onGitHub) {
+    // GitHub Pages is set up by hand, in the steps
+    notShowing = 'Not showing? Check that the repository is public, the <code>docs</code> folder is at its top level and Pages uses ' +
+      '<strong>/docs</strong>, then try again in a minute.';
+  }
 
   if (course.destination === 'kit' && !onGitHub) {
     // Codeberg Pages shows any branch's files, so the kit's docs folder needs nothing set up
@@ -2257,9 +2260,9 @@ function publishSteps(course) {
     return { account: signUp, publish: [
       newRepoStep,
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
-      'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt + ' ' + notShowing,
+      'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt,
       exampleLms ? lmsStep : null
-    ], later: [ownPhoto, editStep] };
+    ], check: notShowing, later: [ownPhoto, editStep] };
   }
   if (course.destination === 'kit') {
     // with too many files, the images folder (in docs) goes up on its own afterwards
@@ -2275,26 +2278,25 @@ function publishSteps(course) {
       'In the repository\'s ' + pagesSettings +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
-      'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>. ' + notShowing,
+      'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>.',
       exampleLms ? lmsStep : null
-    ], later: [ownPhoto, editStep] };
+    ], check: notShowing, later: [ownPhoto, editStep] };
   }
   // without a repo address, the README's link is in GitHub's form; the note under it says how to change it for Codeberg
   var fixLinkFirst = '';
   if (!repo && onGitHub) {
-    fixLinkFirst = 'Without a repository address above, first replace YOUR-NAME and YOUR-REPO in the link. ';
+    fixLinkFirst = ' No repository address above? Replace YOUR-NAME and YOUR-REPO in the link first.';
   } else if (!repo) {
-    fixLinkFirst = 'Without a repository address above, first change the link as the note under it explains. ';
+    fixLinkFirst = ' No repository address above? Change the link first, as the note under it explains.';
   }
   return { account: signUp, publish: [
     newRepoStep,
     upload + ', then choose <strong>Commit changes</strong>.',
     tooManyFiles ? imagesStep : null,
-    'Open <code>README.md</code> in your repository and follow its Docsify-This link – that\'s your ' + thing + '. ' +
-      fixLinkFirst + notShowing,
+    'Open <code>README.md</code> and follow its Docsify-This link – that\'s your ' + thing + '.' + fixLinkFirst,
     exampleLms ? lmsStep : null,
-    'Share that link with your ' + (thing === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.'
-  ], later: [ownPhoto, editStep] };
+    'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.'
+  ], check: notShowing, later: [ownPhoto, editStep] };
 }
 
 // The site the steps are shown for: the GitHub or Codeberg tab (set from the repo address when one is entered)
@@ -2357,6 +2359,7 @@ function showDownloadDetails() {
   }
   document.getElementById('next-steps-account').innerHTML = steps.account;
   document.getElementById('next-steps-list').innerHTML = asListItems(steps.publish);
+  document.getElementById('next-steps-check').innerHTML = steps.check;
   document.getElementById('later-steps-list').innerHTML = asListItems(steps.later);
   ['github', 'codeberg'].forEach(function (site) {
     document.getElementById('publish-' + site).setAttribute('aria-pressed', publishSite === site ? 'true' : 'false');
