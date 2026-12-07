@@ -442,6 +442,10 @@
             <span class="kind-card-summary" id="course-summary"></span>
           </label>
         </div>
+        <!-- real sites made with the same Starter Kits and Docsify-This, to show where this leads -->
+        <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-3">See example sites:
+          <a href="https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit-guide/" class="tlink underline underline-offset-2">a guide</a> ·
+          <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/" class="tlink underline underline-offset-2">a course</a></p>
       </fieldset>
 
       <fieldset>
@@ -777,6 +781,9 @@ Putting It into Practice
 // (A course's weeks get banners drawn the same way.)
 var coverImage = 'images/cover.jpg';
 
+// The example page's video (YouTube's own, on embedding videos): the same iframe works in Docsify-This and the Starter Kits
+var exampleVideo = '<iframe width="560" height="315" src="https://www.youtube.com/embed/lJIrF4YjHfQ" title="A video"></iframe>';
+
 var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // The one line under each heading, saying what usually goes there
@@ -790,6 +797,24 @@ var sectionHints = {
   'Discussion': 'Add this week\'s discussion question or prompt.',
   'Assessment': 'Describe what\'s assessed this week, and when it\'s due.'
 };
+
+// The first week's page shows a filled-in example under each of these headings, so it looks like a real week;
+// 'unit' is what they're called, such as "Week". Other headings get the hint
+function firstWeekExample(section, unit) {
+  var name = unit + ' 1';   // such as "Week 1"
+  unit = unit.toLowerCase();
+  var examples = {
+    'Overview': 'Welcome to the first ' + unit + '! Start with the readings, then try the activity before class.',
+    'Slides': '* [' + name + ' slides](https://example.edu/slides)',
+    'Readings': '* Author, A. A. (Year). *Title of the reading*. Publisher. https://example.org',
+    'Videos': '* [' + name + ' video](https://example.edu/video)',
+    'Activities': '* Introduce yourself in the class discussion',
+    'Discussion': '* What do you hope to get out of this course?',
+    'Assessment': '* A short quiz on this ' + unit + '\'s readings'
+  };
+  if (examples[section]) return examples[section];
+  return '';
+}
 
 // The headings on each week's page: one a line, in order, each only once (blank lines left out)
 function readWeekSections() {
@@ -1285,7 +1310,12 @@ function makeCoursePages(course) {
     course.sections.forEach(function (section) {
       // a heading typed in gets a general hint that suits any wording, such as "Before Class" or "Lab"
       var hint = sectionHints[section] || 'Add what goes here this week.';
-      text += '\n## ' + section + '\n' + hint.replace('this week', 'this ' + course.unit.toLowerCase()) + '\n';
+      hint = hint.replace('this week', 'this ' + course.unit.toLowerCase());
+      // the first week shows an example instead, where there's one for the heading
+      if (index === 0 && firstWeekExample(section, course.unit)) {
+        hint = firstWeekExample(section, course.unit);
+      }
+      text += '\n## ' + section + '\n' + hint + '\n';
       if (hasAssignments && section === assignmentSection) {
         text += assignmentLines(index, badge);
       }
@@ -1515,6 +1545,24 @@ function makeGuidePages(course) {
   pages[calloutPage] += '\n> [!TIP]\n> **Exercise**\n>\n> Give your readers something to try – a question to answer or a task to do.\n\n' +
     '> [!NOTE]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n';
 
+  // one more page shows a few things a page can have: an image, a table, a video and (where they work) a diagram.
+  // It's the first page of the last section, such as "An Example", unless that page already has an example
+  var lastSection = sections[sections.length - 1];
+  if (lastSection.pages.length) {
+    var showcasePage = lastSection.folder + '/' + lastSection.pages[0].file;
+    if (showcasePage !== examplePage && showcasePage !== calloutPage) {
+      var showcase = '\nA few things a page can have – keep what\'s useful and delete the rest.\n\n' +
+        '![Describe the image for readers who can\'t see it](' + coverImage + ' ":size=50%")\n\n*A caption, if the image needs one.*\n\n' +
+        '| Term | What it means | Example |\n| --- | --- | --- |\n| A term | What it means | An example |\n| Another term | What it means | An example |\n\n' +
+        exampleVideo + '\n';
+      // a diagram: always in Docsify-This, and in a Starter Kit when its math and diagram plugins are enabled
+      if (hasMathDiagrams(course)) {
+        showcase += '\n```mermaid\nflowchart LR\n  Read --> Discuss --> Apply\n```\n';
+      }
+      pages[showcasePage] += showcase;
+    }
+  }
+
   // the glossary: two samples. Each entry is an anchor (for links), the term in bold, then its definition
   if (hasGlossary) {
     pages['glossary.md'] = '# Glossary\n\nTerms used in this guide. In the guide, a term with a dotted underline links to its entry here.\n\n' +
@@ -1711,7 +1759,7 @@ var kits = {
   course: {
     label: 'Open Course Starter Kit',
     repo: 'hibbitts-design/docsify-open-course-starter-kit',
-    nameLine: "name: 'Docsify Open Course Starter Kit',",   // the line in its index.html with the site's name
+    nameLine: "name: 'CPT-363 User Interface Design',",   // the line in its index.html with the site's name
     fixedVersion: null                                        // null: its latest release
   },
   guide: {
@@ -1799,6 +1847,9 @@ function pagesForPreview() {
       });
       text = text.split('](' + welcomeImage).join('](' + (course.photo || welcomeBanner(bannerColour(course))));
     }
+    // YouTube won't play a video inside the preview (it runs from a blob: address), so the example video shows as
+    // its picture, linked to the video
+    text = text.split(exampleVideo).join('[![A video](https://i.ytimg.com/vi/lJIrF4YjHfQ/hqdefault.jpg)](https://www.youtube.com/watch?v=lJIrF4YjHfQ)');
     previewPages[name] = text;
   });
   return previewPages;
@@ -1940,7 +1991,7 @@ function makeFramedPage() {
   var html = switchOnDarkMode(kit.page.replace(/(src|href)="assets\//g, '$1="' + kitAddress + 'assets/'));
   html = kitKeepMyPlace(html, course);   // the Continue reading link, on or off, as in the download
   html = kitEditLink(html, course);      // the Edit this Page link, as in the download
-  html = kitMathDiagrams(html, course);  // LaTeX math and Mermaid diagrams, as in the download
+  html = kitMathDiagrams(html, { mathDiagrams: hasMathDiagrams(course) });   // LaTeX math and Mermaid diagrams, as on the site
   html = kitSearch(html, course);        // the search box, as in the download
 
   // 2. first thing in the page: answer the page requests
@@ -2463,6 +2514,11 @@ function kitEditLink(html, course) {
   return html.replace("var gitLinkRepoURL = '';", function () { return 'var gitLinkRepoURL = ' + asScriptValue(address) + ';'; });
 }
 
+// Whether the site has LaTeX math and Mermaid diagrams: always in Docsify-This, and in a Starter Kit when they're enabled
+function hasMathDiagrams(course) {
+  return course.destination !== 'kit' || course.mathDiagrams;
+}
+
 // LaTeX math and Mermaid diagrams: the kit's two commented math script lines, and its mermaidDiagrams setting
 function kitMathDiagrams(html, course) {
   if (!course.mathDiagrams) return html;
@@ -2950,7 +3006,7 @@ function buildKitZip(zip) {
         return fetchFile(kitRoot + path, true).then(function (html) {
           html = html.replace(kit.nameLine, function () { return 'name: ' + asScriptValue(course.title) + ','; });   // a "<" can't end the script
           // the browser tab's title and the description for search results and link previews (the kit's own
-          // say "Open Education Essentials" or "Docsify Open Course Starter Kit")
+          // say "Open Education Essentials" or "CPT-363 User Interface Design")
           html = html.replace(/<title>[^<]*<\/title>/, function () { return '<title>' + escapeHtml(course.title) + '</title>'; });
           html = html.replace(/(<meta name="description" content=")[^"]*(")/, function (whole, start, end) {
             return start + escapeHtml(course.description || course.title) + end;
@@ -3856,10 +3912,14 @@ document.getElementById('repo').addEventListener('input', function () {
 document.getElementById('download-card').addEventListener('change', function () {
   saveForm();
   document.getElementById('download-status').textContent = '';
-  var hadMath = course.mathDiagrams;
+  var hadMath = hasMathDiagrams(course);
   course = readForm();
   showDownloadDetails();
-  if (course.mathDiagrams !== hadMath) showSiteSoon();   // math and diagrams on or off in the preview too
+  // math and diagrams on or off in the preview too, and in the example page's diagram
+  if (hasMathDiagrams(course) !== hadMath) {
+    pages = makePages(course);
+    showSiteSoon();
+  }
 });
 
 fillBreakChoices(52, document.getElementById('unit').value);   // every choice, so a saved one can come back
