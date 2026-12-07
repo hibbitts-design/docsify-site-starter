@@ -3971,6 +3971,11 @@ document.getElementById('week-sections').addEventListener('input', function () {
   if (!onWeekPage()) pageToShow = '#/module-01';
 });
 
+// The LMS Schedule isn't in the sidebar, so ticking it opens it, to show its links to the LMS's modules
+document.getElementById('lms-schedule').addEventListener('change', function () {
+  if (this.checked) pageToShow = '#/lms-schedule';
+});
+
 // Assignments show on their week's page and in the Schedule, so a change opens the Schedule,
 // or without one, the first assignment's week (unless one of those pages is open already)
 document.getElementById('assignments').addEventListener('input', function () {
