@@ -13,7 +13,7 @@
 - **Ready for your LMS** – links in the sidebar, an optional Schedule whose links go to your LMS's modules, and extra styles for embedded pages, such as a different font, size and colour inside Canvas or Moodle
 - **Math and diagrams** – LaTeX math and Mermaid diagrams, always available in Docsify-This and ready to enable in a Starter Kit
 - **Step-by-step publishing help** – for GitHub or Codeberg, right below the download
-- **Pick up where you left off** – save your setup as a file and open it on another computer, or share it as a link
+- **Pick up where you left off** – save a copy of your setup and open it on another computer, or share it as a link
 
 Everything runs in your browser – nothing you add is uploaded.
 
