@@ -1795,6 +1795,8 @@ function loadKitVersion(kit) {
 var siteAddress = null;   // the framed page's address (a blob: address, made in this browser)
 var siteTimer = null;
 var shownKit = null;      // the kit the preview last showed
+var previewScroll = 0;    // how far down the preview was, so a rebuilt preview opens at the same spot
+var cardToShow = '';      // after an outline change, the folder of the section card to bring into view
 var siteFrame = document.getElementById('site-frame');
 var siteNote = document.getElementById('site-note');
 var course, pages;
@@ -2081,8 +2083,35 @@ siteFrame.addEventListener('load', function () {
     // the Markdown view follows the page open in the preview
     siteFrame.contentWindow.addEventListener('hashchange', showMarkdown);
     showMarkdown();
+    placePreview();
   }
 });
+
+// Once the rebuilt preview has drawn its page: show the changed section's card (after an outline change),
+// or go back to where the reader was, instead of the top
+function placePreview() {
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries = tries + 1;
+    var frameWindow = siteFrame.contentWindow;
+    var page = siteFrame.contentDocument.querySelector('.markdown-section');
+    var drawn = page && page.children.length > 0;
+    if (!drawn && tries < 60) return;   // Docsify draws the page a moment after it loads
+    clearInterval(timer);
+    if (!drawn) return;
+    var cardLink = null;
+    if (cardToShow) {
+      cardLink = page.querySelector('.card a[href*="#/' + cardToShow + '/"]');
+    }
+    cardToShow = '';
+    if (cardLink) {
+      var cardTop = cardLink.closest('.card').getBoundingClientRect().top;
+      frameWindow.scrollTo(0, cardTop + frameWindow.pageYOffset - 80);   // a little space above the card
+    } else if (previewScroll > 0) {
+      frameWindow.scrollTo(0, previewScroll);
+    }
+  }, 50);
+}
 
 // ---- the Markdown view ----
 
@@ -2175,6 +2204,13 @@ function showSite() {
     route = currentRoute();
   }
   if (!routeHasPage(route)) route = '';   // its page was taken away (such as an unticked page or a removed week)
+  // same page as before: remember how far down it was
+  previewScroll = 0;
+  if (kit === shownKit && route === currentRoute()) {
+    try {
+      previewScroll = siteFrame.contentWindow.pageYOffset;
+    } catch (error) { /* the preview isn't ready yet */ }
+  }
   forgetRemovedPlace();
   shownKit = kit;
   var oldAddress = siteAddress;
@@ -3900,6 +3936,24 @@ function showExampleLinks() {
   markCssTabs();
 }
 
+// An outline change brings the first changed section's card into view in the preview
+var outlineBefore = readOutline(document.getElementById('outline').value);
+document.getElementById('outline').addEventListener('focus', function () {
+  outlineBefore = readOutline(this.value);   // the outline may have been filled in from saved answers since
+});
+document.getElementById('outline').addEventListener('input', function () {
+  var outlineNow = readOutline(this.value);
+  for (var i = 0; i < outlineNow.length; i++) {
+    if (!outlineBefore[i] || outlineBefore[i].title !== outlineNow[i].title) {
+      cardToShow = outlineNow[i].folder;
+      break;
+    }
+  }
+  if (outlineNow.length < outlineBefore.length && !cardToShow) {
+    cardToShow = outlineNow[outlineNow.length - 1].folder;   // a section was taken off the end
+  }
+  outlineBefore = outlineNow;
+});
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
 document.getElementById('course-form').addEventListener('input', update);
 document.getElementById('course-form').addEventListener('change', update);
