@@ -517,6 +517,8 @@ Syllabus https://lms.example.edu/syllabus</textarea>
       <fieldset>
         <legend>Sections and pages</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline">Outline</label>
+        <!-- the help above the box, so it's read before the box is tried -->
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in the section above it. Each section also gets an overview page. Try adding a line – the preview updates.</span>
         <textarea id="outline" aria-describedby="outline-help" rows="9" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
 - Why This Guide
 - How to Use It
@@ -526,7 +528,6 @@ Core Ideas
 Putting It into Practice
 - An Example
 - Further Reading</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="outline-help">A line on its own is a section; a line starting with "-" is a page in the section above it. Each section also gets an overview page.</span>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-label">Sections are called</label>
         <select id="section-label" aria-describedby="section-label-help" class="field-input" style="width:auto">
           <option value="Section" selected>Sections</option>
@@ -539,10 +540,11 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">cover photo, other pages, Continue reading link, custom CSS and favicon</span></span></summary>
-        <div class="mt-4">
+        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">other pages, Continue reading link, Edit this Page link, custom CSS and favicon</span></span></summary>
+        <div class="mt-4" id="more-options-fields">
       <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
-           keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait -->
+           keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait.
+           showFieldsFor() moves a guide's cover up into the main steps, as it's one of the most rewarding things to try -->
       <fieldset id="photo-fieldset">
         <legend><span id="photo-legend">Cover photo</span></legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label">Your own cover, in place of the drawn one</label>
@@ -574,17 +576,6 @@ Putting It into Practice
         </div>
       </fieldset>
 
-      <!-- an Edit this Page link on each page, to its Markdown file (Docsify-This's edit-link, or the kits' gitLinkRepoURL):
-           guides only, where readers suggest corrections; showFieldsFor() moves it under Sections and pages -->
-      <fieldset id="edit-link-fieldset">
-        <legend>Edit this Page link</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="edit-link" aria-describedby="edit-link-help"> On each page, a link to its Markdown file, for suggesting changes</label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Appears once you add a GitHub or Codeberg address below.</span>
-        <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
-        <input type="hidden" id="edit-link-guide" value="on">    <!-- on for guides at first: readers suggest corrections -->
-        <input type="hidden" id="edit-link-course" value="off">  <!-- off for courses at first: students rarely suggest edits -->
-      </fieldset>
-
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
       <fieldset id="guide-pages-fieldset">
         <legend>Other pages</legend>
@@ -604,6 +595,17 @@ Putting It into Practice
         <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
         <input type="hidden" id="keep-my-place-guide" value="on">
         <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
+      </fieldset>
+
+      <!-- an Edit this Page link on each page, to its Markdown file (Docsify-This's edit-link, or the kits' gitLinkRepoURL):
+           guides only, where readers suggest corrections -->
+      <fieldset id="edit-link-fieldset">
+        <legend>Edit this Page link</legend>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="edit-link" aria-describedby="edit-link-help"> On each page, a link to its Markdown file, for suggesting changes</label>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Appears once you add a GitHub or Codeberg address below.</span>
+        <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
+        <input type="hidden" id="edit-link-guide" value="on">    <!-- on for guides at first: readers suggest corrections -->
+        <input type="hidden" id="edit-link-course" value="off">  <!-- off for courses at first: students rarely suggest edits -->
       </fieldset>
 
       <!-- courses only (guides always have one): a search box in the sidebar, off at first, as in the Open Course Starter Kit -->
@@ -2214,10 +2216,8 @@ function publishSteps(course) {
   } else if (course.photo) {
     ownPhoto = 'Your cover is <code>' + photoPath + '</code> – to change it later, replace that file, keeping the same name.';
   } else {
-    ownPhoto = 'The cover is a placeholder – replace <code>' + photoPath + '</code> with your own, keeping the same name. ' +
-      // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
-      'For a portrait cover, such as a book cover, change <code>&lt;div class="guide-cover"&gt;</code> in <code>home.md</code> to ' +
-      '<code>&lt;div class="guide-cover guide-cover-portrait"&gt;</code>, so it shows whole.';
+    ownPhoto = 'The cover is a placeholder – add your own in Cover photo above, or later replace <code>' + photoPath +
+      '</code>, keeping the same name (the README says how to show a portrait cover, such as a book cover, whole).';
   }
   // the second part of a long course's upload: the images folder, into the same place it has in the download
   var imagesStepStart = 'Back on your repository\'s main page, choose';
@@ -3674,19 +3674,21 @@ function showFieldsFor(kind) {
     document.getElementById(id).hidden = !isGuide;
   });
   document.getElementById('search-fieldset').hidden = isGuide;
-  // the license: a main choice for guides (an open textbook is defined by its license), in More options for courses;
-  // the Edit this Page link: guides only, a main choice beside it (readers suggest corrections; students rarely do)
-  var editLinkFieldset = document.getElementById('edit-link-fieldset');
+  // for guides, the cover photo and the license are main steps (an open textbook is defined by its license);
+  // for courses, the Welcome banner and the license are in More options
+  var photoFieldset = document.getElementById('photo-fieldset');
   var licenseFieldset = document.getElementById('license-fieldset');
   if (isGuide) {
+    document.getElementById('guide-fields').appendChild(photoFieldset);
     document.getElementById('guide-fields').appendChild(licenseFieldset);
-    document.getElementById('guide-fields').appendChild(editLinkFieldset);
   } else {
+    var moreOptionsFields = document.getElementById('more-options-fields');
+    moreOptionsFields.insertBefore(photoFieldset, moreOptionsFields.firstChild);
     var continueFieldset = document.getElementById('continue-fieldset');
     continueFieldset.parentNode.insertBefore(licenseFieldset, continueFieldset);
   }
-  editLinkFieldset.hidden = !isGuide;
-  // in the same order as the form: the picture first, then what's in it, how it's shared and read, and how it looks
+  // the Edit this Page link: guides only (readers suggest corrections; students rarely do)
+  document.getElementById('edit-link-fieldset').hidden = !isGuide;
   // a course's banner is for its Course Welcome page, so it's hidden without one
   var hasWelcome = document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
@@ -3695,7 +3697,7 @@ function showFieldsFor(kind) {
   document.getElementById('lms-schedule-field').hidden = !hasSchedule;
   var moreOptions = (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'cover photo, other pages, Continue reading link, custom CSS and favicon';
+    moreOptions = 'other pages, Continue reading link, Edit this Page link, custom CSS and favicon';
   }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
