@@ -1797,6 +1797,7 @@ var siteTimer = null;
 var shownKit = null;      // the kit the preview last showed
 var previewScroll = 0;    // how far down the preview was, so a rebuilt preview opens at the same spot
 var cardToShow = '';      // after an outline change, the folder of the section card to bring into view
+var pageToShow = '';      // after a change shown only on other pages (such as a week's headings), the page to open, such as "#/module-01"
 var siteFrame = document.getElementById('site-frame');
 var siteNote = document.getElementById('site-note');
 var course, pages;
@@ -2204,6 +2205,11 @@ function showSite() {
     route = currentRoute();
   }
   if (!routeHasPage(route)) route = '';   // its page was taken away (such as an unticked page or a removed week)
+  // a change that shows only on another page opens that page
+  if (pageToShow && kit === shownKit && routeHasPage(pageToShow)) {
+    route = pageToShow;
+  }
+  pageToShow = '';
   // same page as before: remember how far down it was
   previewScroll = 0;
   if (kit === shownKit && route === currentRoute()) {
@@ -3953,6 +3959,34 @@ document.getElementById('outline').addEventListener('input', function () {
     cardToShow = outlineNow[outlineNow.length - 1].folder;   // a section was taken off the end
   }
   outlineBefore = outlineNow;
+});
+
+// Is the preview on one of the weeks' pages, such as "#/module-03"?
+function onWeekPage() {
+  return /^#\/module-\d+/.test(currentRoute());
+}
+
+// The headings show only on the weeks' pages, so a change opens Week 1 (unless a week's page is open already)
+document.getElementById('week-sections').addEventListener('input', function () {
+  if (!onWeekPage()) pageToShow = '#/module-01';
+});
+
+// Assignments show on their week's page and in the Schedule, so a change opens the Schedule,
+// or without one, the first assignment's week (unless one of those pages is open already)
+document.getElementById('assignments').addEventListener('input', function () {
+  if (onWeekPage() || currentRoute().indexOf('#/schedule') === 0) return;
+  if (pages['schedule.md'] !== undefined) {
+    pageToShow = '#/schedule';
+    return;
+  }
+  var assignments = readAssignments(this.value);
+  for (var i = 0; i < assignments.length; i++) {
+    if (assignments[i] && assignments[i].length) {
+      var week = i + 1;
+      pageToShow = '#/module-' + (week < 10 ? '0' + week : week);
+      return;
+    }
+  }
 });
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
 document.getElementById('course-form').addEventListener('input', update);
