@@ -2556,7 +2556,9 @@ function makeReadme(course, pages) {
     '## View it\n\n' +
     '1. Make sure this repository is public.\n' +
     '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n' +
-    '3. Share that link with your ' + (course.kind === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.\n';
+    '3. Share that link with your ' + (course.kind === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.\n\n' +
+    // the usual reasons it doesn't show yet (the same check as under the steps in Site Starter)
+    'Not showing? Check that this repository is public and `home.md` is at its top level, not inside a folder, then try again in a minute.\n';
   if (placeholder) {
     readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your GitHub name and this repository\'s name ' +
       '(for Codeberg, use https://raw.codeberg.page/YOUR-NAME/YOUR-REPO in place of the raw.githubusercontent.com address, ' +
@@ -2790,8 +2792,17 @@ function kitReadmeTop(course) {
   return '# ' + course.title + '\n\n' +
     (course.kind === 'guide' ? 'A guide' : 'A course site') + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
     'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' +
-    '## Publish it\n\n' + kitPublishSteps(course) + '\n' +
+    '## Publish it\n\n' + kitPublishSteps(course) + '\n' + kitNotShowing() + '\n\n' +
     editSection(course, 'docs/') + '\n---\n\n';
+}
+
+// The kit README's check for when the site doesn't show yet: GitHub Pages also needs /docs chosen
+function kitNotShowing() {
+  var check = 'Not showing? Check that this repository is public and the `docs` folder is at its top level, not inside another folder';
+  var site = readmeSite();
+  if (site === 'github') check += ', and that Pages uses **/docs**';
+  if (!site) check += ', and on GitHub that Pages uses **/docs**';
+  return check + ', then try again in a minute.';
 }
 
 // The kit README's publishing steps: GitHub Pages, Codeberg Pages, or both when the repo isn't known
