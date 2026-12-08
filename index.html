@@ -811,7 +811,7 @@ function firstWeekExample(section, unit) {
     'Overview': 'Welcome to the first ' + unit + '! Start with the readings, then try the activity before class.',
     'Slides': '* [' + name + ' slides](https://example.edu/slides)',
     'Readings': '* Author, A. A. (Year). *Title of the reading*. Publisher. https://example.org',
-    'Videos': '* [' + name + ' video](https://example.edu/video)',
+    'Videos': exampleVideo,   // the same embedded video as a guide's example page
     'Activities': '* Introduce yourself in the class discussion',
     'Discussion': '* What do you hope to get out of this course?',
     'Assessment': '* A short quiz on this ' + unit + '\'s readings'
@@ -1295,11 +1295,13 @@ function makeCoursePages(course) {
     if (course.description) {
       welcomeDescription = course.description + '\n\n';
     }
-    // then a course policy, folded away (as real course sites do), for the policies to add
+    // then a few common course policies, each under its own heading, to fill in
     pages['course-welcome.md'] = '![Image Description](' + welcomeImage + ' \':class=banner-image\')\n\n# Welcome to ' + course.title + '\n\n' +
       welcomeDescription + 'Welcome your students here – a sentence or two about the course and how to get started.\n\n' +
-      '## Course Policies\n\n<details>\n<summary>Use of generative AI tools</summary>\n\n' +
-      'Describe when students may use AI tools such as ChatGPT, and how to say when they have.\n\n</details>\n';
+      '## Course Policies\n\n' +
+      '### Accessibility\n\nSay how students can ask for accommodations, and who to contact.\n\n' +
+      '### Late work\n\nSay what happens when work is late, and how students can ask for more time.\n\n' +
+      '### Use of generative AI tools\n\nDescribe when students may use AI tools such as ChatGPT, and how to say when they have.\n';
   }
 
   modules.forEach(function (module, index) {
