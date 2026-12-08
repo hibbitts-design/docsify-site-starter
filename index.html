@@ -428,7 +428,7 @@
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]">
     <h2 class="text-[19px] font-semibold mb-1">Your guide or course</h2>
     <!-- Start over sits up top, where someone coming back looks first (the link 24px tall, the WCAG 2.2 minimum) -->
-    <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Everything but the title is optional, and you can change any of it later – every page is a plain Markdown file. The preview shows it as a site, and changes as you go.
+    <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Everything but the title is optional, and you can change any of it later.
       <span class="block text-[15px] mt-1">Your answers are kept in this browser ·
         <button type="button" id="start-over" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button></span></p>
 
@@ -456,11 +456,6 @@
         <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-3">See a full example:
           <a href="https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2">a guide <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2">a course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
-        <!-- content already elsewhere: the converters bring it in, shown with two converted sites on Docsify-This -->
-        <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-1">Have a Pressbooks book, or course content in an LMS?
-          <a href="https://tools.hibbittsdesign.org/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">Convert it for Docsify <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – see
-          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/paulhibbitts/docsify-open-publishing-pressbooks-udl-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;pagination=true&amp;searchbox=true&amp;collapsibleSidebarGroups=true&amp;collapseSidebarGroups=true&amp;dark-mode=auto&amp;name=Universal%20Design%20for%20Learning%20%28UDL%29&amp;zoom-images=true&amp;edit-link=https://raw.githubusercontent.com/paulhibbitts/docsify-open-publishing-pressbooks-udl-site/main/home.md&amp;edit-link-text=This%20page%20as%20Markdown&amp;edit-link-emoji=:page_facing_up:" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a UDL book <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
-          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/paulhibbitts/docsify-open-course-space-anim8-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;pagination=true&amp;searchbox=true&amp;collapsibleSidebarGroups=true&amp;dark-mode=auto&amp;name=Digital%20Animation&amp;zoom-images=true" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a digital animation course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
       </fieldset>
 
       <fieldset>
@@ -688,7 +683,7 @@ Putting It into Practice
         <div id="css-panel-site" class="css-panel">
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the site (custom.css)</label>
           <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=":root { --font-family: Georgia, serif; --heading-color: light-dark(#8c1d40, #f28ba8); }"></textarea>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code>, also used by embedded pages. For link and theme colors, use "Try a color" above the preview.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Also used by embedded pages. For link and theme colors, use "Try a color" above the preview.</span>
           <button type="button" class="use-example" data-example-for="custom-css" data-watches="custom-css">Use the example</button>
         </div>
         <div id="css-panel-embedded" class="css-panel" hidden>
@@ -721,20 +716,20 @@ Putting It into Practice
   <!-- the download -->
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]" id="download-card">
     <h2 class="text-[19px] font-semibold mb-1">Looks right? Download it</h2>
-    <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose where it's going – not sure? Start with Docsify-This; your pages can move to a Starter Kit later. Either way, every page is a Markdown file you keep building on, in any editor.</p>
+    <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose where it's going – not sure? Start with Docsify-This; your pages can move to a Starter Kit later.</p>
     <!-- the same cards as "What you're making": each is a radio button underneath, hidden visually -->
     <div class="kind-cards mb-4" role="radiogroup" aria-label="Where it's going">
       <label class="kind-card">
         <input type="radio" name="destination" value="docsify-this" class="sr-only" aria-describedby="docsify-this-card-text" checked>
         <span class="kind-card-check" aria-hidden="true">✓</span>
         <span class="kind-card-title">Docsify-This</span>
-        <span class="kind-card-text" id="docsify-this-card-text">Just your Markdown files in a GitHub or Codeberg repository – the simplest to look after</span>
+        <span class="kind-card-text" id="docsify-this-card-text">Upload your files and get a link – the simplest to look after</span>
       </label>
       <label class="kind-card">
         <input type="radio" name="destination" value="kit" class="sr-only" aria-describedby="kit-card-text">
         <span class="kind-card-check" aria-hidden="true">✓</span>
         <span class="kind-card-title" id="kit-option-name">Docsify Starter Kit</span>
-        <span class="kind-card-text" id="kit-card-text">Your own site on GitHub Pages or Codeberg Pages, with its own web address (or your domain) and style</span>
+        <span class="kind-card-text" id="kit-card-text">Your own site with its own web address (or your domain) and style – a few more steps</span>
       </label>
     </div>
     <!-- Starter Kit only (Docsify-This always has them): LaTeX math and Mermaid diagrams -->
@@ -773,7 +768,7 @@ Putting It into Practice
         <li id="repo-field">
           <label for="repo">Paste its address here <span class="text-stone-500 dark:text-stone-400">(optional)</span></label>
           <input type="url" id="repo" aria-describedby="repo-help" class="field-input mt-1" placeholder="https://github.com/your-name/your-course">
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Copy it from your browser's address bar. Then the README's Docsify-This link is ready to use, and the steps below link to its upload page.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Copy it from your browser's address bar – then the README's link and the steps below are ready to use.</span>
         </li>
         <li>
           <button type="button" id="download" class="w-full align-top py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Download ZIP</button>
@@ -804,7 +799,15 @@ Putting It into Practice
 
   </div>
 
-  <div class="text-[16px] text-stone-500 dark:text-stone-400 text-center mt-4 mb-4 max-w-[60ch] mx-auto">
+  <!-- content already elsewhere: the converters bring it in, shown with two converted sites on Docsify-This (kept
+       here, at the end, so the first choice on the page stays guide or course) -->
+  <div class="text-[16px] text-stone-500 dark:text-stone-400 text-center mt-4 max-w-[60ch] mx-auto">
+    Have a Pressbooks book, or course content in an LMS?
+    <a href="https://tools.hibbittsdesign.org/" target="_blank" rel="noopener" class="underline underline-offset-2 whitespace-nowrap">Convert it for Docsify <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – see
+    <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/paulhibbitts/docsify-open-publishing-pressbooks-udl-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;pagination=true&amp;searchbox=true&amp;collapsibleSidebarGroups=true&amp;collapseSidebarGroups=true&amp;dark-mode=auto&amp;name=Universal%20Design%20for%20Learning%20%28UDL%29&amp;zoom-images=true&amp;edit-link=https://raw.githubusercontent.com/paulhibbitts/docsify-open-publishing-pressbooks-udl-site/main/home.md&amp;edit-link-text=This%20page%20as%20Markdown&amp;edit-link-emoji=:page_facing_up:" target="_blank" rel="noopener" class="underline underline-offset-2 whitespace-nowrap">a UDL book <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
+    <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/paulhibbitts/docsify-open-course-space-anim8-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;pagination=true&amp;searchbox=true&amp;collapsibleSidebarGroups=true&amp;dark-mode=auto&amp;name=Digital%20Animation&amp;zoom-images=true" target="_blank" rel="noopener" class="underline underline-offset-2 whitespace-nowrap">a digital animation course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+  </div>
+  <div class="text-[16px] text-stone-500 dark:text-stone-400 text-center mt-2 mb-4 max-w-[60ch] mx-auto">
     Outgrowing Docsify later? The <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="underline underline-offset-2">Grav Docsify Bridge</a> moves a guide or course to Grav.
   </div>
   <!-- while in beta: an easy way to say what was unclear (the contact page needs no account) -->
@@ -2474,7 +2477,7 @@ function publishSteps(course) {
     ownPhoto = 'Your cover is <code>' + photoPath + '</code> – to change it later, replace that file, keeping the same name.';
   } else {
     ownPhoto = 'The cover is a placeholder – add your own in Cover photo above, or later replace <code>' + photoPath +
-      '</code>, keeping the same name (the README says how to show a portrait cover, such as a book cover, whole).';
+      '</code>, keeping the same name.';
   }
   // a guide's cover has sample subtitle, author and edition lines, so the author's name isn't left as "Your Name"
   var coverLines = course.kind === 'guide'
@@ -2558,7 +2561,7 @@ function publishSteps(course) {
   return { account: signUp, newRepo: newRepoStep, publish: [
     upload + ', then choose <strong>Commit changes</strong> to save them.',
     tooManyFiles ? imagesStep : null,
-    'Open <code>README.md</code> and follow its Docsify-This link – that\'s your ' + thing + '.' + fixLinkFirst,
+    'In your repository, open <code>README.md</code> and select its Docsify-This link – that\'s your ' + thing + '.' + fixLinkFirst,
     exampleLms ? lmsStep : null,
     // "or add it to your LMS" for a guide (often shared in one) or a course that uses an LMS
     'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.')
@@ -2661,12 +2664,12 @@ function showDownloadDetails() {
   document.getElementById('repo').placeholder = exampleRepo;
   var repoHelp;
   if (course.destination === 'kit') {
-    repoHelp = 'Then the steps below link to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '.';
+    repoHelp = 'then the steps below link to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '.';
   } else {
     // creating the repository first saves replacing YOUR-NAME and YOUR-REPO in the README's links by hand
-    repoHelp = 'Then the README\'s Docsify-This link is ready to use, and the steps below link to its upload page.';
+    repoHelp = 'then the README\'s link and the steps below are ready to use.';
   }
-  document.getElementById('repo-help').textContent = 'Copy it from your browser\'s address bar. ' + repoHelp;
+  document.getElementById('repo-help').textContent = 'Copy it from your browser\'s address bar – ' + repoHelp;
   // an address that isn't a GitHub or Codeberg repo's (a typo, another site) is left out, so say so
   var typed = document.getElementById('repo').value.trim();
   if (typed && !repoParts(typed)) {
