@@ -343,7 +343,7 @@
         <li><strong>Docsify-This</strong> shows those files as a site straight from a public GitHub or Codeberg repository – the quickest way to publish.</li>
         <li><strong>The Docsify Starter Kits</strong> give you your own site on GitHub or Codeberg Pages, with its own web address and style.</li>
       </ul>
-      <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Your guide or course stays yours either way: plain files you can edit anywhere, and move to Grav later with the <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Docsify Bridge</a>.</p>
+      <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Your guide or course stays yours either way: plain files you can edit anywhere, and move anywhere.</p>
       <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
     </details>
   </div>
@@ -408,7 +408,7 @@
           </div>
         </div>
         <!-- the note under the preview (filled in by showSite) -->
-        <p class="pv-panel-foot" id="site-note"></p>
+        <p class="pv-panel-foot" id="site-note" hidden></p>
       </div>
     </div>
   </div>
@@ -463,8 +463,10 @@
 
       <!-- course only -->
       <div id="course-fields" hidden>
-      <fieldset>
+      <fieldset aria-describedby="units-help">
         <legend>Weeks, modules or units</legend>
+        <!-- the one set of answers that's slow to change after the download: the number and dates are on many pages -->
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="units-help">Best answered first – they show on many pages, such as the schedule.</span>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="count">How many</label>
         <!-- the number, with what they're called beside it, such as "13 Weeks" -->
         <div class="flex gap-2 items-center">
@@ -654,7 +656,7 @@ Putting It into Practice
         <div id="css-panel-site" class="css-panel">
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the site (custom.css)</label>
           <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=":root { --font-family: Georgia, serif; --heading-color: light-dark(#8c1d40, #f28ba8); }"></textarea>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code>, also used by embedded pages – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colors, use "Try a color" above the preview.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code>, also used by embedded pages. For link and theme colors, use "Try a color" above the preview.</span>
           <button type="button" class="use-example" data-example-for="custom-css" data-watches="custom-css">Use the example</button>
         </div>
         <div id="css-panel-embedded" class="css-panel" hidden>
@@ -1823,6 +1825,11 @@ var cardToShow = '';      // after an outline change, the folder of the section 
 var pageToShow = '';      // after a change shown only on other pages (such as a week's headings), the page to open, such as "#/module-01"
 var siteFrame = document.getElementById('site-frame');
 var siteNote = document.getElementById('site-note');
+// The line under the preview, hidden when there's nothing to say
+function showSiteNote(text) {
+  siteNote.textContent = text;
+  siteNote.hidden = !text;
+}
 var course, pages;
 
 // Runs inside the framed page, before Docsify: requests for the course's .md files get the generated pages.
@@ -2196,7 +2203,7 @@ var previewView = 'desktop';
 function showSite() {
   var kit = currentKit();
   if (!kit.page) {
-    siteNote.textContent = 'Loading the ' + kit.label + '…';
+    showSiteNote('');   // the preview itself says it's being set up
     document.getElementById('open-full').hidden = true;   // nothing to open until the preview is made
     showLoading('Setting up your ' + course.kind + '…');
     loadKitVersion(kit)
@@ -2217,7 +2224,6 @@ function showSite() {
         });
       })
       .catch(function () {
-        siteNote.textContent = 'The kit couldn\'t be loaded – check your connection and reload the page.';
         showLoading('Your ' + course.kind + ' couldn\'t be shown – check your connection and reload the page.');
       });
     return;
@@ -2246,12 +2252,9 @@ function showSite() {
   siteAddress = URL.createObjectURL(new Blob([makeFramedPage()], { type: 'text/html' }));
   siteFrame.classList.add('is-updating');
   siteFrame.src = siteAddress + route;
-  // with Auto, a few words on what it means (the switch's own explanation only shows on hover)
-  var autoNote = '';
-  if (course.scheme === 'auto') {
-    autoNote = ' – Auto follows each reader\'s light or dark setting';
-  }
-  siteNote.textContent = 'Shown with the ' + kit.label + autoNote;   // "nothing you add is uploaded" is in the page's footer
+  // with Auto, a few words on what it means (the switch's own explanation only shows on hover). The preview doesn't
+  // name the kit it's shown with: Docsify-This and the kits look the same, and the kits aren't explained until later
+  showSiteNote(course.scheme === 'auto' ? 'Auto follows each reader\'s light or dark setting.' : '');
   document.getElementById('open-full').hidden = false;
   // the old page may still be open in another tab, so it's kept for a minute
   if (oldAddress) {
