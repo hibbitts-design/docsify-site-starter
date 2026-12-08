@@ -502,7 +502,7 @@
 Slides
 Readings
 Activities</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One a line, in order. Others you might use: Learning Outcomes, Videos, Discussion, Assessment. Every week starts with these – change any of them later.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One a line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every week starts with these – change any of them later.</span>
       </fieldset>
 
       <!-- the course's other pages, up front: with the weeks, they make up the site (its navbar) -->
@@ -790,11 +790,22 @@ var exampleVideo = '<iframe width="560" height="315" src="https://www.youtube.co
 
 var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+// "Learning Objectives" (or "Learning Outcomes") becomes a callout box instead of a heading, as at the start of each
+// section of a guide. The first week shows an example, the others a place to add their own
+function isObjectives(section) {
+  return /^learning (objectives|outcomes)$/i.test(section);
+}
+function objectivesCallout(section, isFirst, unit) {
+  var list = isFirst
+    ? '> By the end of this ' + unit.toLowerCase() + ', you\'ll be able to:\n>\n> - Describe the main ideas of the course\n'
+    : '> - Add a learning objective\n> - Add another\n';
+  return '> [!TIP]\n> **' + section + '**\n>\n' + list;
+}
+
 // The one line under each heading, saying what usually goes there
 // The headings on every week's page, each with a line saying what usually goes there
 var sectionHints = {
   'Overview': 'Introduce this week – what it covers and what to do first.',
-  'Learning Outcomes': 'List what students will be able to do by the end of this week.',
   'Slides': 'Add or link to this week\'s slides.',
   'Readings': 'List this week\'s readings.',
   'Videos': 'Add or link to this week\'s videos.',
@@ -810,7 +821,6 @@ function firstWeekExample(section, unit) {
   unit = unit.toLowerCase();
   var examples = {
     'Overview': 'Welcome to the first ' + unit + '! Start with the readings, then try the activity before class.',
-    'Learning Outcomes': 'By the end of this ' + unit + ', you\'ll be able to:\n\n* Describe the main ideas of the course',
     'Slides': '* [' + name + ' slides](https://example.edu/slides)',
     'Readings': '* Author, A. A. (Year). *Title of the reading*. Publisher. https://example.org',
     'Videos': exampleVideo,   // the same embedded video as a guide's example page
@@ -1310,12 +1320,17 @@ function makeCoursePages(course) {
     var heading = module.topic || module.name;   // just the topic, when there is one (the sidebar shows the week)
     var text = '![Image Description](' + moduleImage(module) + ' \':class=banner-image\')\n\n# ' + heading + '\n';
     var badge = ' <span class=\'badge\'>' + dueDate(course.start, calendarWeek(course, index + 1)) + '</span>';
-    // assignments go under Activities, or else the last heading
-    var assignmentSection = course.sections[course.sections.length - 1];
+    // assignments go under Activities, or else the last heading (not under learning objectives, which are a box)
+    var headings = course.sections.filter(function (section) { return !isObjectives(section); });
+    var assignmentSection = headings[headings.length - 1];
     if (course.sections.indexOf('Activities') !== -1) {
       assignmentSection = 'Activities';
     }
     course.sections.forEach(function (section) {
+      if (isObjectives(section)) {
+        text += '\n' + objectivesCallout(section, index === 0, course.unit);
+        return;
+      }
       // a heading typed in gets a general hint that suits any wording, such as "Before Class" or "Lab"
       var hint = sectionHints[section] || 'Add what goes here this week.';
       hint = hint.replace('this week', 'this ' + course.unit.toLowerCase());
@@ -1331,8 +1346,8 @@ function makeCoursePages(course) {
         text += '* Add an assignment' + badge + '\n';   // an example, as in the Open Course Starter Kit
       }
     });
-    // with no headings at all, they follow the title
-    if (hasAssignments && !course.sections.length) text += '\n' + assignmentLines(index, badge);
+    // with no headings at all (or only learning objectives), they follow the title
+    if (hasAssignments && !headings.length) text += '\n' + assignmentLines(index, badge);
     pages[module.file] = text;
   });
 
@@ -3886,7 +3901,7 @@ function update() {
   }
   document.getElementById('break-help').textContent = breakHelp;
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
-  document.getElementById('week-sections-help').textContent = 'One a line, in order. Others you might use: Learning Outcomes, Videos, Discussion, Assessment. Every ' +
+  document.getElementById('week-sections-help').textContent = 'One a line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every ' +
     unitName + ' starts with these – change any of them later.';
   // the Topics field named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
