@@ -2651,6 +2651,9 @@ function showDownloadDetails() {
   if (course.destination !== 'kit') {
     // Docsify-This keeps the colour and other settings in the link, not in the files
     published += ' Changed the color or another setting? It\'s part of the Docsify-This link, so share the new link in the download\'s README.';
+  } else {
+    // a Starter Kit keeps the colour and custom CSS in custom.css
+    published += ' Changed the color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
   }
   document.getElementById('already-published').innerHTML = published;
   ['github', 'codeberg'].forEach(function (site) {
