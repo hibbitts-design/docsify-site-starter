@@ -510,6 +510,8 @@ Activities</textarea>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Usability Test Report"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One a line, starting with its week, as in "3. Project Proposal" – each is listed with a due date on its week's page and in the schedule.</span>
+        <!-- the same warning, read out by screen readers as it appears (the help above is only read on moving into the box) -->
+        <span id="assignments-status" class="sr-only" role="status"></span>
         <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
       </fieldset>
 
@@ -527,6 +529,7 @@ Activities</textarea>
 Assignments https://lms.example.edu/assignments
 Syllabus https://lms.example.edu/syllabus</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your LMS's pages, one a line: a name, then its address. Each gets an icon to suit its name.</span>
+        <span id="lms-links-status" class="sr-only" role="status"></span>
         <!-- courses with a Schedule only: a copy of it for showing inside the LMS, its links going to its modules (off by default) -->
         <div id="lms-schedule-field" class="mt-4">
           <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="lms-schedule" aria-describedby="lms-schedule-help"> Also make a Schedule page for inside your LMS</label>
@@ -921,6 +924,18 @@ function showAssignmentsHelp(course, unitName) {
     help = 'Lines ' + unshown.slice(0, -1).join(', ') + ' and ' + unshown[unshown.length - 1] + ' won\'t show yet – start each with ' + weeks + '.';
   }
   document.getElementById('assignments-help').textContent = help;
+  announceLater('assignments-status', unshown.length ? help : '');
+}
+
+// Puts a warning in a box's screen reader status area once typing pauses for a second, so it's read out once, not at
+// every key (such as "3" before its "." is typed). An empty text clears it quietly
+var announceTimers = {};
+function announceLater(id, text) {
+  clearTimeout(announceTimers[id]);
+  announceTimers[id] = setTimeout(function () {
+    var status = document.getElementById(id);
+    if (status.textContent !== text) status.textContent = text;
+  }, 1000);
 }
 
 // The help under the LMS links: how to write them, or which lines still need a name or an address
@@ -933,6 +948,7 @@ function showLmsLinksHelp(unread) {
     help = 'Lines ' + unread.slice(0, -1).join(', ') + ' and ' + unread[unread.length - 1] + ' need a name, then an address such as https://…';
   }
   document.getElementById('lms-links-help').textContent = help;
+  announceLater('lms-links-status', unread.length ? help : '');
 }
 
 // An icon for each link, from words in its name (a general link icon otherwise) – the usual LMS pages first, with the
