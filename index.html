@@ -1339,7 +1339,8 @@ function makeCoursePages(course) {
     if (has('course-info')) {
       gettingStarted.push('Read the [Course Info](course-info) page for course policies');
     } else if (syllabusLink) {
-      gettingStarted.push('Read the [syllabus](' + syllabusLink[2] + ') for course policies');
+      // named as in the sidebar's LMS Links, such as "LMS Syllabus", so students know it opens their LMS
+      gettingStarted.push('Read the [LMS ' + syllabusLink[0] + '](' + syllabusLink[2] + ') for course policies');
     }
     gettingStarted.push('Begin with [' + course.unit + ' 1](' + modules[0].file.replace('.md', '') + ')');
     pages['course-welcome.md'] = '![Image Description](' + welcomeImage + ' \':class=banner-image\')\n\n# Welcome to ' + course.title + '\n\n' +
