@@ -185,6 +185,9 @@
   .colour-note:empty { display: none; }
   /* help under a box that names lines that won't show (Assignments, LMS links) */
   .help-warning { color: #9a3412 !important; font-weight: 600; }
+  /* a note only for phones and tablets (a touch screen, no mouse) */
+  .touch-only { display: none; }
+  @media (pointer: coarse) { .touch-only { display: block; } }
   @media (prefers-color-scheme: dark) {
     .preview-hint { color: #94a3b8; }
     .swatches-label { color: #cbd5e1; }
@@ -502,21 +505,21 @@
       <fieldset>
         <legend id="each-unit-legend">Each week</legend>
         <!-- first, what's the same for every week: the headings each week's page starts with (a starting point to change later),
-             one a line; then what's different for each: topics and assignments -->
+             one per line; then what's different for each: topics and assignments -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
         <textarea id="week-sections" aria-describedby="week-sections-help" rows="4" class="field-input">Overview
 Slides
 Readings
 Activities</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One a line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every week starts with these – change any of them later.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One per line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every week starts with these – change any of them later.</span>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One a line, numbered or not, as in "2. Key Concepts" – each becomes its week's page title, and shows on the home page and in the schedule.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One per line, numbered or not, as in "2. Key Concepts" – each becomes its week's page title, and shows on the home page and in the schedule.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
         <!-- assignments, each starting with its week's number -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Usability Test Report"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One a line, starting with its week, as in "3. Project Proposal" – each is listed with a due date on its week's page and in the schedule.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One per line, starting with its week, as in "3. Project Proposal" – each is listed with a due date (that week's Friday) on its week's page and in the schedule.</span>
         <!-- the same warning, read out by screen readers as it appears (the help above is only read on moving into the box) -->
         <span id="assignments-status" class="sr-only" role="status"></span>
         <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
@@ -530,12 +533,12 @@ Activities</textarea>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="uses-lms"> My course also uses an LMS, such as Canvas or Moodle</label>
         <div id="lms-links-field" class="mt-3" hidden>
         <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="uses-lms-help">The Welcome page links to your LMS syllabus below, in place of the site's own Syllabus page.</p>
-        <!-- one a line (name, then address), each with an icon to suit its name; three examples to replace or delete -->
+        <!-- one per line (name, then address), each with an icon to suit its name; three examples to replace or delete -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="lms-links">Links in the sidebar</label>
         <textarea id="lms-links" aria-describedby="lms-links-help" rows="4" class="field-input">Calendar https://lms.example.edu/calendar
 Assignments https://lms.example.edu/assignments
 Syllabus https://lms.example.edu/syllabus</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your LMS's pages, one a line: a name, then its address. Each gets an icon to suit its name.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your LMS's pages, one per line: a name, then its address. Each gets an icon to suit its name.</span>
         <span id="lms-links-status" class="sr-only" role="status"></span>
         <!-- courses with a Schedule only: a copy of it for showing inside the LMS, its links going to its modules (off by default) -->
         <div id="lms-schedule-field" class="mt-4">
@@ -770,11 +773,13 @@ Putting It into Practice
         <li id="repo-field">
           <label for="repo">Paste its address here <span class="text-stone-500 dark:text-stone-400">(optional)</span></label>
           <input type="url" id="repo" aria-describedby="repo-help" class="field-input mt-1" placeholder="https://github.com/your-name/your-course">
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Then the README's Docsify-This link is ready to use, and the steps below link to its upload page.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Copy it from your browser's address bar. Then the README's Docsify-This link is ready to use, and the steps below link to its upload page.</span>
         </li>
         <li>
           <button type="button" id="download" class="w-full align-top py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Download ZIP</button>
           <p class="text-[16px] text-stone-600 dark:text-stone-300 mt-2" id="download-status" role="status" aria-live="polite"></p>
+          <!-- on a phone or tablet: uploading folders needs a computer, so the way to carry the setup over to one -->
+          <p class="touch-only text-[16px] text-stone-500 dark:text-stone-400 mt-2">Uploading needs a computer – to finish on one, choose <strong>Copy a link</strong> at the end of this page and open it there.</p>
         </li>
       </ol>
       <ol id="next-steps-list" start="4" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
@@ -788,7 +793,7 @@ Putting It into Practice
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-6 pt-4 border-t border-stone-200 dark:border-stone-700">
       Your site setup: <button type="button" id="save-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Save a copy</button> ·
       <button type="button" id="open-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Open a copy…</button> ·
-      <button type="button" id="copy-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Copy a link to share it</button>
+      <button type="button" id="copy-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Copy a link to open it elsewhere or share it</button>
       <span class="block mt-1" id="setup-status" role="status"></span>
     </p>
     <input type="file" id="open-answers-file" accept=".json,application/json" hidden>
@@ -870,7 +875,7 @@ function firstWeekExample(section, unit) {
   return '';
 }
 
-// The headings on each week's page: one a line, in order, each only once (blank lines left out)
+// The headings on each week's page: one per line, in order, each only once (blank lines left out)
 function readWeekSections() {
   var sections = [];
   document.getElementById('week-sections').value.split('\n').forEach(function (name) {
@@ -887,7 +892,7 @@ var licenses = {
   'by-nc-sa': 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License'
 };
 
-// The LMS links in the sidebar, as [name, icon, address], one a line in the box: the address is the last part (starting
+// The LMS links in the sidebar, as [name, icon, address], one per line in the box: the address is the last part (starting
 // with http or www), the name is everything before it (a comma, dash or colon between them is left out), such as
 // "Office Hours – https://…". People paste in their own addresses, so this works the same for any LMS.
 function readLmsLinks() {
@@ -923,7 +928,7 @@ function showAssignmentsHelp(course, unitName) {
     var numbered = splitWeekNumber(line.trim());
     if (!numbered || numbered.week >= course.count) unshown.push(index + 1);
   });
-  var help = 'One a line, starting with its ' + unitName + ', as in "3. Project Proposal" – each is listed with a due date on its ' +
+  var help = 'One per line, starting with its ' + unitName + ', as in "3. Project Proposal" – each is listed with a due date (that ' + unitName + '\'s Friday) on its ' +
     unitName + '\'s page and in the schedule.';
   var weeks = 'a ' + unitName + ' from 1 to ' + course.count + ', as in "3. Project Proposal"';
   if (unshown.length === 1) {
@@ -957,7 +962,7 @@ function announceLater(id, text) {
 
 // The help under the LMS links: how to write them, or which lines still need a name or an address
 function showLmsLinksHelp(unread) {
-  var help = 'Replace the examples with your LMS\'s pages, one a line: a name, then its address. Each gets an icon to suit its name.';
+  var help = 'Replace the examples with your LMS\'s pages, one per line: a name, then its address. Each gets an icon to suit its name.';
   if (unread.length === 1) {
     help = 'Line ' + unread[0] + ' needs a name, then an address such as https://…';
   } else if (unread.length > 1) {
@@ -1068,7 +1073,7 @@ function splitWeekNumber(line) {
   return { week: number - 1, text: match[3] };
 }
 
-// Each week's topic from the Topics box, one a line: topics[0] is week 1's. A line can start with its week's number,
+// Each week's topic from the Topics box, one per line: topics[0] is week 1's. A line can start with its week's number,
 // as in "3. Putting Ideas into Practice" or "Week 3: Review", which puts it in that week; a line without one is the next week's.
 // A blank line leaves a week without a topic. (A number counts only with punctuation after it, so "3D Printing" stays.)
 function readTopics(text) {
@@ -1783,6 +1788,11 @@ function makeFileList(course, pages) {
       lines.push(indent + file + ' <span class="dim">the Schedule for inside your LMS – replace its example module links</span>');
       return;
     }
+    // the kit names every week's file module-01 and on, whatever the unit is called
+    if (file === 'module-01.md' && course.kind === 'course' && course.unit !== 'Module') {
+      lines.push(indent + file + ' <span class="dim">' + course.unit + ' 1 – each ' + course.unit.toLowerCase() + '’s file is named module-01 and on</span>');
+      return;
+    }
     lines.push(indent + file);
   });
   if (course.destination === 'kit') {
@@ -2417,9 +2427,9 @@ function publishSteps(course) {
     '" target="_blank" rel="noopener">Sign up free <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> first.';
   var newRepoStep;
   if (onGitHub) {
-    newRepoStep = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – the link fills in its name, ' + name + '.';
+    newRepoStep = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – a folder for your files. The link fills in its name, ' + name + '.';
   } else {
-    newRepoStep = '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> named ' + name + '.';
+    newRepoStep = '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – a folder for your files – named ' + name + '.';
   }
   // with the repo's address, straight to its upload page (GitHub: upload, Codeberg: _upload)
   var uploadPage;
@@ -2520,7 +2530,7 @@ function publishSteps(course) {
       shownAt = '<code>' + address + '</code>, with your Codeberg user name for YOUR-NAME.';
     }
     return { account: signUp, newRepo: newRepoStep, publish: [
-      upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
+      upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong> to save them.',
       'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt,
       exampleLms ? lmsStep : null
     ], check: notShowing, later: later };
@@ -2533,7 +2543,7 @@ function publishSteps(course) {
       pagesSettings = '<a href="' + repoPage(repo, 'settings/pages') + '" target="_blank" rel="noopener"><strong>Settings › Pages</strong></a>';
     }
     return { account: signUp, newRepo: newRepoStep, publish: [
-      upload + includingDocs + ', then choose <strong>Commit changes</strong>.',
+      upload + includingDocs + ', then choose <strong>Commit changes</strong> to save them.',
       tooManyFiles ? imagesStep : null,
       'In the repository\'s ' + pagesSettings +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
@@ -2550,7 +2560,7 @@ function publishSteps(course) {
     fixLinkFirst = ' No repository address above? Change the link first, as the note under it explains.';
   }
   return { account: signUp, newRepo: newRepoStep, publish: [
-    upload + ', then choose <strong>Commit changes</strong>.',
+    upload + ', then choose <strong>Commit changes</strong> to save them.',
     tooManyFiles ? imagesStep : null,
     'Open <code>README.md</code> and follow its Docsify-This link – that\'s your ' + thing + '.' + fixLinkFirst,
     exampleLms ? lmsStep : null,
@@ -2636,7 +2646,7 @@ function showDownloadDetails() {
     // creating the repository first saves replacing YOUR-NAME and YOUR-REPO in the README's links by hand
     repoHelp = 'Then the README\'s Docsify-This link is ready to use, and the steps below link to its upload page.';
   }
-  document.getElementById('repo-help').textContent = repoHelp;
+  document.getElementById('repo-help').textContent = 'Copy it from your browser\'s address bar. ' + repoHelp;
   // an address that isn't a GitHub or Codeberg repo's (a typo, another site) is left out, so say so
   var typed = document.getElementById('repo').value.trim();
   if (typed && !repoParts(typed)) {
@@ -3212,6 +3222,7 @@ function leaveOutOfKit(path) {
   var isSampleImage = path.startsWith('docs/') && !path.startsWith('docs/assets/') && /\.(jpe?g|png|gif|webp|svg)$/i.test(path);
   if (isSampleImage) return true;
   if (path.startsWith('screenshots/')) return true;   // the README's screenshot grid
+  if (path === 'CODE_OF_CONDUCT.md') return true;   // its contact line is a placeholder, easy to leave as is
   return /^screenshot.*\.(jpg|png)$/.test(path) || path === 'CHANGELOG.md';
 }
 
@@ -4063,13 +4074,13 @@ function update() {
   document.getElementById('break-help').textContent = breakHelp;
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
   document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
-  document.getElementById('week-sections-help').textContent = 'One a line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every ' +
+  document.getElementById('week-sections-help').textContent = 'One per line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every ' +
     unitName + ' starts with these – change any of them later.';
   // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
-  document.getElementById('topics-help').textContent = 'One a line, numbered or not, as in "2. Key Concepts" – each becomes its ' + unitName +
+  document.getElementById('topics-help').textContent = 'One per line, numbered or not, as in "2. Key Concepts" – each becomes its ' + unitName +
     '\'s page title, and shows on the home page and in the schedule.';
   showAssignmentsHelp(course, unitName);
   showDownloadDetails();
