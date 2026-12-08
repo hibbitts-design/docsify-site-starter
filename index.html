@@ -942,7 +942,7 @@ var lmsLinkIcons = [
   [/assignment/i, 'fa6-solid/pencil'],
   [/quiz/i, 'fa6-solid/circle-check'],
   [/discussion/i, 'fa6-regular/comments'],
-  [/syllabus/i, 'fa6-solid/list'],
+  [/syllabus|outline/i, 'fa6-solid/list'],   // "Course Outline", as many Canadian institutions call it, too
   [/grade/i, 'fa6-solid/graduation-cap'],
   [/zoom|teams|meet|video|webex/i, 'fa6-solid/video'],
   [/office hours|hours|booking|appointment|calendly/i, 'fa6-solid/clock'],
@@ -1358,9 +1358,9 @@ function makeCoursePages(course) {
       welcomeDescription = course.description + '\n\n';
     }
     // then where to start, in the navbar's order: where the course policies are (the Syllabus page, or else an LMS link
-    // named Syllabus – policies belong there, not here), the Schedule (when there is one) and the first week
+    // named Syllabus or Course Outline – policies belong there, not here), the Schedule (when there is one) and the first week
     var gettingStarted = [];
-    var syllabusLink = course.lms.filter(function (link) { return /syllabus/i.test(link[0]); })[0];
+    var syllabusLink = course.lms.filter(function (link) { return /syllabus|outline/i.test(link[0]); })[0];
     if (has('syllabus')) {
       gettingStarted.push('Read the [Syllabus](syllabus) for course policies');
     } else if (syllabusLink) {
