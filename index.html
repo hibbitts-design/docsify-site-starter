@@ -591,15 +591,18 @@ Putting It into Practice
       </fieldset>
 
       <!-- courses only: the course's other pages, which with the weeks make up its navbar. In More options, like a
-           guide's, as all four suit almost every course (the course card above lists them) and one is easy to delete later -->
+           guide's, as the four checked suit almost every course (the course card above lists them) and one is easy to delete later -->
       <fieldset id="other-pages-fieldset">
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="pages">
           <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
           <label><input type="checkbox" value="schedule" checked> Schedule</label>
+          <label><input type="checkbox" value="course-info" aria-describedby="course-info-help"> Course Info</label>
           <label><input type="checkbox" value="resources" checked> Resources</label>
           <label><input type="checkbox" value="contact" checked> Contact</label>
         </div>
+        <!-- Course Info is off by default, as the default LMS links include a Syllabus -->
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="course-info-help">Policies and grading – add it if your course doesn't link to a syllabus in an LMS.</span>
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -1328,13 +1331,21 @@ function makeCoursePages(course) {
     if (course.description) {
       welcomeDescription = course.description + '\n\n';
     }
-    // then a few common course policies, each under its own heading, to fill in
+    // then where to start: the Schedule (when there is one), where the course policies are (the Course Info page, or else
+    // an LMS link named Syllabus – policies belong there, not here) and the first week
+    var gettingStarted = [];
+    if (has('schedule')) gettingStarted.push('Look over the [Schedule](schedule) to see what\'s coming');
+    var syllabusLink = course.lms.filter(function (link) { return /syllabus/i.test(link[0]); })[0];
+    if (has('course-info')) {
+      gettingStarted.push('Read the [Course Info](course-info) page for course policies');
+    } else if (syllabusLink) {
+      gettingStarted.push('Read the [syllabus](' + syllabusLink[2] + ') for course policies');
+    }
+    gettingStarted.push('Begin with [' + course.unit + ' 1](' + modules[0].file.replace('.md', '') + ')');
     pages['course-welcome.md'] = '![Image Description](' + welcomeImage + ' \':class=banner-image\')\n\n# Welcome to ' + course.title + '\n\n' +
       welcomeDescription + 'Welcome your students here – a sentence or two about the course and how to get started.\n\n' +
-      '## Course Policies\n\n' +
-      '### Accessibility\n\nSay how students can ask for accommodations, and who to contact.\n\n' +
-      '### Late work\n\nSay what happens when work is late, and how students can ask for more time.\n\n' +
-      '### Use of generative AI tools\n\nDescribe when students may use AI tools such as ChatGPT, and how to say when they have.\n';
+      '## Getting Started\n\n' +
+      gettingStarted.map(function (step, i) { return (i + 1) + '. ' + step + '\n'; }).join('');
   }
 
   modules.forEach(function (module, index) {
@@ -1407,6 +1418,16 @@ function makeCoursePages(course) {
     pages['schedule.md'] = schedule;
     if (course.lmsSchedule) pages['lms-schedule.md'] = lmsScheduleText;
   }
+  if (has('course-info')) {
+    // how the course runs, grading and a few common policies, each to fill in: a syllabus for courses without one in an LMS
+    pages['course-info.md'] = '# Course Info\n\n' +
+      '## How the Course Works\n\nSay how a typical ' + course.unit.toLowerCase() + ' runs – classes, readings and activities – and where to find what.\n\n' +
+      '## Grading\n\nList what counts toward the final grade, and how much each is worth.\n\n' +
+      '## Course Policies\n\n' +
+      '### Accessibility\n\nSay how students can ask for accommodations, and who to contact.\n\n' +
+      '### Late work\n\nSay what happens when work is late, and how students can ask for more time.\n\n' +
+      '### Use of generative AI tools\n\nDescribe when students may use AI tools such as ChatGPT, and how to say when they have.\n';
+  }
   if (has('resources')) {
     pages['resources.md'] = '# Resources\n\n' +
       '## Readings\n* Add links to readings for the whole course\n\n' +
@@ -1420,7 +1441,7 @@ function makeCoursePages(course) {
 
   // the navbar: the other pages chosen
   var navbar = '';
-  [['schedule', 'Schedule'], ['resources', 'Resources'], ['contact', 'Contact']].forEach(function (item) {
+  [['schedule', 'Schedule'], ['course-info', 'Course Info'], ['resources', 'Resources'], ['contact', 'Contact']].forEach(function (item) {
     if (has(item[0])) navbar += '* [' + item[1] + '](' + item[0] + '.md)\n';
   });
   pages['_navbar.md'] = navbar;
@@ -2821,7 +2842,7 @@ function editSection(course, folder) {
   edit.push('New to Markdown? [Learn it in 60 seconds](https://commonmark.org/help/), and keep the ' +
     '[Markdown Guide cheat sheet](https://www.markdownguide.org/cheat-sheet/) handy.');
   // drafting with a generative AI tool: its Markdown goes straight into a page (kept low-key, in the README's body;
-  // "generative AI" as in the Course Welcome page's policy)
+  // "generative AI", the term most course policies use)
   edit.push('Drafting with help from a generative AI tool? Markdown is the plain text these tools already use, so a draft drops straight in and stays easy to edit by hand. Ask it to reply in Markdown, then assess and modify as required before adding it to the page\'s `.md` file.');
   // how to link a term to its glossary entry
   if (course.kind === 'guide' && course.guidePages.indexOf('glossary') !== -1) {
