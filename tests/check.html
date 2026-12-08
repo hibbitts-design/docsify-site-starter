@@ -24,7 +24,7 @@
 <main>
   <h1>Site Starter check</h1>
   <p>Builds a course and a guide from fixed answers and compares them with the copies in <code>tests/expected/</code>,
-    then checks that each Starter Kit still has the lines Site Starter relies on (see CLAUDE.md). Open it from a
+    checks each README's headings, then checks that each Starter Kit still has the lines Site Starter relies on (see CLAUDE.md). Open it from a
     web server, such as <code>python3 -m http.server 8790</code> → http://localhost:8790/tests/check.html.</p>
   <ul id="results"><li>Checking…</li></ul>
   <p id="summary"></p>
@@ -207,6 +207,33 @@ document.getElementById('app').addEventListener('load', function () {
     embeddedDifferences.push(String(error));
   }
   report('The extra styles for embedded pages come after the site\'s', embeddedDifferences);
+
+  // 1c. each README's headings, in order: the steps first, then the tips in their groups (a course has Each week),
+  //     and for Docsify-This its settings last
+  var readmeHeadings = {
+    'course for Docsify-This': ['View it', 'Edit it', 'Before you share it', 'Each week', 'When you want more', 'Change its settings in Docsify-This'],
+    'guide for Docsify-This': ['View it', 'Edit it', 'Before you share it', 'When you want more', 'Change its settings in Docsify-This'],
+    'course for a Starter Kit': ['Publish it', 'Edit it', 'Before you share it', 'Each week', 'When you want more'],
+    'guide for a Starter Kit': ['Publish it', 'Edit it', 'Before you share it', 'When you want more']
+  };
+  var readmeDifferences = [];
+  Object.keys(readmeHeadings).forEach(function (name) {
+    var kind = name.split(' ')[0];
+    var toKit = name.indexOf('Starter Kit') !== -1;
+    var course = Object.assign({}, answers[kind], { destination: toKit ? 'kit' : 'docsify-this' });
+    try {
+      var readme = toKit ? app.kitReadmeTop(course) : app.makeReadme(course, app.makePages(course));
+      // the README's own headings (a Starter Kit's README follows below the --- line, so it's left out)
+      var headings = readme.split('\n---\n')[0].split('\n').filter(function (line) { return line.indexOf('## ') === 0; })
+        .map(function (line) { return line.slice(3); });
+      if (headings.join(' | ') !== readmeHeadings[name].join(' | ')) {
+        readmeDifferences.push('the ' + name + ':\n  expected: ' + readmeHeadings[name].join(' | ') + '\n  now: ' + headings.join(' | '));
+      }
+    } catch (error) {
+      readmeDifferences.push('the ' + name + ' couldn\'t be made: ' + error);
+    }
+  });
+  report('Each README has its headings in order', readmeDifferences);
 
   // 2. each kit still has what Site Starter relies on (each kit's latest release)
   Promise.all(pageChecks).then(function () {
