@@ -456,7 +456,7 @@
       <fieldset>
         <legend>Name and description</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="title" id="title-label">Guide title</label>
-        <input type="text" id="title" class="field-input" value="My Open Guide">
+        <input type="text" id="title" class="field-input" placeholder="My Open Guide">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="description">Short description <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="text" id="description" class="field-input" placeholder="Shown below the cover">
       </fieldset>
@@ -546,7 +546,7 @@ Syllabus https://lms.example.edu/syllabus</textarea>
         <legend>Sections and pages</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in the section above it. Each section also gets an overview page. Try adding a line – the preview updates.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in the section above it. Each section also gets an overview page. The Glossary, Preface and About pages are added separately, under More options. Try adding a line – the preview updates.</span>
         <textarea id="outline" aria-describedby="outline-help" rows="9" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
 - Why This Guide
 - How to Use It
@@ -1113,7 +1113,8 @@ function readForm() {
   }
   return {
     kind: kind,   // 'course' or 'guide'
-    title: document.getElementById('title').value.trim() || (kind === 'guide' ? 'My Guide' : 'My Course'),
+    // the example title, shown in the empty box, until one is typed
+    title: document.getElementById('title').value.trim() || exampleTitles[kind],
     description: document.getElementById('description').value.trim(),
     license: document.getElementById('license').value,
     licenseLabel: document.getElementById('license').selectedOptions[0].textContent,   // such as "CC BY 4.0"
@@ -2438,6 +2439,10 @@ function publishSteps(course) {
     ownPhoto = 'The cover is a placeholder – add your own in Cover photo above, or later replace <code>' + photoPath +
       '</code>, keeping the same name (the README says how to show a portrait cover, such as a book cover, whole).';
   }
+  // a guide's cover has sample subtitle, author and edition lines, so the author's name isn't left as "Your Name"
+  var coverLines = course.kind === 'guide'
+    ? 'On the cover in <code>' + docsFolder + 'home.md</code>, change the sample subtitle, <code>Your Name</code> and the edition to your own.'
+    : null;
   // the second part of a long course's upload: the images folder, into the same place it has in the download
   var imagesStepStart = 'Back on your repository\'s main page, choose';
   if (course.destination === 'kit') {
@@ -2480,7 +2485,7 @@ function publishSteps(course) {
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
       'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt,
       exampleLms ? lmsStep : null
-    ], check: notShowing, later: [ownPhoto, editStep] };
+    ], check: notShowing, later: [coverLines, ownPhoto, editStep] };
   }
   if (course.destination === 'kit') {
     // with too many files, the images folder (in docs) goes up on its own afterwards
@@ -2497,7 +2502,7 @@ function publishSteps(course) {
         '<strong>/docs</strong>, and <strong>Save</strong>.',
       'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>.',
       exampleLms ? lmsStep : null
-    ], check: notShowing, later: [ownPhoto, editStep] };
+    ], check: notShowing, later: [coverLines, ownPhoto, editStep] };
   }
   // without a repo address, the README's link is in GitHub's form; the note under it says how to change it for Codeberg
   var fixLinkFirst = '';
@@ -2513,7 +2518,7 @@ function publishSteps(course) {
     exampleLms ? lmsStep : null,
     // "or add it to your LMS" for a guide (often shared in one) or a course that uses an LMS
     'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.')
-  ], check: notShowing, later: [ownPhoto, editStep] };
+  ], check: notShowing, later: [coverLines, ownPhoto, editStep] };
 }
 
 // The site the steps are shown for: the GitHub or Codeberg tab (set from the repo address when one is entered)
@@ -2974,11 +2979,15 @@ function editSection(course, folder) {
     more.push('To show a preview card of an article or video under next week, such as a required reading, add a line like this to `' + folder +
       'home.md`, with your own address in both places:\n\n' +
       '```html\n<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="https://example.com/an-article">https://example.com/an-article</a>\n```');
-  } else if (course.photo) {
-    more.push('The cover is `' + folder + photo + '` – to change it later, replace that file, keeping the same name.');
   } else {
-    beforeSharing.push('The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
-      'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.');
+    // a guide's cover: its sample subtitle, author and edition lines (so the author isn't left as "Your Name"), then its photo
+    beforeSharing.push('On the cover in `' + folder + 'home.md`, change the sample subtitle, `Your Name` and the edition to your own.');
+    if (course.photo) {
+      more.push('The cover is `' + folder + photo + '` – to change it later, replace that file, keeping the same name.');
+    } else {
+      beforeSharing.push('The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
+        'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.');
+    }
   }
   // without a license: how to add one later (a footer line, switched on, and for guides a copy in each section's folder,
   // as Docsify's footer only looks beside the page being shown)
@@ -3516,6 +3525,9 @@ function applyValues(values) {
   if (!('uses-lms' in values) && 'lms-links' in values && values['lms-links'].trim() && values['lms-links'] !== linksBox.defaultValue) {
     document.getElementById('uses-lms').checked = true;
   }
+  // a setup saved while the example title was a value in the box: the box starts empty instead, showing it as a placeholder
+  var titleBox = document.getElementById('title');
+  if (titleBox.value === exampleTitles.course || titleBox.value === exampleTitles.guide) titleBox.value = '';
   // a download choice that's no longer offered (such as the course folder, removed since it was saved) → Docsify-This
   if (!document.querySelector('input[name="destination"]:checked')) {
     document.querySelector('input[name="destination"][value="docsify-this"]').checked = true;
@@ -3872,7 +3884,7 @@ document.getElementById('photo-remove').addEventListener('click', function () {
 
 // ---- any change to the form ----
 
-// The example titles, swapped when switching between a course and a guide (unless changed)
+// The example titles, shown in the empty title box (a placeholder, so typing replaces it) and used until one is typed
 var exampleTitles = { course: 'My Open Course', guide: 'My Open Guide' };
 
 // The kind whose Continue reading choice the fields show (null before the first update)
@@ -3958,11 +3970,7 @@ function showFieldsFor(kind) {
   document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
   document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + (isGuide ? 'readers' : 'students') + ' will see.';
   document.getElementById('open-full-text').textContent = 'View your ' + kind + ' in a new tab';
-  var title = document.getElementById('title');
-  var otherKind = isGuide ? 'course' : 'guide';
-  if (title.value === exampleTitles[otherKind]) {
-    title.value = exampleTitles[kind];
-  }
+  document.getElementById('title').placeholder = exampleTitles[kind];
 }
 
 // "What you'll get", under each card, such as "13 weekly pages · schedule · 3 more pages" or "cover · 2 sections · 4 pages"
