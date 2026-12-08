@@ -606,7 +606,7 @@ Putting It into Practice
 
       <!-- courses only: the course's other pages, which with the weeks make up its navbar. In More options, like a
            guide's, as the four checked suit almost every course (the course card above lists them) and one is easy to delete
-           later. Resources is off by default: course readings are in the syllabus and on each week's page, and the syllabus
+           later. Resources is off by default: course materials are in the syllabus and readings on each week's page, and the syllabus
            has the Getting Help links -->
       <fieldset id="other-pages-fieldset">
         <legend>Other pages</legend>
@@ -619,7 +619,7 @@ Putting It into Practice
         </div>
         <!-- the Syllabus page is always offered: on by default, and turned off when the LMS box is checked
              (the syllabus is then in the LMS), though it can still be checked for a public copy -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">How the course works, grading, course policies and where to get help.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">How the course works, course materials, grading, policies and where to get help.</span>
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -1464,9 +1464,11 @@ function makeCoursePages(course) {
     if (course.lmsSchedule) pages['lms-schedule.md'] = lmsScheduleText;
   }
   if (has('syllabus')) {
-    // the course's syllabus: how the course runs, grading, a few common policies and where to get help, each to fill in
+    // the course's syllabus: how the course runs, its materials (such as the textbook), grading, a few common policies and
+    // where to get help, each to fill in
     pages['syllabus.md'] = '# Syllabus\n\n' +
       '## How the Course Works\n\nSay how a typical ' + course.unit.toLowerCase() + ' runs – classes, readings and activities – and where to find what.\n\n' +
+      '## Course Materials\n\n* Add the textbook or other materials students need for the whole course\n\n' +
       '## Grading\n\nList what counts toward the final grade, and how much each is worth.\n\n' +
       '## Course Policies\n\n' +
       '### Accessibility\n\nSay how students can ask for accommodations, and who to contact.\n\n' +
