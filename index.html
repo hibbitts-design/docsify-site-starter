@@ -751,7 +751,7 @@ Putting It into Practice
         <label><input type="radio" name="ai-tools" value="welcome" aria-describedby="ai-tools-help"> Point them to my pages (adds llms.txt)</label>
         <label><input type="radio" name="ai-tools" value="decline" aria-describedby="ai-tools-help"> Ask them not to use my pages (adds robots.txt)</label>
       </div>
-      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="ai-tools-help">Your pages stay public either way – the README explains both.</span>
+      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="ai-tools-help">Your pages stay public either way. AI tools read llms.txt and robots.txt only at the top of a site's own domain – the README explains both.</span>
     </fieldset>
     <details class="mb-5">
       <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What's in the zip</summary>
@@ -788,6 +788,8 @@ Putting It into Practice
       <!-- after it's live: the placeholder images and changing pages, kept apart so publishing looks as short as it is -->
       <h4 class="text-[16px] font-semibold mt-5">Making it yours</h4>
       <ol id="later-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
+      <!-- for someone back after publishing: a new download would replace the pages they've changed since -->
+      <p id="already-published" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
     </div>
     <!-- the site setup, kept quiet at the end: save a copy, open one, or share it as a link (each link 24px tall, the WCAG 2.2 minimum) -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-6 pt-4 border-t border-stone-200 dark:border-stone-700">
@@ -2437,7 +2439,7 @@ function publishSteps(course) {
     var uploadPath = (onGitHub ? 'upload' : '_upload') + '/main';
     uploadPage = 'Open <a href="' + repoPage(repo, uploadPath) + '" target="_blank" rel="noopener">your repository\'s upload page</a>';
   } else {
-    var addFileMenu = onGitHub ? '<strong>Add file › Upload files</strong>' : '<strong>Add File › Upload File</strong>';
+    var addFileMenu = onGitHub ? '<strong>Add file › Upload files</strong>' : '<strong>Add file › Upload file</strong>';
     uploadPage = 'In your repository, choose ' + addFileMenu;
   }
   var upload = '<strong>Unzip</strong> the download. ' + uploadPage + ', drag in everything <em>inside</em> the unzipped folder';
@@ -2552,12 +2554,10 @@ function publishSteps(course) {
       exampleLms ? lmsStep : null
     ], check: notShowing, later: later };
   }
-  // without a repo address, the README's link is in GitHub's form; the note under it says how to change it for Codeberg
+  // without a repo address, the README's link has YOUR-NAME and YOUR-REPO, in the form of the site chosen
   var fixLinkFirst = '';
-  if (!repo && onGitHub) {
+  if (!repo) {
     fixLinkFirst = ' No repository address above? Replace YOUR-NAME and YOUR-REPO in the link first.';
-  } else if (!repo) {
-    fixLinkFirst = ' No repository address above? Change the link first, as the note under it explains.';
   }
   return { account: signUp, newRepo: newRepoStep, publish: [
     upload + ', then choose <strong>Commit changes</strong> to save them.',
@@ -2608,6 +2608,18 @@ function readmeSite() {
   return repo ? repo.site : null;
 }
 
+// The site for the YOUR-NAME and YOUR-REPO placeholder links: the repo's, or else the GitHub or Codeberg steps shown
+function placeholderSite() {
+  return readmeSite() || publishSite;
+}
+
+// Where Docsify-This reads the files: from the repo's address, or a placeholder on the site chosen
+function basePathOrPlaceholder() {
+  var basePath = repoBasePath(document.getElementById('repo').value.trim());
+  if (basePath) return basePath;
+  return placeholderSite() === 'codeberg' ? 'https://raw.codeberg.page/YOUR-NAME/YOUR-REPO' : 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
+}
+
 // A Starter Kit's address on Codeberg Pages, which shows the main branch's docs folder
 function codebergPagesAddress(owner, name) {
   // Codeberg Pages addresses use the user name in lower case (YOUR-NAME stays as it is, to be replaced)
@@ -2632,6 +2644,15 @@ function showDownloadDetails() {
   document.getElementById('next-steps-list').innerHTML = asListItems(steps.publish);
   document.getElementById('next-steps-check').innerHTML = steps.check;
   document.getElementById('later-steps-list').innerHTML = asListItems(steps.later);
+  var published = '<strong>Already published?</strong> Upload only the new files – the whole download again would replace pages you\'ve changed since.';
+  if (course.kind === 'course') {
+    published += ' The README says how to add a ' + course.unit.toLowerCase() + '.';
+  }
+  if (course.destination !== 'kit') {
+    // Docsify-This keeps the colour and other settings in the link, not in the files
+    published += ' Changed the color or another setting? It\'s part of the Docsify-This link, so share the new link in the download\'s README.';
+  }
+  document.getElementById('already-published').innerHTML = published;
   ['github', 'codeberg'].forEach(function (site) {
     document.getElementById('publish-' + site).setAttribute('aria-pressed', publishSite === site ? 'true' : 'false');
   });
@@ -2699,7 +2720,7 @@ function docsifyThisLink(course, pages, basePath) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
   }
   if (course.editLink) {
-    link += '&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), 'github');
+    link += '&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite());
   }
   if (course.customCSS) {
     link += '&loadCSS=custom.css';
@@ -2820,11 +2841,8 @@ function builderMissingNote(course) {
 
 // The README for the Docsify-This download
 function makeReadme(course, pages) {
-  var basePath = repoBasePath(document.getElementById('repo').value.trim());
-  var placeholder = !basePath;
-  if (placeholder) {
-    basePath = 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
-  }
+  var placeholder = !repoParts(document.getElementById('repo').value.trim());
+  var basePath = basePathOrPlaceholder();
   var link = docsifyThisLink(course, pages, basePath);
   var readme = '# ' + course.title + '\n\n' +
     (course.kind === 'guide' ? 'A guide' : 'A course site') +
@@ -2836,7 +2854,9 @@ function makeReadme(course, pages) {
     (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS' : '') + '.\n\n' +
     // the usual reasons it doesn't show yet (the same check as under the steps in Site Starter)
     'Not showing? Check that this repository is public and `home.md` is at its top level, not inside a folder, then try again in a minute.\n';
-  if (placeholder) {
+  if (placeholder && placeholderSite() === 'codeberg') {
+    readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your Codeberg name and this repository\'s name.\n';
+  } else if (placeholder) {
     readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your GitHub name and this repository\'s name ' +
       '(for Codeberg, use https://raw.codeberg.page/YOUR-NAME/YOUR-REPO in place of the raw.githubusercontent.com address, ' +
       'and https://codeberg.org/YOUR-NAME/YOUR-REPO/src/branch/main/home.md in place of the github.com one).\n';
@@ -2846,7 +2866,7 @@ function makeReadme(course, pages) {
   readme += '\n## Change its settings in Docsify-This\n\n' +
     'The settings in its Docsify-This link:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
     'To change them, such as its fonts or colors, [open it in the Docsify-This Web Page Builder](' +
-    webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), 'github')) +
+    webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite())) +
     ') with these settings filled in, then choose **Publish as a Web Page** for its new link ' +
     '(see [Loading Web Page Builder Configurations](https://docsify-this.net/#/?id=loading-web-page-builder-configurations) for how this works).' +
     // settings the Web Page Builder doesn't have, such as the theme colour
@@ -2895,7 +2915,7 @@ function embedAddress(course) {
     }
     return site + '?embedded=true#/' + page.replace('.md', '');
   }
-  var basePath = repoBasePath(document.getElementById('repo').value.trim()) || 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
+  var basePath = basePathOrPlaceholder();
   var link = 'https://docsify-this.net/?basePath=' + basePath + '&homepage=' + page + '&max-width=100&hide-credits=true' + darkModeSetting(course);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
@@ -3007,7 +3027,7 @@ function editSection(course, folder) {
     if (course.destination === 'kit') {
       more.push('Want an Edit this Page link on each page, for quick edits? Put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.');
     } else {
-      more.push('Want an Edit this Page link on each page, for quick edits? Add `&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), readmeSite() || 'github') +
+      more.push('Want an Edit this Page link on each page, for quick edits? Add `&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite()) +
         '` to the Docsify-This link.');
     }
   }
@@ -3455,6 +3475,9 @@ function showSwatchState() {
   var colourNote = '';
   if (ownColours && course.scheme !== 'dark' && contrastRatio(link, '#ffffff') < 4.5) {
     colourNote = 'This link color may be hard to read – a darker one would help.';
+  } else if (ownColours && course.scheme !== 'light' && contrastRatio(link, '#1f2428') < 2.5) {
+    // on Docsify's dark background (#1f2428), the swatches and the kits' own blue are about 3:1, so only a much darker colour is flagged
+    colourNote = 'In dark mode this link color may be hard to read – a lighter one would help.';
   }
   document.getElementById('colour-note').textContent = colourNote;
 }
