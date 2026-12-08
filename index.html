@@ -502,7 +502,7 @@
 Slides
 Readings
 Activities</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One a line, in order. Others you might use: Videos, Discussion, Assessment. Every week starts with these – change any of them later.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One a line, in order. Others you might use: Learning Outcomes, Videos, Discussion, Assessment. Every week starts with these – change any of them later.</span>
       </fieldset>
 
       <!-- the course's other pages, up front: with the weeks, they make up the site (its navbar) -->
@@ -794,6 +794,7 @@ var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep',
 // The headings on every week's page, each with a line saying what usually goes there
 var sectionHints = {
   'Overview': 'Introduce this week – what it covers and what to do first.',
+  'Learning Outcomes': 'List what students will be able to do by the end of this week.',
   'Slides': 'Add or link to this week\'s slides.',
   'Readings': 'List this week\'s readings.',
   'Videos': 'Add or link to this week\'s videos.',
@@ -809,6 +810,7 @@ function firstWeekExample(section, unit) {
   unit = unit.toLowerCase();
   var examples = {
     'Overview': 'Welcome to the first ' + unit + '! Start with the readings, then try the activity before class.',
+    'Learning Outcomes': 'By the end of this ' + unit + ', you\'ll be able to:\n\n* Describe the main ideas of the course',
     'Slides': '* [' + name + ' slides](https://example.edu/slides)',
     'Readings': '* Author, A. A. (Year). *Title of the reading*. Publisher. https://example.org',
     'Videos': exampleVideo,   // the same embedded video as a guide's example page
@@ -3884,7 +3886,7 @@ function update() {
   }
   document.getElementById('break-help').textContent = breakHelp;
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
-  document.getElementById('week-sections-help').textContent = 'One a line, in order. Others you might use: Videos, Discussion, Assessment. Every ' +
+  document.getElementById('week-sections-help').textContent = 'One a line, in order. Others you might use: Learning Outcomes, Videos, Discussion, Assessment. Every ' +
     unitName + ' starts with these – change any of them later.';
   // the Topics field named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
