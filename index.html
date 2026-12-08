@@ -490,7 +490,7 @@
         </div>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="start">First day <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name – or leave it empty for a course you'll teach again, term after term.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name – leave it empty for a course you'll reuse.</span>
         <!-- a break in the term, such as a holiday or reading week: shown once there's a first day -->
         <div id="break-field" hidden>
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="break-after">Break week <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -511,15 +511,15 @@
 Slides
 Readings
 Activities</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One per line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every week starts with these – change any of them later.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One per line, in order – every week starts with these.</span>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One per line, numbered or not, as in "2. Key Concepts" – each becomes its week's page title, and shows on the home page and in the schedule.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One per line – each becomes its week's page title.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
         <!-- assignments, each starting with its week's number -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Usability Test Report"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One per line, starting with its week, as in "3. Project Proposal" – each is listed with a due date (that week's Friday) on its week's page and in the schedule.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One per line, starting with its week, as in "3. Project Proposal" – due that week's Friday.</span>
         <!-- the same warning, read out by screen readers as it appears (the help above is only read on moving into the box) -->
         <span id="assignments-status" class="sr-only" role="status"></span>
         <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
@@ -556,7 +556,7 @@ Syllabus https://lms.example.edu/syllabus</textarea>
         <legend>Sections and pages</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in the section above it. Each section also gets an overview page. The Glossary, Preface and About pages are added separately, under More options. Try adding a line – the preview updates.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in it. Each section gets an overview page – Glossary, Preface and About are under More options.</span>
         <textarea id="outline" aria-describedby="outline-help" rows="9" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
 - Why This Guide
 - How to Use It
@@ -930,8 +930,7 @@ function showAssignmentsHelp(course, unitName) {
     var numbered = splitWeekNumber(line.trim());
     if (!numbered || numbered.week >= course.count) unshown.push(index + 1);
   });
-  var help = 'One per line, starting with its ' + unitName + ', as in "3. Project Proposal" – each is listed with a due date (that ' + unitName + '\'s Friday) on its ' +
-    unitName + '\'s page and in the schedule.';
+  var help = 'One per line, starting with its ' + unitName + ', as in "3. Project Proposal" – due that ' + unitName + '\'s Friday.';
   var weeks = 'a ' + unitName + ' from 1 to ' + course.count + ', as in "3. Project Proposal"';
   if (unshown.length === 1) {
     help = 'Line ' + unshown[0] + ' won\'t show yet – start it with ' + weeks + '.';
@@ -2466,11 +2465,10 @@ function publishSteps(course) {
   var ownPhoto;
   if (course.kind === 'course') {
     // each week has its own placeholder banner, named after its page
-    ownPhoto = 'Replace a ' + course.unit.toLowerCase() + '\'s placeholder banner, such as <code>' + docsFolder +
-      'images/module-01.jpg</code>, with your own photo of the same name, and describe it in place of <code>Image Description</code> ' +
-      'on that page\'s first line.';
+    ownPhoto = 'Swap a ' + course.unit.toLowerCase() + '\'s banner (<code>' + docsFolder +
+      'images/module-01.jpg</code> and on) for your own photo of the same name, and describe it in place of <code>Image Description</code> on its page.';
     if (course.pages.indexOf('welcome') !== -1 && !course.photo) {
-      ownPhoto += ' The Course Welcome banner, <code>' + docsFolder + welcomeImage + '</code>, works the same way.';
+      ownPhoto += ' The Course Welcome banner works the same way.';
     }
   } else if (course.photo) {
     ownPhoto = 'Your cover is <code>' + photoPath + '</code> – to change it later, replace that file, keeping the same name.';
@@ -2496,9 +2494,7 @@ function publishSteps(course) {
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
   var editButton = onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>';
   var editStep = 'To change a page, open its <code>.md</code> file' + inDocsFolder + ' in your repository, choose ' + editButton +
-    ', then <strong>Commit changes</strong> – the ' + thing + ' updates in a few minutes. ' +
-    // a shorter form of the README's tip
-    'Drafting with an AI tool? Ask for Markdown, and check it before adding it.';
+    ', then <strong>Commit changes</strong> – the ' + thing + ' updates in a few minutes.';   // the README adds a tip on drafting with AI tools
 
   // a course's weekly task, otherwise only in the README
   var weeklyStep = course.kind === 'course'
@@ -2644,16 +2640,16 @@ function showDownloadDetails() {
   document.getElementById('next-steps-list').innerHTML = asListItems(steps.publish);
   document.getElementById('next-steps-check').innerHTML = steps.check;
   document.getElementById('later-steps-list').innerHTML = asListItems(steps.later);
-  var published = '<strong>Already published?</strong> Upload only the new files – the whole download again would replace pages you\'ve changed since.';
+  var published = '<strong>Already published?</strong> Upload only new files, so the pages you\'ve changed stay as they are.';
   if (course.kind === 'course') {
     published += ' The README says how to add a ' + course.unit.toLowerCase() + '.';
   }
   if (course.destination !== 'kit') {
     // Docsify-This keeps the colour and other settings in the link, not in the files
-    published += ' Changed the color or another setting? It\'s part of the Docsify-This link, so share the new link in the download\'s README.';
+    published += ' A new color or setting means a new link – it\'s in the download\'s README.';
   } else {
     // a Starter Kit keeps the colour and custom CSS in custom.css
-    published += ' Changed the color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
+    published += ' A new color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
   }
   document.getElementById('already-published').innerHTML = published;
   ['github', 'codeberg'].forEach(function (site) {
@@ -4084,9 +4080,15 @@ function update() {
   // the First day hint uses the real first week, such as "Week 1 (Nov 30 – Dec 6)"
   var unitName = course.unit.toLowerCase();
   // without dates, a course can be taught again with nothing to change each term
-  var startHelp = 'Adds each ' + unitName + '\'s dates to its name – or leave it empty for a course you\'ll teach again, term after term.';
+  var startHelp = 'Adds each ' + unitName + '\'s dates to its name – leave it empty for a course you\'ll reuse.';
   if (course.start) {
     startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')".';
+  }
+  // the dates give each module or unit one week, so longer ones are better left without dates
+  if (course.unit !== 'Week' && course.start) {
+    startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')" – a week each, so clear it if yours are longer.';
+  } else if (course.unit !== 'Week') {
+    startHelp = 'Adds each ' + unitName + '\'s dates to its name, a week each – leave it empty if yours are longer, or for a course you\'ll reuse.';
   }
   document.getElementById('start-help').textContent = startHelp;
   document.getElementById('break-field').hidden = !course.start;
@@ -4100,14 +4102,12 @@ function update() {
   document.getElementById('break-help').textContent = breakHelp;
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
   document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
-  document.getElementById('week-sections-help').textContent = 'One per line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every ' +
-    unitName + ' starts with these – change any of them later.';
+  document.getElementById('week-sections-help').textContent = 'One per line, in order – every ' + unitName + ' starts with these.';
   // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
-  document.getElementById('topics-help').textContent = 'One per line, numbered or not, as in "2. Key Concepts" – each becomes its ' + unitName +
-    '\'s page title, and shows on the home page and in the schedule.';
+  document.getElementById('topics-help').textContent = 'One per line – each becomes its ' + unitName + '\'s page title.';
   showAssignmentsHelp(course, unitName);
   showDownloadDetails();
   showSiteSoon();
