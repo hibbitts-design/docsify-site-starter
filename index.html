@@ -950,12 +950,14 @@ function dateRange(start, weekNumber) {
   return range + last.getUTCDate();
 }
 
-// A week's example due date, as a badge's text: the week's fifth day, such as "Due Fri Jan 8"
-// ("Due date" when there's no first day)
+// A week's example due date, as a badge's text: the week's Friday, such as "Due Fri Jan 8"
+// ("Due date" when there's no first day). Friday whatever day the course starts on, so a due date never falls on a weekend
 var dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function dueDate(start, weekNumber) {
   if (!start) return 'Due date';
-  var due = new Date(start.getTime() + ((weekNumber - 1) * 7 + 4) * 86400000);
+  // days from the week's first day to its Friday (5 is Friday): 4 for a Monday, 0 for a Friday, 6 for a Saturday
+  var daysToFriday = (5 - start.getUTCDay() + 7) % 7;
+  var due = new Date(start.getTime() + ((weekNumber - 1) * 7 + daysToFriday) * 86400000);
   return 'Due ' + dayNames[due.getUTCDay()] + ' ' + monthNames[due.getUTCMonth()] + ' ' + due.getUTCDate();
 }
 
