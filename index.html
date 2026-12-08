@@ -438,7 +438,7 @@
             <input type="radio" name="kind" value="course" class="sr-only" aria-describedby="course-card-text course-summary">
             <span class="kind-card-check" aria-hidden="true">✓</span>
             <span class="kind-card-title">A course</span>
-            <span class="kind-card-text" id="course-card-text">Weeks or modules, a schedule and LMS links – for a term of teaching.</span>
+            <span class="kind-card-text" id="course-card-text">Weeks or modules, a schedule and a syllabus – for a term of teaching.</span>
             <span class="kind-card-summary" id="course-summary"></span>
           </label>
         </div>
@@ -513,15 +513,26 @@ Activities</textarea>
         <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
       </fieldset>
 
-      <!-- up front, as the example links (example.edu) need replacing or deleting before the course is shared -->
+      <!-- in the main steps, as using an LMS changes the site (its sidebar links) and the steps after it -->
       <fieldset id="lms-fieldset">
-        <legend>LMS <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <legend>LMS</legend>
+        <!-- off by default, so a course without an LMS has a simpler form and no example LMS links on its site; checked,
+             it shows the LMS links and the Schedule inside your LMS option, and turns the Syllabus page off (the syllabus is in the LMS) -->
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="uses-lms"> My course also uses an LMS, such as Canvas or Moodle</label>
+        <div id="lms-links-field" class="mt-3" hidden>
+        <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="uses-lms-help">The Welcome page links to your LMS syllabus below, in place of the site's own Syllabus page.</p>
         <!-- one a line (name, then address), each with an icon to suit its name; three examples to replace or delete -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="lms-links">Links in the sidebar</label>
         <textarea id="lms-links" aria-describedby="lms-links-help" rows="4" class="field-input">Calendar https://lms.example.edu/calendar
 Assignments https://lms.example.edu/assignments
 Syllabus https://lms.example.edu/syllabus</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your LMS's pages, one a line: a name, then its address. Each gets an icon to suit its name.</span>
+        <!-- courses with a Schedule only: a copy of it for showing inside the LMS, its links going to its modules (off by default) -->
+        <div id="lms-schedule-field" class="mt-4">
+          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="lms-schedule" aria-describedby="lms-schedule-help"> Also make a Schedule page for inside your LMS</label>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS.</span>
+        </div>
+        </div>
       </fieldset>
 
       </div>
@@ -591,18 +602,19 @@ Putting It into Practice
       </fieldset>
 
       <!-- courses only: the course's other pages, which with the weeks make up its navbar. In More options, like a
-           guide's, as the four checked suit almost every course (the course card above lists them) and one is easy to delete later -->
+           guide's, as all five suit almost every course (the course card above lists them) and one is easy to delete later -->
       <fieldset id="other-pages-fieldset">
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="pages">
           <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
+          <label><input type="checkbox" value="syllabus" aria-describedby="syllabus-help" checked> Syllabus</label>
           <label><input type="checkbox" value="schedule" checked> Schedule</label>
-          <label><input type="checkbox" value="course-info" aria-describedby="course-info-help"> Course Info</label>
           <label><input type="checkbox" value="resources" checked> Resources</label>
           <label><input type="checkbox" value="contact" checked> Contact</label>
         </div>
-        <!-- Course Info is off by default, as the default LMS links include a Syllabus -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="course-info-help">Policies and grading – add it if your course doesn't link to a syllabus in an LMS.</span>
+        <!-- the Syllabus page is always offered: on by default, and turned off when the LMS box is checked
+             (the syllabus is then in the LMS), though it can still be checked for a public copy -->
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">How the course works, grading and course policies.</span>
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -641,14 +653,6 @@ Putting It into Practice
       <fieldset id="search-fieldset">
         <legend>Search box</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box"> In the sidebar, below the course name</label>
-      </fieldset>
-
-      <!-- courses with a Schedule only: a copy of it for showing inside the LMS, its links going to its modules (off by default).
-           Kept here rather than with the LMS links, as few courses need it and it's one extra file, easy to add later -->
-      <fieldset id="lms-schedule-field">
-        <legend>Schedule inside your LMS</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="lms-schedule" aria-describedby="lms-schedule-help"> Also make a Schedule page for inside your LMS</label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS.</span>
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -1086,8 +1090,9 @@ function readForm() {
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     pages: checkedValues('pages'),
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
-    lms: readLmsLinks(),
-    lmsSchedule: document.getElementById('lms-schedule').checked,   // lms-schedule.md, a Schedule for inside the LMS
+    // the LMS links and the Schedule for inside the LMS, only for a course that uses an LMS
+    lms: document.getElementById('uses-lms').checked ? readLmsLinks() : [],
+    lmsSchedule: document.getElementById('uses-lms').checked && document.getElementById('lms-schedule').checked,   // lms-schedule.md, a Schedule for inside the LMS
     customCSS: document.getElementById('custom-css').value.trim(),
     embeddedCSS: document.getElementById('embedded-css').value.trim(),   // embedded pages only, on top of customCSS
     // LaTeX math and Mermaid diagrams, switched on in a Starter Kit (Docsify-This always has them)
@@ -1331,17 +1336,17 @@ function makeCoursePages(course) {
     if (course.description) {
       welcomeDescription = course.description + '\n\n';
     }
-    // then where to start: the Schedule (when there is one), where the course policies are (the Course Info page, or else
-    // an LMS link named Syllabus – policies belong there, not here) and the first week
+    // then where to start, in the navbar's order: where the course policies are (the Syllabus page, or else an LMS link
+    // named Syllabus – policies belong there, not here), the Schedule (when there is one) and the first week
     var gettingStarted = [];
-    if (has('schedule')) gettingStarted.push('Look over the [Schedule](schedule) to see what\'s coming');
     var syllabusLink = course.lms.filter(function (link) { return /syllabus/i.test(link[0]); })[0];
-    if (has('course-info')) {
-      gettingStarted.push('Read the [Course Info](course-info) page for course policies');
+    if (has('syllabus')) {
+      gettingStarted.push('Read the [Syllabus](syllabus) for course policies');
     } else if (syllabusLink) {
       // named as in the sidebar's LMS Links, such as "LMS Syllabus", so students know it opens their LMS
       gettingStarted.push('Read the [LMS ' + syllabusLink[0] + '](' + syllabusLink[2] + ') for course policies');
     }
+    if (has('schedule')) gettingStarted.push('Look over the [Schedule](schedule) to see what\'s coming');
     gettingStarted.push('Begin with [' + course.unit + ' 1](' + modules[0].file.replace('.md', '') + ')');
     pages['course-welcome.md'] = '![Image Description](' + welcomeImage + ' \':class=banner-image\')\n\n# Welcome to ' + course.title + '\n\n' +
       welcomeDescription + 'Welcome your students here – a sentence or two about the course and how to get started.\n\n' +
@@ -1419,9 +1424,9 @@ function makeCoursePages(course) {
     pages['schedule.md'] = schedule;
     if (course.lmsSchedule) pages['lms-schedule.md'] = lmsScheduleText;
   }
-  if (has('course-info')) {
-    // how the course runs, grading and a few common policies, each to fill in: a syllabus for courses without one in an LMS
-    pages['course-info.md'] = '# Course Info\n\n' +
+  if (has('syllabus')) {
+    // the course's syllabus: how the course runs, grading and a few common policies, each to fill in
+    pages['syllabus.md'] = '# Syllabus\n\n' +
       '## How the Course Works\n\nSay how a typical ' + course.unit.toLowerCase() + ' runs – classes, readings and activities – and where to find what.\n\n' +
       '## Grading\n\nList what counts toward the final grade, and how much each is worth.\n\n' +
       '## Course Policies\n\n' +
@@ -1440,9 +1445,9 @@ function makeCoursePages(course) {
       '## Teaching Assistants\nAdd each TA\'s name, email and office hours\n';
   }
 
-  // the navbar: the other pages chosen
+  // the navbar: the other pages chosen, the Syllabus first (where students expect it, as in most LMSs)
   var navbar = '';
-  [['schedule', 'Schedule'], ['course-info', 'Course Info'], ['resources', 'Resources'], ['contact', 'Contact']].forEach(function (item) {
+  [['syllabus', 'Syllabus'], ['schedule', 'Schedule'], ['resources', 'Resources'], ['contact', 'Contact']].forEach(function (item) {
     if (has(item[0])) navbar += '* [' + item[1] + '](' + item[0] + '.md)\n';
   });
   pages['_navbar.md'] = navbar;
@@ -2465,7 +2470,8 @@ function publishSteps(course) {
     tooManyFiles ? imagesStep : null,
     'Open <code>README.md</code> and follow its Docsify-This link – that\'s your ' + thing + '.' + fixLinkFirst,
     exampleLms ? lmsStep : null,
-    'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.'
+    // "or add it to your LMS" for a guide (often shared in one) or a course that uses an LMS
+    'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.')
   ], check: notShowing, later: [ownPhoto, editStep] };
 }
 
@@ -2732,7 +2738,8 @@ function makeReadme(course, pages) {
     '## View it\n\n' +
     '1. Make sure this repository is public.\n' +
     '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n' +
-    '3. Share that link with your ' + (course.kind === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.\n\n' +
+    '3. Share that link with your ' + (course.kind === 'guide' ? 'readers' : 'students') +
+    (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS' : '') + '.\n\n' +
     // the usual reasons it doesn't show yet (the same check as under the steps in Site Starter)
     'Not showing? Check that this repository is public and `home.md` is at its top level, not inside a folder, then try again in a minute.\n';
   if (placeholder) {
@@ -3463,6 +3470,11 @@ function applyValues(values) {
       field.value = values[item.key];
     }
   });
+  // a setup saved before the LMS checkbox, with its own LMS links (not the examples), keeps them: the box is checked
+  var linksBox = document.getElementById('lms-links');
+  if (!('uses-lms' in values) && 'lms-links' in values && values['lms-links'].trim() && values['lms-links'] !== linksBox.defaultValue) {
+    document.getElementById('uses-lms').checked = true;
+  }
   // a download choice that's no longer offered (such as the course folder, removed since it was saved) → Docsify-This
   if (!document.querySelector('input[name="destination"]:checked')) {
     document.querySelector('input[name="destination"][value="docsify-this"]').checked = true;
@@ -3885,11 +3897,13 @@ function showFieldsFor(kind) {
   // a course's banner is for its Course Welcome page, so it's hidden without one
   var hasWelcome = document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
-  // the Schedule's copy for inside the LMS: courses only, when there's a Schedule
+  // the LMS links, for a course that uses an LMS
+  var usesLms = document.getElementById('uses-lms').checked;
+  document.getElementById('lms-links-field').hidden = !usesLms;
+  // the Schedule's copy for inside the LMS, under the LMS links: only when there's a Schedule
   var hasSchedule = document.querySelector('#other-pages-fieldset input[value="schedule"]').checked;
-  document.getElementById('lms-schedule-field').hidden = isGuide || !hasSchedule;
-  var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, ' + (hasSchedule ? 'Schedule inside your LMS, ' : '') +
-    'custom CSS and favicon';
+  document.getElementById('lms-schedule-field').hidden = !hasSchedule;
+  var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'other pages, Continue reading link, Edit this Page link, custom CSS and favicon';
   }
@@ -4056,6 +4070,11 @@ document.getElementById('week-sections').addEventListener('input', function () {
   if (!onWeekPage()) pageToShow = '#/module-01';
 });
 
+// the Syllabus page follows the LMS box when it's clicked: on without an LMS (it's the course's syllabus), off with one (the
+// syllabus is in the LMS, linked from the Welcome page). Only on a click, so a saved setup keeps its own choice
+document.getElementById('uses-lms').addEventListener('change', function () {
+  document.querySelector('#pages input[value="syllabus"]').checked = !this.checked;
+});
 // The LMS Schedule isn't in the sidebar, so ticking it opens it, to show its links to the LMS's modules
 document.getElementById('lms-schedule').addEventListener('change', function () {
   if (this.checked) pageToShow = '#/lms-schedule';

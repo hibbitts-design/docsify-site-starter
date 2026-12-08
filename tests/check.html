@@ -48,7 +48,7 @@ var answers = {
     outline: '',
     count: 6, unit: 'Week', topics: [], start: new Date('2027-01-04T00:00:00Z'),
     sections: ['Overview', 'Slides', 'Readings', 'Activities'],
-    pages: ['welcome', 'schedule', 'resources', 'contact'], lms: lmsExamples, breakAfter: 0,
+    pages: ['welcome', 'schedule', 'syllabus', 'resources', 'contact'], lms: lmsExamples, breakAfter: 0,
     customCSS: '', colours: null, destination: 'docsify-this'
   },
   guide: {
@@ -61,7 +61,7 @@ var answers = {
   }
 };
 
-// assignments for the example course: week 1 (also on the home page), two in week 2, week 5, and a line without a number
+// assignments for the example course (which also leaves out the Syllabus page, so its Welcome page links to the LMS Syllabus): week 1 (also on the home page), two in week 2, week 5, and a line without a number
 var assignmentsTyped = '1. Course Survey\n2. Reading Reflection\nWeek 2: Quiz 1\n5) Project Proposal\nA line without a number';
 
 // a break week for the example course (its first day is Mon Jan 4): after week 4, so Feb 1 – 7
@@ -70,7 +70,7 @@ var weekOff = { breakAfter: 4 };
 // each set of pages, as named in the results
 var checkNames = {
   course: 'example course\'s pages',
-  'course-assignments': 'example course\'s pages, with assignments and a week off,',
+  'course-assignments': 'example course\'s pages, with assignments, a week off and no Syllabus page,',
   guide: 'example guide\'s pages',
   'guide-preface': 'example guide\'s pages, with a preface,'
 };
@@ -169,7 +169,8 @@ document.getElementById('app').addEventListener('load', function () {
   results.innerHTML = '';
 
   // 1. the pages for each, compared with the saved copies
-  answers['course-assignments'] = Object.assign({}, answers.course, weekOff, { assignments: app.readAssignments(assignmentsTyped) });
+  answers['course-assignments'] = Object.assign({}, answers.course, weekOff, { assignments: app.readAssignments(assignmentsTyped),
+    pages: answers.course.pages.filter(function (page) { return page !== 'syllabus'; }) });
   answers['guide-preface'] = Object.assign({}, answers.guide, { guidePages: ['preface'].concat(answers.guide.guidePages) });
   var pageChecks = ['course', 'course-assignments', 'guide', 'guide-preface'].map(function (kind) {
     var made;
