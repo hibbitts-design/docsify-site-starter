@@ -605,19 +605,21 @@ Putting It into Practice
       </fieldset>
 
       <!-- courses only: the course's other pages, which with the weeks make up its navbar. In More options, like a
-           guide's, as all five suit almost every course (the course card above lists them) and one is easy to delete later -->
+           guide's, as the four checked suit almost every course (the course card above lists them) and one is easy to delete
+           later. Resources is off by default: course readings are in the syllabus and on each week's page, and the syllabus
+           has the Getting Help links -->
       <fieldset id="other-pages-fieldset">
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="pages">
           <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
           <label><input type="checkbox" value="syllabus" aria-describedby="syllabus-help" checked> Syllabus</label>
           <label><input type="checkbox" value="schedule" checked> Schedule</label>
-          <label><input type="checkbox" value="resources" checked> Resources</label>
+          <label><input type="checkbox" value="resources"> Resources</label>
           <label><input type="checkbox" value="contact" checked> Contact</label>
         </div>
         <!-- the Syllabus page is always offered: on by default, and turned off when the LMS box is checked
              (the syllabus is then in the LMS), though it can still be checked for a public copy -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">How the course works, grading and course policies.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">How the course works, grading, course policies and where to get help.</span>
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -1462,20 +1464,20 @@ function makeCoursePages(course) {
     if (course.lmsSchedule) pages['lms-schedule.md'] = lmsScheduleText;
   }
   if (has('syllabus')) {
-    // the course's syllabus: how the course runs, grading and a few common policies, each to fill in
+    // the course's syllabus: how the course runs, grading, a few common policies and where to get help, each to fill in
     pages['syllabus.md'] = '# Syllabus\n\n' +
       '## How the Course Works\n\nSay how a typical ' + course.unit.toLowerCase() + ' runs – classes, readings and activities – and where to find what.\n\n' +
       '## Grading\n\nList what counts toward the final grade, and how much each is worth.\n\n' +
       '## Course Policies\n\n' +
       '### Accessibility\n\nSay how students can ask for accommodations, and who to contact.\n\n' +
       '### Late work\n\nSay what happens when work is late, and how students can ask for more time.\n\n' +
-      '### Use of generative AI tools\n\nDescribe when students may use AI tools such as ChatGPT, and how to say when they have.\n';
+      '### Use of generative AI tools\n\nDescribe when students may use AI tools such as ChatGPT, and how to say when they have.\n\n' +
+      '## Getting Help\n\n* Add links to support, such as the library, tutoring or tech help\n';
   }
   if (has('resources')) {
     pages['resources.md'] = '# Resources\n\n' +
       '## Readings\n* Add links to readings for the whole course\n\n' +
-      '## Tools and Software\n* Add links to the tools your students will use\n\n' +
-      '## Getting Help\n* Add links to support, such as the library, tutoring or tech help\n';
+      '## Tools and Software\n* Add links to the tools your students will use\n';
   }
   if (has('contact')) {
     pages['contact.md'] = '# Contact\n\n## Course Instructor\nYour name  \nyour.email@example.edu\n\nOffice hours:  \nAdd your days and times\n\n' +
