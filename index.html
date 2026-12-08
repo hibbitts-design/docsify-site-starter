@@ -489,33 +489,28 @@
           </select>
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="break-help">A week off, such as a reading week – the weeks after it move on by a week.</span>
         </div>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One a line, numbered or not, as in "2. Key Concepts" – each becomes its week's page title, and shows on the home page and in the schedule.</span>
-        <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
-        <!-- assignments, each starting with its week's number -->
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments">Assignments <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Usability Test Report"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One a line, starting with its week, as in "3. Project Proposal" – each is listed with a due date on its week's page and in the schedule.</span>
-        <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
-        <!-- the headings every week's page starts with (one list for all weeks, a starting point to change later), one a line -->
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
+      </fieldset>
+
+      <!-- what's in each week: its headings, topic and assignments (its legend follows the unit's name, such as "Each module") -->
+      <fieldset>
+        <legend id="each-unit-legend">Each week</legend>
+        <!-- first, what's the same for every week: the headings each week's page starts with (a starting point to change later),
+             one a line; then what's different for each: topics and assignments -->
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
         <textarea id="week-sections" aria-describedby="week-sections-help" rows="4" class="field-input">Overview
 Slides
 Readings
 Activities</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One a line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every week starts with these – change any of them later.</span>
-      </fieldset>
-
-      <!-- the course's other pages, up front: with the weeks, they make up the site (its navbar) -->
-      <fieldset id="other-pages-fieldset">
-        <legend>Other pages</legend>
-        <div class="checks checks-stacked" id="pages">
-          <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
-          <label><input type="checkbox" value="schedule" checked> Schedule</label>
-          <label><input type="checkbox" value="resources" checked> Resources</label>
-          <label><input type="checkbox" value="contact" checked> Contact</label>
-        </div>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One a line, numbered or not, as in "2. Key Concepts" – each becomes its week's page title, and shows on the home page and in the schedule.</span>
+        <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
+        <!-- assignments, each starting with its week's number -->
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Usability Test Report"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One a line, starting with its week, as in "3. Project Proposal" – each is listed with a due date on its week's page and in the schedule.</span>
+        <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
       </fieldset>
 
       <!-- up front, as the example links (example.edu) need replacing or deleting before the course is shared -->
@@ -527,11 +522,6 @@ Activities</textarea>
 Assignments https://lms.example.edu/assignments
 Syllabus https://lms.example.edu/syllabus</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your LMS's pages, one a line: a name, then its address. Each gets an icon to suit its name.</span>
-        <!-- a copy of the Schedule for showing inside the LMS, its links going to its modules (off by default) -->
-        <div id="lms-schedule-field" class="mt-3">
-          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="lms-schedule" aria-describedby="lms-schedule-help"> Also make a Schedule page for inside your LMS</label>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS.</span>
-        </div>
       </fieldset>
 
       </div>
@@ -600,6 +590,18 @@ Putting It into Practice
         </div>
       </fieldset>
 
+      <!-- courses only: the course's other pages, which with the weeks make up its navbar. In More options, like a
+           guide's, as all four suit almost every course (the course card above lists them) and one is easy to delete later -->
+      <fieldset id="other-pages-fieldset">
+        <legend>Other pages</legend>
+        <div class="checks checks-stacked" id="pages">
+          <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
+          <label><input type="checkbox" value="schedule" checked> Schedule</label>
+          <label><input type="checkbox" value="resources" checked> Resources</label>
+          <label><input type="checkbox" value="contact" checked> Contact</label>
+        </div>
+      </fieldset>
+
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
       <fieldset id="guide-pages-fieldset">
         <legend>Other pages</legend>
@@ -636,6 +638,14 @@ Putting It into Practice
       <fieldset id="search-fieldset">
         <legend>Search box</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box"> In the sidebar, below the course name</label>
+      </fieldset>
+
+      <!-- courses with a Schedule only: a copy of it for showing inside the LMS, its links going to its modules (off by default).
+           Kept here rather than with the LMS links, as few courses need it and it's one extra file, easy to add later -->
+      <fieldset id="lms-schedule-field">
+        <legend>Schedule inside your LMS</legend>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="lms-schedule" aria-describedby="lms-schedule-help"> Also make a Schedule page for inside your LMS</label>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS.</span>
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -3831,6 +3841,7 @@ function showFieldsFor(kind) {
     document.getElementById(id).hidden = !isGuide;
   });
   document.getElementById('search-fieldset').hidden = isGuide;
+  document.getElementById('other-pages-fieldset').hidden = isGuide;
   // for guides, the cover photo and the license are main steps (an open textbook is defined by its license);
   // for courses, the Welcome banner and the license are in More options
   var photoFieldset = document.getElementById('photo-fieldset');
@@ -3839,8 +3850,9 @@ function showFieldsFor(kind) {
     document.getElementById('guide-fields').appendChild(photoFieldset);
     document.getElementById('guide-fields').appendChild(licenseFieldset);
   } else {
-    var moreOptionsFields = document.getElementById('more-options-fields');
-    moreOptionsFields.insertBefore(photoFieldset, moreOptionsFields.firstChild);
+    // the banner comes after Other pages, as it's for the Course Welcome page
+    var otherPagesFieldset = document.getElementById('other-pages-fieldset');
+    otherPagesFieldset.parentNode.insertBefore(photoFieldset, otherPagesFieldset.nextSibling);
     var continueFieldset = document.getElementById('continue-fieldset');
     continueFieldset.parentNode.insertBefore(licenseFieldset, continueFieldset);
   }
@@ -3849,10 +3861,11 @@ function showFieldsFor(kind) {
   // a course's banner is for its Course Welcome page, so it's hidden without one
   var hasWelcome = document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
-  // the Schedule's copy for inside the LMS only when there's a Schedule
+  // the Schedule's copy for inside the LMS: courses only, when there's a Schedule
   var hasSchedule = document.querySelector('#other-pages-fieldset input[value="schedule"]').checked;
-  document.getElementById('lms-schedule-field').hidden = !hasSchedule;
-  var moreOptions = (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, custom CSS and favicon';
+  document.getElementById('lms-schedule-field').hidden = isGuide || !hasSchedule;
+  var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, ' + (hasSchedule ? 'Schedule inside your LMS, ' : '') +
+    'custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'other pages, Continue reading link, Edit this Page link, custom CSS and favicon';
   }
@@ -3924,11 +3937,13 @@ function update() {
   }
   document.getElementById('break-help').textContent = breakHelp;
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
+  document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
   document.getElementById('week-sections-help').textContent = 'One a line, in order. Others you might use: Learning Objectives, Videos, Discussion, Assessment. Every ' +
     unitName + ' starts with these – change any of them later.';
-  // the Topics field named after the weeks, modules or units, such as "Weekly topics"
+  // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
+  document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
   document.getElementById('topics-help').textContent = 'One a line, numbered or not, as in "2. Key Concepts" – each becomes its ' + unitName +
     '\'s page title, and shows on the home page and in the schedule.';
   document.getElementById('assignments-help').textContent = 'One a line, starting with its ' + unitName + ', as in "3. Project Proposal" – each is listed with a due date on its ' +
