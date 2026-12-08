@@ -2781,6 +2781,11 @@ function editSection(course, folder) {
   var editButton = { github: 'the pencil (**Edit**)', codeberg: '**Edit**' }[readmeSite()] || '**Edit** (the pencil on GitHub)';
   text += 'When you want to change a page, open its `.md` file in this repository, choose ' + editButton + ', then **Commit changes** – ' +
     'the ' + course.kind + ' updates within a few minutes.\n\n';
+  // the few bits of a page that aren't plain Markdown: they look odd while editing, so people may think they're mistakes
+  var extras = course.kind === 'course'
+    ? '`\':class=banner-image\'` after a banner and `<span class=\'badge\'>` around a due date'
+    : 'the `<div class="card">` lines on the cover page';
+  text += 'A few bits of a page style how it looks, such as ' + extras + ' – leave them as they are when you edit the text around them.\n\n';
   text += replaceEverywhereTip(course) + '\n\n';
   // a course's one weekly task: the home page's This Week box is filled in for the first week only
   if (course.kind === 'course') {
