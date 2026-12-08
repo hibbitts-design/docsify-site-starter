@@ -902,6 +902,27 @@ function fixAddress(address) {
   return address;
 }
 
+// The help under the Assignments box, or which lines won't show, so none goes missing without a word: a line without
+// its week's number, or one past the last week (such as "7. Final Project" in a 6-week course)
+function showAssignmentsHelp(course, unitName) {
+  var unshown = [];   // the lines left out, numbered from 1
+  document.getElementById('assignments').value.split('\n').forEach(function (line, index) {
+    if (!line.trim()) return;
+    var numbered = splitWeekNumber(line.trim());
+    if (!numbered || numbered.week >= course.count) unshown.push(index + 1);
+  });
+  var help = 'One a line, starting with its ' + unitName + ', as in "3. Project Proposal" – each is listed with a due date on its ' +
+    unitName + '\'s page and in the schedule.';
+  var weeks = 'a ' + unitName + ' from 1 to ' + course.count + ', as in "3. Project Proposal"';
+  if (unshown.length === 1) {
+    help = 'Line ' + unshown[0] + ' won\'t show yet – start it with ' + weeks + '.';
+  } else if (unshown.length > 1) {
+    // such as "Lines 2 and 3" or "Lines 2, 4 and 5"
+    help = 'Lines ' + unshown.slice(0, -1).join(', ') + ' and ' + unshown[unshown.length - 1] + ' won\'t show yet – start each with ' + weeks + '.';
+  }
+  document.getElementById('assignments-help').textContent = help;
+}
+
 // The help under the LMS links: how to write them, or which lines still need a name or an address
 function showLmsLinksHelp(unread) {
   var help = 'Replace the examples with your LMS\'s pages, one a line: a name, then its address. Each gets an icon to suit its name.';
@@ -3984,8 +4005,7 @@ function update() {
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
   document.getElementById('topics-help').textContent = 'One a line, numbered or not, as in "2. Key Concepts" – each becomes its ' + unitName +
     '\'s page title, and shows on the home page and in the schedule.';
-  document.getElementById('assignments-help').textContent = 'One a line, starting with its ' + unitName + ', as in "3. Project Proposal" – each is listed with a due date on its ' +
-    unitName + '\'s page and in the schedule.';
+  showAssignmentsHelp(course, unitName);
   showDownloadDetails();
   showSiteSoon();
   showMarkdown();
