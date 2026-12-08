@@ -167,7 +167,7 @@
   .preview-hint { font-size: 15px; color: #64748b; margin: 0.15rem 0 0; }
   .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }   /* on narrow screens the hex field moves to the next line */
   .swatches-label { font-size: 14px; font-weight: 600; color: #475569; white-space: nowrap; }
-  .swatch { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
+  .swatch { width: 1.65rem; height: 1.65rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
   .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px #0f172a; }
   /* the custom colour: a small Coloris field with the hex code; a green border when it's the colour in use */
   .custom-colour { width: 7rem !important; padding: 0.3rem 2.6rem 0.3rem 0.5rem !important; font-size: 14px; }   /* room on the right for Coloris's colour square */
@@ -533,7 +533,7 @@ Syllabus https://lms.example.edu/syllabus</textarea>
         <!-- courses with a Schedule only: a copy of it for showing inside the LMS, its links going to its modules (off by default) -->
         <div id="lms-schedule-field" class="mt-4">
           <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="lms-schedule" aria-describedby="lms-schedule-help"> Also make a Schedule page for inside your LMS</label>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS. Its module links are examples to replace – the README says how.</span>
         </div>
         </div>
       </fieldset>
@@ -619,7 +619,7 @@ Putting It into Practice
         </div>
         <!-- the Syllabus page is always offered: on by default, and turned off when the LMS box is checked
              (the syllabus is then in the LMS), though it can still be checked for a public copy -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">How the course works, course materials, grading, policies and where to get help.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help.</span>
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -959,7 +959,7 @@ var lmsLinkIcons = [
   [/calendar/i, 'fa6-solid/calendar'],
   [/assignment/i, 'fa6-solid/pencil'],
   [/quiz/i, 'fa6-solid/circle-check'],
-  [/discussion/i, 'fa6-regular/comments'],
+  [/discussion|forum/i, 'fa6-regular/comments'],   // Moodle calls them forums
   [/syllabus|outline/i, 'fa6-solid/list'],   // "Course Outline", as many Canadian institutions call it, too
   [/grade/i, 'fa6-solid/graduation-cap'],
   [/zoom|teams|meet|video|webex/i, 'fa6-solid/video'],
@@ -1756,6 +1756,11 @@ function makeFileList(course, pages) {
     indent = '  ';
   }
   Object.keys(pages).forEach(function (file) {
+    // the Schedule's copy for inside the LMS is the one page whose purpose its name doesn't make plain
+    if (file === 'lms-schedule.md') {
+      lines.push(indent + file + ' <span class="dim">the Schedule for inside your LMS – replace its example module links</span>');
+      return;
+    }
     lines.push(indent + file);
   });
   if (course.destination === 'kit') {
