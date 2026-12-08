@@ -2701,7 +2701,8 @@ function makeReadme(course, pages) {
       '(for Codeberg, use https://raw.codeberg.page/YOUR-NAME/YOUR-REPO in place of the raw.githubusercontent.com address, ' +
       'and https://codeberg.org/YOUR-NAME/YOUR-REPO/src/branch/main/home.md in place of the github.com one).\n';
   }
-  // its settings, one per line, and a link to change them in the Web Page Builder
+  readme += '\n' + editSection(course, '');
+  // last, as reference: its settings, one per line, and a link to change them in the Web Page Builder
   readme += '\n## Change its settings in Docsify-This\n\n' +
     'The settings in its Docsify-This link:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
     'To change them, such as its fonts or colors, [open it in the Docsify-This Web Page Builder](' +
@@ -2711,7 +2712,7 @@ function makeReadme(course, pages) {
     // settings the Web Page Builder doesn't have, such as the theme colour
     builderMissingNote(course) +
     '\n';
-  return readme + '\n' + editSection(course, '');
+  return readme;
 }
 
 // The README's "Edit it" section: where the pages are, how to add one, and the sample photo.
@@ -2770,7 +2771,7 @@ function embedAddress(course) {
 
 function editSection(course, folder) {
   var where = folder ? ' in the `docs` folder' : '';
-  // the tips in three groups, so the things to do stand out: before sharing it, each week (courses), and when they want more.
+  // the tips in four groups, so the things to do stand out: editing, before sharing it, each week (courses), and when they want more.
   // Each is a paragraph, joined with a blank line; a group with nothing in it is left out
   var edit = [];
   var beforeSharing = [];
