@@ -127,7 +127,7 @@
     border: 2px solid #e2e8f0; border-radius: 0.75rem; background: #fff; cursor: pointer; transition: border-color 0.15s; }
   .kind-card:hover { border-color: #86efac; }
   .kind-card-title { font-size: 16px; font-weight: 600; padding-right: 2rem; }   /* room for the check mark */
-  .kind-card-text { font-size: 15px; line-height: 1.4; color: #64748b; }
+  .kind-card-text { font-size: 15px; line-height: 1.4; color: #64748b; text-wrap: pretty; }   /* pretty: no single word left on the last line */
   .kind-card-summary { font-size: 14px; color: #15843e; font-weight: 600; margin-top: 0.15rem; }
   .kind-card-check { position: absolute; top: 0.65rem; right: 0.65rem; width: 1.5rem; height: 1.5rem; border-radius: 50%;
     display: none; align-items: center; justify-content: center; background: #16a34a; color: #fff; font-size: 14px; font-weight: 700; }
@@ -723,13 +723,13 @@ Putting It into Practice
         <input type="radio" name="destination" value="docsify-this" class="sr-only" aria-describedby="docsify-this-card-text" checked>
         <span class="kind-card-check" aria-hidden="true">✓</span>
         <span class="kind-card-title">Docsify-This</span>
-        <span class="kind-card-text" id="docsify-this-card-text">Upload your files and get a link – the simplest to look after</span>
+        <span class="kind-card-text" id="docsify-this-card-text">Upload your files and get a link – the simplest to look&nbsp;after</span>
       </label>
       <label class="kind-card">
         <input type="radio" name="destination" value="kit" class="sr-only" aria-describedby="kit-card-text">
         <span class="kind-card-check" aria-hidden="true">✓</span>
         <span class="kind-card-title" id="kit-option-name">Docsify Starter Kit</span>
-        <span class="kind-card-text" id="kit-card-text">Your own site with its own web address (or your domain) and style – more to set up, more to make your own</span>
+        <span class="kind-card-text" id="kit-card-text">Your own site with its own web address (or your domain) and style – and customization&nbsp;options</span>
       </label>
     </div>
     <!-- Starter Kit only (Docsify-This always has them): LaTeX math and Mermaid diagrams -->
