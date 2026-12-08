@@ -167,8 +167,12 @@
   .preview-hint { font-size: 15px; color: #64748b; margin: 0.15rem 0 0; }
   .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }   /* on narrow screens the hex field moves to the next line */
   .swatches-label { font-size: 14px; font-weight: 600; color: #475569; white-space: nowrap; }
-  .swatch { width: 1.65rem; height: 1.65rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
+  .swatch { position: relative; width: 1.65rem; height: 1.65rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
   .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px #0f172a; }
+  /* the chosen colour also gets a white check mark, so it differs from the focused one (focus: the page's usual ring, further out) */
+  .swatch[aria-pressed="true"]::after { content: ''; position: absolute; left: 50%; top: 45%; width: 0.35rem; height: 0.65rem;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: translate(-50%, -50%) rotate(45deg); }
+  .swatch:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
   /* the custom colour: a small Coloris field with the hex code; a green border when it's the colour in use */
   .custom-colour { width: 7rem !important; padding: 0.3rem 2.6rem 0.3rem 0.5rem !important; font-size: 14px; }   /* room on the right for Coloris's colour square */
   .custom-colour.chosen { border-color: #16a34a; box-shadow: 0 0 0 1px #16a34a; }
@@ -179,6 +183,8 @@
   .colour-field { width: 7.5rem !important; padding-right: 2.4rem !important; text-transform: uppercase; }
   .colour-note { font-size: 15px; color: #9a3412; margin: 0.15rem 0 0; }
   .colour-note:empty { display: none; }
+  /* help under a box that names lines that won't show (Assignments, LMS links) */
+  .help-warning { color: #9a3412 !important; font-weight: 600; }
   @media (prefers-color-scheme: dark) {
     .preview-hint { color: #94a3b8; }
     .swatches-label { color: #cbd5e1; }
@@ -186,6 +192,7 @@
     .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px #f1f5f9; }
     .custom-colour.chosen { border-color: #4ade80; box-shadow: 0 0 0 1px #4ade80; }
     .colour-note { color: #fdba74; }
+    .help-warning { color: #fdba74 !important; }
   }
   /* the loading message over the preview */
   .site-loading { position: absolute; inset: 1px; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -926,7 +933,15 @@ function showAssignmentsHelp(course, unitName) {
     help = 'Lines ' + unshown.slice(0, -1).join(', ') + ' and ' + unshown[unshown.length - 1] + ' won\'t show yet – start each with ' + weeks + '.';
   }
   document.getElementById('assignments-help').textContent = help;
+  markWarning('assignments', unshown.length > 0);
   announceLater('assignments-status', unshown.length ? help : '');
+}
+
+// Shows a box's help in the warning colour, and marks the box invalid, while some of its lines won't show
+function markWarning(id, isWarning) {
+  document.getElementById(id + '-help').classList.toggle('help-warning', isWarning);
+  if (isWarning) document.getElementById(id).setAttribute('aria-invalid', 'true');
+  else document.getElementById(id).removeAttribute('aria-invalid');
 }
 
 // Puts a warning in a box's screen reader status area once typing pauses for a second, so it's read out once, not at
@@ -950,6 +965,7 @@ function showLmsLinksHelp(unread) {
     help = 'Lines ' + unread.slice(0, -1).join(', ') + ' and ' + unread[unread.length - 1] + ' need a name, then an address such as https://…';
   }
   document.getElementById('lms-links-help').textContent = help;
+  markWarning('lms-links', unread.length > 0);
   announceLater('lms-links-status', unread.length ? help : '');
 }
 
@@ -1519,6 +1535,8 @@ function uniqueName(name, used) {
 
 // The outline → sections, each with its folder and pages. A line on its own is a section;
 // a line starting with "-" is a page in the section above it.
+// An outline pasted from Word works too: a bulleted (•, ◦, ▪, –, * or Word's "o") or indented line is a page, and a section's own
+// number, such as "1." or "Chapter 1:", is dropped (each section is numbered for you)
 function readOutline(text) {
   var sections = [];
   text.split('\n').forEach(function (line) {
@@ -1526,13 +1544,17 @@ function readOutline(text) {
     if (trimmed === '') {
       return;
     }
-    if (/^[-*]/.test(trimmed)) {
+    var isIndented = /^\s/.test(line) && sections.length > 0;
+    var bullet = /^([-*•◦▪–]|o\t)\s*/;   // Word pastes a second-level bullet as "o" and a tab
+    if (bullet.test(trimmed) || isIndented) {
       if (sections.length === 0) {
         sections.push({ title: 'Getting Started', pages: [] });   // a page before any section
       }
-      sections[sections.length - 1].pages.push({ title: trimmed.replace(/^[-*]\s*/, '') || 'Untitled Page' });
+      sections[sections.length - 1].pages.push({ title: trimmed.replace(bullet, '') || 'Untitled Page' });
     } else {
-      sections.push({ title: trimmed, pages: [] });
+      // "1. Ecosystems", "1) Ecosystems" or "Chapter 1: Ecosystems" → "Ecosystems"
+      var title = trimmed.replace(/^((chapter|section|part|unit|module)\s+\d+\s*[:.)–-]?|\d+[.):](?=\s))\s*/i, '');
+      sections.push({ title: title || trimmed, pages: [] });
     }
   });
   if (sections.length === 0) {
@@ -2392,12 +2414,12 @@ function publishSteps(course) {
   // for people without an account yet, a free sign-up link on the same site
   var signUpAddress = onGitHub ? 'https://github.com/signup' : 'https://codeberg.org/user/sign_up';
   var signUp = 'New to ' + (onGitHub ? 'GitHub' : 'Codeberg') + '? <a href="' + signUpAddress +
-    '" target="_blank" rel="noopener">Sign up free</a> first.';
+    '" target="_blank" rel="noopener">Sign up free <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> first.';
   var newRepoStep;
   if (onGitHub) {
-    newRepoStep = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> – the link fills in its name, ' + name + '.';
+    newRepoStep = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – the link fills in its name, ' + name + '.';
   } else {
-    newRepoStep = '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> named ' + name + '.';
+    newRepoStep = '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> named ' + name + '.';
   }
   // with the repo's address, straight to its upload page (GitHub: upload, Codeberg: _upload)
   var uploadPage;
@@ -2466,6 +2488,17 @@ function publishSteps(course) {
     // a shorter form of the README's tip
     'Drafting with an AI tool? Ask for Markdown, and check it before adding it.';
 
+  // a course's weekly task, otherwise only in the README
+  var weeklyStep = course.kind === 'course'
+    ? 'Each ' + course.unit.toLowerCase() + ', update the This Week box at the top of <code>' + docsFolder + 'home.md</code>.'
+    : null;
+  // with an LMS, how to show a page inside it (the README has more, such as the LMS Schedule's address)
+  var embedStep = course.kind === 'course' && course.lms.length
+    ? 'To show a page inside your LMS, such as in a Canvas External URL module item, use <code class="break-all">' +
+      escapeHtml(embedAddress(course)) + '</code> – change <code>module-01</code> for another page. The README has more.'
+    : null;
+  var later = [coverLines, ownPhoto, weeklyStep, embedStep, editStep];
+
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a minute.';
   if (course.destination === 'kit') {
@@ -2490,7 +2523,7 @@ function publishSteps(course) {
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
       'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt,
       exampleLms ? lmsStep : null
-    ], check: notShowing, later: [coverLines, ownPhoto, editStep] };
+    ], check: notShowing, later: later };
   }
   if (course.destination === 'kit') {
     // with too many files, the images folder (in docs) goes up on its own afterwards
@@ -2507,7 +2540,7 @@ function publishSteps(course) {
         '<strong>/docs</strong>, and <strong>Save</strong>.',
       'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>.',
       exampleLms ? lmsStep : null
-    ], check: notShowing, later: [coverLines, ownPhoto, editStep] };
+    ], check: notShowing, later: later };
   }
   // without a repo address, the README's link is in GitHub's form; the note under it says how to change it for Codeberg
   var fixLinkFirst = '';
@@ -2523,7 +2556,7 @@ function publishSteps(course) {
     exampleLms ? lmsStep : null,
     // "or add it to your LMS" for a guide (often shared in one) or a course that uses an LMS
     'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.')
-  ], check: notShowing, later: [coverLines, ownPhoto, editStep] };
+  ], check: notShowing, later: later };
 }
 
 // The site the steps are shown for: the GitHub or Codeberg tab (set from the repo address when one is entered)
@@ -4048,9 +4081,11 @@ function update() {
 document.querySelectorAll('.use-example[data-example-for]').forEach(function (button) {
   button.addEventListener('click', function () {
     var field = document.getElementById(button.getAttribute('data-example-for'));
-    if (field.value.trim()) return;   // only fills an empty field, so nothing typed is lost
-    field.value = field.placeholder;
-    field.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!field.value.trim()) {   // only fills an empty field, so nothing typed is lost
+      field.value = field.placeholder;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    field.focus();   // the button hides once its field is filled, so keyboard focus moves to the field
   });
 });
 
