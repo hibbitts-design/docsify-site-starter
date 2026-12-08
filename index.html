@@ -3213,16 +3213,8 @@ document.getElementById('download').addEventListener('click', function () {
     });
 });
 
-// The example first day: today if it's a Monday, otherwise the coming Monday (as "2027-01-11", for the date field)
-function nextMonday() {
-  var day = new Date();
-  var daysToGo = (8 - day.getDay()) % 7;   // getDay(): 0 is Sunday, 1 is Monday
-  day.setDate(day.getDate() + daysToGo);
-  var month = String(day.getMonth() + 1).padStart(2, '0');
-  var date = String(day.getDate()).padStart(2, '0');
-  return day.getFullYear() + '-' + month + '-' + date;
-}
-document.getElementById('start').value = nextMonday();
+// The first day starts empty: a course without dates is right as it is (and can be taught again term after term),
+// while a made-up date would end up on many pages if it were left unchanged
 
 // ---- colour swatches on the preview ----
 // The first is the kits' own blue (no colours of your own); each has readable contrast on a light page
