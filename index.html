@@ -578,6 +578,25 @@ Putting It into Practice
           <option value="Part">Parts</option>
         </select>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's card, such as "Chapter 1".</span>
+        <!-- how the cover lists its sections, with Docsify-This's card lists, as in Quark 2 Open Publishing's Section List
+             (Cards Per Row, with images beside the text at 1 per row). Card images
+             start as a grey placeholder (images/section.jpg), so the cover stays the one strong colour until they're replaced.
+             Rounded corners and whole images are Docsify-This's own extras -->
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-per-row">Section cards per row</label>
+        <select id="section-per-row" aria-describedby="section-per-row-help" class="field-input" style="width:auto">
+          <option value="1" selected>1 (full width)</option>
+          <option value="2">2 per row</option>
+          <option value="3">3 per row</option>
+        </select>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-per-row-help">One per row on phones. With 1 per row, card images sit beside the text.</span>
+        <div class="checks checks-stacked mt-2">
+          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="section-images" aria-describedby="section-images-help"> Card images</label>
+        </div>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-images-help">Grey placeholders to start – swap in your own later.</span>
+        <div class="checks checks-stacked mt-2">
+          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="section-rounded"> Rounded corners</label>
+          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer" id="section-whole-images-field"><input type="checkbox" id="section-whole-images"> Whole images, not trimmed – for portrait ones, such as book covers</label>
+        </div>
       </fieldset>
       </div>
 
@@ -843,6 +862,67 @@ Putting It into Practice
 // A guide's cover: drawn in the browser (see guideCover) and saved at this path, which the cover page shows.
 // (A course's weeks get banners drawn the same way.)
 var coverImage = 'images/cover.jpg';
+var sectionImage = 'images/section.jpg';   // the section cards' grey placeholder, to replace with each section's own
+
+// The card list for each number of section cards per row (Docsify-This's classes); with 1 per row, images sit beside
+// the text (card-images-side), as in Quark 2 Open Publishing
+var sectionCardLists = {
+  1: 'card-list-rows',
+  2: 'card-list',
+  3: 'card-list-sections'
+};
+
+// Images on the left (card-images-side) are new: until Docsify-This and the Starter Kits include them, their styles go
+// in the site's custom.css (after any CSS of its own), copied from Docsify-This's docsify-v5-core.css
+var sideCardsCSS = '/* Section cards with images on the left (card-images-side), until Docsify-This includes them */\n' +
+  '@media screen and (min-width: 601px) {\n' +
+  '  .markdown-section .card-images-side > :is(.card, .card-rounded):has(> p:first-child > img) {\n' +
+  '    position: relative;\n' +
+  '    min-height: 9rem;\n' +
+  '    padding-left: calc(12rem + 1.25rem);\n' +
+  '  }\n' +
+  '\n' +
+  '  .markdown-section .card-images-side > :is(.card, .card-rounded) > p:has(img):first-child {\n' +
+  '    position: absolute;\n' +
+  '    top: 0;\n' +
+  '    bottom: 0;\n' +
+  '    left: 0;\n' +
+  '    width: 12rem;\n' +
+  '    margin: 0;\n' +
+  '  }\n' +
+  '\n' +
+  '  .markdown-section .card-images-side > :is(.card, .card-rounded) > p:has(img):first-child img {\n' +
+  '    width: 100%;\n' +
+  '    height: 100%;\n' +
+  '  }\n' +
+  '\n' +
+  '  .markdown-section .card-images-side > :is(.card, .card-rounded) > p:has(img):first-child + * {\n' +
+  '    margin-top: 0;\n' +
+  '  }\n' +
+  '\n' +
+  '  /* with card-images-portrait: the whole image, centred on its band */\n' +
+  '  .markdown-section .card-images-side.card-images-portrait > :is(.card, .card-rounded) > p:has(img):first-child img {\n' +
+  '    width: 100%;\n' +
+  '    object-fit: contain;\n' +
+  '  }\n' +
+  '}\n' +
+  '\n' +
+  '@media screen and (max-width: 600px) {\n' +
+  '  .markdown-section .card-images-side > :is(.card, .card-rounded) > p:has(img):first-child img {\n' +
+  '    height: 10rem;\n' +
+  '  }\n' +
+  '}\n';
+
+// True when the cover's section cards have images
+function hasSectionImages(course) {
+  return !!course.sectionImages;
+}
+
+function withSideCardsCSS(kind, css) {
+  var side = document.getElementById('section-per-row').value === '1' && document.getElementById('section-images').checked;
+  if (kind !== 'guide' || !side) return css;
+  return (css ? css + '\n\n' : '') + sideCardsCSS.trim();
+}
 
 // The example page's video (YouTube's own, on embedding videos): the same iframe works in Docsify-This and the Starter Kits
 var exampleVideo = '<iframe width="560" height="315" src="https://www.youtube.com/embed/lJIrF4YjHfQ" title="A video"></iframe>';
@@ -1204,13 +1284,17 @@ function readForm() {
     breakAfter: Number(document.getElementById('break-after').value),   // the week before the break week, or 0 for none
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     pages: checkedValues('pages'),
+    sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
+    sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
+    roundedCards: kind === 'guide' && document.getElementById('section-rounded').checked,   // card-rounded
+    wholeImages: kind === 'guide' && document.getElementById('section-whole-images').checked,   // card-images-portrait
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
     // a course's Quick Links (none while every row is empty, and none for a guide)
     lms: kind === 'course' ? readLmsLinks() : [],
     // lms-schedule.md, a copy of the Schedule for inside an LMS: always made for a course with a Schedule (not in its
     // sidebar, so students don't come across it), for the few who show their schedule inside their LMS
     lmsSchedule: kind === 'course',
-    customCSS: document.getElementById('custom-css').value.trim(),
+    customCSS: withSideCardsCSS(kind, document.getElementById('custom-css').value.trim()),
     embeddedCSS: document.getElementById('embedded-css').value.trim(),   // embedded pages only, on top of customCSS
     // LaTeX math and Mermaid diagrams, switched on in a Starter Kit (Docsify-This always has them)
     mathDiagrams: document.querySelector('input[name="destination"]:checked').value === 'kit' && document.getElementById('math-diagrams').checked,
@@ -1307,6 +1391,12 @@ function welcomeBanner(colour) {
 
 // A guide's placeholder cover: landscape (4:3, the shape the kit's cover shows) in the site's colour, with a few overlapping shapes –
 // bolder than the week banners, as it's the guide's main image. Drawn once for each colour.
+// The section cards' placeholder: the cover's design in a soft grey, so it reads as a stand-in and the cover stays the
+// one strong colour
+function sectionPlaceholder() {
+  return guideCover('#9ca3af');
+}
+
 function guideCover(colour) {
   var key = 'cover ' + colour;
   if (bannerCache[key]) return bannerCache[key];
@@ -1677,18 +1767,25 @@ function makeGuidePages(course) {
   }
   cover += '[Start Reading](' + firstPage + ' ":class=button :class=primary")\n\n</div>\n\n</div>\n\n';
   cover += (course.description || 'Introduce your guide here – who it\'s for and what your readers will get from it.') + '\n\n';
-  cover += '<div class="card-list-rows">\n\n';
+  // the section cards, as chosen: in rows, or with an image each (the grey placeholder to start), with any display options
+  var withImages = hasSectionImages(course);
+  var cardList = sectionCardLists[course.sectionsPerRow] || sectionCardLists[1];
+  if (withImages && cardList === sectionCardLists[1]) cardList += ' card-images-side';
+  if (withImages && course.wholeImages) cardList += ' card-images-portrait';
+  cover += '<div class="' + cardList + '">\n\n';
+  var cardImage = withImages ? '![](' + sectionImage + ' ":no-zoom")\n\n' : '';   // no alt text: the title below names it
+  var card = course.roundedCards ? '<div class="card-rounded">' : '<div class="card">';
   // the preface's card first, unnumbered, as in a Pressbooks book
   if (hasPreface) {
-    cover += '<div class="card">\n\n## [Preface](preface.md) <!-- {docsify-ignore} -->\n\nWhy this guide was written and how to use it.\n\n</div>\n\n';
+    cover += card + '\n\n' + cardImage + '## [Preface](preface.md) <!-- {docsify-ignore} -->\n\nWhy this guide was written and how to use it.\n\n</div>\n\n';
   }
   sections.forEach(function (section, index) {
-    cover += '<div class="card">\n\n' + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
+    cover += card + '\n\n' + cardImage + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
       '/README.md) <!-- {docsify-ignore} -->\n\nDescribe this section (' + section.title + ').\n\n</div>\n\n';   // each its own, for find and replace
   });
   // then the glossary's card, unnumbered, as in a Pressbooks book
   if (hasGlossary) {
-    cover += '<div class="card">\n\n## [Glossary](glossary.md) <!-- {docsify-ignore} -->\n\nTerms used in this guide.\n\n</div>\n\n';
+    cover += card + '\n\n' + cardImage + '## [Glossary](glossary.md) <!-- {docsify-ignore} -->\n\nTerms used in this guide.\n\n</div>\n\n';
   }
   cover += '</div>\n\n**[Start Reading →](' + firstPage + ')**\n\n';
   cover += hideSidebar;
@@ -2068,6 +2165,7 @@ function pagesForPreview() {
     var cover = course.photo || guideCover(bannerColour(course));
     text = text.split('](' + coverImage).join('](' + cover);
     text = text.split('](../' + coverImage).join('](' + cover);   // the example page, inside its section's folder
+    text = text.split('](' + sectionImage).join('](' + sectionPlaceholder());
     if (course.kind === 'course') {
       makeModules(course).forEach(function (module, index) {
         text = text.split('](' + moduleImage(module)).join('](' + moduleBanner(index, bannerColour(course)));
@@ -2567,7 +2665,8 @@ function publishSteps(course) {
   }
   // a guide's cover has author and edition lines, so the author's name isn't left as "Your Name"
   var coverLines = course.kind === 'guide'
-    ? 'On the cover in <code>' + docsFolder + 'home.md</code>, change ' + (course.author ? 'the edition' : '<code>Your Name</code> and the edition') + ' to your own.'
+    ? 'On the cover in <code>' + docsFolder + 'home.md</code>, change ' + (course.author ? 'the edition' : '<code>Your Name</code> and the edition') + ' to your own' +
+      (hasSectionImages(course) ? ', and give each section card its own image in place of the grey placeholder.' : '.')
     : null;
   // the second part of a long course's upload: the images folder, into the same place it has in the download
   var imagesStepStart = 'Back on your repository\'s main page, choose';
@@ -3061,7 +3160,7 @@ function editSection(course, folder) {
   // the few bits of a page that aren't plain Markdown: they look odd while editing, so people may think they're mistakes
   var extras = course.kind === 'course'
     ? '`\':class=banner-image\'` after a banner and `<span class=\'badge\'>` around a due date'
-    : 'the `<div class="card">` lines on the cover page';
+    : 'the `' + (course.roundedCards ? '<div class="card-rounded">' : '<div class="card">') + '` lines on the cover page';
   edit.push('A few bits of a page style how it looks, such as ' + extras + ' – leave them as they are when you edit the text around them.');
   // a course's one weekly task: the home page's This Week box is filled in for the first week only
   if (course.kind === 'course') {
@@ -3174,7 +3273,8 @@ function editSection(course, folder) {
       '```html\n<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="https://example.com/an-article">https://example.com/an-article</a>\n```');
   } else {
     // a guide's cover: its author and edition lines (so the author isn't left as "Your Name"), then its photo
-    beforeSharing.push('On the cover in `' + folder + 'home.md`, change ' + (course.author ? 'the edition' : '`Your Name` and the edition') + ' to your own.');
+    beforeSharing.push('On the cover in `' + folder + 'home.md`, change ' + (course.author ? 'the edition' : '`Your Name` and the edition') + ' to your own' +
+      (hasSectionImages(course) ? ', and give each section card its own image in place of the grey placeholder.' : '.'));
     if (course.photo) {
       more.push('The cover is `' + folder + photo + '` – to change it later, replace that file, keeping the same name.');
     } else {
@@ -3345,6 +3445,7 @@ function addPhotos(zip, folder) {
     return Promise.resolve();
   }
   zip.file(folder + coverImage, (course.photo || guideCover(bannerColour(course))).split(',')[1], { base64: true });
+  if (hasSectionImages(course)) zip.file(folder + sectionImage, sectionPlaceholder().split(',')[1], { base64: true });
   return Promise.resolve();
 }
 
@@ -4262,6 +4363,8 @@ function showFieldsFor(kind) {
     var continueFieldset = document.getElementById('continue-fieldset');
     continueFieldset.parentNode.insertBefore(licenseFieldset, continueFieldset);
   }
+  // whole images only for the section card layouts with images
+  document.getElementById('section-whole-images-field').hidden = !document.getElementById('section-images').checked;
   // the Edit this Page link: guides only (readers suggest corrections; students rarely do)
   document.getElementById('edit-link-fieldset').hidden = !isGuide;
   // a course's banner is for its Course Welcome page, so it's hidden without one
