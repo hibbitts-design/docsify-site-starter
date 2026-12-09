@@ -2546,7 +2546,7 @@ function publishSteps(course) {
   if (course.destination === 'kit' && onGitHub) {
     // GitHub Pages is set up by hand, in the steps
     notShowing = 'Not showing? Check that the repository is public, the <code>docs</code> folder is at its top level and Pages uses ' +
-      '<strong>/docs</strong>, then try again in a few minutes.';
+      '<strong>/docs</strong>, then try again in a few minutes. No sidebar or menu? Check that <code>docs/.nojekyll</code> is there.';
   }
   // the usual slip: the unzipped folder itself dragged in, so everything sits one level down
   notShowing += ' See one folder holding everything instead? Delete the repository (<strong>Settings</strong>, at the bottom) ' +
@@ -2574,9 +2574,19 @@ function publishSteps(course) {
     if (repo) {
       pagesSettings = '<a href="' + repoPage(repo, 'settings/pages') + '" target="_blank" rel="noopener"><strong>Settings › Pages</strong></a>';
     }
+    // docs/.nojekyll is left out by the upload (its name starts with a dot), and without it GitHub Pages hides the files
+    // whose names start with _ – the sidebar, navbar and footer – so it's made on GitHub (empty, which is all it needs)
+    var nojekyllStep = 'In the <code>docs</code> folder, choose <strong>Add file › Create new file</strong>, name it <code>.nojekyll</code> ' +
+      '(with the dot) and choose <strong>Commit changes</strong>';
+    if (repo) {
+      nojekyllStep = 'Open <a href="' + repoPage(repo, 'new/main?filename=docs/.nojekyll') + '" target="_blank" rel="noopener">a new file named ' +
+        '<code>docs/.nojekyll</code></a> and choose <strong>Commit changes</strong>';
+    }
+    nojekyllStep += ' – it\'s empty, and GitHub Pages needs it to show the sidebar and menu (uploads leave it out).';
     return { account: signUp, newRepo: newRepoStep, publish: [
       upload + includingDocs + ', then choose <strong>Commit changes</strong> to save them.',
       tooManyFiles ? imagesStep : null,
+      nojekyllStep,
       'In the repository\'s ' + pagesSettings +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
@@ -3155,9 +3165,13 @@ function kitNotShowing() {
 // The kit README's publishing steps: GitHub Pages, Codeberg Pages, or both when the repo isn't known
 function kitPublishSteps(course) {
   var repo = repoParts(document.getElementById('repo').value.trim());
-  var github = '1. In this repository\'s **Settings › Pages**, choose **Deploy from a branch**, then **main** and **/docs**, and **Save**.\n' +
-    '2. After a minute or two, your ' + course.kind + '\'s web address appears at the top of **Settings › Pages**.\n' +
-    '3. Optional: in the repository\'s **About** settings (⚙), tick **Use your GitHub Pages website**, so the address shows on its main page.\n';
+  // docs/.nojekyll first: uploads leave it out (its name starts with a dot), and without it GitHub Pages hides _sidebar.md and the others
+  var github = '1. Check that `docs/.nojekyll` is in this repository. If it isn\'t (uploads leave it out), in the `docs` folder choose ' +
+      '**Add file › Create new file**, name it `.nojekyll` (with the dot) and choose **Commit changes** – it\'s empty, and GitHub Pages ' +
+      'needs it to show the sidebar and menu.\n' +
+    '2. In this repository\'s **Settings › Pages**, choose **Deploy from a branch**, then **main** and **/docs**, and **Save**.\n' +
+    '3. After a minute or two, your ' + course.kind + '\'s web address appears at the top of **Settings › Pages**.\n' +
+    '4. Optional: in the repository\'s **About** settings (⚙), tick **Use your GitHub Pages website**, so the address shows on its main page.\n';
   var codeberg = 'nothing to set up – Codeberg Pages shows your ' + course.kind + ' at ';
   if (repo && repo.site === 'codeberg') return 'There\'s ' + codeberg + codebergPagesAddress(repo.owner, repo.name) + '.\n';
   if (repo) return github;
