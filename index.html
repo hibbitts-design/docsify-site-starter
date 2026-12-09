@@ -502,18 +502,10 @@
         </div>
       </fieldset>
 
-      <!-- what's in each week: its headings, topic and assignments (its legend follows the unit's name, such as "Each module") -->
+      <!-- what's in each week: its topic, assignments and headings (its legend follows the unit's name, such as "Each module") -->
       <fieldset>
         <legend id="each-unit-legend">Each week</legend>
-        <!-- first, what's the same for every week: the headings each week's page starts with (a starting point to change later),
-             one per line; then what's different for each: topics and assignments -->
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
-        <textarea id="week-sections" aria-describedby="week-sections-help" rows="4" class="field-input">Overview
-Slides
-Readings
-Activities</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One per line, in order – every week starts with these.</span>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One per line – each becomes its week's page title.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
@@ -524,29 +516,45 @@ Activities</textarea>
         <!-- the same warning, read out by screen readers as it appears (the help above is only read on moving into the box) -->
         <span id="assignments-status" class="sr-only" role="status"></span>
         <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
+        <!-- last, what's the same for every week (rarely changed): the headings each week's page starts with (a starting point to change later),
+             one per line -->
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
+        <textarea id="week-sections" aria-describedby="week-sections-help" rows="4" class="field-input">Overview
+Slides
+Readings
+Activities</textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One per line, in order – every week starts with these.</span>
       </fieldset>
 
-      <!-- in the main steps, as using an LMS changes the site (its sidebar links) and the steps after it -->
+      <!-- in the main steps, as Quick Links change the site (its sidebar) and the steps after it -->
       <fieldset id="lms-fieldset">
         <legend>Quick Links</legend>
-        <!-- off by default, so a course without an LMS has a simpler form and no example LMS links on its site; checked,
-             it shows the Quick Links and the Schedule inside your LMS option (the site's Syllabus page stays as chosen) -->
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="uses-lms"> Add links to your LMS and other course sites</label>
-        <div id="lms-links-field" class="mt-3" hidden>
-        <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="uses-lms-help">Want the Welcome page to link to your LMS syllabus instead? Untick <strong>Syllabus</strong> under Other pages and add a line here named Syllabus.</p>
-        <!-- one per line (name, then address), each with an icon to suit its name; three examples to replace or delete, such as
-             what the site's own pages don't do (handing work in, questions) -->
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="lms-links">Links in the sidebar</label>
-        <textarea id="lms-links" aria-describedby="lms-links-help" rows="4" class="field-input">Calendar https://lms.example.edu/calendar
-Assignments https://lms.example.edu/assignments
-Discussions https://lms.example.edu/discussions</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your own links – your LMS's pages, a discussion forum, a textbook – one per line: a name, then its address. Each gets an icon to suit its name.</span>
+        <!-- six rows of a name and an address (blank rows are left out), the first three with examples, so the preview shows
+             the site working alongside an LMS (the reminders name any example.edu link left). Each link gets an icon to suit its
+             name. A whole line or Markdown link pasted into a name box works too. "Use the example" shows once every row is empty -->
+        <div class="grid grid-cols-[2fr_3fr] gap-2" id="lms-rows">
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Name</span>
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
+          <input type="text" id="lms-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="lms-links-help" value="Calendar" data-example="Calendar">
+          <input type="text" id="lms-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" data-example="https://lms.example.edu/calendar" value="https://lms.example.edu/calendar">
+          <input type="text" id="lms-name-2" class="field-input" aria-label="Link 2 name" value="Assignments" data-example="Assignments">
+          <input type="text" id="lms-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" data-example="https://lms.example.edu/assignments" value="https://lms.example.edu/assignments">
+          <input type="text" id="lms-name-3" class="field-input" aria-label="Link 3 name" value="Discussions" data-example="Discussions">
+          <input type="text" id="lms-address-3" class="field-input" aria-label="Link 3 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" data-example="https://lms.example.edu/discussions" value="https://lms.example.edu/discussions">
+          <input type="text" id="lms-name-4" class="field-input" aria-label="Link 4 name" value="">
+          <input type="text" id="lms-address-4" class="field-input" aria-label="Link 4 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+          <input type="text" id="lms-name-5" class="field-input" aria-label="Link 5 name" value="">
+          <input type="text" id="lms-address-5" class="field-input" aria-label="Link 5 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+          <input type="text" id="lms-name-6" class="field-input" aria-label="Link 6 name" value="">
+          <input type="text" id="lms-address-6" class="field-input" aria-label="Link 6 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+        </div>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your own (optional) – your LMS's pages, a discussion forum, a textbook. Blank rows are left out.</span>
         <span id="lms-links-status" class="sr-only" role="status"></span>
+        <button type="button" class="use-example" id="lms-example">Use the example</button>
         <!-- courses with a Schedule only: a copy of it for showing inside the LMS, its links going to its modules (off by default) -->
         <div id="lms-schedule-field" class="mt-4">
           <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="lms-schedule" aria-describedby="lms-schedule-help"> Also make a Schedule page for inside your LMS</label>
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS. Its module links are examples to replace – the README says how.</span>
-        </div>
         </div>
       </fieldset>
 
@@ -631,7 +639,7 @@ Putting It into Practice
         </div>
         <!-- the Syllabus page: on by default, with or without an LMS; unchecked, the Welcome page links to the LMS syllabus
              (a Quick Links line named Syllabus or Outline) instead -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus line in Quick Links instead.</span>
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -905,30 +913,68 @@ var licenses = {
   'by-nc-sa': 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License'
 };
 
-// The LMS links in the sidebar, as [name, icon, address], one per line in the box: the address is the last part (starting
-// with http or www), the name is everything before it (a comma, dash or colon between them is left out), such as
-// "Office Hours – https://…". People paste in their own addresses, so this works the same for any LMS.
+// The Quick Links rows (name and address boxes, numbered from 1)
+var quickLinkRows = [1, 2, 3, 4, 5, 6];
+
+// A whole link on one line, as [name, address] (null if it isn't one): "Office Hours – https://…" (a comma, dash or colon
+// before the address is left out), or a Markdown link such as "[Calendar](https://…)" or a line copied from a sidebar
+// ("- [Calendar](https://…)", with any icon). For a link pasted into a name box, and setups saved when this was one box
+function readLinkLine(line) {
+  var markdown = line.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .match(/^\s*(?:[-*+]\s+)?\[([^\]]+)\]\(\s*<?((?:https?:?\/\/|www\.)[^\s)>]+)>?(?:\s+"[^"]*")?\s*\)\s*$/i);
+  if (markdown) return [markdown[1].trim(), markdown[2]];
+  var plain = line.match(/^(.*?)\s*((?:https?:?\/\/|www\.)\S+)\s*$/i);
+  if (plain && plain[1].replace(/[\s,:–-]+$/, '').trim()) return [plain[1].replace(/[\s,:–-]+$/, '').trim(), plain[2]];
+  return null;
+}
+
+// The Quick Links in the sidebar, as [name, icon, address], from the rows: a row needs a name and an address starting with
+// http or www (a blank row is left out). People paste in their own addresses, so this works the same for any LMS
 function readLmsLinks() {
   var links = [];
-  var unread = [];   // the lines that couldn't be used, numbered from 1, to say so under the box
-  document.getElementById('lms-links').value.split('\n').forEach(function (line, index) {
-    if (!line.trim()) return;
-    var found = line.match(/^(.*?)\s*((?:https?:?\/\/|www\.)\S+)\s*$/i);
-    var name = found ? found[1].replace(/[\s,:–-]+$/, '').trim() : '';
-    if (!found || !name) {
-      unread.push(index + 1);
+  var unread = [];   // the rows that couldn't be used, to say so under them
+  quickLinkRows.forEach(function (row) {
+    var nameBox = document.getElementById('lms-name-' + row);
+    var addressBox = document.getElementById('lms-address-' + row);
+    var name = nameBox.value.trim();
+    var address = addressBox.value.trim();
+    if (name && !address && readLinkLine(name)) {   // a whole link pasted into the name box
+      address = readLinkLine(name)[1];
+      name = readLinkLine(name)[0];
+    }
+    var nameMissing = !name && !!address;
+    // an address box takes https://…, www.… or a bare site such as piazza.com/… (https:// is added)
+    var addressWrong = !!name && !/^(?:https?:?\/\/|www\.|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[\/?#]|$))\S*$/i.test(address);
+    toggleInvalid(nameBox, nameMissing);
+    toggleInvalid(addressBox, addressWrong);
+    if (!name && !address) return;
+    if (nameMissing || addressWrong) {
+      unread.push(row);
       return;
     }
-    links.push([name, lmsLinkIcon(name), fixAddress(found[2])]);
+    links.push([name, lmsLinkIcon(name), fixAddress(address)]);
   });
   showLmsLinksHelp(unread);
   return links;
 }
 
-// An address as typed, made complete: "https//…" (a missing colon) or "www.…" (no https://) → "https://…"
+// Marks a box as needing a fix (for screen readers too), or clears it
+function toggleInvalid(box, isInvalid) {
+  if (isInvalid) box.setAttribute('aria-invalid', 'true');
+  else box.removeAttribute('aria-invalid');
+}
+
+// True when every Quick Links row is empty (then "Use the example" shows)
+function quickLinksEmpty() {
+  return quickLinkRows.every(function (row) {
+    return !document.getElementById('lms-name-' + row).value.trim() && !document.getElementById('lms-address-' + row).value.trim();
+  });
+}
+
+// An address as typed, made complete: "https//…" (a missing colon), "www.…" or "piazza.com/…" (no https://) → "https://…"
 function fixAddress(address) {
   address = address.replace(/^(https?)\/\//i, '$1://');
-  if (/^www\./i.test(address)) address = 'https://' + address;
+  if (!/^https?:\/\//i.test(address)) address = 'https://' + address;
   return address;
 }
 
@@ -972,17 +1018,17 @@ function announceLater(id, text) {
   }, 1000);
 }
 
-// The help under the LMS links: how to write them, or which lines still need a name or an address
+// The help under the Quick Links: what to put in them, or which rows still need a name or an address
 function showLmsLinksHelp(unread) {
-  var help = 'Replace the examples with your own links – your LMS\'s pages, a discussion forum, a textbook – one per line: a name, then its address. Each gets an icon to suit its name.';
+  var help = 'Replace the examples with your own (optional) – your LMS\'s pages, a discussion forum, a textbook. Blank rows are left out.';
   if (unread.length === 1) {
-    help = 'Line ' + unread[0] + ' needs a name, then an address such as https://…';
+    help = 'Link ' + unread[0] + ' needs a name and an address such as https://…';
   } else if (unread.length > 1) {
-    // such as "Lines 2 and 3" or "Lines 2, 4 and 5"
-    help = 'Lines ' + unread.slice(0, -1).join(', ') + ' and ' + unread[unread.length - 1] + ' need a name, then an address such as https://…';
+    // such as "Links 2 and 3" or "Links 2, 4 and 5"
+    help = 'Links ' + unread.slice(0, -1).join(', ') + ' and ' + unread[unread.length - 1] + ' need a name and an address such as https://…';
   }
   document.getElementById('lms-links-help').textContent = help;
-  markWarning('lms-links', unread.length > 0);
+  document.getElementById('lms-links-help').classList.toggle('help-warning', unread.length > 0);
   announceLater('lms-links-status', unread.length ? help : '');
 }
 
@@ -1164,9 +1210,10 @@ function readForm() {
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     pages: checkedValues('pages'),
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
-    // the LMS links and the Schedule for inside the LMS, only for a course that uses an LMS
-    lms: document.getElementById('uses-lms').checked ? readLmsLinks() : [],
-    lmsSchedule: document.getElementById('uses-lms').checked && document.getElementById('lms-schedule').checked,   // lms-schedule.md, a Schedule for inside the LMS
+    // a course's Quick Links (none while the box is empty, and none for a guide), and the Schedule for inside the LMS, which
+    // needs at least one
+    lms: kind === 'course' ? readLmsLinks() : [],
+    lmsSchedule: kind === 'course' && readLmsLinks().length > 0 && document.getElementById('lms-schedule').checked,   // lms-schedule.md, a Schedule for inside the LMS
     customCSS: document.getElementById('custom-css').value.trim(),
     embeddedCSS: document.getElementById('embedded-css').value.trim(),   // embedded pages only, on top of customCSS
     // LaTeX math and Mermaid diagrams, switched on in a Starter Kit (Docsify-This always has them)
@@ -2530,7 +2577,7 @@ function publishSteps(course) {
     ' <strong>Add file › Upload files</strong> again, drag in the ' + imagesFolder.replace('docs/', '') + ' folder and choose <strong>Commit changes</strong>.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
-  var lmsStep = 'Swap the example LMS links in <code>' + docsFolder + '_sidebar.md</code>' +
+  var lmsStep = 'Swap the example Quick Links in <code>' + docsFolder + '_sidebar.md</code>' +
     (welcomeHasExampleLms(course) ? ' and <code>' + docsFolder + 'course-welcome.md</code>' : '') + ' for your own, or remove them.';
   // after publishing, the repository holds the pages, so changes are made there (a new download here wouldn't have them)
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
@@ -3107,8 +3154,8 @@ function editSection(course, folder) {
   }
   // while the sidebar's LMS links still point to the example course
   if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
-    beforeSharing.push('The LMS links in `' + folder + '_sidebar.md`' + (welcomeHasExampleLms(course) ? ' and `' + folder + 'course-welcome.md`' : '') +
-      ' still point to example.edu – replace them with your own course\'s, or remove them.');
+    beforeSharing.push('The Quick Links in `' + folder + '_sidebar.md`' + (welcomeHasExampleLms(course) ? ' and `' + folder + 'course-welcome.md`' : '') +
+      ' still point to example.edu – replace them with your own, or remove them.');
   }
   // the sample text on the pages, easy to share by mistake
   beforeSharing.push(sampleTextStep(course, folder, '`', '`'));
@@ -3760,10 +3807,15 @@ function applyValues(values) {
       field.value = values[item.key];
     }
   });
-  // a setup saved before the LMS checkbox, with its own LMS links (not the examples), keeps them: the box is checked
-  var linksBox = document.getElementById('lms-links');
-  if (!('uses-lms' in values) && 'lms-links' in values && values['lms-links'].trim() && values['lms-links'] !== linksBox.defaultValue) {
-    document.getElementById('uses-lms').checked = true;
+  // a setup saved while Quick Links was one box (a link per line) fills the rows from it – and one saved with the LMS
+  // checkbox unticked didn't use its links (the examples), so its rows are emptied
+  if ('lms-links' in values && !('lms-name-1' in values)) {
+    var savedLines = values['uses-lms'] === false ? [] : values['lms-links'].split('\n').filter(function (line) { return line.trim(); });
+    quickLinkRows.forEach(function (row, index) {
+      var link = savedLines[index] ? readLinkLine(savedLines[index]) : null;
+      document.getElementById('lms-name-' + row).value = link ? link[0] : (savedLines[index] || '').trim();
+      document.getElementById('lms-address-' + row).value = link ? link[1] : '';
+    });
   }
   // a setup saved while the example title was a value in the box: the box starts empty instead, showing it as a placeholder
   var titleBox = document.getElementById('title');
@@ -4190,12 +4242,9 @@ function showFieldsFor(kind) {
   // a course's banner is for its Course Welcome page, so it's hidden without one
   var hasWelcome = document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
-  // the LMS links, for a course that uses an LMS
-  var usesLms = document.getElementById('uses-lms').checked;
-  document.getElementById('lms-links-field').hidden = !usesLms;
-  // the Schedule's copy for inside the LMS, under the LMS links: only when there's a Schedule
+  // the Schedule's copy for inside the LMS, under the Quick Links: only with a Schedule and at least one link
   var hasSchedule = document.querySelector('#other-pages-fieldset input[value="schedule"]').checked;
-  document.getElementById('lms-schedule-field').hidden = !hasSchedule;
+  document.getElementById('lms-schedule-field').hidden = !hasSchedule || readLmsLinks().length === 0;
   var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'other pages, Continue reading link, Edit this Page link, custom CSS and favicon';
@@ -4224,7 +4273,9 @@ function showSummaries(course) {
   if (course.pages.indexOf('schedule') !== -1) courseParts.push('schedule');
   var otherPages = course.pages.filter(function (page) { return page !== 'schedule'; }).length;
   if (otherPages) courseParts.push(plural(otherPages, 'more page'));
-  if (course.lms.length) courseParts.push(plural(course.lms.length, 'LMS link'));
+  // counted from the box itself, as this card also shows while a guide is chosen (a guide has no Quick Links)
+  var quickLinks = readLmsLinks().length;
+  if (quickLinks) courseParts.push(plural(quickLinks, 'Quick Link'));
   document.getElementById('course-summary').textContent = courseParts.join(' · ');
 
   var sections = readOutline(course.outline);
@@ -4328,8 +4379,19 @@ cssTabs.forEach(function (item) {
   });
 });
 
+// Quick Links' "Use the example": fills the rows that have an example (data-example), then moves into the first
+document.getElementById('lms-example').addEventListener('click', function () {
+  if (!quickLinksEmpty()) return;   // only into empty rows, so nothing typed is lost
+  document.querySelectorAll('#lms-rows input[data-example]').forEach(function (box) {
+    box.value = box.getAttribute('data-example');
+  });
+  document.getElementById('lms-name-1').dispatchEvent(new Event('input', { bubbles: true }));
+  document.getElementById('lms-name-1').focus();
+});
+
 // Each "Use the example" link shows only while its field (data-watches) is empty, so it can't replace what's there
 function showExampleLinks() {
+  document.getElementById('lms-example').hidden = !quickLinksEmpty();
   document.querySelectorAll('.use-example[data-watches]').forEach(function (button) {
     button.hidden = document.getElementById(button.getAttribute('data-watches')).value.trim() !== '';
   });
