@@ -548,7 +548,7 @@ Activities</textarea>
           <input type="text" id="lms-name-6" class="field-input" aria-label="Link 6 name" value="">
           <input type="text" id="lms-address-6" class="field-input" aria-label="Link 6 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
         </div>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your own (optional) – your LMS's pages, a discussion forum, a textbook. Blank rows are left out.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Optional – replace the examples with your own: your LMS's pages, a discussion forum, a textbook. Blank rows are left out.</span>
         <span id="lms-links-status" class="sr-only" role="status"></span>
         <button type="button" class="use-example" id="lms-example">Use the example</button>
       </fieldset>
@@ -634,7 +634,7 @@ Putting It into Practice
         </div>
         <!-- the Syllabus page: on by default, with or without an LMS; unchecked, the Welcome page links to the LMS syllabus
              (a Quick Links line named Syllabus or Outline) instead -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus line in Quick Links instead.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus link in Quick Links instead.</span>
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -923,8 +923,8 @@ function readLinkLine(line) {
   return null;
 }
 
-// The Quick Links in the sidebar, as [name, icon, address], from the rows: a row needs a name and an address starting with
-// http or www (a blank row is left out). People paste in their own addresses, so this works the same for any LMS
+// The Quick Links in the sidebar, as [name, icon, address], from the rows: a row needs a name and an address, such as
+// https://…, www.… or piazza.com/… (a blank row is left out). People paste in their own addresses, so this works the same for any LMS
 function readLmsLinks() {
   var links = [];
   var unread = [];   // the rows that couldn't be used, to say so under them
@@ -1015,7 +1015,7 @@ function announceLater(id, text) {
 
 // The help under the Quick Links: what to put in them, or which rows still need a name or an address
 function showLmsLinksHelp(unread) {
-  var help = 'Replace the examples with your own (optional) – your LMS\'s pages, a discussion forum, a textbook. Blank rows are left out.';
+  var help = 'Optional – replace the examples with your own: your LMS\'s pages, a discussion forum, a textbook. Blank rows are left out.';
   if (unread.length === 1) {
     help = 'Link ' + unread[0] + ' needs a name and an address such as https://…';
   } else if (unread.length > 1) {
@@ -1205,8 +1205,7 @@ function readForm() {
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     pages: checkedValues('pages'),
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
-    // a course's Quick Links (none while the box is empty, and none for a guide), and the Schedule for inside the LMS, which
-    // needs at least one
+    // a course's Quick Links (none while every row is empty, and none for a guide)
     lms: kind === 'course' ? readLmsLinks() : [],
     // lms-schedule.md, a copy of the Schedule for inside an LMS: always made for a course with a Schedule (not in its
     // sidebar, so students don't come across it), for the few who show their schedule inside their LMS
@@ -3213,7 +3212,7 @@ function editSection(course, folder) {
     'For an "On this page" box at the top of the page, add `&toc=true` to the address, as in ' + tocAddress + '.');
   // the Schedule's copy for inside the LMS: what to change, and the address to show it
   if (course.lmsSchedule && course.pages.indexOf('schedule') !== -1) {
-    more.push('Showing the schedule inside your LMS? `' + folder + 'lms-schedule.md` is a copy of the Schedule for it, with links to its modules instead of this course\'s pages, ' +
+    more.push('Showing the schedule inside your LMS? `' + folder + 'lms-schedule.md` is a copy of the Schedule with links to your LMS\'s modules instead of this course\'s pages, ' +
       'so students stay in the LMS. Replace each `https://lms.example.edu/...` placeholder with the address of its LMS module, then show it as above, such as ' +
       embedAddress(course).replace('module-01', 'lms-schedule') + '.');
   }
@@ -4267,7 +4266,7 @@ function showSummaries(course) {
   if (course.pages.indexOf('schedule') !== -1) courseParts.push('schedule');
   var otherPages = course.pages.filter(function (page) { return page !== 'schedule'; }).length;
   if (otherPages) courseParts.push(plural(otherPages, 'more page'));
-  // counted from the box itself, as this card also shows while a guide is chosen (a guide has no Quick Links)
+  // counted from the rows themselves, as this card also shows while a guide is chosen (a guide has no Quick Links)
   var quickLinks = readLmsLinks().length;
   if (quickLinks) courseParts.push(plural(quickLinks, 'Quick Link'));
   document.getElementById('course-summary').textContent = courseParts.join(' · ');
