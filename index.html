@@ -551,11 +551,6 @@ Activities</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your own (optional) – your LMS's pages, a discussion forum, a textbook. Blank rows are left out.</span>
         <span id="lms-links-status" class="sr-only" role="status"></span>
         <button type="button" class="use-example" id="lms-example">Use the example</button>
-        <!-- courses with a Schedule only: a copy of it for showing inside the LMS, its links going to its modules (off by default) -->
-        <div id="lms-schedule-field" class="mt-4">
-          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="lms-schedule" aria-describedby="lms-schedule-help"> Also make a Schedule page for inside your LMS</label>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-schedule-help">A copy whose links go to your LMS's modules instead of the site's pages, so students stay in the LMS. Its module links are examples to replace – the README says how.</span>
-        </div>
       </fieldset>
 
       </div>
@@ -1213,7 +1208,9 @@ function readForm() {
     // a course's Quick Links (none while the box is empty, and none for a guide), and the Schedule for inside the LMS, which
     // needs at least one
     lms: kind === 'course' ? readLmsLinks() : [],
-    lmsSchedule: kind === 'course' && readLmsLinks().length > 0 && document.getElementById('lms-schedule').checked,   // lms-schedule.md, a Schedule for inside the LMS
+    // lms-schedule.md, a copy of the Schedule for inside an LMS: always made for a course with a Schedule (not in its
+    // sidebar, so students don't come across it), for the few who show their schedule inside their LMS
+    lmsSchedule: kind === 'course',
     customCSS: document.getElementById('custom-css').value.trim(),
     embeddedCSS: document.getElementById('embedded-css').value.trim(),   // embedded pages only, on top of customCSS
     // LaTeX math and Mermaid diagrams, switched on in a Starter Kit (Docsify-This always has them)
@@ -3216,7 +3213,7 @@ function editSection(course, folder) {
     'For an "On this page" box at the top of the page, add `&toc=true` to the address, as in ' + tocAddress + '.');
   // the Schedule's copy for inside the LMS: what to change, and the address to show it
   if (course.lmsSchedule && course.pages.indexOf('schedule') !== -1) {
-    more.push('`' + folder + 'lms-schedule.md` is a copy of the Schedule for inside your LMS, with links to its modules instead of this course\'s pages, ' +
+    more.push('Showing the schedule inside your LMS? `' + folder + 'lms-schedule.md` is a copy of the Schedule for it, with links to its modules instead of this course\'s pages, ' +
       'so students stay in the LMS. Replace each `https://lms.example.edu/...` placeholder with the address of its LMS module, then show it as above, such as ' +
       embedAddress(course).replace('module-01', 'lms-schedule') + '.');
   }
@@ -4242,9 +4239,6 @@ function showFieldsFor(kind) {
   // a course's banner is for its Course Welcome page, so it's hidden without one
   var hasWelcome = document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
-  // the Schedule's copy for inside the LMS, under the Quick Links: only with a Schedule and at least one link
-  var hasSchedule = document.querySelector('#other-pages-fieldset input[value="schedule"]').checked;
-  document.getElementById('lms-schedule-field').hidden = !hasSchedule || readLmsLinks().length === 0;
   var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'other pages, Continue reading link, Edit this Page link, custom CSS and favicon';
@@ -4427,10 +4421,6 @@ document.getElementById('week-sections').addEventListener('input', function () {
   if (!onWeekPage()) pageToShow = '#/module-01';
 });
 
-// The LMS Schedule isn't in the sidebar, so ticking it opens it, to show its links to the LMS's modules
-document.getElementById('lms-schedule').addEventListener('change', function () {
-  if (this.checked) pageToShow = '#/lms-schedule';
-});
 
 // Assignments show on their week's page and in the Schedule, so a change opens the Schedule,
 // or without one, the first assignment's week (unless one of those pages is open already)
