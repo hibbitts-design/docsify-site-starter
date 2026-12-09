@@ -1626,7 +1626,7 @@ function makeGuidePages(course) {
   }
   sections.forEach(function (section, index) {
     cover += '<div class="card">\n\n' + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
-      '/README.md) <!-- {docsify-ignore} -->\n\nDescribe what ' + section.title + ' covers.\n\n</div>\n\n';   // each its own, for find and replace
+      '/README.md) <!-- {docsify-ignore} -->\n\nDescribe this section (' + section.title + ').\n\n</div>\n\n';   // each its own, for find and replace
   });
   // then the glossary's card, unnumbered, as in a Pressbooks book
   if (hasGlossary) {
@@ -2405,6 +2405,22 @@ document.getElementById('open-full').addEventListener('click', function () {
 
 // ---- the download ----
 
+// The step to replace the pages' sample text (the contact details, the syllabus prompts, a guide's "Write this page
+// here…"), in the README (Markdown, with ` around file names) or in Making it yours (HTML, with <code>)
+function sampleTextStep(course, folder, codeStart, codeEnd) {
+  function file(name) { return codeStart + folder + name + codeEnd; }
+  if (course.kind === 'course') {
+    var toFill = [];
+    if (course.pages.indexOf('contact') !== -1) toFill.push(file('contact.md'));
+    if (course.pages.indexOf('syllabus') !== -1) toFill.push(file('syllabus.md'));
+    var reminder = 'replace the sample reminder at the top of ' + file('home.md') + '.';
+    if (!toFill.length) return 'Replace the sample reminder at the top of ' + file('home.md') + '.';
+    return 'Fill in ' + toFill.join(' and ') + (toFill.length > 1 ? ', and ' : ' and ') + reminder;
+  }
+  var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page' : '';
+  return 'Replace the sample text on each page – the learning objectives, "Write this page here…", the first page\'s sample footnote and reference' + about + '.';
+}
+
 // The steps to publish the download, for each choice: { account: the sign-up line above them,
 // newRepo: the first step, creating the repository (above the address field), publish: the steps after the download, check: the "Not showing?" line after them,
 // later: the steps under "Making it yours" }
@@ -2492,7 +2508,7 @@ function publishSteps(course) {
     ' <strong>Add file › Upload files</strong> again, drag in the ' + imagesFolder.replace('docs/', '') + ' folder and choose <strong>Commit changes</strong>.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
-  var lmsStep = 'Swap the example LMS links for your own (<strong>Links in the sidebar</strong>, under LMS), or clear them.';
+  var lmsStep = 'Swap the example LMS links in <code>' + docsFolder + '_sidebar.md</code> for your own, or remove them.';
   // after publishing, the repository holds the pages, so changes are made there (a new download here wouldn't have them)
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
   var editButton = onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>';
@@ -2508,7 +2524,7 @@ function publishSteps(course) {
     ? 'To show a page inside your LMS, such as in a Canvas External URL module item, use <code class="break-all">' +
       escapeHtml(embedAddress(course)) + '</code> – change <code>module-01</code> for another page. The README has more.'
     : null;
-  var later = [coverLines, ownPhoto, weeklyStep, embedStep, editStep];
+  var later = [coverLines, sampleTextStep(course, docsFolder, '<code>', '</code>'), ownPhoto, weeklyStep, embedStep, editStep];
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a minute.';
@@ -2672,7 +2688,13 @@ function showDownloadDetails() {
   document.getElementById('repo-help').textContent = 'Copy it from your browser\'s address bar – ' + repoHelp;
   // an address that isn't a GitHub or Codeberg repo's (a typo, another site) is left out, so say so
   var typed = document.getElementById('repo').value.trim();
-  if (typed && !repoParts(typed)) {
+  var typedRepo = repoParts(typed);
+  if (typedRepo && typedRepo.site !== publishSite) {
+    var names = { github: 'GitHub', codeberg: 'Codeberg' };
+    document.getElementById('repo-help').textContent = 'That\'s a ' + names[typedRepo.site] + ' address – the ' + names[publishSite] +
+      ' steps need a ' + names[publishSite] + ' one.';
+  }
+  if (typed && !typedRepo) {
     document.getElementById('repo-help').textContent = 'That doesn\'t look like a GitHub or Codeberg repository address, such as ' +
       exampleRepo + ' – the steps and README will use YOUR-NAME and YOUR-REPO instead.';
   }
@@ -3037,6 +3059,8 @@ function editSection(course, folder) {
   if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
     beforeSharing.push('The LMS links in `' + folder + '_sidebar.md` still point to example.edu – replace them with your own course\'s, or remove them.');
   }
+  // the sample text on the pages, easy to share by mistake
+  beforeSharing.push(sampleTextStep(course, folder, '`', '`'));
   var photo = coverImage;
   if (course.kind === 'course') {
     // each week has its own placeholder banner, named after its page
