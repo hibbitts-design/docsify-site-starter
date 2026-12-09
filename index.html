@@ -4268,7 +4268,8 @@ function showSummaries(course) {
   if (otherPages) courseParts.push(plural(otherPages, 'more page'));
   // counted from the rows themselves, as this card also shows while a guide is chosen (a guide has no Quick Links)
   var quickLinks = readLmsLinks().length;
-  if (quickLinks) courseParts.push(plural(quickLinks, 'Quick Link'));
+  // non-breaking spaces, so "3 Quick Links" stays on one line
+  if (quickLinks) courseParts.push(plural(quickLinks, 'Quick Link').replace(/ /g, '\u00a0'));
   document.getElementById('course-summary').textContent = courseParts.join(' · ');
 
   var sections = readOutline(course.outline);
