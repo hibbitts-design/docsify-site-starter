@@ -3003,7 +3003,8 @@ function editSection(course, folder) {
     if (course.pages.indexOf('schedule') !== -1) replaceable.push('`' + folder + 'schedule.md`');
     var byHand = dateFiles.filter(function (place) { return replaceable.indexOf(place) === -1; });
     more.push('Teaching it again? Open your setup in [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
-      '(it\'s kept in the browser you used, or open the copy you saved), change **First day** and download again. ' +
+      '(it\'s kept in the browser you used, or open the copy you saved), change **First day**' +
+      (course.breakAfter ? ' (and **Break week**, if it moves)' : '') + ' and download again. ' +
       'If you haven\'t edited ' + replaceable.join(' or ') + ', upload just ' + (replaceable.length > 1 ? 'those two' : 'that file') +
       (folder ? ' into your repository\'s `docs` folder' : '') +   // GitHub and Codeberg upload into the folder that's open
       ' to replace ' + (replaceable.length > 1 ? 'them' : 'it') + ', then update the dates in ' +
