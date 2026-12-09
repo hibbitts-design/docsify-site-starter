@@ -491,7 +491,7 @@
         </div>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="start">First day <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name – leave it empty for a course you'll reuse.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">A sample date to start – change it to your first day, or clear it for a course you'll reuse.</span>
         <!-- a break in the term, such as a holiday or reading week: shown once there's a first day -->
         <div id="break-field" hidden>
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="break-after">Break week <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -1526,6 +1526,11 @@ function makeCoursePages(course) {
       var topicText = course.topics[index];
       if (!topicText) {
         topicText = 'Add ' + course.unit.toLowerCase() + ' ' + number + '\'s topic';
+      }
+      // with no topics at all, the first and last weeks get sample ones that suit any course, so it reads as a schedule
+      if (!course.topics.some(Boolean)) {
+        if (number === course.count) topicText = 'Review and Wrap-Up';
+        if (number === 1) topicText = 'Introductions and Course Overview';
       }
       var lines = '**' + topicText + '**\n' + assignmentText;
       // the break week goes before the first week it moves on
@@ -3870,7 +3875,9 @@ function answersLink() {
   var parts = [];
   Object.keys(values).forEach(function (key) {
     if (key === 'favicon-data' || key === 'repo' || key.indexOf('photo-') === 0) return;   // images are too long for a link
-    if (values[key] === defaultValues[key]) return;
+    // a course's first day is always in the link, as the page's own (a sample date) changes with today's date
+    var keepFirstDay = key === 'start' && values['kind:course'];
+    if (values[key] === defaultValues[key] && !keepFirstDay) return;
     var value = values[key];
     if (typeof value === 'boolean') {
       value = value ? '1' : '0';
@@ -3898,7 +3905,29 @@ function valuesFromLink() {
       values[key] = value;
     }
   });
+  // a course link without a first day is from before it had a sample date, when leaving it out meant empty
+  if (values['kind:course'] && !params.has('start')) values.start = '';
   return found ? values : null;
+}
+
+// A sample first day: the next term's, as the first Monday of January, May or September (when many terms start), on or
+// after today, as YYYY-MM-DD for the date box
+function nextTermStart(today) {
+  var todayText = dateBoxText(today);
+  for (var year = today.getFullYear(); year <= today.getFullYear() + 1; year++) {
+    var months = [0, 4, 8];   // January, May, September
+    for (var i = 0; i < months.length; i++) {
+      var day = new Date(year, months[i], 1);
+      while (day.getDay() !== 1) day.setDate(day.getDate() + 1);   // on to the first Monday
+      if (dateBoxText(day) >= todayText) return dateBoxText(day);
+    }
+  }
+  return '';
+}
+
+// A date as the date box writes it, such as 2027-01-04 (by the calendar here, not UTC)
+function dateBoxText(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 }
 
 // On opening: the answers from a link (after asking, if this browser already has its own), otherwise the kept ones
@@ -4462,6 +4491,8 @@ document.getElementById('download-card').addEventListener('change', function () 
 });
 
 fillBreakChoices(52, document.getElementById('unit').value);   // every choice, so a saved one can come back
+// the first day starts as the next term's (before the page's own answers are read), so the preview shows real dates
+document.getElementById('start').value = nextTermStart(new Date());
 loadAnswers();
 showExampleLinks();
 showFavicon();
