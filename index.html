@@ -1957,10 +1957,14 @@ function makeFileList(course, pages) {
     }
     lines.push(indent + file);
   });
+  // custom.css may hold only the styles for section cards with images on the left, with no CSS of the person's own
+  var sideCardsOnly = course.customCSS === sideCardsCSS.trim();
   if (course.destination === 'kit') {
     if (course.customCSS || course.colours) {
-      var added = course.customCSS ? 'CSS' : 'colors';
-      lines.push('  assets/css/custom.css <span class="dim">the kit’s, with your ' + added + ' added</span>');
+      var added = 'your colors';
+      if (course.customCSS && !sideCardsOnly) added = 'your CSS';
+      if (sideCardsOnly) added = (course.colours ? 'your colors and ' : '') + 'the section card styles';
+      lines.push('  assets/css/custom.css <span class="dim">the kit’s, with ' + added + ' added</span>');
     }
     if (course.embeddedCSS) {
       lines.push('  assets/css/embedded.css <span class="dim">your styles for embedded pages</span>');
@@ -1978,7 +1982,7 @@ function makeFileList(course, pages) {
     lines.push('LICENSE, .gitignore <span class="dim">from the kit</span>');
   } else {
     if (course.customCSS) {
-      lines.push('custom.css <span class="dim">your CSS</span>');
+      lines.push('custom.css <span class="dim">' + (sideCardsOnly ? 'styles for the section cards' : 'your CSS') + '</span>');
     }
     if (course.embeddedCSS) {
       lines.push('embedded.css <span class="dim">your CSS for embedded pages</span>');
