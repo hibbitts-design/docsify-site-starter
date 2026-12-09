@@ -562,7 +562,7 @@ Activities</textarea>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in it. Each section gets an overview page – Glossary, Preface and About are under More options.</span>
-        <textarea id="outline" aria-describedby="outline-help" rows="9" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
+        <textarea id="outline" aria-describedby="outline-help" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
 - Why This Guide
 - How to Use It
 Core Ideas
@@ -570,6 +570,9 @@ Core Ideas
 - The Second Idea
 Putting It into Practice
 - An Example
+- Try It Yourself
+Next Steps
+- Where to Go from Here
 - Further Reading</textarea>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-label">Sections are called</label>
         <select id="section-label" aria-describedby="section-label-help" class="field-input" style="width:auto">
@@ -1845,10 +1848,11 @@ function makeGuidePages(course) {
     '> [!NOTE]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n';
 
   // one more page shows a few things a page can have: an image, a table, a video and (where they work) a diagram.
-  // It's the first page of the last section, such as "An Example", unless that page already has an example
-  var lastSection = sections[sections.length - 1];
-  if (lastSection.pages.length) {
-    var showcasePage = lastSection.folder + '/' + lastSection.pages[0].file;
+  // It's the first page of the third section (or the last, in a shorter guide), such as "An Example", unless that page
+  // already has an example – not a closing section such as Next Steps
+  var showcaseSection = sections[Math.min(2, sections.length - 1)];
+  if (showcaseSection.pages.length) {
+    var showcasePage = showcaseSection.folder + '/' + showcaseSection.pages[0].file;
     if (showcasePage !== examplePage && showcasePage !== calloutPage) {
       var showcase = '\nA few things a page can have – keep what\'s useful and delete the rest.\n\n' +
         // the page is in its section's folder and the image in the top-level images folder, and Docsify reads an
