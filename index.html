@@ -1360,7 +1360,7 @@ function makeCoursePages(course) {
     sidebar += '- [' + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n';
   });
   if (course.lms.length) {
-    sidebar += '- **LMS Links**\n';
+    sidebar += '- **Course Links**\n';
     course.lms.forEach(function (link) {
       sidebar += '  - [![' + link[0] + ' Icon](https://api.iconify.design/' + link[1] + '.svg?height=16&color=%23808080)' + link[0] + '](' + link[2] + ')\n';
     });
@@ -1417,7 +1417,7 @@ function makeCoursePages(course) {
     if (has('syllabus')) {
       gettingStarted.push('Read the [Syllabus](syllabus) for course policies');
     } else if (syllabusLink) {
-      // named as in the sidebar's LMS Links, such as "LMS Syllabus", so students know it opens their LMS
+      // named with LMS, such as "LMS Syllabus", so students know it opens their LMS
       gettingStarted.push('Read the [LMS ' + syllabusLink[0] + '](' + syllabusLink[2] + ') for course policies');
     }
     if (has('schedule')) gettingStarted.push('Look over the [Schedule](schedule) to see what\'s coming');
