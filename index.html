@@ -867,9 +867,9 @@ var sectionCardLists = {
   3: 'card-list-sections'
 };
 
-// Images on the left (card-images-side) are new: until Docsify-This and the Starter Kits include them, their styles go
-// in the site's custom.css (after any CSS of its own), copied from Docsify-This's docsify-v5-core.css
-var sideCardsCSS = '/* Section cards with images on the left (card-images-side), until Docsify-This includes them */\n' +
+// Images on the left (card-images-side) are new: Docsify-This has them, but until the Starter Kits' next release their
+// styles go in a kit's custom.css (after any CSS of its own), copied from Docsify-This's docsify-v5-core.css
+var sideCardsCSS = '/* Section cards with images on the left (card-images-side), until the Starter Kit includes them */\n' +
   '@media screen and (min-width: 601px) {\n' +
   '  .markdown-section .card-images-side > :is(.card, .card-rounded):has(> p:first-child > img) {\n' +
   '    position: relative;\n' +
@@ -913,9 +913,15 @@ function hasSectionImages(course) {
   return !!course.sectionImages;
 }
 
+// True when a guide's section cards have images on the left (1 per row, with images)
+function usesSideCards(kind) {
+  return kind === 'guide' && document.getElementById('section-per-row').value === '1' && document.getElementById('section-images').checked;
+}
+
+// A Starter Kit's CSS, with the side card styles added when needed (Docsify-This already has them)
 function withSideCardsCSS(kind, css) {
-  var side = document.getElementById('section-per-row').value === '1' && document.getElementById('section-images').checked;
-  if (kind !== 'guide' || !side) return css;
+  var kit = document.querySelector('input[name="destination"]:checked').value === 'kit';
+  if (!kit || !usesSideCards(kind)) return css;
   return (css ? css + '\n\n' : '') + sideCardsCSS.trim();
 }
 
@@ -1766,10 +1772,12 @@ function makeGuidePages(course) {
   if (withImages && cardList === sectionCardLists[1]) cardList += ' card-images-side';
   cover += '<div class="' + cardList + '">\n\n';
   var cardImage = withImages ? '![](' + sectionImage + ' ":no-zoom")\n\n' : '';   // no alt text: the title below names it
+  // in rows, the Preface and Glossary cards stay text only; side by side they keep an image, so their titles line up
+  var extraCardImage = cardList.indexOf(sectionCardLists[1]) === 0 ? '' : cardImage;
   var card = '<div class="card">';
   // the preface's card first, unnumbered, as in a Pressbooks book
   if (hasPreface) {
-    cover += card + '\n\n' + cardImage + '## [Preface](preface.md) <!-- {docsify-ignore} -->\n\nWhy this guide was written and how to use it.\n\n</div>\n\n';
+    cover += card + '\n\n' + extraCardImage + '## [Preface](preface.md) <!-- {docsify-ignore} -->\n\nWhy this guide was written and how to use it.\n\n</div>\n\n';
   }
   sections.forEach(function (section, index) {
     cover += card + '\n\n' + cardImage + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
@@ -1777,7 +1785,7 @@ function makeGuidePages(course) {
   });
   // then the glossary's card, unnumbered, as in a Pressbooks book
   if (hasGlossary) {
-    cover += card + '\n\n' + cardImage + '## [Glossary](glossary.md) <!-- {docsify-ignore} -->\n\nTerms used in this guide.\n\n</div>\n\n';
+    cover += card + '\n\n' + extraCardImage + '## [Glossary](glossary.md) <!-- {docsify-ignore} -->\n\nTerms used in this guide.\n\n</div>\n\n';
   }
   cover += '</div>\n\n**[Start Reading →](' + firstPage + ')**\n\n';
   cover += hideSidebar;
@@ -2341,6 +2349,10 @@ function makeFramedPage() {
 
   // 4. the course's colours and CSS, right after the kit's custom.css ("</" is escaped so the CSS can't end the style tag)
   var extraCSS = kitCustomCSS(course);
+  // the preview uses the kit's released CSS, without the side card styles yet, so a Docsify-This site's preview adds them
+  if (course.destination !== 'kit' && usesSideCards(course.kind)) {
+    extraCSS += sideCardsCSS;
+  }
   if (previewView === 'embedded' && course.embeddedCSS) {
     extraCSS += course.embeddedCSS + '\n';   // embedded.css, on top of custom.css, as on a real site
   }
