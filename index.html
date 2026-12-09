@@ -766,7 +766,7 @@ Putting It into Practice
       <ol class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed">
         <li id="new-repo-step"></li>
         <li id="repo-field">
-          <label for="repo">Paste its address here <span class="text-stone-500 dark:text-stone-400">(optional)</span></label>
+          <label for="repo">Paste its address here <span class="text-stone-500 dark:text-stone-400">(recommended)</span></label>
           <input type="url" id="repo" aria-describedby="repo-help" class="field-input mt-1" placeholder="https://github.com/your-name/your-course">
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Copy it from your browser's address bar – then the README's link and the steps below are ready to use.</span>
         </li>
@@ -788,7 +788,7 @@ Putting It into Practice
     </div>
     <!-- the site setup, kept quiet at the end: save a copy, open one, or share it as a link (each link 24px tall, the WCAG 2.2 minimum) -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-6 pt-4 border-t border-stone-200 dark:border-stone-700">
-      Your site setup: <button type="button" id="save-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Save a copy</button> ·
+      Your site setup, to come back to later: <button type="button" id="save-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Save a copy</button> ·
       <button type="button" id="open-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Open a copy…</button> ·
       <button type="button" id="copy-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Copy a link to open it elsewhere or share it</button>
       <span class="block mt-1" id="setup-status" role="status"></span>
@@ -2460,10 +2460,12 @@ function publishSteps(course) {
     var uploadPath = (onGitHub ? 'upload' : '_upload') + '/main';
     uploadPage = 'Open <a href="' + repoPage(repo, uploadPath) + '" target="_blank" rel="noopener">your repository\'s upload page</a>';
   } else {
-    var addFileMenu = onGitHub ? '<strong>Add file › Upload files</strong>' : '<strong>Add file › Upload file</strong>';
-    uploadPage = 'In your repository, choose ' + addFileMenu;
+    // a new, empty GitHub repository has no Add file menu yet – its Quick setup page links to "uploading an existing file"
+    uploadPage = onGitHub ? 'In your new repository, choose <strong>uploading an existing file</strong>'
+                          : 'In your repository, choose <strong>Add file › Upload file</strong>';
   }
-  var upload = '<strong>Unzip</strong> the download. ' + uploadPage + ', drag in everything <em>inside</em> the unzipped folder';
+  var unzip = '<strong>Unzip</strong> the download (on Windows, right-click it › <strong>Extract All</strong>). ';
+  var upload = unzip + uploadPage + ', drag in everything <em>inside</em> the unzipped folder';
   // GitHub's upload page takes up to 100 files at a time. A long course goes over that (a 52-week Starter Kit course
   // has about 150 files, a third of them images), so the images folder goes up on its own, after everything else.
   // The count: the pages and the drawn images (one per week, plus the welcome banner or a guide's cover), then
@@ -2479,7 +2481,7 @@ function publishSteps(course) {
   var imagesFolder = '<code>' + docsFolder + 'images</code>';
   var tooManyFiles = onGitHub && fileCount > 100;
   if (tooManyFiles) {
-    upload = '<strong>Unzip</strong> the download. Your ' + thing + ' has about ' + fileCount + ' files and GitHub takes 100 at a time, ' +
+    upload = unzip + 'Your ' + thing + ' has about ' + fileCount + ' files and GitHub takes 100 at a time, ' +
       'so it goes up in two parts. ' + uploadPage + ', drag in everything <em>inside</em> the unzipped folder except ' + imagesFolder;
   }
   // the sample photo can be swapped for your own: same name, so nothing else needs changing
@@ -2537,15 +2539,18 @@ function publishSteps(course) {
   var later = [coverLines, sampleTextStep(course, docsFolder, '<code>', '</code>'), topicsStep, ownPhoto, weeklyStep, embedStep, editStep];
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
-  var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a minute.';
+  var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a few minutes.';
   if (course.destination === 'kit') {
-    notShowing = 'Not showing? Check that the repository is public and the <code>docs</code> folder is at its top level, then try again in a minute.';
+    notShowing = 'Not showing? Check that the repository is public and the <code>docs</code> folder is at its top level, then try again in a few minutes.';
   }
   if (course.destination === 'kit' && onGitHub) {
     // GitHub Pages is set up by hand, in the steps
     notShowing = 'Not showing? Check that the repository is public, the <code>docs</code> folder is at its top level and Pages uses ' +
-      '<strong>/docs</strong>, then try again in a minute.';
+      '<strong>/docs</strong>, then try again in a few minutes.';
   }
+  // the usual slip: the unzipped folder itself dragged in, so everything sits one level down
+  notShowing += ' See one folder holding everything instead? Delete the repository (<strong>Settings</strong>, at the bottom) ' +
+    'and upload again from inside the unzipped folder.';
 
   if (course.destination === 'kit' && !onGitHub) {
     // Codeberg Pages shows any branch's files, so the kit's docs folder needs nothing set up
@@ -2849,7 +2854,7 @@ function makeReadme(course, pages) {
     '3. Share that link with your ' + (course.kind === 'guide' ? 'readers' : 'students') +
     (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS' : '') + '.\n\n' +
     // the usual reasons it doesn't show yet (the same check as under the steps in Site Starter)
-    'Not showing? Check that this repository is public and `home.md` is at its top level, not inside a folder, then try again in a minute.\n';
+    'Not showing? Check that this repository is public and `home.md` is at its top level, not inside a folder, then try again in a few minutes.\n';
   if (placeholder && placeholderSite() === 'codeberg') {
     readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your Codeberg name and this repository\'s name.\n';
   } else if (placeholder) {
@@ -2992,8 +2997,17 @@ function editSection(course, folder) {
       if (!course.topics[n]) everyTopic = false;
     }
     if (!everyTopic) dateFiles.push('the heading of any ' + course.unit.toLowerCase() + ' without a topic');
-    more.push('Teaching it again? The dates are in ' + dateFiles.slice(0, -1).join(', ') + ' and ' + dateFiles[dateFiles.length - 1] +
-      ' – change each one everywhere at once, as above.');
+    // every date is different, so find and replace doesn't suit them: the files that hold only dates and the
+    // course's outline come from Site Starter again, and the rest are changed by hand
+    var replaceable = ['`' + folder + '_sidebar.md`'];
+    if (course.pages.indexOf('schedule') !== -1) replaceable.push('`' + folder + 'schedule.md`');
+    var byHand = dateFiles.filter(function (place) { return replaceable.indexOf(place) === -1; });
+    more.push('Teaching it again? Open your setup in [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
+      '(it\'s kept in the browser you used, or open the copy you saved), change **First day** and download again. ' +
+      'If you haven\'t edited ' + replaceable.join(' or ') + ', upload just ' + (replaceable.length > 1 ? 'those two' : 'that file') +
+      (folder ? ' into your repository\'s `docs` folder' : '') +   // GitHub and Codeberg upload into the folder that's open
+      ' to replace ' + (replaceable.length > 1 ? 'them' : 'it') + ', then update the dates in ' +
+      (byHand.length > 1 ? byHand.slice(0, -1).join(', ') + ' and ' + byHand[byHand.length - 1] : byHand[0]) + '.');
   }
   more.push(stickyPaginationTip(course));
   // a Docsify-This site: what search engines and AI crawlers are asked, and where the Markdown is
@@ -3134,7 +3148,7 @@ function kitNotShowing() {
   var site = readmeSite();
   if (site === 'github') check += ', and that Pages uses **/docs**';
   if (!site) check += ', and on GitHub that Pages uses **/docs**';
-  return check + ', then try again in a minute.';
+  return check + ', then try again in a few minutes.';
 }
 
 // The kit README's publishing steps: GitHub Pages, Codeberg Pages, or both when the repo isn't known
