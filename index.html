@@ -2403,7 +2403,7 @@ document.getElementById('open-full').addEventListener('click', function () {
   }
 });
 
-// ---- the download ----
+// ---- the download: the publishing steps ----
 
 // The step to replace the pages' sample text (the contact details, the syllabus prompts, a guide's "Write this page
 // here…"), in the README (Markdown, with ` around file names) or in Making it yours (HTML, with <code>)
@@ -2700,6 +2700,8 @@ function showDownloadDetails() {
   }
 }
 
+// ---- repository addresses and the Docsify-This link ----
+
 // A repo's address → where Docsify-This reads its files (null if it isn't a GitHub or Codeberg repo)
 function repoBasePath(address) {
   var repo = repoParts(address);
@@ -2755,52 +2757,9 @@ function docsifyThisLink(course, pages, basePath) {
   return link;
 }
 
-// The kit's Keep My Place plugin (the Continue reading link): for guides, taken out when switched off – its script
-// line and the comment above it; for courses, left commented out, ready to turn on
-// The kits' Edit this Page link: their gitLinkRepoURL setting, filled in with the repository's address when there is one
-// (without one, the README says where to add it)
-function kitEditLink(html, course) {
-  var repo = repoParts(document.getElementById('repo').value.trim());
-  if (!course.editLink || !repo) return html;
-  var address = (repo.site === 'codeberg' ? 'https://codeberg.org/' : 'https://github.com/') + repo.owner + '/' + repo.name;
-  return html.replace("var gitLinkRepoURL = '';", function () { return 'var gitLinkRepoURL = ' + asScriptValue(address) + ';'; });
-}
-
 // Whether the site has LaTeX math and Mermaid diagrams: always in Docsify-This, and in a Starter Kit when they're enabled
 function hasMathDiagrams(course) {
   return course.destination !== 'kit' || course.mathDiagrams;
-}
-
-// LaTeX math and Mermaid diagrams: the kit's two commented math script lines, and its mermaidDiagrams setting
-function kitMathDiagrams(html, course) {
-  if (!course.mathDiagrams) return html;
-  return html.replace(/<!-- (<script src="[^"]*(mathjax|docsify-latex)[^"]*"><\/script>) -->/g, '$1')
-             .replace('var mermaidDiagrams = false;', 'var mermaidDiagrams = true;');
-}
-
-// The search box: the Open Course Starter Kit has its line commented out, so it's switched on when chosen
-// (the Open Publishing Starter Kit already has it on), and placed below the site's name as in the Publishing kit
-function kitSearch(html, course) {
-  if (!course.search) return html;
-  html = html.replace(/<!-- (<script src="[^"]*search\.min\.js"><\/script>) -->/, '$1');
-  if (html.indexOf("insertBefore: '.sidebar-nav'") === -1) {
-    html = html.replace('search: {', 'search: {\n        insertBefore: \'.sidebar-nav\', // the search box goes below the site name');
-  }
-  return html;
-}
-
-function kitKeepMyPlace(html, course) {
-  // courses: the plugin line stays in, commented out, as the course kits ship it from v2.3.4 (Open Courses v1.2.3),
-  // so turning it on later is one small edit (earlier kit releases have it on, so it's commented out here)
-  if (course.kind === 'course') {
-    return html.replace(/(<!-- Keep My Place Plugin: [^\n]*?) \(remove this line to turn it off\) -->/, '$1 (uncomment the line below to turn it on) -->')
-               .replace(/^([ \t]*)(<script src="[^"]*docsify-keep-my-place\.js"><\/script>)/m, '$1<!-- $2 -->');
-  }
-  if (!course.keepMyPlace) {
-    return html.replace(/[ \t]*<!-- Keep My Place Plugin[^\n]*-->[ \t]*\n/, '')
-               .replace(/[ \t]*<script src="[^"]*docsify-keep-my-place\.js"><\/script>[ \t]*\n?/, '');
-  }
-  return html;
 }
 
 // Docsify-This keeps Previous/Next in a bar at the bottom of phone screens unless sticky-pagination=false. As in the
@@ -2815,6 +2774,8 @@ function darkModeSetting(course) {
   if (course.scheme === 'light') return '';
   return course.scheme === 'dark' ? '&dark-mode=on' : '&dark-mode=auto';
 }
+
+// ---- the README ----
 
 // A link that opens the Docsify-This Web Page Builder with the same settings, to change them there.
 // $homeFile: home.md's address on GitHub or Codeberg (the builder's Markdown File URL)
@@ -2899,8 +2860,6 @@ function makeReadme(course, pages) {
   return readme;
 }
 
-// The README's "Edit it" section: where the pages are, how to add one, and the sample photo.
-// $folder: where the pages are – '' for Docsify-This, 'docs/' for a Starter Kit
 // How to switch the Previous/Next bar at the bottom of phone screens: it's on for guides and off for courses, as in the
 // Starter Kits – in a kit, with a class on the <html> tag; on Docsify-This, with sticky-pagination=false in the link
 function stickyPaginationTip(course) {
@@ -2953,6 +2912,8 @@ function embedAddress(course) {
   return link;
 }
 
+// The README's "Edit it" section: where the pages are, how to add one, and the sample photo.
+// $folder: where the pages are – '' for Docsify-This, 'docs/' for a Starter Kit
 function editSection(course, folder) {
   var where = folder ? ' in the `docs` folder' : '';
   // the tips in four groups, so the things to do stand out: editing, before sharing it, each week (courses), and when they want more.
@@ -3168,6 +3129,8 @@ function kitPublishSteps(course) {
     '`, with your Codeberg user name and this repository\'s name.\n';
 }
 
+// ---- the zips: shared helpers, the Docsify-This zip and the Starter Kit's extra files ----
+
 // Text made safe to put in HTML, such as a title with an & or a quote in it
 function escapeHtml(text) {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -3186,11 +3149,11 @@ function fetchFile(address, asText) {
   });
 }
 
-// Docsify-This: the pages, any custom.css, the banner image and a README
 // The Starter Kits' .gitignore, also in a Docsify-This download: it keeps system and editor files (from macOS, VS Code
 // and Obsidian) out of the repository, for anyone who later edits with GitHub Desktop or a desktop editor
 var gitignoreText = '# OS generated files #\n######################\n.DS_Store\n.DS_Store?\n.vscode\n.vscode?\n.obsidian\n.obsidian?\n';
 
+// Docsify-This: the pages, any custom.css, the banner image and a README
 function buildDocsifyThisZip(zip) {
   Object.keys(pages).forEach(function (name) {
     zip.file(name, pages[name]);
@@ -3272,6 +3235,53 @@ function leaveOutOfKit(path) {
   return /^screenshot.*\.(jpg|png)$/.test(path) || path === 'CHANGELOG.md';
 }
 
+// ---- the Starter Kit's index.html settings ----
+
+// The kits' Edit this Page link: their gitLinkRepoURL setting, filled in with the repository's address when there is one
+// (without one, the README says where to add it)
+function kitEditLink(html, course) {
+  var repo = repoParts(document.getElementById('repo').value.trim());
+  if (!course.editLink || !repo) return html;
+  var address = (repo.site === 'codeberg' ? 'https://codeberg.org/' : 'https://github.com/') + repo.owner + '/' + repo.name;
+  return html.replace("var gitLinkRepoURL = '';", function () { return 'var gitLinkRepoURL = ' + asScriptValue(address) + ';'; });
+}
+
+// LaTeX math and Mermaid diagrams: the kit's two commented math script lines, and its mermaidDiagrams setting
+function kitMathDiagrams(html, course) {
+  if (!course.mathDiagrams) return html;
+  return html.replace(/<!-- (<script src="[^"]*(mathjax|docsify-latex)[^"]*"><\/script>) -->/g, '$1')
+             .replace('var mermaidDiagrams = false;', 'var mermaidDiagrams = true;');
+}
+
+// The search box: the Open Course Starter Kit has its line commented out, so it's switched on when chosen
+// (the Open Publishing Starter Kit already has it on), and placed below the site's name as in the Publishing kit
+function kitSearch(html, course) {
+  if (!course.search) return html;
+  html = html.replace(/<!-- (<script src="[^"]*search\.min\.js"><\/script>) -->/, '$1');
+  if (html.indexOf("insertBefore: '.sidebar-nav'") === -1) {
+    html = html.replace('search: {', 'search: {\n        insertBefore: \'.sidebar-nav\', // the search box goes below the site name');
+  }
+  return html;
+}
+
+// The kit's Keep My Place plugin (the Continue reading link): for guides, taken out when switched off – its script
+// line and the comment above it; for courses, left commented out, ready to turn on
+function kitKeepMyPlace(html, course) {
+  // courses: the plugin line stays in, commented out, as the course kits ship it from v2.3.4 (Open Courses v1.2.3),
+  // so turning it on later is one small edit (earlier kit releases have it on, so it's commented out here)
+  if (course.kind === 'course') {
+    return html.replace(/(<!-- Keep My Place Plugin: [^\n]*?) \(remove this line to turn it off\) -->/, '$1 (uncomment the line below to turn it on) -->')
+               .replace(/^([ \t]*)(<script src="[^"]*docsify-keep-my-place\.js"><\/script>)/m, '$1<!-- $2 -->');
+  }
+  if (!course.keepMyPlace) {
+    return html.replace(/[ \t]*<!-- Keep My Place Plugin[^\n]*-->[ \t]*\n/, '')
+               .replace(/[ \t]*<script src="[^"]*docsify-keep-my-place\.js"><\/script>[ \t]*\n?/, '');
+  }
+  return html;
+}
+
+// ---- the Starter Kit zip ----
+
 // The Starter Kit: the kit's files from jsDelivr, with the course's pages, name and CSS
 function buildKitZip(zip) {
   var kit = currentKit();
@@ -3351,6 +3361,8 @@ function buildKitZip(zip) {
     return addPhotos(zip, 'docs/');
   });
 }
+
+// ---- the download button ----
 
 // The zip's name, such as "my-open-course-docsify-this.zip"
 function zipName() {
