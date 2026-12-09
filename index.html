@@ -464,6 +464,12 @@
         <input type="text" id="title" class="field-input" placeholder="My Open Guide">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="description">Short description <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="text" id="description" class="field-input" placeholder="Shown below the cover">
+        <!-- guides only: shown on the cover and in the license line at the bottom of each page -->
+        <div id="author-field">
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="author">Author <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+          <input type="text" id="author" class="field-input" placeholder="Your Name" aria-describedby="author-help">
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="author-help">On the cover, and with the license at the bottom of each page.</span>
+        </div>
       </fieldset>
 
       <!-- course only -->
@@ -1141,6 +1147,7 @@ function readForm() {
     // the example title, shown in the empty box, until one is typed
     title: document.getElementById('title').value.trim() || exampleTitles[kind],
     description: document.getElementById('description').value.trim(),
+    author: kind === 'guide' ? document.getElementById('author').value.trim() : '',   // a guide's author, or ''
     license: document.getElementById('license').value,
     licenseLabel: document.getElementById('license').selectedOptions[0].textContent,   // such as "CC BY 4.0"
     sectionLabel: document.getElementById('section-label').value,   // 'Section', 'Chapter' or 'Part'
@@ -1334,7 +1341,8 @@ function makeFooter(course) {
   if (!licenses[course.license]) {
     return '';
   }
-  return '---\n\nThis work is licensed under a [' + licenses[course.license] + '](https://creativecommons.org/licenses/' +
+  var work = course.author ? '*' + course.title + '* by ' + course.author : 'This work';
+  return '---\n\n' + work + ' is licensed under a [' + licenses[course.license] + '](https://creativecommons.org/licenses/' +
     course.license + '/4.0/).\n';
 }
 
@@ -1613,7 +1621,7 @@ function makeGuidePages(course) {
   var coverClass = course.photoPortrait ? 'guide-cover guide-cover-portrait' : 'guide-cover';   // a portrait cover shows whole
   var cover = '<div class="' + coverClass + '">\n\n![' + course.title + ' cover](' + coverImage + ' ":no-zoom")\n\n<div>\n\n# ' + course.title + '\n\n';
   // sample subtitle, author and edition lines, to change in home.md (the edition is this year's)
-  cover += 'A Practical Guide for Educators\n\nYour Name\n\n<small>First Edition, ' + new Date().getFullYear() + '</small>\n\n';
+  cover += 'A Practical Guide for Educators\n\n' + (course.author || 'Your Name') + '\n\n<small>First Edition, ' + new Date().getFullYear() + '</small>\n\n';
   if (licenses[course.license]) {
     cover += '[' + course.licenseLabel + '](https://creativecommons.org/licenses/' + course.license + '/4.0/ ":class=navpill")\n\n';
   }
@@ -1722,7 +1730,10 @@ function makeGuidePages(course) {
   var otherPages = [
     ['about', 'About', 'about.md',
       '# About\n\nSay who this guide is for, what it covers and how to read it.\n\n' +
-      '## About the Author\nA sentence or two about you.\n\n## Acknowledgements\nThank the people who helped.\n'],
+      '## About the Author\nA sentence or two about you.\n\n## Acknowledgements\nThank the people who helped.\n\n' +
+      // adapted open material is credited by title, author, source and license
+      '## Attributions\nCredit any material adapted from others, such as: *Title of the Work* by Author Name, ' +
+      'from [its source](https://example.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n'],
     ['accessibility', 'Accessibility Statement', 'accessibility-statement.md',
       '# Accessibility Statement\n\nDescribe how this guide supports all readers – such as headings to navigate by, ' +
       'descriptions for images and captions for videos – and how to report a problem.\n'],
@@ -2506,7 +2517,7 @@ function publishSteps(course) {
   }
   // a guide's cover has sample subtitle, author and edition lines, so the author's name isn't left as "Your Name"
   var coverLines = course.kind === 'guide'
-    ? 'On the cover in <code>' + docsFolder + 'home.md</code>, change the sample subtitle, <code>Your Name</code> and the edition to your own.'
+    ? 'On the cover in <code>' + docsFolder + 'home.md</code>, change the sample subtitle' + (course.author ? ' and the edition' : ', <code>Your Name</code> and the edition') + ' to your own.'
     : null;
   // the second part of a long course's upload: the images folder, into the same place it has in the download
   var imagesStepStart = 'Back on your repository\'s main page, choose';
@@ -2594,9 +2605,19 @@ function publishSteps(course) {
       'In the repository\'s ' + pagesSettings +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
-      'After a minute or two, reload <strong>Settings › Pages</strong> – your ' + thing + '\'s web address appears at the top.',
+      'After a minute or two, reload <strong>Settings › Pages</strong> – your ' + thing + '\'s web address appears at the top' +
+        (repo ? ': <a href="' + githubPagesAddress(repo) + '" target="_blank" rel="noopener">' + githubPagesAddress(repo) + '</a>.' : '.'),
       exampleLms ? lmsStep : null
     ], check: notShowing, later: later };
+  }
+  // with the repo's address, the finished Docsify-This link itself (the same one the README has), to open or copy
+  var siteLinkStep = '';
+  if (repo) {
+    var siteLink = docsifyThisLink(course, pages, repoBasePath(document.getElementById('repo').value.trim()));
+    siteLinkStep = 'Open <a href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">your ' + thing + '\'s Docsify-This link ' +
+      '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – that\'s your ' + thing + '. ' +
+      '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button>' +
+      '<span class="sr-only" role="status"></span>';
   }
   // without a repo address, the README's link has YOUR-NAME and YOUR-REPO, in the form of the site chosen
   var fixLinkFirst = '';
@@ -2606,7 +2627,7 @@ function publishSteps(course) {
   return { account: signUp, newRepo: newRepoStep, publish: [
     upload + ', then choose <strong>Commit changes</strong> to save them.',
     tooManyFiles ? imagesStep : null,
-    'In your repository, open <code>README.md</code> and select its Docsify-This link – that\'s your ' + thing + '.' + fixLinkFirst,
+    repo ? siteLinkStep : 'In your repository, open <code>README.md</code> and select its Docsify-This link – that\'s your ' + thing + '.' + fixLinkFirst,
     exampleLms ? lmsStep : null,
     // "or add it to your LMS" for a guide (often shared in one) or a course that uses an LMS
     'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.')
@@ -2662,6 +2683,13 @@ function basePathOrPlaceholder() {
   var basePath = repoBasePath(document.getElementById('repo').value.trim());
   if (basePath) return basePath;
   return placeholderSite() === 'codeberg' ? 'https://raw.codeberg.page/YOUR-NAME/YOUR-REPO' : 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
+}
+
+// A Starter Kit's address on GitHub Pages: owner.github.io/name/ (an owner.github.io repository is the owner's own site)
+function githubPagesAddress(repo) {
+  var owner = repo.owner.toLowerCase();
+  if (repo.name.toLowerCase() === owner + '.github.io') return 'https://' + owner + '.github.io/';
+  return 'https://' + owner + '.github.io/' + repo.name + '/';
 }
 
 // A Starter Kit's address on Codeberg Pages, which shows the main branch's docs folder
@@ -3076,7 +3104,7 @@ function editSection(course, folder) {
       '```html\n<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="https://example.com/an-article">https://example.com/an-article</a>\n```');
   } else {
     // a guide's cover: its sample subtitle, author and edition lines (so the author isn't left as "Your Name"), then its photo
-    beforeSharing.push('On the cover in `' + folder + 'home.md`, change the sample subtitle, `Your Name` and the edition to your own.');
+    beforeSharing.push('On the cover in `' + folder + 'home.md`, change the sample subtitle' + (course.author ? ' and the edition' : ', `Your Name` and the edition') + ' to your own.');
     if (course.photo) {
       more.push('The cover is `' + folder + photo + '` – to change it later, replace that file, keeping the same name.');
     } else {
@@ -3420,6 +3448,25 @@ function buildKitZip(zip) {
     return addPhotos(zip, 'docs/');
   });
 }
+
+// Copy the link, in the steps: copies the finished link and says so (for screen readers too)
+document.getElementById('next-steps-list').addEventListener('click', function (event) {
+  var button = event.target.closest('[data-copy-link]');
+  if (!button) return;
+  var link = button.getAttribute('data-copy-link');
+  var status = button.nextElementSibling;
+  if (!navigator.clipboard) {
+    window.prompt('Copy this link:', link);   // a browser that doesn't allow copying
+    return;
+  }
+  navigator.clipboard.writeText(link).then(function () {
+    button.textContent = 'Copied';
+    status.textContent = 'Link copied';
+    setTimeout(function () { button.textContent = 'Copy the link'; status.textContent = ''; }, 2000);
+  }, function () {
+    window.prompt('Copy this link:', link);
+  });
+});
 
 // ---- the download button ----
 
@@ -4133,6 +4180,7 @@ function showFieldsFor(kind) {
   }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
+  document.getElementById('author-field').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   var descriptionHint = isGuide ? 'Shown below the cover' : 'Shown on the Welcome page';
   document.getElementById('description').placeholder = descriptionHint;
