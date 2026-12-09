@@ -1696,7 +1696,9 @@ function makeGuidePages(course) {
     var showcasePage = lastSection.folder + '/' + lastSection.pages[0].file;
     if (showcasePage !== examplePage && showcasePage !== calloutPage) {
       var showcase = '\nA few things a page can have – keep what\'s useful and delete the rest.\n\n' +
-        '![Describe the image for readers who can\'t see it](' + coverImage + ' ":size=50%")\n\n*A caption, if the image needs one.*\n\n' +
+        // the page is in its section's folder and the image in the top-level images folder, and Docsify reads an
+        // image's address from the page's own folder – so it starts with ../ (which works on GitHub and Codeberg too)
+        '![Describe the image for readers who can\'t see it](../' + coverImage + ' ":size=50%")\n\n*A caption, if the image needs one.*\n\n' +
         '| Term | What it means | Example |\n| --- | --- | --- |\n| A term | What it means | An example |\n| Another term | What it means | An example |\n\n' +
         exampleVideo + '\n';
       // a diagram: always in Docsify-This, and in a Starter Kit when its math and diagram plugins are enabled
@@ -2002,7 +2004,9 @@ function pagesForPreview() {
   var previewPages = {};
   Object.keys(pages).forEach(function (name) {
     var text = pages[name];
-    text = text.split('](' + coverImage).join('](' + (course.photo || guideCover(bannerColour(course))));
+    var cover = course.photo || guideCover(bannerColour(course));
+    text = text.split('](' + coverImage).join('](' + cover);
+    text = text.split('](../' + coverImage).join('](' + cover);   // the example page, inside its section's folder
     if (course.kind === 'course') {
       makeModules(course).forEach(function (module, index) {
         text = text.split('](' + moduleImage(module)).join('](' + moduleBanner(index, bannerColour(course)));
