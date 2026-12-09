@@ -1814,7 +1814,11 @@ function makeGuidePages(course) {
   // each section's overview, then its pages
   sections.forEach(function (section, index) {
     var overview = '# ' + section.title + '\n\n' + label + ' ' + (index + 1) + '\n\n';
-    overview += '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n';
+    // learning objectives for each section, except a closing one (the last of four or more, such as Next Steps)
+    var closing = index >= 3 && index === sections.length - 1;
+    if (!closing) {
+      overview += '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n';
+    }
     pages[section.folder + '/README.md'] = overview + 'Introduce this section – what it covers and what your readers will learn.\n';
     section.pages.forEach(function (page) {
       pages[section.folder + '/' + page.file] = '# ' + page.title + '\n\nWrite this page here – start with a sentence that says what it\'s about.\n';
