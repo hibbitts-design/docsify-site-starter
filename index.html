@@ -533,7 +533,7 @@ Activities</textarea>
              it shows the LMS links and the Schedule inside your LMS option, and turns the Syllabus page off (the syllabus is in the LMS) -->
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="uses-lms"> My course also uses an LMS, such as Canvas or Moodle</label>
         <div id="lms-links-field" class="mt-3" hidden>
-        <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="uses-lms-help">The Welcome page links to your LMS syllabus below, in place of the site's own Syllabus page.</p>
+        <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="uses-lms-help">The Welcome page links to your LMS syllabus below, in place of the site's own Syllabus page – keep a line named Syllabus, or tick <strong>Syllabus</strong> under Other pages.</p>
         <!-- one per line (name, then address), each with an icon to suit its name; three examples to replace or delete -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="lms-links">Links in the sidebar</label>
         <textarea id="lms-links" aria-describedby="lms-links-help" rows="4" class="field-input">Calendar https://lms.example.edu/calendar
@@ -1620,8 +1620,8 @@ function makeGuidePages(course) {
   // as in the Open Publishing Starter Kit
   var coverClass = course.photoPortrait ? 'guide-cover guide-cover-portrait' : 'guide-cover';   // a portrait cover shows whole
   var cover = '<div class="' + coverClass + '">\n\n![' + course.title + ' cover](' + coverImage + ' ":no-zoom")\n\n<div>\n\n# ' + course.title + '\n\n';
-  // sample subtitle, author and edition lines, to change in home.md (the edition is this year's)
-  cover += 'A Practical Guide for Educators\n\n' + (course.author || 'Your Name') + '\n\n<small>First Edition, ' + new Date().getFullYear() + '</small>\n\n';
+  // author and edition lines, to change in home.md (the edition is this year's)
+  cover += (course.author || 'Your Name') + '\n\n<small>First Edition, ' + new Date().getFullYear() + '</small>\n\n';
   if (licenses[course.license]) {
     cover += '[' + course.licenseLabel + '](https://creativecommons.org/licenses/' + course.license + '/4.0/ ":class=navpill")\n\n';
   }
@@ -2435,7 +2435,7 @@ function sampleTextStep(course, folder, codeStart, codeEnd) {
     if (!toFill.length) return 'Replace ' + samples;
     return 'Fill in ' + toFill.join(' and ') + ', and replace ' + samples;
   }
-  var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page' : '';
+  var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page (with Attributions, for anything you adapted)' : '';
   return 'Replace the sample text on each page – the learning objectives, "Write this page here…", the first page\'s sample footnote and reference' + about + '.';
 }
 
@@ -2515,9 +2515,9 @@ function publishSteps(course) {
     ownPhoto = 'The cover is a placeholder – add your own in Cover photo above, or later replace <code>' + photoPath +
       '</code>, keeping the same name.';
   }
-  // a guide's cover has sample subtitle, author and edition lines, so the author's name isn't left as "Your Name"
+  // a guide's cover has author and edition lines, so the author's name isn't left as "Your Name"
   var coverLines = course.kind === 'guide'
-    ? 'On the cover in <code>' + docsFolder + 'home.md</code>, change the sample subtitle' + (course.author ? ' and the edition' : ', <code>Your Name</code> and the edition') + ' to your own.'
+    ? 'On the cover in <code>' + docsFolder + 'home.md</code>, change ' + (course.author ? 'the edition' : '<code>Your Name</code> and the edition') + ' to your own.'
     : null;
   // the second part of a long course's upload: the images folder, into the same place it has in the download
   var imagesStepStart = 'Back on your repository\'s main page, choose';
@@ -2528,7 +2528,8 @@ function publishSteps(course) {
     ' <strong>Add file › Upload files</strong> again, drag in the ' + imagesFolder.replace('docs/', '') + ' folder and choose <strong>Commit changes</strong>.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
-  var lmsStep = 'Swap the example LMS links in <code>' + docsFolder + '_sidebar.md</code> for your own, or remove them.';
+  var lmsStep = 'Swap the example LMS links in <code>' + docsFolder + '_sidebar.md</code>' +
+    (welcomeHasExampleLms(course) ? ' and <code>' + docsFolder + 'course-welcome.md</code>' : '') + ' for your own, or remove them.';
   // after publishing, the repository holds the pages, so changes are made there (a new download here wouldn't have them)
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
   var editButton = onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>';
@@ -2683,6 +2684,13 @@ function basePathOrPlaceholder() {
   var basePath = repoBasePath(document.getElementById('repo').value.trim());
   if (basePath) return basePath;
   return placeholderSite() === 'codeberg' ? 'https://raw.codeberg.page/YOUR-NAME/YOUR-REPO' : 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
+}
+
+// True when the Welcome page links to the LMS syllabus and that link is still an example (example.edu)
+function welcomeHasExampleLms(course) {
+  if (course.kind !== 'course' || course.pages.indexOf('welcome') === -1 || course.pages.indexOf('syllabus') !== -1) return false;
+  var syllabusLink = course.lms.filter(function (link) { return /syllabus|outline/i.test(link[0]); })[0];
+  return !!syllabusLink && /example\.edu/.test(syllabusLink[2]);
 }
 
 // A Starter Kit's address on GitHub Pages: owner.github.io/name/ (an owner.github.io repository is the owner's own site)
@@ -3086,7 +3094,8 @@ function editSection(course, folder) {
   }
   // while the sidebar's LMS links still point to the example course
   if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
-    beforeSharing.push('The LMS links in `' + folder + '_sidebar.md` still point to example.edu – replace them with your own course\'s, or remove them.');
+    beforeSharing.push('The LMS links in `' + folder + '_sidebar.md`' + (welcomeHasExampleLms(course) ? ' and `' + folder + 'course-welcome.md`' : '') +
+      ' still point to example.edu – replace them with your own course\'s, or remove them.');
   }
   // the sample text on the pages, easy to share by mistake
   beforeSharing.push(sampleTextStep(course, folder, '`', '`'));
@@ -3103,8 +3112,8 @@ function editSection(course, folder) {
       'home.md`, with your own address in both places:\n\n' +
       '```html\n<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="https://example.com/an-article">https://example.com/an-article</a>\n```');
   } else {
-    // a guide's cover: its sample subtitle, author and edition lines (so the author isn't left as "Your Name"), then its photo
-    beforeSharing.push('On the cover in `' + folder + 'home.md`, change the sample subtitle' + (course.author ? ' and the edition' : ', `Your Name` and the edition') + ' to your own.');
+    // a guide's cover: its author and edition lines (so the author isn't left as "Your Name"), then its photo
+    beforeSharing.push('On the cover in `' + folder + 'home.md`, change ' + (course.author ? 'the edition' : '`Your Name` and the edition') + ' to your own.');
     if (course.photo) {
       more.push('The cover is `' + folder + photo + '` – to change it later, replace that file, keeping the same name.');
     } else {
