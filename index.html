@@ -528,18 +528,19 @@ Activities</textarea>
 
       <!-- in the main steps, as using an LMS changes the site (its sidebar links) and the steps after it -->
       <fieldset id="lms-fieldset">
-        <legend>LMS</legend>
+        <legend>Quick Links</legend>
         <!-- off by default, so a course without an LMS has a simpler form and no example LMS links on its site; checked,
-             it shows the LMS links and the Schedule inside your LMS option, and turns the Syllabus page off (the syllabus is in the LMS) -->
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="uses-lms"> My course also uses an LMS or another course system, such as Canvas or Moodle</label>
+             it shows the Quick Links and the Schedule inside your LMS option (the site's Syllabus page stays as chosen) -->
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="uses-lms"> Add links to your LMS or other course sites, such as Canvas, Moodle or Piazza</label>
         <div id="lms-links-field" class="mt-3" hidden>
-        <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="uses-lms-help">The Welcome page links to your LMS syllabus below, in place of the site's own Syllabus page – keep a line named Syllabus, or tick <strong>Syllabus</strong> under Other pages.</p>
-        <!-- one per line (name, then address), each with an icon to suit its name; three examples to replace or delete -->
+        <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="uses-lms-help">Want the Welcome page to link to your LMS syllabus instead? Untick <strong>Syllabus</strong> under Other pages and add a line here named Syllabus.</p>
+        <!-- one per line (name, then address), each with an icon to suit its name; three examples to replace or delete, such as
+             what the site's own pages don't do (handing work in, questions) -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="lms-links">Links in the sidebar</label>
         <textarea id="lms-links" aria-describedby="lms-links-help" rows="4" class="field-input">Calendar https://lms.example.edu/calendar
 Assignments https://lms.example.edu/assignments
-Syllabus https://lms.example.edu/syllabus</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your LMS's pages, one per line: a name, then its address. Each gets an icon to suit its name.</span>
+Discussions https://lms.example.edu/discussions</textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your own links – your LMS's pages, a discussion forum, a textbook – one per line: a name, then its address. Each gets an icon to suit its name.</span>
         <span id="lms-links-status" class="sr-only" role="status"></span>
         <!-- courses with a Schedule only: a copy of it for showing inside the LMS, its links going to its modules (off by default) -->
         <div id="lms-schedule-field" class="mt-4">
@@ -628,8 +629,8 @@ Putting It into Practice
           <label><input type="checkbox" value="resources"> Resources</label>
           <label><input type="checkbox" value="contact" checked> Contact</label>
         </div>
-        <!-- the Syllabus page is always offered: on by default, and turned off when the LMS box is checked
-             (the syllabus is then in the LMS), though it can still be checked for a public copy -->
+        <!-- the Syllabus page: on by default, with or without an LMS; unchecked, the Welcome page links to the LMS syllabus
+             (a Quick Links line named Syllabus or Outline) instead -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help.</span>
       </fieldset>
 
@@ -973,7 +974,7 @@ function announceLater(id, text) {
 
 // The help under the LMS links: how to write them, or which lines still need a name or an address
 function showLmsLinksHelp(unread) {
-  var help = 'Replace the examples with your LMS\'s pages, one per line: a name, then its address. Each gets an icon to suit its name.';
+  var help = 'Replace the examples with your own links – your LMS\'s pages, a discussion forum, a textbook – one per line: a name, then its address. Each gets an icon to suit its name.';
   if (unread.length === 1) {
     help = 'Line ' + unread[0] + ' needs a name, then an address such as https://…';
   } else if (unread.length > 1) {
@@ -989,9 +990,9 @@ function showLmsLinksHelp(unread) {
 // icons the Open Course Starter Kit uses
 var lmsLinkIcons = [
   [/calendar/i, 'fa6-solid/calendar'],
-  [/assignment/i, 'fa6-solid/pencil'],
+  [/assignment|submi/i, 'fa6-solid/pencil'],   // "Submissions", as CourSys has
   [/quiz/i, 'fa6-solid/circle-check'],
-  [/discussion|forum/i, 'fa6-regular/comments'],   // Moodle calls them forums
+  [/discussion|forum|piazza/i, 'fa6-regular/comments'],   // Moodle calls them forums; Piazza is a class Q&A forum
   [/syllabus|outline/i, 'fa6-solid/list'],   // "Course Outline", as many Canadian institutions call it, too
   [/grade/i, 'fa6-solid/graduation-cap'],
   [/zoom|teams|meet|video|webex/i, 'fa6-solid/video'],
@@ -1360,7 +1361,7 @@ function makeCoursePages(course) {
     sidebar += '- [' + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n';
   });
   if (course.lms.length) {
-    sidebar += '- **Course Links**\n';
+    sidebar += '- **Quick Links**\n';
     course.lms.forEach(function (link) {
       sidebar += '  - [![' + link[0] + ' Icon](https://api.iconify.design/' + link[1] + '.svg?height=16&color=%23808080)' + link[0] + '](' + link[2] + ')\n';
     });
@@ -4364,11 +4365,6 @@ document.getElementById('week-sections').addEventListener('input', function () {
   if (!onWeekPage()) pageToShow = '#/module-01';
 });
 
-// the Syllabus page follows the LMS box when it's clicked: on without an LMS (it's the course's syllabus), off with one (the
-// syllabus is in the LMS, linked from the Welcome page). Only on a click, so a saved setup keeps its own choice
-document.getElementById('uses-lms').addEventListener('change', function () {
-  document.querySelector('#pages input[value="syllabus"]').checked = !this.checked;
-});
 // The LMS Schedule isn't in the sidebar, so ticking it opens it, to show its links to the LMS's modules
 document.getElementById('lms-schedule').addEventListener('change', function () {
   if (this.checked) pageToShow = '#/lms-schedule';
