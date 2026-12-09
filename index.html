@@ -775,6 +775,7 @@ Putting It into Practice
           <label for="repo">Paste its address here <span class="text-stone-500 dark:text-stone-400">(recommended)</span></label>
           <input type="url" id="repo" aria-describedby="repo-help" class="field-input mt-1" placeholder="https://github.com/your-name/your-course">
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Copy it from your browser's address bar – then the README's link and the steps below are ready to use.</span>
+          <span id="repo-status" class="sr-only" role="status"></span>
         </li>
         <li>
           <button type="button" id="download" class="w-full align-top py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Download ZIP</button>
@@ -2735,6 +2736,10 @@ function showDownloadDetails() {
     // a Starter Kit keeps the colour and custom CSS in custom.css
     published += ' A new color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
   }
+  if (course.kind === 'course' && course.start) {
+    // the setup is what a new term's download comes from, and a browser's copy may be gone by then
+    published += ' <strong>Teaching it again next term?</strong> Save a copy of your setup now, then see "Teaching it again?" in the README.';
+  }
   document.getElementById('already-published').innerHTML = published;
   ['github', 'codeberg'].forEach(function (site) {
     document.getElementById('publish-' + site).setAttribute('aria-pressed', publishSite === site ? 'true' : 'false');
@@ -2763,6 +2768,10 @@ function showDownloadDetails() {
     document.getElementById('repo-help').textContent = 'That doesn\'t look like a GitHub or Codeberg repository address, such as ' +
       exampleRepo + ' – the steps and README will use YOUR-NAME and YOUR-REPO instead.';
   }
+  // the wrong site's address, or one that can't be read, is marked and read out (once typing pauses)
+  var repoWarning = !!(typed && (!typedRepo || typedRepo.site !== publishSite));
+  markWarning('repo', repoWarning);
+  announceLater('repo-status', repoWarning ? document.getElementById('repo-help').textContent : '');
 }
 
 // ---- repository addresses and the Docsify-This link ----
@@ -3058,7 +3067,10 @@ function editSection(course, folder) {
       'If you haven\'t edited ' + replaceable.join(' or ') + ', upload just ' + (replaceable.length > 1 ? 'those two' : 'that file') +
       (folder ? ' into your repository\'s `docs` folder' : '') +   // GitHub and Codeberg upload into the folder that's open
       ' to replace ' + (replaceable.length > 1 ? 'them' : 'it') + ', then update the dates in ' +
-      (byHand.length > 1 ? byHand.slice(0, -1).join(', ') + ' and ' + byHand[byHand.length - 1] : byHand[0]) + '.');
+      (byHand.length > 1 ? byHand.slice(0, -1).join(', ') + ' and ' + byHand[byHand.length - 1] : byHand[0]) + '.' +
+      // most courses' schedule is filled in over the term, so the new one is made complete instead
+      (course.pages.indexOf('schedule') !== -1 ? ' Edited `' + folder + 'schedule.md`? Put this term\'s topics and assignments into the form first, ' +
+        'so the new one can replace yours – then copy over any notes you added.' : ''));
   }
   more.push(stickyPaginationTip(course));
   // a Docsify-This site: what search engines and AI crawlers are asked, and where the Markdown is
@@ -3893,7 +3905,7 @@ function saveAnswersFile() {
   link.click();
   setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
   showSetupStatus('Saved as ' + link.download + ' – open it here any time to keep working on this ' + course.kind +
-    '. Once it\'s published, make changes in its repository.');
+    '. Once it\'s published, make changes in its repository, or open it here next term for new dates.');
 }
 document.getElementById('save-answers').addEventListener('click', saveAnswersFile);
 
