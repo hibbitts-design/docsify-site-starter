@@ -2526,19 +2526,19 @@ function publishSteps(course) {
 
   // a course's weekly task, otherwise only in the README
   var weeklyStep = course.kind === 'course'
-    ? 'Each ' + course.unit.toLowerCase() + ', update the This Week box at the top of <code>' + docsFolder + 'home.md</code>.'
+    ? 'At the start of each ' + course.unit.toLowerCase() + ', update the This Week box at the top of <code>' + docsFolder + 'home.md</code>.'
     : null;
   // with an LMS, how to show a page inside it (the README has more, such as the LMS Schedule's address)
   var embedStep = course.kind === 'course' && course.lms.length
     ? 'To show a page inside your LMS, such as in a Canvas External URL module item, use <code class="break-all">' +
-      escapeHtml(embedAddress(course)) + '</code> – change <code>module-01</code> for another page. The README has more.'
+      escapeHtml(embedAddress(course)) + '</code> – change <code>module-01</code> to another page. The README has more.'
     : null;
   // without topics, each week's title and schedule line is a placeholder – the Weekly topics box sets them all at once
   var topicsStep = '';
   if (course.kind === 'course' && !course.topics.some(Boolean)) {
     topicsStep = 'Each ' + course.unit.toLowerCase() + ' is still called "' + course.unit + ' 2" and so on' +
       (course.pages.indexOf('schedule') !== -1 ? ', with "Add ' + course.unit.toLowerCase() + ' 2\'s topic" in the schedule' : '') +
-      ' – <strong>Weekly topics</strong> above sets them all at once.';
+      ' – <strong>' + (course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics') + '</strong> above sets them all at once, before you publish.';
   }
   var later = [coverLines, sampleTextStep(course, docsFolder, '<code>', '</code>'), topicsStep, ownPhoto, weeklyStep, embedStep, editStep];
 
@@ -2594,7 +2594,7 @@ function publishSteps(course) {
       'In the repository\'s ' + pagesSettings +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
-      'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>.',
+      'After a minute or two, reload <strong>Settings › Pages</strong> – your ' + thing + '\'s web address appears at the top.',
       exampleLms ? lmsStep : null
     ], check: notShowing, later: later };
   }
@@ -3081,7 +3081,7 @@ function editSection(course, folder) {
       more.push('The cover is `' + folder + photo + '` – to change it later, replace that file, keeping the same name.');
     } else {
       beforeSharing.push('The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
-        'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.');
+        'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `' + folder + 'home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.');
     }
   }
   // without a license: how to add one later (a footer line, switched on, and for guides a copy in each section's folder,
@@ -3113,7 +3113,7 @@ function editSection(course, folder) {
     ? embedAddress(course).replace('?embedded=true', '?embedded=true&toc=true')
     : embedAddress(course) + '&toc=true';
   more.push('The same pages can be reused elsewhere, such as inside your LMS. For ' + (course.kind === 'course' ? course.unit + ' 1' : 'the first page') +
-    ', use ' + embedAddress(course) + ' – change `' + embedPage + '` for another page. Many LMSs show a page from its address alone, ' +
+    ', use ' + embedAddress(course) + ' – change `' + embedPage + '` to another page. Many LMSs show a page from its address alone, ' +
     'such as a Canvas External URL module item or a Moodle URL resource set to Embed, or add it in an `<iframe>` as in ' +
     '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms). ' +
     'For an "On this page" box at the top of the page, add `&toc=true` to the address, as in ' + tocAddress + '.');
@@ -3144,7 +3144,10 @@ function kitReadmeTop(course) {
     (course.kind === 'guide' ? 'A guide' : 'A course site') + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
     'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' + kitLicenseNote(course) + '\n\n' +
     '## Publish it\n\n' + kitPublishSteps(course) + '\n' + kitNotShowing() + '\n\n' +
-    editSection(course, 'docs/') + '\n---\n\n';
+    editSection(course, 'docs/') +
+    // the kit's own README, below, sets the site up on GitHub
+    (readmeSite() === 'codeberg' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the Codeberg ones are above.\n' : '') +
+    '\n---\n\n';
 }
 
 // Which license covers what: the kit's LICENSE file (MIT) is for its code, kept as the MIT license asks, and the
@@ -3174,7 +3177,7 @@ function kitPublishSteps(course) {
       '**Add file › Create new file**, name it `.nojekyll` (with the dot) and choose **Commit changes** – it\'s empty, and GitHub Pages ' +
       'needs it to show the sidebar and menu.\n' +
     '2. In this repository\'s **Settings › Pages**, choose **Deploy from a branch**, then **main** and **/docs**, and **Save**.\n' +
-    '3. After a minute or two, your ' + course.kind + '\'s web address appears at the top of **Settings › Pages**.\n' +
+    '3. After a minute or two, reload **Settings › Pages** – your ' + course.kind + '\'s web address appears at the top.\n' +
     '4. Optional: in the repository\'s **About** settings (⚙), tick **Use your GitHub Pages website**, so the address shows on its main page.\n';
   var codeberg = 'nothing to set up – Codeberg Pages shows your ' + course.kind + ' at ';
   if (repo && repo.site === 'codeberg') return 'There\'s ' + codeberg + codebergPagesAddress(repo.owner, repo.name) + '.\n';
