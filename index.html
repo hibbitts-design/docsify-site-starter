@@ -2293,6 +2293,8 @@ function showMarkdown() {
   var view = document.getElementById('markdown-view');
   var fileName = document.getElementById('markdown-file');
   view.hidden = document.getElementById('view-markdown').getAttribute('aria-pressed') !== 'true';
+  // the preview is under the Markdown view: inert, so keyboards and screen readers skip what can't be seen
+  document.getElementById('site-frame').inert = !view.hidden;
   fileName.hidden = view.hidden;
   document.getElementById('width-switch').hidden = !view.hidden;
   if (view.hidden) return;
@@ -2413,9 +2415,10 @@ function sampleTextStep(course, folder, codeStart, codeEnd) {
     var toFill = [];
     if (course.pages.indexOf('contact') !== -1) toFill.push(file('contact.md'));
     if (course.pages.indexOf('syllabus') !== -1) toFill.push(file('syllabus.md'));
-    var reminder = 'replace the sample reminder at the top of ' + file('home.md') + '.';
-    if (!toFill.length) return 'Replace the sample reminder at the top of ' + file('home.md') + '.';
-    return 'Fill in ' + toFill.join(' and ') + (toFill.length > 1 ? ', and ' : ' and ') + reminder;
+    var samples = 'the sample reminder at the top of ' + file('home.md') + ' and the examples in ' + file('module-01.md') +
+      ' (' + course.unit + ' 1).';
+    if (!toFill.length) return 'Replace ' + samples;
+    return 'Fill in ' + toFill.join(' and ') + ', and replace ' + samples;
   }
   var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page' : '';
   return 'Replace the sample text on each page – the learning objectives, "Write this page here…", the first page\'s sample footnote and reference' + about + '.';
@@ -2524,7 +2527,14 @@ function publishSteps(course) {
     ? 'To show a page inside your LMS, such as in a Canvas External URL module item, use <code class="break-all">' +
       escapeHtml(embedAddress(course)) + '</code> – change <code>module-01</code> for another page. The README has more.'
     : null;
-  var later = [coverLines, sampleTextStep(course, docsFolder, '<code>', '</code>'), ownPhoto, weeklyStep, embedStep, editStep];
+  // without topics, each week's title and schedule line is a placeholder – the Weekly topics box sets them all at once
+  var topicsStep = '';
+  if (course.kind === 'course' && !course.topics.some(Boolean)) {
+    topicsStep = 'Each ' + course.unit.toLowerCase() + ' is still called "' + course.unit + ' 2" and so on' +
+      (course.pages.indexOf('schedule') !== -1 ? ', with "Add ' + course.unit.toLowerCase() + ' 2\'s topic" in the schedule' : '') +
+      ' – <strong>Weekly topics</strong> above sets them all at once.';
+  }
+  var later = [coverLines, sampleTextStep(course, docsFolder, '<code>', '</code>'), topicsStep, ownPhoto, weeklyStep, embedStep, editStep];
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a minute.';
@@ -2831,7 +2841,8 @@ function makeReadme(course, pages) {
   var link = docsifyThisLink(course, pages, basePath);
   var readme = '# ' + course.title + '\n\n' +
     (course.kind === 'guide' ? 'A guide' : 'A course site') +
-    ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/), shown by [Docsify-This](https://docsify-this.net).\n\n' +
+    ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/), shown by [Docsify-This](https://docsify-this.net).' +
+    (licenses[course.license] ? ' Its pages are licensed under a ' + licenses[course.license] + ', as their footer shows.' : '') + '\n\n' +
     '## View it\n\n' +
     '1. Make sure this repository is public.\n' +
     '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n' +
@@ -3102,9 +3113,19 @@ function editSection(course, folder) {
 function kitReadmeTop(course) {
   return '# ' + course.title + '\n\n' +
     (course.kind === 'guide' ? 'A guide' : 'A course site') + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
-    'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' +
+    'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' + kitLicenseNote(course) + '\n\n' +
     '## Publish it\n\n' + kitPublishSteps(course) + '\n' + kitNotShowing() + '\n\n' +
     editSection(course, 'docs/') + '\n---\n\n';
+}
+
+// Which license covers what: the kit's LICENSE file (MIT) is for its code, kept as the MIT license asks, and the
+// pages have the license chosen in Site Starter (or none yet)
+function kitLicenseNote(course) {
+  if (licenses[course.license]) {
+    return 'The pages in `docs/` are licensed under a ' + licenses[course.license] + ', as their footer shows – ' +
+      'the `LICENSE` file (MIT) covers the Starter Kit\'s code.';
+  }
+  return 'The `LICENSE` file (MIT) covers the Starter Kit\'s code, not your pages.';
 }
 
 // The kit README's check for when the site doesn't show yet: GitHub Pages also needs /docs chosen
@@ -3328,6 +3349,8 @@ function buildKitZip(zip) {
           if (kitReadme.indexOf('\r\n') !== -1) top = top.replace(/\n/g, '\r\n');   // the same line endings as the kit's README
           // the kit's screenshots aren't in the zip (leaveOutOfKit), so its README shows them from the kit's own copies,
           // for this kit version, such as "https://cdn.jsdelivr.net/gh/…@2.3.2/screenshots/screenshot.webp"
+          // its MIT badge is left out, as it would read as the license of the guide or course (kitLicenseNote says what it covers)
+          kitReadme = kitReadme.replace(/^\[!\[MIT license\]\([^)]*\)\]\([^)]*\)[ \t]*\r?\n/m, '');
           kitReadme = kitReadme.replace(/(src|srcset|href)="screenshots\//g, '$1="' + kitRoot + 'screenshots/')
                                .replace(/\]\(screenshots\//g, '](' + kitRoot + 'screenshots/');
           zip.file(path, top + kitReadme);
@@ -3385,8 +3408,10 @@ function buildZip() {
 document.getElementById('download').addEventListener('click', function () {
   var button = this;
   var status = document.getElementById('download-status');
+  if (button.getAttribute('aria-disabled') === 'true') return;   // already making one
   var name = zipName();
-  button.disabled = true;
+  // aria-disabled rather than disabled, so the button keeps focus
+  button.setAttribute('aria-disabled', 'true');
   status.textContent = 'Making ' + name + '…';
   buildZip()
     .then(function (blob) {
@@ -3407,7 +3432,7 @@ document.getElementById('download').addEventListener('click', function () {
       status.textContent = 'The zip couldn\'t be made – check your connection and try again. (' + error.message + ')';
     })
     .then(function () {
-      button.disabled = false;
+      button.removeAttribute('aria-disabled');
     });
 });
 
