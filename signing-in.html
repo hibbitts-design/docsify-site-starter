@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="How Docsify Site Starter's Publish to GitHub or Codeberg signs in: OAuth, explained in plain words.">
+<title>How Signing In Works | Docsify Site Starter</title>
+<!-- the same seedling favicon as Site Starter -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.2 2.6 18 18' stroke='%230e1320' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'><path d='M12 15C7.6 15 4.2 12.2 4.2 7.6C8.6 7.6 12 10.4 12 15Z' fill='%232ece53'/><path d='M12 12.6C12 7.4 15.2 3.6 20.2 3.6C20.2 8.8 17 12.6 12 12.6Z' fill='%232ece53'/><rect x='10.6' y='11.4' width='2.8' height='7.4' rx='1.4' fill='%232ece53'/><path d='M15.3 7.5C16.1 6.5 17.1 5.8 18.3 5.5' fill='none' stroke='%23fff' stroke-width='1'/></svg>">
+<!-- the fonts and family bar shared with Site Starter and the other tools -->
+<link rel="stylesheet" href="https://hibbittsdesign.org/assets/shared.css?v=1">
+<link rel="stylesheet" href="https://tools.hibbittsdesign.org/assets/tools.css?v=1">
+<!-- This page explains signing in on its own site, so it reads the same from the GitHub and Codeberg tabs (the
+     README has the same text, for anyone reading the code). Plain CSS, no Tailwind: it's one short page. -->
+<style>
+  body { margin: 0; background: #f1f5f9; color: #0f172a; line-height: 1.6; font-size: 17px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }   /* the device's own font, as in Site Starter */
+  code { font-family: var(--font-mono, ui-monospace, monospace); }
+  main, .top { max-width: 68ch; margin: 0 auto; padding: 0 1rem; }
+  .top { padding-top: 22px; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 1.25rem 0 0.75rem; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 0.5rem; }
+  ul { padding-left: 1.25rem; }
+  li { margin: 0.5rem 0; }
+  a { color: #158740; text-underline-offset: 2px; }
+  code { font-size: 0.9em; background: #e2e8f0; padding: 0.05em 0.3em; border-radius: 4px; }
+  .lead { font-size: 1.1rem; }
+  .back { margin: 2.5rem 0 3rem; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f172a; color: #e2e8f0; }
+    a { color: #4ade80; }
+    code { background: #1e293b; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <nav class="family-bar" aria-label="Docsify and Grav Site Tools">
+    <a href="https://tools.hibbittsdesign.org/" class="family-link"><span>Docsify and Grav Site Tools</span></a>
+    <a href="https://hibbittsdesign.org/" class="family-by">by <img src="assets/hd-logo.png" width="83" height="178" alt=""><span>HibbittsDesign<span class="hd-org">.org</span></span></a>
+  </nav>
+</div>
+<main>
+  <h1>How signing in works</h1>
+  <p class="lead">Publish to GitHub or Codeberg in <a href="./">Docsify Site Starter</a> uses <strong>OAuth</strong>, the standard way to let an app do one job for you without giving it your password.</p>
+
+  <ul>
+    <li><strong>You sign in on GitHub's or Codeberg's own page</strong>, in a popup. Site Starter never sees your password.</li>
+    <li><strong>You're asked to allow it.</strong> GitHub asks to let Site Starter create public repositories. Codeberg asks for full access to your account – it has no narrower choice – and Site Starter uses it only to create the new repository.</li>
+    <li><strong>It does one job.</strong> Site Starter creates one new public repository with your site's files, and nothing else.</li>
+    <li><strong>Its access doesn't last.</strong> GitHub's access is cancelled as soon as publishing ends. Codeberg's ends within an hour.</li>
+    <li><strong>You can remove it any time</strong> in GitHub's <a href="https://github.com/settings/applications">Authorized OAuth Apps</a> or Codeberg's <a href="https://codeberg.org/user/settings/applications">Applications</a> settings. GitHub explains more in <a href="https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps">Authorizing OAuth apps</a>.</li>
+  </ul>
+
+  <h2>Everything else stays in your browser</h2>
+  <p>Your answers are kept only in the browser you use. Nothing you add is uploaded unless you choose Publish to GitHub or Codeberg, which sends your site's files straight to your new repository.</p>
+
+  <h2>For the technically curious</h2>
+  <p>GitHub's sign-in passes once through a small page on tools.hibbittsdesign.org (<code>github-publish/</code> in the <a href="https://github.com/paulhibbitts/grav-converters">grav-converters</a> repository) without being saved. Codeberg's goes straight between your browser and Codeberg, using PKCE in place of a secret. Site Starter's own code is open: <a href="https://github.com/hibbitts-design/docsify-site-starter">docsify-site-starter</a>.</p>
+
+  <p class="back"><a href="./">← Docsify Site Starter</a></p>
+</main>
+</body>
+</html>
