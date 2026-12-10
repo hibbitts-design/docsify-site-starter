@@ -4436,8 +4436,9 @@ function doneMessage(site, owner, name, live) {
   var isKit = course.destination === 'kit';
   var siteLink = isKit ? site.siteAddress(owner, name) : docsifyThisLink(course, pages, repoBasePath(repoAddress));
   var heading = live ? 'Your ' + course.kind + ' is live!' : 'Published! Your ' + course.kind + ' will be live in a few minutes.';
-  // where the pages are: a Starter Kit's docs folder, or the repository itself for Docsify-This (worth bookmarking)
-  var pagesAddress = isKit ? repoAddress + site.folderPath + 'docs' : repoAddress;
+  // where the pages are: a link to a Starter Kit's docs folder (worth bookmarking); for Docsify-This they're at the
+  // repository's top level, already linked above
+  var openPages = isKit ? linkHtml(repoAddress + site.folderPath + 'docs', 'open your pages') + ', choose' : 'in the repository, choose';
   return '<p class="publish-done-heading"><span class="publish-tick" aria-hidden="true">✓</span>' + heading + '</p>' +
     '<p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">' +
       '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + course.kind +
@@ -4449,8 +4450,8 @@ function doneMessage(site, owner, name, live) {
       (isKit ? '<dt>Site</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
       '<dt>Repository</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
-    '<p class="mt-3"><strong>Making changes:</strong> ' + linkHtml(pagesAddress, 'Open your pages') +
-      ', choose a page\'s <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – it updates within a few minutes. ' +
+    '<p class="mt-3"><strong>To edit a page:</strong> ' + openPages +
+      ' its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – it updates within a few minutes. ' +
     'Publishing again creates a separate ' + course.kind + '.' + site.doneNote + '</p>';
 }
 
