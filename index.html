@@ -2166,7 +2166,7 @@ function loadKitVersion(kit) {
     kit.address = 'https://cdn.jsdelivr.net/gh/' + kit.repo + '@' + version + '/docs/';
   });
 }
-var siteAddress = null;   // the framed page's address (a blob: address, made in this browser)
+var siteShown = false;    // has the preview been made yet
 var siteTimer = null;
 var shownKit = null;      // the kit the preview last showed
 var previewScroll = 0;    // how far down the preview was, so a rebuilt preview opens at the same spot
@@ -2326,7 +2326,12 @@ function inlineStylesheets(html, kit) {
 //     rebuilt preview opens at the same place.
 //  3. once Docsify has drawn the page: it shows the changed section's card (after an outline change), or goes back to
 //     where the reader was.
+//  4. links within the site: the page is given to the frame as srcdoc, whose links would point at Site Starter's own
+//     address, so a click on a "#/…" link changes the page's "#/…" instead (as on the real site).
 function previewMessenger(start) {
+  // the page to open, such as "#/module-03" (a srcdoc page has no address to add it to)
+  location.hash = start.route;
+
   function tell(message) {
     message.source = 'site-starter-preview';
     parent.postMessage(message, '*');   // only the open page and saved places – nothing private
@@ -2370,6 +2375,14 @@ function previewMessenger(start) {
   window.addEventListener('scroll', function () {
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(tellPlace, 150);
+  });
+
+  // 4. links within the site (left alone if a script has already handled the click, or for a new tab)
+  window.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+    if (!link || event.defaultPrevented || link.target === '_blank') return;
+    event.preventDefault();
+    location.hash = link.getAttribute('href');
   });
 
   // 3. the changed card, or the same place as before
@@ -2435,7 +2448,8 @@ function scrollInsideFrame() {
 }
 
 // The kit's page, changed to run here
-function makeFramedPage() {
+// place: the page to open, the section card to show and how far down, such as { route: '#/', card: '', scroll: 0 }
+function makeFramedPage(place) {
   var kit = currentKit();
   var kitAddress = kit.address;
   // 1. the kit's own files load from jsDelivr
@@ -2448,7 +2462,7 @@ function makeFramedPage() {
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
   html = html.replace(/<head>/i, '<head>\n' + answerer + '\n<script>(' + scrollInsideFrame.toString() + ')();</' + 'script>' +
-    '\n<script>(' + previewMessenger.toString() + ')(' + asScriptValue({ card: cardToShow, scroll: previewScroll, storage: previewStorage }) + ');</' + 'script>' +
+    '\n<script>(' + previewMessenger.toString() + ')(' + asScriptValue({ route: place.route, card: place.card, scroll: place.scroll, storage: previewStorage }) + ');</' + 'script>' +
     // Docsify's search keeps its index in IndexedDB, which a sandboxed page can't use either: an in-memory one instead.
     // Its text goes in the page, as a sandboxed page isn't allowed to load files from localhost while testing
     '\n<script>' + previewDatabase.replace(/<\/script/gi, '<\\/script') + '</' + 'script>');
@@ -2541,7 +2555,7 @@ function showLoading(text) {
   document.getElementById('site-loading').hidden = false;
 }
 siteFrame.addEventListener('load', function () {
-  if (siteFrame.src) {
+  if (siteShown) {
     siteFrame.classList.remove('is-updating');
     document.getElementById('site-loading').hidden = true;
     showMarkdown();   // (the preview then says where it is, and places itself – see previewMessenger)
@@ -2651,22 +2665,18 @@ function showSite() {
   }
   forgetRemovedPlace();
   shownKit = kit;
-  var oldAddress = siteAddress;
-  siteAddress = URL.createObjectURL(new Blob([makeFramedPage()], { type: 'text/html' }));
-  cardToShow = '';   // passed to this preview; used once
-  // the home page as "#/": in a sandbox, Docsify can't add it to the address itself, and draws nothing without it
+  // the home page as "#/": Docsify draws nothing in a srcdoc page without it
   route = route || '#/';
   previewPlace = { route: route, scroll: 0 };
   siteFrame.classList.add('is-updating');
-  siteFrame.src = siteAddress + route;
+  // srcdoc, not a blob: address – a sandboxed page can't change its own "#/…" when its address is a blob: one
+  siteFrame.srcdoc = makeFramedPage({ route: route, card: cardToShow, scroll: previewScroll });
+  siteShown = true;
+  cardToShow = '';   // passed to this preview; used once
   // with Auto, a few words on what it means (the switch's own explanation only shows on hover). The preview doesn't
   // name the kit it's shown with: Docsify-This and the kits look the same, and the kits aren't explained until later
   showSiteNote(course.scheme === 'auto' ? 'Auto follows each reader\'s light or dark setting.' : '');
   document.getElementById('open-full').hidden = false;
-  // the old page may still be open in another tab, so it's kept for a minute
-  if (oldAddress) {
-    setTimeout(function () { URL.revokeObjectURL(oldAddress); }, 60000);
-  }
 }
 
 // Waits for a pause in typing, so the preview doesn't reload on every key press
@@ -2678,10 +2688,10 @@ function showSiteSoon() {
 // View it in a new tab: opened on its own, the preview's page would count as Site Starter again, so the new tab
 // shows it inside a sandboxed frame too, and has no link back to this page (noopener)
 document.getElementById('open-full').addEventListener('click', function () {
-  if (!siteAddress) return;
+  if (!siteShown) return;
   var tab = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(course.title) + '</title>' +
     '<style>html,body,iframe{margin:0;height:100%;width:100%;border:0;display:block}</style></head><body>' +
-    '<iframe src="' + escapeHtml(siteAddress + currentRoute()) + '" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></body></html>';
+    '<iframe srcdoc="' + escapeHtml(makeFramedPage({ route: currentRoute() || '#/', card: '', scroll: previewPlace.scroll })) + '" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></body></html>';
   var tabAddress = URL.createObjectURL(new Blob([tab], { type: 'text/html' }));
   window.open(tabAddress, '_blank', 'noopener');
   setTimeout(function () { URL.revokeObjectURL(tabAddress); }, 60000);
