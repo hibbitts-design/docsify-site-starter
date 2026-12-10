@@ -2008,8 +2008,10 @@ function makeFileList(course, pages) {
     lines.push('docs/');
     lines.push('  index.html, assets/ <span class="dim">from the kit</span>');
     // GitHub Pages needs it to publish _sidebar.md and the other _ files. It's hidden on a Mac, so it's easy to
-    // think it's missing; it goes up with the docs folder
-    lines.push('  .nojekyll <span class="dim">an empty file GitHub Pages needs (hidden on a Mac)</span>');
+    // think it's missing; it goes up with the docs folder. Codeberg Pages doesn't need it (see buildSiteFiles)
+    if (publishSite !== 'codeberg') {
+      lines.push('  .nojekyll <span class="dim">an empty file GitHub Pages needs (hidden on a Mac)</span>');
+    }
     lines.push('  ' + photoListLine(course));
     indent = '  ';
   }
@@ -3982,6 +3984,8 @@ function buildSiteFiles() {
     return buildDocsifyThisZip(zip);
   }).then(function () {
     if (course.destination === 'kit' && onOwnServer()) return kitZipForWebServer(zip);
+    // docs/.nojekyll is only for GitHub Pages, so a Starter Kit for Codeberg leaves it out
+    if (course.destination === 'kit' && publishSite === 'codeberg') zip.remove('docs/.nojekyll');
     return zip;
   });
 }
@@ -4479,6 +4483,24 @@ function errorMessage(error, site, owner, name, repoCreated) {
 
 // ---- the Publish button ----
 
+// While publishing: the site and its sign-in token, so they can still be handled if the tab is closed part way
+// (null the rest of the time)
+var publishing = null;
+
+// Closing the tab while files are going up would leave a half-made repository, so the browser asks first
+// (its own "Leave site?" message – browsers don't show a page's own words here)
+window.addEventListener('beforeunload', function (event) {
+  if (publishing && publishing.started) {
+    event.preventDefault();
+    event.returnValue = '';   // older browsers need this as well
+  }
+});
+
+// If the tab closes anyway, still cancel the token (the request is sent with keepalive, so it finishes on its own)
+window.addEventListener('pagehide', function () {
+  if (publishing && publishing.token) publishing.site.forget(publishing.token);
+});
+
 async function publishSiteNow() {
   var button = document.getElementById('publish-start');
   if (button.getAttribute('aria-disabled') === 'true') return;   // already publishing
@@ -4491,16 +4513,18 @@ async function publishSiteNow() {
     return;
   }
 
-  var token = null;   // the sign-in token: only ever kept in this function
+  var token = null;   // the sign-in token: kept in this function (and in publishing, for a closed tab)
   var owner = '';
   var name = askedFor;
   var repoCreated = false;
   button.setAttribute('aria-disabled', 'true');
+  publishing = { site: site, token: null, started: false };
 
   try {
     showPublishStatus('Signing in with ' + site.name + ' in the popup window (it may be behind this one)… <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>', 'working');
     document.getElementById('publish-cancel-sign-in').onclick = function () { if (cancelSignIn) cancelSignIn(); };
     token = await site.signIn();
+    publishing.token = token;
 
     showPublishStatus('Checking the name…', 'working');
     var user = await site.ask(token, 'GET', '/user');
@@ -4510,6 +4534,7 @@ async function publishSiteNow() {
     showPublishStatus('');
     var confirmed = await confirmPublish(site, owner, name, askedFor);
     if (!confirmed) throw new Error('cancelled');
+    publishing.started = true;   // from here on, closing the tab asks first
 
     // put the real address in the repository field, so the README's links point to it
     document.getElementById('repo').value = 'https://' + site.host + '/' + owner + '/' + name;
@@ -4536,6 +4561,7 @@ async function publishSiteNow() {
     // whatever happened, forget the token (and cancel it, where the site allows)
     if (token) site.forget(token);
     token = null;
+    publishing = null;
     button.removeAttribute('aria-disabled');
   }
 }
