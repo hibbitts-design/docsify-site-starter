@@ -1999,8 +1999,8 @@ function addingLaterNote(course) {
 function makeFileList(course, pages) {
   var lines = [];
   var indent = '';
-  // on your own web server, the site's files are at the top of the zip (kitZipForWebServer)
-  var forWebServer = course.destination === 'kit' && publishSite === 'other';
+  // on your own web server, the kit's files are at the top of the zip, so nothing is indented (kitZipForWebServer)
+  var forWebServer = course.destination === 'kit' && onOwnServer();
   if (forWebServer) {
     lines.push('index.html, assets/ <span class="dim">from the kit</span>');
     lines.push(photoListLine(course));
@@ -2027,22 +2027,21 @@ function makeFileList(course, pages) {
     lines.push(indent + file);
   });
   if (course.destination === 'kit') {
-    var more = forWebServer ? '' : '  ';
     if (course.customCSS || course.colours) {
       var added = course.customCSS ? 'CSS' : 'colors';
-      lines.push(more + 'assets/css/custom.css <span class="dim">the kit’s, with your ' + added + ' added</span>');
+      lines.push(indent + 'assets/css/custom.css <span class="dim">the kit’s, with your ' + added + ' added</span>');
     }
     if (course.embeddedCSS) {
-      lines.push(more + 'assets/css/embedded.css <span class="dim">your styles for embedded pages</span>');
+      lines.push(indent + 'assets/css/embedded.css <span class="dim">your styles for embedded pages</span>');
     }
     if (course.favicon) {
-      lines.push(more + 'assets/favicon/favicon.png <span class="dim">your favicon</span>');
+      lines.push(indent + 'assets/favicon/favicon.png <span class="dim">your favicon</span>');
     }
     if (course.aiTools === 'welcome') {
-      lines.push(more + 'llms.txt <span class="dim">points AI tools to your pages’ Markdown</span>');
+      lines.push(indent + 'llms.txt <span class="dim">points AI tools to your pages’ Markdown</span>');
     }
     if (course.aiTools === 'decline') {
-      lines.push(more + 'robots.txt <span class="dim">asks AI crawlers not to use your pages</span>');
+      lines.push(indent + 'robots.txt <span class="dim">asks AI crawlers not to use your pages</span>');
     }
     lines.push('README.md <span class="dim">how to publish yours, then the kit’s README</span>');
     lines.push(forWebServer ? 'LICENSE <span class="dim">from the kit</span>' : 'LICENSE, .gitignore <span class="dim">from the kit</span>');
@@ -2891,7 +2890,7 @@ function publishSteps(course) {
       ' – <strong>' + (course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics') + '</strong> above sets them all at once, before you publish.';
   }
   var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep, ownPhoto, weeklyStep, embedStep, changeStep];
-  if (publishSite === 'other') return ownServerSteps(course, lmsStep, later);
+  if (onOwnServer()) return ownServerSteps(course, lmsStep, later);
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a few minutes.';
@@ -2975,54 +2974,54 @@ function publishSteps(course) {
 }
 
 // The steps for your own web server (the Other tab): choose a folder, download, upload, and open it.
-// A Starter Kit is a plain website, so any web server shows it; Docsify-This also needs the web server to let it read
-// the files (CORS), which most web hosts allow with one line in an .htaccess file.
+// A Starter Kit is a plain website, so any web server shows it. Docsify-This also needs the web server to let it
+// read the files (CORS), which most web hosts allow with one line in an .htaccess file.
 function ownServerSteps(course, lmsStep, later) {
-  var thing = course.kind;
-  var address = ownServerAddress();
-  var folder = '<code>public_html/' + slugify(course.title) + '</code>';
-  var share = 'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.');
-  // uploading the zip and choosing Extract is the easy way in most web hosts' file managers; the files are at the zip's top
+  var kind = course.kind;                     // 'guide' or 'course'
+  var folderAddress = ownServerAddress();     // null until one is typed in
+  var exampleFolder = '<code>public_html/' + slugify(course.title) + '</code>';
+  var readers = kind === 'guide' ? 'readers' : 'students';
+  var shareStep = 'Share the link with your ' + readers + (kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.');
+
+  // the zip's files are at its top, so Extract in a web host's file manager puts them right in the folder
   var uploadStep = 'Upload the zip to that folder in your web host\'s file manager and choose <strong>Extract</strong>, then delete the zip. ' +
     'Or unzip it and upload everything inside – including the files whose names start with <code>_</code>, such as <code>_sidebar.md</code> ' +
     '(some apps hide them).';
+
   var steps = {
     account: 'Any web server or web host that serves files will do – there\'s nothing to install and no database.',
-    newRepo: 'Choose a folder for your ' + thing + ' on your web server, such as ' + folder + ' – your web host\'s file manager or an FTP app can make one.',
+    newRepo: 'Choose a folder for your ' + kind + ' on your web server, such as ' + exampleFolder + ' – your web host\'s file manager or an FTP app can make one.',
     later: later
   };
+
+  // A Starter Kit: upload, then open the folder's address
   if (course.destination === 'kit') {
-    var siteAddress = address ? address + '/' : '';
-    steps.publish = [
-      uploadStep,
-      'Open the folder\'s web address' + (address
-        ? ', <a href="' + escapeHtml(siteAddress) + '" target="_blank" rel="noopener">' + escapeHtml(siteAddress) + '</a>'
-        : '') + ' – that\'s your ' + thing + '.',
-      lmsStep,
-      share
-    ];
+    var openStep = 'Open the folder\'s web address – that\'s your ' + kind + '.';
+    if (folderAddress) {
+      var siteAddress = folderAddress + '/';
+      openStep = 'Open the folder\'s web address, <a href="' + escapeHtml(siteAddress) + '" target="_blank" rel="noopener">' +
+        escapeHtml(siteAddress) + '</a> – that\'s your ' + kind + '.';
+    }
+    steps.publish = [uploadStep, openStep, lmsStep, shareStep];
     steps.check = 'Not showing? Check that <code>index.html</code> is right inside the folder, not inside another folder, and that ' +
       '<code>_sidebar.md</code> and the other files starting with <code>_</code> are there too.';
     return steps;
   }
+
+  // Docsify-This: upload, let Docsify-This read the files, then open the Docsify-This link
+  var corsStep = 'Let Docsify-This read the files: add a file named <code>.htaccess</code> to the folder with the line ' +
+    '<code>Header set Access-Control-Allow-Origin "*"</code>. That works on most web hosts – others have a CORS setting, or their help can switch it on. ' +
+    '(A Starter Kit site needs no settings like this.)';
   var linkStep = 'In the download\'s <code>README.md</code>, copy its Docsify-This link and replace https://YOUR-WEB-ADDRESS with the folder\'s ' +
-    'web address (or paste it above for a link that\'s ready to use) – that\'s your ' + thing + '.';
-  if (address) {
-    var siteLink = docsifyThisLink(course, pages, address);
-    linkStep = 'Open <a href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">your ' + thing + '\'s Docsify-This link ' +
-      '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – that\'s your ' + thing + '. ' +
+    'web address (or paste it above for a link that\'s ready to use) – that\'s your ' + kind + '.';
+  if (folderAddress) {
+    var siteLink = docsifyThisLink(course, pages, folderAddress);
+    linkStep = 'Open <a href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">your ' + kind + '\'s Docsify-This link ' +
+      '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – that\'s your ' + kind + '. ' +
       '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button>' +
       '<span class="sr-only" role="status"></span>';
   }
-  steps.publish = [
-    uploadStep,
-    'Let Docsify-This read the files: add a file named <code>.htaccess</code> to the folder with the line ' +
-      '<code>Header set Access-Control-Allow-Origin "*"</code>. That works on most web hosts – others have a CORS setting, or their help can switch it on. ' +
-      '(A Starter Kit site needs no settings like this.)',
-    linkStep,
-    lmsStep,
-    share
-  ];
+  steps.publish = [uploadStep, corsStep, linkStep, lmsStep, shareStep];
   steps.check = 'Not showing? Open <code>home.md</code> in your browser at the folder\'s web address – if its text shows, check the <code>.htaccess</code> line.';
   return steps;
 }
@@ -3031,16 +3030,16 @@ function ownServerSteps(course, lmsStep, later) {
 // Other is your own web server or web host: its folder's web address goes in the same address field.
 var publishSite = 'github';
 
-// The address field is shared by the three tabs, so each tab keeps its own address: switching tabs puts away the one
-// shown and brings back that tab's (empty if it has none), instead of showing one site's address on another
-var addressBySite = {};
+// The three tabs share one address field, so each tab's address is kept here while you switch
+// (otherwise a GitHub address would show, with a warning, on the Codeberg or Other tab)
+var addressBySite = {};   // such as { github: 'https://github.com/…', other: 'https://example.edu/…' }
 
 ['github', 'codeberg', 'other'].forEach(function (site) {
   document.getElementById('publish-' + site).addEventListener('click', function () {
     if (site !== publishSite) {
       var field = document.getElementById('repo');
-      addressBySite[publishSite] = field.value;
-      field.value = addressBySite[site] || '';
+      addressBySite[publishSite] = field.value;      // keep the address of the tab being left
+      field.value = addressBySite[site] || '';       // show the new tab's address, or nothing yet
       publishSite = site;
       saveForm();
     }
@@ -3072,19 +3071,25 @@ function replaceEverywhereTip(course) {
   return start + 'on GitHub ' + gitHub + ' (on Codeberg, use ' + desktop + ').' + wholeWord;
 }
 
-// Your own web server (the Other tab): the folder's web address from the address field, such as
-// https://example.edu/my-guide (without the / at the end), or null when there isn't one
+// True when the Other tab (your own web server or web host) is chosen
+function onOwnServer() {
+  return publishSite === 'other';
+}
+
+// The folder's web address typed on the Other tab, such as https://example.edu/my-guide (no / at the end),
+// or null when there isn't one
 function ownServerAddress() {
-  if (publishSite !== 'other') return null;
+  if (!onOwnServer()) return null;
   var typed = document.getElementById('repo').value.trim();
-  if (!/^https?:\/\/[^\s"'<>]+$/i.test(typed) || repoParts(typed)) return null;
-  return typed.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+  var isWebAddress = /^https?:\/\/[^\s"'<>]+$/i.test(typed);   // http(s):// with no spaces, quotes or < >
+  if (!isWebAddress || repoParts(typed)) return null;          // a GitHub or Codeberg repo address doesn't count
+  return typed.replace(/\/index\.html$/i, '').replace(/\/+$/, '');   // drop a trailing /index.html or /
 }
 
 // The site the README is written for: 'other' for your own web server, the repo address's site, or null when it
 // isn't known (the README then covers both GitHub and Codeberg)
 function readmeSite() {
-  if (publishSite === 'other') return 'other';
+  if (onOwnServer()) return 'other';
   var repo = repoParts(document.getElementById('repo').value.trim());
   return repo ? repo.site : null;
 }
@@ -3096,7 +3101,7 @@ function placeholderSite() {
 
 // Where Docsify-This reads the files: from the repo's address, or a placeholder on the site chosen
 function basePathOrPlaceholder() {
-  if (publishSite === 'other') return ownServerAddress() || 'https://YOUR-WEB-ADDRESS';
+  if (onOwnServer()) return ownServerAddress() || 'https://YOUR-WEB-ADDRESS';
   var basePath = repoBasePath(document.getElementById('repo').value.trim());
   if (basePath) return basePath;
   return placeholderSite() === 'codeberg' ? 'https://raw.codeberg.page/YOUR-NAME/YOUR-REPO' : 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
@@ -3160,11 +3165,11 @@ function showDownloadDetails() {
     document.getElementById('publish-' + site).setAttribute('aria-pressed', publishSite === site ? 'true' : 'false');
   });
   showPublishBox();
-  if (publishSite === 'other') {
+  if (onOwnServer()) {
     showOwnServerField();
     return;
   }
-  document.getElementById('repo-label').innerHTML = 'Paste its address here <span class="text-stone-500 dark:text-stone-400">(recommended)</span>';
+  setRepoLabel('Paste its address here', '(recommended)');
   var onGitHub = publishSite === 'github';
   // such as "https://github.com/your-name/my-course"
   var exampleRepo = (onGitHub ? 'https://github.com/' : 'https://codeberg.org/') + 'your-name/' + slugify(course.title);
@@ -3195,14 +3200,20 @@ function showDownloadDetails() {
   announceLater('repo-status', repoWarning ? document.getElementById('repo-help').textContent : '');
 }
 
-// The address field on the Other tab: the folder's web address, for the steps' and README's links
+// The address field's label, with a lighter note after it, such as "Paste its address here (recommended)"
+function setRepoLabel(text, note) {
+  document.getElementById('repo-label').innerHTML = escapeHtml(text) +
+    ' <span class="text-stone-500 dark:text-stone-400">' + escapeHtml(note) + '</span>';
+}
+
+// The address field on the Other tab: the folder's web address, used for the links in the steps and README
 function showOwnServerField() {
   var example = 'https://example.edu/' + slugify(course.title) + '/';
-  document.getElementById('repo-label').innerHTML = 'Paste the folder\'s web address here <span class="text-stone-500 dark:text-stone-400">(optional)</span>';
+  setRepoLabel('Paste the folder\'s web address here', '(optional)');
   document.getElementById('repo').placeholder = example;
   var help = 'Such as ' + example + ' – then the steps below and the README link to your ' + course.kind + '.';
   var typed = document.getElementById('repo').value.trim();
-  var warning = !!typed && !ownServerAddress();
+  var warning = typed !== '' && !ownServerAddress();   // something typed, but not a usable web address
   if (warning) {
     help = repoParts(typed)
       ? 'That\'s a repository address – for your own web server, use the folder\'s web address, such as ' + example + '.'
@@ -3259,7 +3270,7 @@ function docsifyThisLink(course, pages, basePath) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
   }
   // (not on your own web server, which has no page for editing a file)
-  if (course.editLink && publishSite !== 'other') {
+  if (course.editLink && !onOwnServer()) {
     link += '&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite());
   }
   if (course.customCSS) {
@@ -3349,7 +3360,7 @@ function makeReadme(course, pages) {
     ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/), shown by [Docsify-This](https://docsify-this.net).' +
     (licenses[course.license] ? ' Its pages are licensed under a ' + licenses[course.license] + ', as their footer shows.' : '') + '\n\n' +
     '## View it\n\n' +
-    (readmeSite() === 'other'
+    (onOwnServer()
       ? '1. Upload these files to a folder on your web server (upload the zip and choose **Extract** in your web host\'s file manager, or upload the unzipped files), ' +
         'and let Docsify-This read them: add a file named `.htaccess` to that folder ' +
         'with the line `Header set Access-Control-Allow-Origin "*"` (on most web hosts – others have a CORS setting).\n'
@@ -3358,10 +3369,10 @@ function makeReadme(course, pages) {
     '3. Share that link with your ' + (course.kind === 'guide' ? 'readers' : 'students') +
     (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS' : '') + '.\n\n' +
     // the usual reasons it doesn't show yet (the same check as under the steps in Site Starter)
-    (readmeSite() === 'other'
+    (onOwnServer()
       ? 'Not showing? Open `home.md` in your browser at the folder\'s web address – if its text shows, check the `.htaccess` line.\n'
       : 'Not showing? Check that this repository is public and `home.md` is at its top level, not inside a folder, then try again in a few minutes.\n');
-  if (readmeSite() === 'other') {
+  if (onOwnServer()) {
     if (!ownServerAddress()) readme += '\nIn the links in this README, replace https://YOUR-WEB-ADDRESS with the web address of the folder holding these files.\n';
   } else if (placeholder && placeholderSite() === 'codeberg') {
     readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your Codeberg name and this repository\'s name.\n';
@@ -3415,7 +3426,7 @@ function embedAddress(course) {
   var repo = repoParts(document.getElementById('repo').value.trim());
   var owner = repo ? repo.owner : 'YOUR-NAME';
   var name = repo ? repo.name : 'YOUR-REPO';
-  if (course.destination === 'kit' && publishSite === 'other') {
+  if (course.destination === 'kit' && onOwnServer()) {
     return (ownServerAddress() || 'https://YOUR-WEB-ADDRESS') + '/?embedded=true#/' + page.replace('.md', '');
   }
   if (course.destination === 'kit') {
@@ -3523,7 +3534,7 @@ function editSection(course, folder) {
     if (readmeSite() === 'github') hostRules = 'GitHub\'s';
     if (readmeSite() === 'codeberg') hostRules = 'Codeberg\'s';
     var filesPlace = 'in this repository, where ' + hostRules + ' own rules apply';
-    if (readmeSite() === 'other') filesPlace = 'on your web server, where its own rules apply';
+    if (onOwnServer()) filesPlace = 'on your web server, where its own rules apply';
     more.push('docsify-this.net asks search engines and AI crawlers to skip its page addresses, including your ' + course.kind + '\'s. ' +
       'Your Markdown files are ' + filesPlace + '.');
   }
@@ -3538,11 +3549,11 @@ function editSection(course, folder) {
       'at the top of a site\'s own domain, so it takes effect once your ' + course.kind + ' has one; the noai line works at any address.');
   }
   // a kit's Edit this Page link needs the repository's address, which wasn't entered
-  if (course.editLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim()) && readmeSite() !== 'other') {
+  if (course.editLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim()) && !onOwnServer()) {
     beforeSharing.push('To show the Edit this Page link on each page, put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.');
   }
   // courses don't have the option, so where to add the link, for an instructor who wants one for quick edits
-  if (course.kind === 'course' && readmeSite() !== 'other') {
+  if (course.kind === 'course' && !onOwnServer()) {
     if (course.destination === 'kit') {
       more.push('Want an Edit this Page link on each page, for quick edits? Put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.');
     } else {
@@ -3628,7 +3639,7 @@ function editSection(course, folder) {
 // Where the pages are in the download: a Starter Kit's docs/ folder, except for your own web server, whose zip holds
 // the site's files at the top (kitZipForWebServer); Docsify-This pages are always at the top
 function kitPagesFolder(course) {
-  return course.destination === 'kit' && publishSite !== 'other' ? 'docs/' : '';
+  return course.destination === 'kit' && !onOwnServer() ? 'docs/' : '';
 }
 
 // For the Starter Kit download: how to publish and edit the guide or course, put above the kit's own README
@@ -3640,7 +3651,7 @@ function kitReadmeTop(course) {
     editSection(course, kitPagesFolder(course)) +
     // the kit's own README, below, sets the site up on GitHub
     (readmeSite() === 'codeberg' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the Codeberg ones are above.\n' : '') +
-    (readmeSite() === 'other' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '') +
+    (onOwnServer() ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '') +
     '\n---\n\n';
 }
 
@@ -3669,7 +3680,7 @@ function kitNotShowing() {
 
 // The kit README's publishing steps: GitHub Pages, Codeberg Pages, or both when the repo isn't known
 function kitPublishSteps(course) {
-  if (readmeSite() === 'other') {
+  if (onOwnServer()) {
     var address = ownServerAddress();
     return '1. Upload the zip to a folder on your web server and choose **Extract** in your web host\'s file manager. Or unzip it and upload ' +
       'everything inside, including the files whose names start with `_`, such as `_sidebar.md`. This README and `LICENSE` can stay or go.\n' +
@@ -3962,21 +3973,21 @@ function buildSiteFiles() {
     if (course.destination === 'kit') return buildKitZip(zip);
     return buildDocsifyThisZip(zip);
   }).then(function () {
-    if (course.destination === 'kit' && publishSite === 'other') return kitZipForWebServer(zip);
+    if (course.destination === 'kit' && onOwnServer()) return kitZipForWebServer(zip);
     return zip;
   });
 }
 
-// For your own web server (the Other tab), a Starter Kit's zip holds the site itself: what's inside docs/ moves to the
-// top, so "upload the zip, then Extract" in a web host's file manager puts index.html right in the folder. README.md and
-// LICENSE come along (the kit's home page is home.md, so README.md is never shown); .gitignore and .nojekyll are for
-// GitHub, so they're left out.
+// For your own web server (the Other tab): a copy of a Starter Kit's zip with what's inside docs/ moved to the top,
+// so "upload the zip, then Extract" puts index.html right in the folder. README.md and LICENSE stay (the home page is
+// home.md, so README.md isn't shown); .gitignore and .nojekyll are only for GitHub, so they're left out.
 function kitZipForWebServer(zip) {
   var siteZip = new JSZip();
-  var copies = [];
+  var copies = [];   // each file is copied in the background; we wait for all of them below
   zip.forEach(function (path, file) {
     if (file.dir || path === '.gitignore' || path === 'docs/.nojekyll') return;
-    var newPath = path.indexOf('docs/') === 0 ? path.slice(5) : path;
+    // "docs/home.md" becomes "home.md"; README.md and LICENSE keep their names
+    var newPath = path.startsWith('docs/') ? path.slice('docs/'.length) : path;
     copies.push(file.async('uint8array').then(function (data) {
       siteZip.file(newPath, data);
     }));
@@ -5556,7 +5567,7 @@ try {
 var savedAddress = document.getElementById('repo').value.trim();
 var savedRepo = repoParts(savedAddress);
 if (savedRepo) publishSite = savedRepo.site;
-else if (/^https?:\/\//i.test(savedAddress)) publishSite = 'other';
+else if (/^https?:\/\//i.test(savedAddress)) publishSite = 'other';   // any other http(s) address
 update();
 </script>
 
