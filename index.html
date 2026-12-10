@@ -507,7 +507,7 @@
         <legend id="each-unit-legend">Each week</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One per line – each becomes its week's page title.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One line per week, in order – each becomes that week's title.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
         <!-- assignments, each starting with its week's number -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -519,7 +519,8 @@
         <!-- last, what's the same for every week (rarely changed): the headings each week's page starts with (a starting point to change later),
              one per line -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
-        <textarea id="week-sections" aria-describedby="week-sections-help" rows="4" class="field-input">Overview
+        <textarea id="week-sections" aria-describedby="week-sections-help" rows="5" class="field-input">Learning Objectives
+Overview
 Slides
 Readings
 Activities</textarea>
@@ -4468,7 +4469,7 @@ function update() {
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
-  document.getElementById('topics-help').textContent = 'One per line – each becomes its ' + unitName + '\'s page title.';
+  document.getElementById('topics-help').textContent = 'One line per ' + unitName + ', in order – each becomes that ' + unitName + '\'s title.';
   showAssignmentsHelp(course, unitName);
   showDownloadDetails();
   showSiteSoon();
