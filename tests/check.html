@@ -93,7 +93,7 @@ function report(name, differences, saveAs, newPages) {
       var link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob([JSON.stringify(newPages, null, 2) + '\n'], { type: 'application/json' }));
       link.download = saveAs;
-      link.textContent = 'Save the new pages as ' + saveAs;
+      link.textContent = 'Save the new copy as ' + saveAs;
       item.appendChild(link);
     }
   }
@@ -235,6 +235,53 @@ document.getElementById('app').addEventListener('load', function () {
     }
   });
   report('Each README has its headings in order', readmeDifferences);
+
+  // 1d. each README and the download card's steps, in full, for each choice (GitHub or Codeberg, with or without the
+  //     repository's address), compared with the saved copies, so any change in their wording shows up here
+  var textChoices = {
+    'course, Docsify-This, GitHub': ['course', 'docsify-this', 'github', ''],
+    'course, Docsify-This, Codeberg': ['course', 'docsify-this', 'codeberg', ''],
+    'course, Docsify-This, with a repository': ['course', 'docsify-this', 'github', 'https://github.com/your-name/my-open-course'],
+    'course, Starter Kit, GitHub': ['course', 'kit', 'github', ''],
+    'course, Starter Kit, Codeberg': ['course', 'kit', 'codeberg', ''],
+    'course, Starter Kit, with a repository': ['course', 'kit', 'github', 'https://github.com/your-name/my-open-course'],
+    'course with assignments, Docsify-This': ['course-assignments', 'docsify-this', 'github', ''],
+    'guide, Docsify-This, GitHub': ['guide', 'docsify-this', 'github', ''],
+    'guide, Starter Kit, GitHub': ['guide', 'kit', 'github', ''],
+    'guide, Starter Kit, Codeberg': ['guide', 'kit', 'codeberg', ''],
+    'guide with a preface, Docsify-This': ['guide-preface', 'docsify-this', 'github', '']
+  };
+  var madeTexts = { readmes: {}, steps: {} };
+  var textErrors = [];
+  Object.keys(textChoices).forEach(function (name) {
+    var choice = textChoices[name];
+    var answer = Object.assign({}, answers[choice[0]], { destination: choice[1] });
+    try {
+      // the steps read the repository address, the GitHub or Codeberg tab, and the pages made, from Site Starter itself
+      app.document.getElementById('repo').value = choice[3];
+      app.publishSite = choice[2];
+      app.course = answer;
+      app.pages = app.makePages(answer);
+      madeTexts.readmes[name] = choice[1] === 'kit' ? app.kitReadmeTop(answer) : app.makeReadme(answer, app.pages);
+      // the card's steps in order, each list under its own label
+      var steps = app.publishSteps(answer);
+      madeTexts.steps[name] = ['Above the steps: ' + steps.account, 'First: ' + steps.newRepo]
+        .concat(steps.publish.filter(Boolean), ['Check: ' + steps.check], steps.later.filter(Boolean).map(function (step) {
+          return 'Making it yours: ' + step;
+        })).join('\n\n');
+    } catch (error) {
+      textErrors.push(name + ' couldn\'t be made: ' + error);
+    }
+  });
+  if (textErrors.length) report('Each README and the download steps could be made', textErrors);
+  var textChecks = [['readmes', 'Each README is the same as before'], ['steps', 'The download steps are the same as before']].map(function (item) {
+    return fetch('expected/' + item[0] + '.json', { cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.json() : {}; })
+      .then(function (expected) {
+        report(item[1], pageDifferences(expected, madeTexts[item[0]]), item[0] + '.json', madeTexts[item[0]]);
+      });
+  });
+  pageChecks = pageChecks.concat(textChecks);
 
   // 2. each kit still has what Site Starter relies on (each kit's latest release)
   Promise.all(pageChecks).then(function () {

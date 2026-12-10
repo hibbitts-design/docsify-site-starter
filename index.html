@@ -2563,10 +2563,22 @@ document.getElementById('open-full').addEventListener('click', function () {
 
 // ---- the download: the publishing steps ----
 
+// Steps that are both on the download card (HTML) and in the README (Markdown) are written once, below, so the two
+// always say the same. Each is given a format: how to mark a file name (code) and a button's name (bold) there.
+// $folder: where the pages are – '' for Docsify-This, 'docs/' for a Starter Kit
+var asHtml = {
+  code: function (text) { return '<code>' + text + '</code>'; },
+  bold: function (text) { return '<strong>' + text + '</strong>'; }
+};
+var asMarkdown = {
+  code: function (text) { return '`' + text + '`'; },
+  bold: function (text) { return '**' + text + '**'; }
+};
+
 // The step to replace the pages' sample text (the contact details, the syllabus prompts, a guide's "Write this page
-// here…"), in the README (Markdown, with ` around file names) or in Making it yours (HTML, with <code>)
-function sampleTextStep(course, folder, codeStart, codeEnd) {
-  function file(name) { return codeStart + folder + name + codeEnd; }
+// here…")
+function sampleTextStep(course, folder, format) {
+  function file(name) { return format.code(folder + name); }
   if (course.kind === 'course') {
     var toFill = [];
     if (course.pages.indexOf('contact') !== -1) toFill.push(file('contact.md'));
@@ -2584,6 +2596,55 @@ function sampleTextStep(course, folder, codeStart, codeEnd) {
   }
   var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page (with Attributions, for anything you adapted)' : '';
   return 'Replace the sample text on each page – the learning objectives, "Write this page here…", the first page\'s sample footnote and reference' + about + '.';
+}
+
+// A guide's cover: its author and edition lines (so the author isn't left as "Your Name"), and any section card images
+function coverStep(course, folder, format) {
+  return 'On the cover in ' + format.code(folder + 'home.md') + ', change ' +
+    (course.author ? 'the edition' : format.code('Your Name') + ' and the edition') + ' to your own' +
+    (hasSectionImages(course) ? ', and give each section card its own image in place of the grey placeholder.' : '.');
+}
+
+// A guide's own cover photo, added in Site Starter: how to change it later
+function ownCoverStep(folder, format) {
+  return 'Your cover is ' + format.code(folder + coverImage) + ' – to change it later, replace that file, keeping the same name.';
+}
+
+// A course's placeholder banners, one per week named after its page (and the Course Welcome page's, unless a photo
+// was added for it)
+function bannersStep(course, folder, format) {
+  var step = 'Swap a ' + course.unit.toLowerCase() + '\'s banner (' + format.code(folder + 'images/module-01.jpg') +
+    ' and on, each named after its page) for your own photo of the same name, and change ' + format.code('Image Description') +
+    ' in the first line of that page to a few words describing it.';
+  if (course.pages.indexOf('welcome') !== -1 && !course.photo) {
+    step += ' The Course Welcome banner, ' + format.code(folder + welcomeImage) + ', works the same way.';
+  }
+  return step;
+}
+
+// While the sidebar's Quick Links still point to the example course (example.edu): a reminder to change them, or null
+function quickLinksStep(course, folder, format) {
+  var hasExample = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
+  if (!hasExample) return null;
+  return 'The Quick Links in ' + format.code(folder + '_sidebar.md') +
+    (welcomeHasExampleLms(course) ? ' and ' + format.code(folder + 'course-welcome.md') : '') +
+    ' still point to example.edu – replace them with your own, or remove them.';
+}
+
+// A course's one weekly task: the home page's This Week box is filled in for the first week only
+function thisWeekStep(course, folder, format) {
+  var unitWord = course.unit.toLowerCase();
+  return 'At the start of each ' + unitWord + ', update the This Week box at the top of ' + format.code(folder + 'home.md') +
+    ' – its ' + unitWord + ', reminders, reading and View ' + course.unit + ' button – and Looking Ahead below it.';
+}
+
+// How to change a page once it's published (a new download wouldn't have the changes made in the repository).
+// $place: such as " in your repository"; $site: 'github', 'codeberg', or null when it isn't known (the wording covers both)
+function editStep(course, format, place, site) {
+  var editButton = { github: 'the pencil (' + format.bold('Edit') + ')', codeberg: format.bold('Edit') }[site] ||
+    format.bold('Edit') + ' (the pencil on GitHub)';
+  return 'To change a page, open its ' + format.code('.md') + ' file' + place + ', choose ' + editButton + ', then ' +
+    format.bold('Commit changes') + ' – the ' + course.kind + ' updates within a few minutes.';
 }
 
 // The steps to publish the download, for each choice: { account: the sign-up line above them,
@@ -2646,27 +2707,17 @@ function publishSteps(course) {
     upload = unzip + 'Your ' + thing + ' has about ' + fileCount + ' files and GitHub takes 100 at a time, ' +
       'so it goes up in two parts. ' + uploadPage + ', drag in everything <em>inside</em> the unzipped folder except ' + imagesFolder;
   }
-  // the sample photo can be swapped for your own: same name, so nothing else needs changing
-  var photoPath = docsFolder + coverImage;   // a guide's cover photo
+  // the sample photos can be swapped for your own: same name, so nothing else needs changing
   var ownPhoto;
   if (course.kind === 'course') {
-    // each week has its own placeholder banner, named after its page
-    ownPhoto = 'Swap a ' + course.unit.toLowerCase() + '\'s banner (<code>' + docsFolder +
-      'images/module-01.jpg</code> and on) for your own photo of the same name, and describe it in place of <code>Image Description</code> on its page.';
-    if (course.pages.indexOf('welcome') !== -1 && !course.photo) {
-      ownPhoto += ' The Course Welcome banner works the same way.';
-    }
+    ownPhoto = bannersStep(course, docsFolder, asHtml);
   } else if (course.photo) {
-    ownPhoto = 'Your cover is <code>' + photoPath + '</code> – to change it later, replace that file, keeping the same name.';
+    ownPhoto = ownCoverStep(docsFolder, asHtml);
   } else {
-    ownPhoto = 'The cover is a placeholder – add your own in Cover photo above, or later replace <code>' + photoPath +
+    ownPhoto = 'The cover is a placeholder – add your own in Cover photo above, or later replace <code>' + docsFolder + coverImage +
       '</code>, keeping the same name.';
   }
-  // a guide's cover has author and edition lines, so the author's name isn't left as "Your Name"
-  var coverLines = course.kind === 'guide'
-    ? 'On the cover in <code>' + docsFolder + 'home.md</code>, change ' + (course.author ? 'the edition' : '<code>Your Name</code> and the edition') + ' to your own' +
-      (hasSectionImages(course) ? ', and give each section card its own image in place of the grey placeholder.' : '.')
-    : null;
+  var coverLines = course.kind === 'guide' ? coverStep(course, docsFolder, asHtml) : null;
   // the second part of a long course's upload: the images folder, into the same place it has in the download
   var imagesStepStart = 'Back on your repository\'s main page, choose';
   if (course.destination === 'kit') {
@@ -2674,20 +2725,10 @@ function publishSteps(course) {
   }
   var imagesStep = imagesStepStart +
     ' <strong>Add file › Upload files</strong> again, drag in the ' + imagesFolder.replace('docs/', '') + ' folder and choose <strong>Commit changes</strong>.';
-  // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
-  var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
-  var lmsStep = 'Swap the example Quick Links in <code>' + docsFolder + '_sidebar.md</code>' +
-    (welcomeHasExampleLms(course) ? ' and <code>' + docsFolder + 'course-welcome.md</code>' : '') + ' for your own, or remove them.';
-  // after publishing, the repository holds the pages, so changes are made there (a new download here wouldn't have them)
+  var lmsStep = quickLinksStep(course, docsFolder, asHtml);   // null once they're the course's own
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
-  var editButton = onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>';
-  var editStep = 'To change a page, open its <code>.md</code> file' + inDocsFolder + ' in your repository, choose ' + editButton +
-    ', then <strong>Commit changes</strong> – the ' + thing + ' updates in a few minutes.';   // the README adds a tip on drafting with AI tools
-
-  // a course's weekly task, otherwise only in the README
-  var weeklyStep = course.kind === 'course'
-    ? 'At the start of each ' + course.unit.toLowerCase() + ', update the This Week box at the top of <code>' + docsFolder + 'home.md</code>.'
-    : null;
+  var changeStep = editStep(course, asHtml, inDocsFolder + ' in your repository', publishSite);
+  var weeklyStep = course.kind === 'course' ? thisWeekStep(course, docsFolder, asHtml) : null;
   // with an LMS, how to show a page inside it (the README has more, such as the LMS Schedule's address)
   var embedStep = course.kind === 'course' && course.lms.length
     ? 'To show a page inside your LMS, such as in a Canvas External URL module item, use <code class="break-all">' +
@@ -2700,7 +2741,7 @@ function publishSteps(course) {
       (course.pages.indexOf('schedule') !== -1 ? ', with "Add ' + course.unit.toLowerCase() + ' 2\'s topic" in the schedule' : '') +
       ' – <strong>' + (course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics') + '</strong> above sets them all at once, before you publish.';
   }
-  var later = [coverLines, sampleTextStep(course, docsFolder, '<code>', '</code>'), topicsStep, ownPhoto, weeklyStep, embedStep, editStep];
+  var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep, ownPhoto, weeklyStep, embedStep, changeStep];
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a few minutes.';
@@ -2728,7 +2769,7 @@ function publishSteps(course) {
     return { account: signUp, newRepo: newRepoStep, publish: [
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong> to save them.',
       'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt,
-      exampleLms ? lmsStep : null
+      lmsStep
     ], check: notShowing, later: later };
   }
   if (course.destination === 'kit') {
@@ -2756,7 +2797,7 @@ function publishSteps(course) {
         '<strong>/docs</strong>, and <strong>Save</strong>.',
       'After a minute or two, reload <strong>Settings › Pages</strong> – your ' + thing + '\'s web address appears at the top' +
         (repo ? ': <a href="' + githubPagesAddress(repo) + '" target="_blank" rel="noopener">' + githubPagesAddress(repo) + '</a>.' : '.'),
-      exampleLms ? lmsStep : null
+      lmsStep
     ], check: notShowing, later: later };
   }
   // with the repo's address, the finished Docsify-This link itself (the same one the README has), to open or copy
@@ -2777,7 +2818,7 @@ function publishSteps(course) {
     upload + ', then choose <strong>Commit changes</strong> to save them.',
     tooManyFiles ? imagesStep : null,
     repo ? siteLinkStep : 'In your repository, open <code>README.md</code> and select its Docsify-This link – that\'s your ' + thing + '.' + fixLinkFirst,
-    exampleLms ? lmsStep : null,
+    lmsStep,
     // "or add it to your LMS" for a guide (often shared in one) or a course that uses an LMS
     'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.')
   ], check: notShowing, later: later };
@@ -3152,21 +3193,13 @@ function editSection(course, folder) {
     text += 'Each page is a Markdown file' + where + ', such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.';
   }
   edit.push(text);
-  // looked up by the README's site; when it isn't known (null), the wording covers both
-  var editButton = { github: 'the pencil (**Edit**)', codeberg: '**Edit**' }[readmeSite()] || '**Edit** (the pencil on GitHub)';
-  edit.push('When you want to change a page, open its `.md` file in this repository, choose ' + editButton + ', then **Commit changes** – ' +
-    'the ' + course.kind + ' updates within a few minutes.');
+  edit.push(editStep(course, asMarkdown, ' in this repository', readmeSite()));
   // the few bits of a page that aren't plain Markdown: they look odd while editing, so people may think they're mistakes
   var extras = course.kind === 'course'
     ? '`\':class=banner-image\'` after a banner and `<span class=\'badge\'>` around a due date'
     : 'the `<div class="card">` lines on the cover page';
   edit.push('A few bits of a page style how it looks, such as ' + extras + ' – leave them as they are when you edit the text around them.');
-  // a course's one weekly task: the home page's This Week box is filled in for the first week only
-  if (course.kind === 'course') {
-    var unitWord = course.unit.toLowerCase();
-    eachWeek.push('Update the home page (`' + folder + 'home.md`): the This Week box at the top – its ' + unitWord +
-      ', reminders and reading, and where its View ' + course.unit + ' button goes – and Looking Ahead below it.');
-  }
+  if (course.kind === 'course') eachWeek.push(thisWeekStep(course, folder, asMarkdown));
   // a quick start for people new to Markdown, and a page to look things up while editing
   edit.push('New to Markdown? [Learn it in 60 seconds](https://commonmark.org/help/), and keep the ' +
     '[Markdown Guide cheat sheet](https://www.markdownguide.org/cheat-sheet/) handy.');
@@ -3251,31 +3284,22 @@ function editSection(course, folder) {
         '` to the Docsify-This link.');
     }
   }
-  // while the sidebar's LMS links still point to the example course
-  if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
-    beforeSharing.push('The Quick Links in `' + folder + '_sidebar.md`' + (welcomeHasExampleLms(course) ? ' and `' + folder + 'course-welcome.md`' : '') +
-      ' still point to example.edu – replace them with your own, or remove them.');
-  }
+  var quickLinks = quickLinksStep(course, folder, asMarkdown);
+  if (quickLinks) beforeSharing.push(quickLinks);
   // the sample text on the pages, easy to share by mistake
-  beforeSharing.push(sampleTextStep(course, folder, '`', '`'));
+  beforeSharing.push(sampleTextStep(course, folder, asMarkdown));
   var photo = coverImage;
   if (course.kind === 'course') {
-    // each week has its own placeholder banner, named after its page
-    beforeSharing.push('Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as `' + folder + 'images/module-01.jpg` for `module-01.md`. ' +
-      'When you have your own photo, replace it, keeping the name, and in the first line of that file change `Image Description` to a few words describing it.');
-    if (course.pages.indexOf('welcome') !== -1 && !course.photo) {
-      beforeSharing.push('The Course Welcome page\'s banner, `' + folder + welcomeImage + '`, is replaced the same way.');
-    }
+    beforeSharing.push(bannersStep(course, folder, asMarkdown));
     // a preview card (Embedly) of a reading or video, as the Open Course Starter Kit shows on its home page
     more.push('To show a preview card of an article or video under next week, such as a required reading, add a line like this to `' + folder +
       'home.md`, with your own address in both places:\n\n' +
       '```html\n<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="https://example.com/an-article">https://example.com/an-article</a>\n```');
   } else {
-    // a guide's cover: its author and edition lines (so the author isn't left as "Your Name"), then its photo
-    beforeSharing.push('On the cover in `' + folder + 'home.md`, change ' + (course.author ? 'the edition' : '`Your Name` and the edition') + ' to your own' +
-      (hasSectionImages(course) ? ', and give each section card its own image in place of the grey placeholder.' : '.'));
+    // a guide's cover: its author and edition lines, then its photo
+    beforeSharing.push(coverStep(course, folder, asMarkdown));
     if (course.photo) {
-      more.push('The cover is `' + folder + photo + '` – to change it later, replace that file, keeping the same name.');
+      more.push(ownCoverStep(folder, asMarkdown));
     } else {
       beforeSharing.push('The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
         'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `' + folder + 'home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.');
