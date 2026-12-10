@@ -834,8 +834,6 @@ Next Steps
       <span class="block mt-1" id="setup-status" role="status"></span>
     </p>
     <input type="file" id="open-answers-file" accept=".json,application/json" hidden>
-    <!-- below 1100px, shown after a change while the preview is out of sight (see offerPreview) -->
-    <button type="button" id="see-preview" class="see-preview" hidden>See it in the preview <span aria-hidden="true">↑</span></button>
   </div>
   </div>
 
@@ -865,6 +863,9 @@ Next Steps
     <a href="https://github.com/hibbitts-design/docsify-site-starter" class="underline underline-offset-2">Site Starter on GitHub</a> – free and open source (MIT) ·
     Everything is made in your browser – nothing you add is uploaded.
   </div>
+  <!-- "See it in the preview ↑", fixed at the bottom of the screen: below 1100px, shown after a change to the form while
+       the preview is out of sight (see offerPreview) -->
+  <button type="button" id="see-preview" class="see-preview" hidden>See it in the preview <span aria-hidden="true">↑</span></button>
 </main>
 
 <script>
@@ -4567,6 +4568,7 @@ new IntersectionObserver(function (entries) {
   previewInView = entries[0].isIntersecting;
   if (previewInView) seePreview.hidden = true;
 }).observe(document.getElementById('frame-area'));
+// offered once a change is finished (a text box when it's left, a choice right away), so it isn't over the form while typing
 function offerPreview() {
   if (!previewInView && !window.matchMedia('(min-width: 1100px)').matches) seePreview.hidden = false;
 }
@@ -4579,7 +4581,6 @@ seePreview.addEventListener('click', function () {
   heading.setAttribute('tabindex', '-1');
   heading.focus({ preventScroll: true });
 });
-document.getElementById('course-form').addEventListener('input', offerPreview);
 document.getElementById('course-form').addEventListener('change', offerPreview);
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
 document.getElementById('course-form').addEventListener('input', update);
