@@ -3022,9 +3022,19 @@ function ownServerSteps(course, unzip, lmsStep, later) {
 // Other is your own web server or web host: its folder's web address goes in the same address field.
 var publishSite = 'github';
 
+// The address field is shared by the three tabs, so each tab keeps its own address: switching tabs puts away the one
+// shown and brings back that tab's (empty if it has none), instead of showing one site's address on another
+var addressBySite = {};
+
 ['github', 'codeberg', 'other'].forEach(function (site) {
   document.getElementById('publish-' + site).addEventListener('click', function () {
-    publishSite = site;
+    if (site !== publishSite) {
+      var field = document.getElementById('repo');
+      addressBySite[publishSite] = field.value;
+      field.value = addressBySite[site] || '';
+      publishSite = site;
+      saveForm();
+    }
     showDownloadDetails();
   });
 });
