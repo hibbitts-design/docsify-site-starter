@@ -4447,10 +4447,10 @@ function doneMessage(site, owner, name, live) {
     '</p>' +
     // the addresses, so it's clear where everything went
     '<dl class="publish-addresses mt-3">' +
-      (isKit ? '<dt>Site</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
-      '<dt>Repository</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
+      (isKit ? '<dt>Site:</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
+      '<dt>Repository:</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
-    '<p class="mt-3"><strong>To edit a page:</strong> ' + openPages +
+    '<p class="mt-3"><strong>To edit a page</strong>, ' + openPages +
       ' its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – it updates within a few minutes. ' +
     'Publishing again creates a separate ' + course.kind + '.' + site.doneNote + '</p>';
 }
