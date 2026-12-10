@@ -3219,6 +3219,14 @@ function showOwnServerField() {
       ? 'That\'s a repository address – for your own web server, use the folder\'s web address, such as ' + example + '.'
       : 'That doesn\'t look like a web address, such as ' + example + ' – the steps and README will use YOUR-WEB-ADDRESS instead.';
   }
+  // An http:// address is used, with a note: docsify-this.net and most LMSs are on https, and browsers won't let an
+  // https page read files from, or show a page from, an http one
+  if (!warning && /^http:\/\//i.test(typed)) {
+    warning = true;
+    help = course.destination === 'kit'
+      ? 'Your ' + course.kind + ' works at this address, but most LMSs need an https:// address to show its pages – most web hosts switch it on for free.'
+      : 'Docsify-This needs an https:// address to read your files, and so do most LMSs – most web hosts switch it on for free.';
+  }
   document.getElementById('repo-help').textContent = help;
   markWarning('repo', warning);
   announceLater('repo-status', warning ? help : '');
