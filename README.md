@@ -31,7 +31,7 @@ To check that the downloads are still right, open http://localhost:8790/tests/ch
 
 ## Credits
 
-Uses [Tailwind CSS](https://tailwindcss.com), [JSZip](https://stuk.github.io/jszip/) and [Coloris](https://github.com/mdbassit/Coloris) (all MIT licence).
+Uses [Tailwind CSS](https://tailwindcss.com), [JSZip](https://stuk.github.io/jszip/) and [Coloris](https://github.com/mdbassit/Coloris) (all MIT licence), plus [fake-indexeddb](https://github.com/dumbmatter/fakeIndexedDB) (Apache 2.0 licence) for search in the preview.
 
 ## License
 

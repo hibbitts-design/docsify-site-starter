@@ -450,7 +450,9 @@
           </div>
         </div>
         <div class="relative frame-area" id="frame-area">
-          <iframe id="site-frame" title="Preview of the guide as a site" class="block w-full h-[620px] bg-white"></iframe>
+          <!-- sandboxed: the preview runs as a separate, nameless site, so nothing in it can reach this page (or a sign-in
+               token). Its scripts still run, and links can open new tabs. See "the preview's messages" in the script -->
+          <iframe id="site-frame" title="Preview of the guide as a site" class="block w-full h-[620px] bg-white" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
           <!-- the open page's Markdown, shown with the Preview | Markdown tabs -->
           <div id="markdown-view" class="markdown-view" hidden>
             <p id="markdown-note" class="markdown-note" hidden>Markdown can include HTML, as this page does for its layout or badges.</p>
@@ -2169,6 +2171,9 @@ var siteTimer = null;
 var shownKit = null;      // the kit the preview last showed
 var previewScroll = 0;    // how far down the preview was, so a rebuilt preview opens at the same spot
 var cardToShow = '';      // after an outline change, the folder of the section card to bring into view
+var previewPlace = { route: '', scroll: 0 };   // the page open in the preview and how far down, as it last said
+var previewStorage = {};  // the preview's saved places (Continue reading's), passed to each rebuilt preview
+var previewDatabase = ''; // the in-memory IndexedDB for the preview's search (fake-indexeddb), loaded with the first kit
 var pageToShow = '';      // after a change shown only on other pages (such as a week's headings), the page to open, such as "#/module-01"
 var siteFrame = document.getElementById('site-frame');
 var siteNote = document.getElementById('site-note');
@@ -2311,19 +2316,82 @@ function inlineStylesheets(html, kit) {
   return html.replace(/<head>/i, '<head>\n' + matchMediaScript);
 }
 
-// Runs inside the framed page: Keep My Place saves the last page read under a key that starts with the page's
-// address, and each rebuilt preview has a new one (a blob: address), so its Continue reading link would be lost.
-// Here those keys get a steady address in place of the page's.
-function steadyPlaceInPreview() {
-  var steady = function (key) {
+// Runs first inside the sandboxed preview. A sandboxed page can't reach Site Starter's page, so the two talk with
+// messages instead:
+//  1. storage: a sandboxed page can't use the browser's storage, so it gets a stand-in, kept in memory. It starts
+//     with the preview's saved places (Continue reading's), and tells Site Starter when one changes, to pass to the
+//     next preview. Continue reading's key names the page's address, which changes each time, so one steady name
+//     is used, and the place survives rebuilding the preview.
+//  2. the open page: it tells Site Starter which page is open and how far down, so the Markdown view follows and a
+//     rebuilt preview opens at the same place.
+//  3. once Docsify has drawn the page: it shows the changed section's card (after an outline change), or goes back to
+//     where the reader was.
+function previewMessenger(start) {
+  function tell(message) {
+    message.source = 'site-starter-preview';
+    parent.postMessage(message, '*');   // only the open page and saved places – nothing private
+  }
+
+  // 1. storage
+  function steadyKey(key) {
     return String(key).replace(/^docsify-keep-my-place\|[^|]*\|/, 'docsify-keep-my-place|site-creator-preview|');
-  };
-  ['getItem', 'removeItem'].forEach(function (name) {
-    var original = Storage.prototype[name];
-    Storage.prototype[name] = function (key) { return original.call(this, steady(key)); };
+  }
+  function makeStore(saved, isShared) {
+    var store = {};
+    Object.keys(saved).forEach(function (key) { store[key] = saved[key]; });
+    // the methods are hidden from Object.keys, as on real storage, so only saved items are listed
+    Object.defineProperties(store, {
+      getItem: { value: function (key) { key = steadyKey(key); return Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null; } },
+      setItem: { value: function (key, value) {
+        key = steadyKey(key);
+        store[key] = String(value);
+        if (isShared && key.indexOf('docsify-keep-my-place|') === 0) tell({ type: 'storage', key: key, value: store[key] });
+      } },
+      removeItem: { value: function (key) {
+        key = steadyKey(key);
+        delete store[key];
+        if (isShared && key.indexOf('docsify-keep-my-place|') === 0) tell({ type: 'storage', key: key, value: null });
+      } },
+      clear: { value: function () { Object.keys(store).forEach(function (key) { delete store[key]; }); } },
+      key: { value: function (index) { return Object.keys(store)[index] || null; } },
+      length: { get: function () { return Object.keys(store).length; } }
+    });
+    return store;
+  }
+  Object.defineProperty(window, 'localStorage', { value: makeStore(start.storage, true), configurable: true });
+  Object.defineProperty(window, 'sessionStorage', { value: makeStore({}, false), configurable: true });
+
+  // 2. the open page
+  var scrollTimer;
+  function tellPlace() {
+    tell({ type: 'place', route: location.hash, scroll: Math.round(window.pageYOffset) });
+  }
+  window.addEventListener('hashchange', tellPlace);
+  window.addEventListener('scroll', function () {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(tellPlace, 150);
   });
-  var originalSet = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (key, value) { return originalSet.call(this, steady(key), value); };
+
+  // 3. the changed card, or the same place as before
+  window.addEventListener('load', function () {
+    tellPlace();
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries = tries + 1;
+      var page = document.querySelector('.markdown-section');
+      var drawn = page && page.children.length > 0;
+      if (!drawn && tries < 60) return;   // Docsify draws the page a moment after it loads
+      clearInterval(timer);
+      if (!drawn) return;
+      var cardLink = start.card ? page.querySelector('.card a[href*="#/' + start.card + '/"]') : null;
+      if (cardLink) {
+        var cardTop = cardLink.closest('.card').getBoundingClientRect().top;
+        window.scrollTo(0, cardTop + window.pageYOffset - 80);   // a little space above the card
+      } else if (start.scroll > 0) {
+        window.scrollTo(0, start.scroll);
+      }
+    }, 50);
+  });
 }
 
 // Runs inside the framed page: Docsify scrolls to a heading or glossary entry with scrollIntoView, which would also
@@ -2380,7 +2448,10 @@ function makeFramedPage() {
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
   html = html.replace(/<head>/i, '<head>\n' + answerer + '\n<script>(' + scrollInsideFrame.toString() + ')();</' + 'script>' +
-    '\n<script>(' + steadyPlaceInPreview.toString() + ')();</' + 'script>');
+    '\n<script>(' + previewMessenger.toString() + ')(' + asScriptValue({ card: cardToShow, scroll: previewScroll, storage: previewStorage }) + ');</' + 'script>' +
+    // Docsify's search keeps its index in IndexedDB, which a sandboxed page can't use either: an in-memory one instead.
+    // Its text goes in the page, as a sandboxed page isn't allowed to load files from localhost while testing
+    '\n<script>' + previewDatabase.replace(/<\/script/gi, '<\\/script') + '</' + 'script>');
 
   // 3. just before Docsify loads: pages and images come from the kit's address, the site's name is the course's,
   //    and the name links to the home page (Docsify's default link is the page's own address, which a blob: page can't use)
@@ -2422,13 +2493,27 @@ function makeFramedPage() {
   return inlineStylesheets(html, kit);
 }
 
+// ---- the preview's messages ----
+// The sandboxed preview can't be reached directly, so it says which page is open, how far down, and its saved
+// places (see previewMessenger). Its messages are checked: they come from a page that shows other people's text.
+window.addEventListener('message', function (event) {
+  if (event.source !== siteFrame.contentWindow) return;
+  var message = event.data || {};
+  if (message.source !== 'site-starter-preview') return;
+  if (message.type === 'place') {
+    var route = typeof message.route === 'string' && /^#[^\s"'<>]*$/.test(message.route) ? message.route : '';
+    var pageChanged = route !== previewPlace.route;
+    previewPlace = { route: route, scroll: Number(message.scroll) || 0 };
+    if (pageChanged) showMarkdown();   // the Markdown view follows the page open in the preview
+  } else if (message.type === 'storage' && typeof message.key === 'string' && message.key.indexOf('docsify-keep-my-place|') === 0) {
+    if (typeof message.value === 'string' && message.value.length < 2000) previewStorage[message.key] = message.value;
+    else delete previewStorage[message.key];
+  }
+});
+
 // The page of the course shown in the frame now, such as "#/module-03" ('' before it has loaded)
 function currentRoute() {
-  try {
-    return siteFrame.contentWindow.location.hash;
-  } catch (error) {
-    return '';
-  }
+  return previewPlace.route;
 }
 
 // Is the preview's page (such as "#/module-03" or "#/getting-started/") one of the pages? The home page always is.
@@ -2443,13 +2528,11 @@ function routeHasPage(route) {
 // The preview's Continue reading link goes to the last page read: once that page is taken away (such as an
 // unticked Preface), it's forgotten too, so the link doesn't lead to a missing page
 function forgetRemovedPlace() {
-  try {
-    Object.keys(localStorage).forEach(function (key) {
-      if (key.indexOf('docsify-keep-my-place|site-creator-preview|') !== 0) return;
-      var place = JSON.parse(localStorage.getItem(key));
-      if (!place || !routeHasPage('#' + place.path)) localStorage.removeItem(key);
-    });
-  } catch (error) { /* saving isn't allowed here */ }
+  Object.keys(previewStorage).forEach(function (key) {
+    var place = null;
+    try { place = JSON.parse(previewStorage[key]); } catch (error) { /* not a place */ }
+    if (!place || !routeHasPage('#' + place.path)) delete previewStorage[key];
+  });
 }
 
 // The loading message over the preview: shown while a kit loads, hidden once the preview has loaded
@@ -2461,49 +2544,16 @@ siteFrame.addEventListener('load', function () {
   if (siteFrame.src) {
     siteFrame.classList.remove('is-updating');
     document.getElementById('site-loading').hidden = true;
-    // the Markdown view follows the page open in the preview
-    siteFrame.contentWindow.addEventListener('hashchange', showMarkdown);
-    showMarkdown();
-    placePreview();
+    showMarkdown();   // (the preview then says where it is, and places itself – see previewMessenger)
   }
 });
-
-// Once the rebuilt preview has drawn its page: show the changed section's card (after an outline change),
-// or go back to where the reader was, instead of the top
-function placePreview() {
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries = tries + 1;
-    var frameWindow = siteFrame.contentWindow;
-    var page = siteFrame.contentDocument.querySelector('.markdown-section');
-    var drawn = page && page.children.length > 0;
-    if (!drawn && tries < 60) return;   // Docsify draws the page a moment after it loads
-    clearInterval(timer);
-    if (!drawn) return;
-    var cardLink = null;
-    if (cardToShow) {
-      cardLink = page.querySelector('.card a[href*="#/' + cardToShow + '/"]');
-    }
-    cardToShow = '';
-    if (cardLink) {
-      var cardTop = cardLink.closest('.card').getBoundingClientRect().top;
-      frameWindow.scrollTo(0, cardTop + frameWindow.pageYOffset - 80);   // a little space above the card
-    } else if (previewScroll > 0) {
-      frameWindow.scrollTo(0, previewScroll);
-    }
-  }, 50);
-}
 
 // ---- the Markdown view ----
 
 // The file of the page open in the preview: #/ → home.md, #/core-ideas/ → core-ideas/README.md,
 // #/module-01?id=slides → module-01.md
 function openPageFile() {
-  var hash = '';
-  try {
-    hash = siteFrame.contentWindow.location.hash;
-  } catch (error) { /* the preview isn't ready yet */ }
-  var path = hash.replace(/^#\/?/, '').split('?')[0];
+  var path = previewPlace.route.replace(/^#\/?/, '').split('?')[0];
   if (path === '') return 'home.md';
   if (path.endsWith('/')) return path + 'README.md';
   return path.endsWith('.md') ? path : path + '.md';
@@ -2566,11 +2616,14 @@ function showSite() {
         // the stylesheets too, so the preview can show them in light or dark
         var html = switchOnDarkMode(text.replace(/(src|href)="assets\//g, '$1="' + kit.address + 'assets/'));
         kit.styles = {};
-        return Promise.all(stylesheetLinks(html).map(function (link) {
+        var database = previewDatabase ? null : fetchFile('assets/vendor/fake-indexeddb/fake-indexeddb-6.2.9.js', true)
+          .then(function (text) { previewDatabase = text; })
+          .catch(function () { /* the preview still shows, without search */ });
+        return Promise.all([database].concat(stylesheetLinks(html).map(function (link) {
           return fetchFile(link.href, true)
             .then(function (css) { kit.styles[link.href] = css; })
             .catch(function () { /* left as a link */ });
-        })).then(function () {
+        }))).then(function () {
           kit.page = text;
           showSite();
         });
@@ -2594,14 +2647,16 @@ function showSite() {
   // same page as before: remember how far down it was
   previewScroll = 0;
   if (kit === shownKit && route === currentRoute()) {
-    try {
-      previewScroll = siteFrame.contentWindow.pageYOffset;
-    } catch (error) { /* the preview isn't ready yet */ }
+    previewScroll = previewPlace.scroll;
   }
   forgetRemovedPlace();
   shownKit = kit;
   var oldAddress = siteAddress;
   siteAddress = URL.createObjectURL(new Blob([makeFramedPage()], { type: 'text/html' }));
+  cardToShow = '';   // passed to this preview; used once
+  // the home page as "#/": in a sandbox, Docsify can't add it to the address itself, and draws nothing without it
+  route = route || '#/';
+  previewPlace = { route: route, scroll: 0 };
   siteFrame.classList.add('is-updating');
   siteFrame.src = siteAddress + route;
   // with Auto, a few words on what it means (the switch's own explanation only shows on hover). The preview doesn't
@@ -2620,10 +2675,16 @@ function showSiteSoon() {
   siteTimer = setTimeout(showSite, 600);
 }
 
+// View it in a new tab: opened on its own, the preview's page would count as Site Starter again, so the new tab
+// shows it inside a sandboxed frame too, and has no link back to this page (noopener)
 document.getElementById('open-full').addEventListener('click', function () {
-  if (siteAddress) {
-    window.open(siteAddress + currentRoute(), '_blank');
-  }
+  if (!siteAddress) return;
+  var tab = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(course.title) + '</title>' +
+    '<style>html,body,iframe{margin:0;height:100%;width:100%;border:0;display:block}</style></head><body>' +
+    '<iframe src="' + escapeHtml(siteAddress + currentRoute()) + '" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></body></html>';
+  var tabAddress = URL.createObjectURL(new Blob([tab], { type: 'text/html' }));
+  window.open(tabAddress, '_blank', 'noopener');
+  setTimeout(function () { URL.revokeObjectURL(tabAddress); }, 60000);
 });
 
 // ---- the download: the publishing steps ----
