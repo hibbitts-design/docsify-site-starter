@@ -3846,8 +3846,19 @@ function signInWithGitHub() {
 
     function stopListening() {
       window.removeEventListener('message', onMessage);
+      clearInterval(closedCheck);
       cancelSignIn = null;
     }
+    // if the popup is closed before signing in finishes, stop waiting (after a moment, in case its reply is on the way)
+    var closedCheck = setInterval(function () {
+      if (!popup.closed) return;
+      clearInterval(closedCheck);
+      setTimeout(function () {
+        if (!cancelSignIn) return;   // the reply arrived after all
+        stopListening();
+        reject(new Error('popup-closed'));
+      }, 1500);
+    }, 500);
     function onMessage(event) {
       var message = event.data || {};
       // ignore messages from anywhere else, or for another sign-in
@@ -4033,6 +4044,7 @@ function errorMessage(error, owner, name, repoCreated) {
   var known = {
     'cancelled': 'Publishing cancelled – nothing was created.',
     'popup-blocked': 'Your browser blocked the GitHub sign-in window – allow pop-ups for this page and try again.',
+    'popup-closed': 'The GitHub sign-in window was closed before signing in finished – nothing was created. Try again when you\'re ready.',
     'not-set-up': 'Publishing to GitHub isn\'t available right now – download the zip and set it up yourself instead (the link below).',
     'no-token': 'GitHub didn\'t complete the sign-in – try again.'
   };
@@ -4068,7 +4080,7 @@ async function publishToGitHub() {
   button.setAttribute('aria-disabled', 'true');
 
   try {
-    showPublishStatus('Signing in with GitHub… <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>', 'working');
+    showPublishStatus('Signing in with GitHub in the popup window (it may be behind this one)… <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>', 'working');
     document.getElementById('publish-cancel-sign-in').onclick = function () { if (cancelSignIn) cancelSignIn(); };
     token = await signInWithGitHub();
 
