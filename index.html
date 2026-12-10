@@ -166,6 +166,33 @@
   #next-steps .text-link:hover { text-decoration-color: currentColor; }
   /* the status line takes no space while it's empty, so the link stays close to the button */
   .publish-status:empty { display: none; }
+  /* while publishing, and once it's done or stopped: a box that stands out from the help text around it */
+  .publish-status[data-kind="working"], .publish-status[data-kind="done"], .publish-status[data-kind="problem"] {
+    padding: 0.75rem 1rem; border-radius: 0.5rem; border: 1px solid; font-size: 17px; }
+  .publish-status[data-kind="working"] { display: flex; align-items: center; gap: 0.6rem; font-weight: 600;
+    background: #f5f5f4; border-color: #d6d3d1; color: #292524; }
+  .publish-status[data-kind="done"] { background: #f0fdf4; border: 2px solid #22c55e; color: #14532d; padding: 1rem 1.1rem; }
+  .publish-done-heading { display: flex; align-items: center; gap: 0.6rem; font-size: 21px; font-weight: 700; line-height: 1.3; }
+  .publish-tick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+    border-radius: 50%; background: #158740; color: #fff; font-size: 18px; }
+  #next-steps .publish-open { display: inline-block; padding: 8px 18px; border-radius: 8px; background: #158740; color: #fff;
+    font-weight: 700; text-decoration: none; }
+  #next-steps .publish-open:hover { background: #15803d; }
+  .publish-addresses { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; }
+  .publish-addresses dt { font-weight: 600; }
+  .publish-addresses dd { margin: 0; min-width: 0; }
+  .publish-status[data-kind="problem"] { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+  .publish-status[data-kind] a, .publish-status[data-kind] button { color: inherit; }
+  @media (prefers-color-scheme: dark) {
+    .publish-status[data-kind="working"] { background: #292524; border-color: #57534e; color: #fafaf9; }
+    .publish-status[data-kind="done"] { background: #052e16; border-color: #22c55e; color: #dcfce7; }
+    .publish-status[data-kind="problem"] { background: #451a03; border-color: #92400e; color: #fef3c7; }
+  }
+  .publish-spinner { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor;
+    border-right-color: transparent; animation: publish-spin 0.8s linear infinite; }
+  @keyframes publish-spin { to { transform: rotate(360deg); } }
+  /* without motion, the spinner becomes a still dot */
+  @media (prefers-reduced-motion: reduce) { .publish-spinner { animation: none; border-color: currentColor; } }
   .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; color: #334155; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #475569; background: #0f172a; color: #e2e8f0; } }
@@ -3790,9 +3817,12 @@ function wait(ms) {
   return new Promise(function (resolve) { setTimeout(resolve, ms); });
 }
 
-// The status line under the button (HTML, so it can hold links)
-function showPublishStatus(html) {
-  document.getElementById('publish-status').innerHTML = html;
+// The status box under the button (HTML, so it can hold links). kind sets its look:
+// 'working' (with a spinner), 'done' (green) or 'problem' (amber); leave it out for a plain line
+function showPublishStatus(html, kind) {
+  var status = document.getElementById('publish-status');
+  status.dataset.kind = kind || '';
+  status.innerHTML = kind === 'working' ? '<span class="publish-spinner" aria-hidden="true"></span><span>' + html + '</span>' : html;
 }
 
 // ---- signing in ----
@@ -3848,7 +3878,7 @@ async function askGitHub(token, method, path, body, isRetry) {
   });
   var retryAfter = response.headers.get('Retry-After');
   if ((response.status === 403 || response.status === 429) && retryAfter && !isRetry) {
-    showPublishStatus('GitHub asked us to slow down – carrying on in ' + retryAfter + ' seconds…');
+    showPublishStatus('GitHub asked us to slow down – carrying on in ' + retryAfter + ' seconds…', 'working');
     await wait(Number(retryAfter) * 1000);
     return askGitHub(token, method, path, body, true);
   }
@@ -3931,7 +3961,7 @@ async function addFiles(token, owner, name, files) {
 async function switchOnPages(token, owner, name) {
   var repoPath = '/repos/' + owner + '/' + name;
   await askGitHub(token, 'POST', repoPath + '/pages', { source: { branch: 'main', path: '/docs' } });
-  showPublishStatus('Building your site on GitHub Pages – this takes a minute or two…');
+  showPublishStatus('Building your site on GitHub Pages – this takes a minute or two…', 'working');
   for (var check = 0; check < 36; check++) {
     await wait(5000);
     try {
@@ -3973,16 +4003,25 @@ function linkHtml(address, text) {
     ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>';
 }
 
-// The message once it's published: the site's link, where its files are, and how to change a page
+// The message once it's published: a heading with a tick, a button to open the site, Copy the link, and where its
+// files are
 function doneMessage(owner, name, built) {
   var repoAddress = 'https://github.com/' + owner + '/' + name;
   var isKit = course.destination === 'kit';
   var siteLink = isKit ? githubPagesAddress({ owner: owner, name: name }) : docsifyThisLink(course, pages, repoBasePath(repoAddress));
-  var ready = built ? 'Your ' + course.kind + ' is live:' : 'Your ' + course.kind + ' will be live in a few minutes:';
-  return '<strong>' + ready + '</strong> ' + linkHtml(siteLink, isKit ? siteLink : 'your Docsify-This link') + ' ' +
-    '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button><span class="sr-only" role="status"></span><br>' +
-    'Its files are in ' + linkHtml(repoAddress, 'github.com/' + owner + '/' + name) + '. ' +
-    'To change a page, open its <code>.md</code> file there, choose the pencil (<strong>Edit</strong>), then <strong>Commit changes</strong>.';
+  var heading = built ? 'Your ' + course.kind + ' is live!' : 'Published! Your ' + course.kind + ' will be live in a few minutes.';
+  return '<p class="publish-done-heading"><span class="publish-tick" aria-hidden="true">✓</span>' + heading + '</p>' +
+    '<p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">' +
+      '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + course.kind +
+        ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>' +
+      '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button><span class="sr-only" role="status"></span>' +
+    '</p>' +
+    // the addresses, so it's clear where everything went
+    '<dl class="publish-addresses mt-3">' +
+      (isKit ? '<dt>Site</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
+      '<dt>Repository</dt><dd>' + linkHtml(repoAddress, 'github.com/' + owner + '/' + name) + '</dd>' +
+    '</dl>' +
+    '<p class="mt-3">To change a page, open its <code>.md</code> file in the repository, choose the pencil (<strong>Edit</strong>), then <strong>Commit changes</strong>.</p>';
 }
 
 // A plain message for what went wrong. repoCreated says whether a repository was already made.
@@ -4013,7 +4052,7 @@ async function publishToGitHub() {
   if (button.getAttribute('aria-disabled') === 'true') return;   // already publishing
   var askedFor = document.getElementById('publish-name').value.trim();
   if (!validRepoName(askedFor)) {
-    showPublishStatus('Use letters, numbers, - _ or . for the repository name, such as <code>' + escapeHtml(slugify(course.title)) + '</code>.');
+    showPublishStatus('Use letters, numbers, - _ or . for the repository name, such as <code>' + escapeHtml(slugify(course.title)) + '</code>.', 'problem');
     document.getElementById('publish-name').focus();
     return;
   }
@@ -4025,11 +4064,11 @@ async function publishToGitHub() {
   button.setAttribute('aria-disabled', 'true');
 
   try {
-    showPublishStatus('Signing in with GitHub… <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>');
+    showPublishStatus('Signing in with GitHub… <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>', 'working');
     document.getElementById('publish-cancel-sign-in').onclick = function () { if (cancelSignIn) cancelSignIn(); };
     token = await signInWithGitHub();
 
-    showPublishStatus('Checking the name…');
+    showPublishStatus('Checking the name…', 'working');
     var user = await askGitHub(token, 'GET', '/user');
     owner = user.login;
     name = await findFreeRepoName(token, owner, askedFor);
@@ -4044,21 +4083,24 @@ async function publishToGitHub() {
     update();
     var files = await siteFilesForGitHub(await buildSiteFiles());
 
-    showPublishStatus('Creating your repository…');
+    var repoText = '<strong>github.com/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
+    showPublishStatus('Creating ' + repoText + '…', 'working');
     await createRepo(token, name);
     repoCreated = true;
 
-    showPublishStatus('Adding your files…');
+    showPublishStatus('Adding your files to ' + repoText + '…', 'working');
     await addFiles(token, owner, name, files);
 
     var built = true;   // a Docsify-This site works straight away
     if (course.destination === 'kit') {
-      showPublishStatus('Switching on GitHub Pages…');
+      showPublishStatus('Switching on GitHub Pages…', 'working');
       built = await switchOnPages(token, owner, name);
     }
-    showPublishStatus(doneMessage(owner, name, built));
+    showPublishStatus(doneMessage(owner, name, built), 'done');
+    var status = document.getElementById('publish-status');
+    status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } catch (error) {
-    showPublishStatus(errorMessage(error, owner, name, repoCreated));
+    showPublishStatus(errorMessage(error, owner, name, repoCreated), 'problem');
   } finally {
     // whatever happened, cancel the token and forget it
     if (token) revokeToken(token);
