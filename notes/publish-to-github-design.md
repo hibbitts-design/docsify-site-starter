@@ -108,12 +108,35 @@ instead of the zip.
 - `tests/check.html`: a check that the files for publishing match the zip's (the API itself can't run in the test)
 - a new repository on GitHub for `token.php`, or a folder in grav-converters (tools.hibbittsdesign.org)
 
-## Codeberg
+## Codeberg (assessed 12/10)
 
-Codeberg runs Forgejo, whose API can do the same: create a repository, add files, and Codeberg Pages needs no
-setting up. Forgejo's sign-in supports apps without a secret (PKCE), which might mean no web server piece at all –
-but whether Codeberg allows those calls from other web pages needs testing first. Plan: GitHub first, then test
-Codeberg and add it the same way if it works.
+The same button can work on the Codeberg tab. Checked against codeberg.org (Forgejo, API 17.0 / Gitea 1.22):
+
+**Simpler than GitHub**
+- **No web server piece.** Codeberg supports sign-in without a secret (PKCE, S256) and its token step answers
+  requests from any web page (`Access-Control-Allow-Origin: *`), as does its API. The popup returns to a small
+  static page in this repository (such as `codeberg-return.html`), which hands the token to Site Starter, its own
+  page, with `postMessage`. No `token.php`, no secret.
+- **No Pages step.** Codeberg Pages shows any branch, so a Starter Kit is live at
+  `username.codeberg.page/name/@main/docs/` with nothing switched on (as Site Starter's Codeberg steps already
+  say). Docsify-This works at once through `raw.codeberg.page`.
+- **One request for the files.** Forgejo's "change files" endpoint (`POST /repos/{owner}/{repo}/contents`) adds
+  many files, text and images (base64), in one commit.
+
+**Weaker than GitHub**
+- **No revoking.** Codeberg lists no revocation endpoint, so the token can't be cancelled after publishing. It
+  expires (an hour by default in Forgejo – Codeberg's setting to check); people can also remove the app in
+  Codeberg's Settings → Applications. The help line needs Codeberg wording, such as "Site Starter's access ends
+  within an hour".
+- **Probably full account access.** Codeberg's sign-in lists only `openid profile email groups` scopes; Forgejo's
+  sign-in tokens likely act as the whole account (private repositories too), not just public ones as on GitHub.
+  If confirmed: sandboxing the preview (deferred step 2 of the security fixes) matters more, and Codeberg's
+  Authorize screen will look broader.
+
+**How it fits Site Starter:** `automaticSites` gains `'codeberg'`; sign-in and publishing get a Codeberg version
+(sign in with PKCE, `GET /api/v1/user`, the name check, `POST /api/v1/user/repos`, one "change files" request);
+the confirm step, status boxes and Done box are shared. Codeberg needs its own "create an account" link (its
+sign-up confirms an email too).
 
 ## First-version limits (decided)
 
@@ -121,7 +144,7 @@ Codeberg and add it the same way if it works.
   "are you sure?" to design. Publishing again into the same repository waits for a later version.
 - **Personal accounts only.** Publishing into a department's GitHub organisation needs its owners to allow the
   app – a support question not needed yet.
-- **GitHub only.** The Codeberg tab keeps its manual steps for now.
+- **GitHub only.** The Codeberg tab keeps its manual steps for now (Codeberg assessed 12/10 – see above).
 - **Both downloads.** Docsify-This is the simplest case (no Pages step), so it's in from the start.
 
 ## Still open

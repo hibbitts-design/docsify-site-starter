@@ -86,7 +86,7 @@ The token never appears in an address, a log or the browser's history, and the w
 5. **Afterwards:** the live link, Copy the link, "Edit it on GitHub" (as the README says), and a link to revoke
    Site Starter's access.
 
-**Drafted 12/10:** an Publish to GitHub first, with an "Or set it up yourself, step by step" link to the manual steps (Paul's idea, in place of folding the manual
+**Done 12/10 (live by 62e5ee5):** Publish to GitHub first, with an "Or view steps to download the zip and set it up yourself" link to the manual steps (Paul's idea, in place of folding the manual
 steps; Codeberg is always Manual); confirm-the-account step ("Publish to github.com/owner/name? Your pages are public
 as soon as they're published.", with "Not your account? Sign out of GitHub"); token kept inside `publishToGitHub`
 and revoked straight after through `github-publish/revoke.php` (grav-converters); `buildSiteFiles()` feeds both the
@@ -106,10 +106,25 @@ zip and publishing; a check in `tests/check.html` that publishing sends exactly 
 - the README's "View it" / "Publish it" steps say the repository was made for them when published this way
 - the tools page and hibbittsdesign.org: "publish to GitHub in one step"
 
+## Codeberg (next, assessed 12/10 – see the design note)
+
+1. **Paul registers an app on Codeberg** (Settings → Applications → OAuth2): name "Docsify Site Starter",
+   "Confidential client" unchecked (a public app, no secret), return addresses
+   `https://docsify-site-starter.hibbittsdesign.org/codeberg-return.html` and `http://localhost:8790/codeberg-return.html`.
+   Under the hibbitts-design organisation if Codeberg allows organisation apps, else his own account.
+2. **Proof test** (scratch page, the Codeberg test account – Paul signs in himself):
+   - what a token can do (try reading a private repository) and how long it lasts;
+   - "change files" on a brand-new repository: without `auto_init`, or replacing its README; a course with
+     30 images in one request (size limit?) – split into a few commits if needed;
+   - how soon `username.codeberg.page/name/@main/docs/` and the Docsify-This link work;
+   - signing up inside the popup.
+3. **Decide:** if tokens are full account access, publish anyway (with wording) or sandbox the preview first.
+4. **Build:** `codeberg-return.html`, the Codeberg sign-in and publishing in Site Starter, `'codeberg'` in
+   `automaticSites`, Codeberg wording (access ends within an hour; create an account link), a check that the files
+   match the zip's.
+
 ## Later
 
-- **Codeberg:** test whether Forgejo's sign-in without a secret (PKCE) works from Site Starter's page; if it
-  does, add the same button on the Codeberg tab with no web server piece.
 - **docsify-this.net:** the same button in the Web Page Builder (switch to a GitHub App first).
 - **Publishing again** into the same repository (needs care not to overwrite edits made on GitHub).
 
@@ -120,6 +135,6 @@ zip and publishing; a check in `tests/check.html` that publishing sends exactly 
 | 0 Decisions | done 12/10 |
 | 1 Proof | done 12/10 |
 | 2 `token.php` | done 12/10 (grav-converters 0f5e666 + 4b6251e, secrets file on the web server) |
-| 3 Site Starter | the bulk – one new section in `index.html` plus the card |
+| 3 Site Starter | done 12/10 (5173119 … 62e5ee5, live) |
 | 4 Checking | a test addition plus an hour of real publishes |
 | 5 Words | small |
