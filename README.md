@@ -15,7 +15,7 @@
 - **Publish to GitHub in one step** – sign in and Site Starter creates the repository and, for a Starter Kit, switches on GitHub Pages; or follow the step-by-step help for GitHub or Codeberg
 - **Pick up where you left off** – save a copy of your setup and open it on another computer, or share it as a link
 
-Everything runs in your browser – nothing you add is uploaded unless you choose Publish to GitHub, which sends your site's files straight to your new repository. Its sign-in passes once through a small page on tools.hibbittsdesign.org (`github-publish/` in the [grav-converters](https://github.com/paulhibbitts/grav-converters) repository) and isn't kept; the sign-in is revoked as soon as publishing ends.
+Everything runs in your browser – nothing you add is uploaded unless you choose Publish to GitHub, which sends your site's files straight to your new repository. Its sign-in passes once through a small page on tools.hibbittsdesign.org (`github-publish/` in the [grav-converters](https://github.com/paulhibbitts/grav-converters) repository) without being saved, and Site Starter doesn't keep access to your account – its access is cancelled as soon as publishing ends.
 
 ## Running It Yourself
 

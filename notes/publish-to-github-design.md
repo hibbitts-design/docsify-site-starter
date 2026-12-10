@@ -61,7 +61,7 @@ repository doesn't exist yet. It's also simpler to build – one token, no insta
 docsify-this.net gets the same button later, it gets its own OAuth App (so each sign-in names its own site),
 rather than switching both to a GitHub App.
 
-One OAuth App, registered 12/10 (owner paulhibbitts, Client ID `Ov23lihcQLHiaOYaZ25s`): GitHub now allows up to 10
+One OAuth App, registered 12/10 (owner paulhibbitts, transferred to the hibbitts-design organization the same day; Client ID `Ov23lihcQLHiaOYaZ25s`): GitHub now allows up to 10
 redirect URIs per OAuth App, so the live site and local testing at http://localhost:8790 share it, each with its
 own redirect URI (no wildcard matching, Device Flow off).
 
