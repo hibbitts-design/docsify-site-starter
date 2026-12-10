@@ -236,8 +236,9 @@ document.getElementById('app').addEventListener('load', function () {
   });
   report('Each README has its headings in order', readmeDifferences);
 
-  // 1d. each README and the download card's steps, in full, for each choice (GitHub or Codeberg, with or without the
-  //     repository's address), compared with the saved copies, so any change in their wording shows up here
+  // 1d. each README and the download card's steps, in full, for each choice (GitHub, Codeberg or your own web server,
+  //     with or without the repository's or folder's address), compared with the saved copies, so any change in their
+  //     wording shows up here
   var textChoices = {
     'course, Docsify-This, GitHub': ['course', 'docsify-this', 'github', ''],
     'course, Docsify-This, Codeberg': ['course', 'docsify-this', 'codeberg', ''],
@@ -249,7 +250,11 @@ document.getElementById('app').addEventListener('load', function () {
     'guide, Docsify-This, GitHub': ['guide', 'docsify-this', 'github', ''],
     'guide, Starter Kit, GitHub': ['guide', 'kit', 'github', ''],
     'guide, Starter Kit, Codeberg': ['guide', 'kit', 'codeberg', ''],
-    'guide with a preface, Docsify-This': ['guide-preface', 'docsify-this', 'github', '']
+    'guide with a preface, Docsify-This': ['guide-preface', 'docsify-this', 'github', ''],
+    'course, Docsify-This, your own web server': ['course', 'docsify-this', 'other', ''],
+    'course, Starter Kit, your own web server with its address': ['course', 'kit', 'other', 'https://example.edu/my-open-course/'],
+    'guide, Docsify-This, your own web server with its address': ['guide', 'docsify-this', 'other', 'https://example.edu/my-open-guide/'],
+    'guide, Starter Kit, your own web server': ['guide', 'kit', 'other', '']
   };
   var madeTexts = { readmes: {}, steps: {} };
   var textErrors = [];

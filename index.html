@@ -834,9 +834,11 @@ Next Steps
     <div id="next-steps">
       <h3 class="text-[17px] font-semibold">How to publish it</h3>
       <!-- the steps for GitHub or Codeberg: the one in the repo address, if entered -->
-      <div class="mode-switch publish-switch mt-2" role="group" aria-label="Show the steps for GitHub or Codeberg">
+      <div class="mode-switch publish-switch mt-2" role="group" aria-label="Show the steps for GitHub, Codeberg or your own web server">
         <button type="button" id="publish-github" class="mode-button" aria-pressed="true">GitHub</button>
         <button type="button" id="publish-codeberg" class="mode-button" aria-pressed="false">Codeberg</button>
+        <!-- Other: your own web server or web host – any that serves files -->
+        <button type="button" id="publish-other" class="mode-button" aria-pressed="false" title="Your own web server or web host">Other</button>
       </div>
       <!-- Automatic: publish in one step – sign in, check the account and name, and Site Starter creates the repository
            with every file (and switches on Pages for a Starter Kit). See "publishing to GitHub or Codeberg" in the script -->
@@ -871,7 +873,7 @@ Next Steps
       <ol class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed">
         <li id="new-repo-step"></li>
         <li id="repo-field">
-          <label for="repo">Paste its address here <span class="text-stone-500 dark:text-stone-400">(recommended)</span></label>
+          <label for="repo" id="repo-label">Paste its address here <span class="text-stone-500 dark:text-stone-400">(recommended)</span></label>
           <input type="url" id="repo" aria-describedby="repo-help" class="field-input mt-1" placeholder="https://github.com/your-name/your-course">
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Copy it from your browser's address bar – then the README's link and the steps below are ready to use.</span>
           <span id="repo-status" class="sr-only" role="status"></span>
@@ -2778,6 +2780,10 @@ function thisWeekStep(course, folder, format) {
 // How to change a page once it's published (a new download wouldn't have the changes made in the repository).
 // $place: such as " in your repository"; $site: 'github', 'codeberg', or null when it isn't known (the wording covers both)
 function editStep(course, format, place, site) {
+  if (site === 'other') {
+    return 'To change a page, edit its ' + format.code('.md') + ' file in any text editor and upload it to the same place again – the ' +
+      course.kind + ' updates straight away.';
+  }
   var editButton = { github: 'the pencil (' + format.bold('Edit') + ')', codeberg: format.bold('Edit') }[site] ||
     format.bold('Edit') + ' (the pencil on GitHub)';
   return 'To change a page, open its ' + format.code('.md') + ' file' + place + ', choose ' + editButton + ', then ' +
@@ -2879,6 +2885,7 @@ function publishSteps(course) {
       ' – <strong>' + (course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics') + '</strong> above sets them all at once, before you publish.';
   }
   var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep, ownPhoto, weeklyStep, embedStep, changeStep];
+  if (publishSite === 'other') return ownServerSteps(course, unzip, lmsStep, later);
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a few minutes.';
@@ -2961,10 +2968,61 @@ function publishSteps(course) {
   ], check: notShowing, later: later };
 }
 
-// The site the steps are shown for: the GitHub or Codeberg tab (set from the repo address when one is entered)
+// The steps for your own web server (the Other tab): choose a folder, download, upload, and open it.
+// A Starter Kit is a plain website, so any web server shows it; Docsify-This also needs the web server to let it read
+// the files (CORS), which most web hosts allow with one line in an .htaccess file.
+function ownServerSteps(course, unzip, lmsStep, later) {
+  var thing = course.kind;
+  var address = ownServerAddress();
+  var folder = '<code>public_html/' + slugify(course.title) + '</code>';
+  var share = 'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.');
+  var steps = {
+    account: 'Any web server or web host that serves files will do – there\'s nothing to install and no database.',
+    newRepo: 'Choose a folder for your ' + thing + ' on your web server, such as ' + folder + ' – your web host\'s file manager or an FTP app can make one.',
+    later: later
+  };
+  if (course.destination === 'kit') {
+    var siteAddress = address ? address + '/' : '';
+    steps.publish = [
+      unzip + 'Upload everything <em>inside</em> its <code>docs</code> folder to that folder – including the files whose names start with ' +
+        '<code>_</code>, such as <code>_sidebar.md</code> (some apps hide them).',
+      'Open the folder\'s web address' + (address
+        ? ', <a href="' + escapeHtml(siteAddress) + '" target="_blank" rel="noopener">' + escapeHtml(siteAddress) + '</a>'
+        : '') + ' – that\'s your ' + thing + '.',
+      lmsStep,
+      share
+    ];
+    steps.check = 'Not showing? Check that <code>index.html</code> is right inside the folder, not inside a <code>docs</code> folder, and that ' +
+      '<code>_sidebar.md</code> and the other files starting with <code>_</code> are there too.';
+    return steps;
+  }
+  var linkStep = 'In the download\'s <code>README.md</code>, copy its Docsify-This link and replace https://YOUR-WEB-ADDRESS with the folder\'s ' +
+    'web address (or paste it above for a link that\'s ready to use) – that\'s your ' + thing + '.';
+  if (address) {
+    var siteLink = docsifyThisLink(course, pages, address);
+    linkStep = 'Open <a href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">your ' + thing + '\'s Docsify-This link ' +
+      '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – that\'s your ' + thing + '. ' +
+      '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button>' +
+      '<span class="sr-only" role="status"></span>';
+  }
+  steps.publish = [
+    unzip + 'Upload everything <em>inside</em> the unzipped folder to that folder – including the files whose names start with <code>_</code>, ' +
+      'such as <code>_sidebar.md</code> (some apps hide them).',
+    'Let Docsify-This read the files: add a file named <code>.htaccess</code> to the folder with the line ' +
+      '<code>Header set Access-Control-Allow-Origin "*"</code>. That works on most web hosts – others have a CORS setting, or their help can switch it on.',
+    linkStep,
+    lmsStep,
+    share
+  ];
+  steps.check = 'Not showing? Open <code>home.md</code> in your browser at the folder\'s web address – if its text shows, check the <code>.htaccess</code> line.';
+  return steps;
+}
+
+// The site the steps are shown for: the GitHub, Codeberg or Other tab (set from the repo address when one is entered).
+// Other is your own web server or web host: its folder's web address goes in the same address field.
 var publishSite = 'github';
 
-['github', 'codeberg'].forEach(function (site) {
+['github', 'codeberg', 'other'].forEach(function (site) {
   document.getElementById('publish-' + site).addEventListener('click', function () {
     publishSite = site;
     showDownloadDetails();
@@ -2991,11 +3049,23 @@ function replaceEverywhereTip(course) {
   var site = readmeSite();
   if (site === 'github') return start + gitHub + '.' + wholeWord;
   if (site === 'codeberg') return start + 'download the repository and use ' + desktop + ', then upload the changed files.' + wholeWord;
+  if (site === 'other') return start + 'use ' + desktop + ', then upload the changed files.' + wholeWord;
   return start + 'on GitHub ' + gitHub + ' (on Codeberg, use ' + desktop + ').' + wholeWord;
 }
 
-// The site the README is written for: the repo address's, or null when it isn't known (the README then covers both)
+// Your own web server (the Other tab): the folder's web address from the address field, such as
+// https://example.edu/my-guide (without the / at the end), or null when there isn't one
+function ownServerAddress() {
+  if (publishSite !== 'other') return null;
+  var typed = document.getElementById('repo').value.trim();
+  if (!/^https?:\/\/[^\s"'<>]+$/i.test(typed) || repoParts(typed)) return null;
+  return typed.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+}
+
+// The site the README is written for: 'other' for your own web server, the repo address's site, or null when it
+// isn't known (the README then covers both GitHub and Codeberg)
 function readmeSite() {
+  if (publishSite === 'other') return 'other';
   var repo = repoParts(document.getElementById('repo').value.trim());
   return repo ? repo.site : null;
 }
@@ -3007,6 +3077,7 @@ function placeholderSite() {
 
 // Where Docsify-This reads the files: from the repo's address, or a placeholder on the site chosen
 function basePathOrPlaceholder() {
+  if (publishSite === 'other') return ownServerAddress() || 'https://YOUR-WEB-ADDRESS';
   var basePath = repoBasePath(document.getElementById('repo').value.trim());
   if (basePath) return basePath;
   return placeholderSite() === 'codeberg' ? 'https://raw.codeberg.page/YOUR-NAME/YOUR-REPO' : 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
@@ -3066,10 +3137,15 @@ function showDownloadDetails() {
     published += ' <strong>Teaching it again next term?</strong> Save a copy of your setup now, then see "Teaching it again?" in the README.';
   }
   document.getElementById('already-published').innerHTML = published;
-  ['github', 'codeberg'].forEach(function (site) {
+  ['github', 'codeberg', 'other'].forEach(function (site) {
     document.getElementById('publish-' + site).setAttribute('aria-pressed', publishSite === site ? 'true' : 'false');
   });
   showPublishBox();
+  if (publishSite === 'other') {
+    showOwnServerField();
+    return;
+  }
+  document.getElementById('repo-label').innerHTML = 'Paste its address here <span class="text-stone-500 dark:text-stone-400">(recommended)</span>';
   var onGitHub = publishSite === 'github';
   // such as "https://github.com/your-name/my-course"
   var exampleRepo = (onGitHub ? 'https://github.com/' : 'https://codeberg.org/') + 'your-name/' + slugify(course.title);
@@ -3098,6 +3174,24 @@ function showDownloadDetails() {
   var repoWarning = !!(typed && (!typedRepo || typedRepo.site !== publishSite));
   markWarning('repo', repoWarning);
   announceLater('repo-status', repoWarning ? document.getElementById('repo-help').textContent : '');
+}
+
+// The address field on the Other tab: the folder's web address, for the steps' and README's links
+function showOwnServerField() {
+  var example = 'https://example.edu/' + slugify(course.title) + '/';
+  document.getElementById('repo-label').innerHTML = 'Paste the folder\'s web address here <span class="text-stone-500 dark:text-stone-400">(optional)</span>';
+  document.getElementById('repo').placeholder = example;
+  var help = 'Such as ' + example + ' – then the steps below and the README link to your ' + course.kind + '.';
+  var typed = document.getElementById('repo').value.trim();
+  var warning = !!typed && !ownServerAddress();
+  if (warning) {
+    help = repoParts(typed)
+      ? 'That\'s a repository address – for your own web server, use the folder\'s web address, such as ' + example + '.'
+      : 'That doesn\'t look like a web address, such as ' + example + ' – the steps and README will use YOUR-WEB-ADDRESS instead.';
+  }
+  document.getElementById('repo-help').textContent = help;
+  markWarning('repo', warning);
+  announceLater('repo-status', warning ? help : '');
 }
 
 // ---- repository addresses and the Docsify-This link ----
@@ -3145,7 +3239,8 @@ function docsifyThisLink(course, pages, basePath) {
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
   }
-  if (course.editLink) {
+  // (not on your own web server, which has no page for editing a file)
+  if (course.editLink && publishSite !== 'other') {
     link += '&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite());
   }
   if (course.customCSS) {
@@ -3207,6 +3302,7 @@ function webPageBuilderLink(course, pages, homeFile) {
 
 // home.md's address on GitHub or Codeberg, for the Web Page Builder (with YOUR-NAME and YOUR-REPO without a repo)
 function homeFileAddress(address, site) {
+  if (site === 'other') return basePathOrPlaceholder() + '/home.md';   // on your own web server, the file itself
   var repo = repoParts(address) || { site: site, owner: 'YOUR-NAME', name: 'YOUR-REPO' };
   if (repo.site === 'github') {
     return repoPage(repo, 'blob/main/home.md');
@@ -3234,13 +3330,20 @@ function makeReadme(course, pages) {
     ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/), shown by [Docsify-This](https://docsify-this.net).' +
     (licenses[course.license] ? ' Its pages are licensed under a ' + licenses[course.license] + ', as their footer shows.' : '') + '\n\n' +
     '## View it\n\n' +
-    '1. Make sure this repository is public.\n' +
+    (readmeSite() === 'other'
+      ? '1. Upload these files to a folder on your web server, and let Docsify-This read them: add a file named `.htaccess` to that folder ' +
+        'with the line `Header set Access-Control-Allow-Origin "*"` (on most web hosts – others have a CORS setting).\n'
+      : '1. Make sure this repository is public.\n') +
     '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n' +
     '3. Share that link with your ' + (course.kind === 'guide' ? 'readers' : 'students') +
     (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS' : '') + '.\n\n' +
     // the usual reasons it doesn't show yet (the same check as under the steps in Site Starter)
-    'Not showing? Check that this repository is public and `home.md` is at its top level, not inside a folder, then try again in a few minutes.\n';
-  if (placeholder && placeholderSite() === 'codeberg') {
+    (readmeSite() === 'other'
+      ? 'Not showing? Open `home.md` in your browser at the folder\'s web address – if its text shows, check the `.htaccess` line.\n'
+      : 'Not showing? Check that this repository is public and `home.md` is at its top level, not inside a folder, then try again in a few minutes.\n');
+  if (readmeSite() === 'other') {
+    if (!ownServerAddress()) readme += '\nIn the links in this README, replace https://YOUR-WEB-ADDRESS with the web address of the folder holding these files.\n';
+  } else if (placeholder && placeholderSite() === 'codeberg') {
     readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your Codeberg name and this repository\'s name.\n';
   } else if (placeholder) {
     readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your GitHub name and this repository\'s name ' +
@@ -3292,6 +3395,9 @@ function embedAddress(course) {
   var repo = repoParts(document.getElementById('repo').value.trim());
   var owner = repo ? repo.owner : 'YOUR-NAME';
   var name = repo ? repo.name : 'YOUR-REPO';
+  if (course.destination === 'kit' && publishSite === 'other') {
+    return (ownServerAddress() || 'https://YOUR-WEB-ADDRESS') + '/?embedded=true#/' + page.replace('.md', '');
+  }
   if (course.destination === 'kit') {
     var site = 'https://' + (repo ? owner.toLowerCase() : owner) + '.github.io/' + name + '/';
     if (repo && repo.site === 'codeberg') {
@@ -3396,8 +3502,10 @@ function editSection(course, folder) {
     var hostRules = 'GitHub\'s or Codeberg\'s';
     if (readmeSite() === 'github') hostRules = 'GitHub\'s';
     if (readmeSite() === 'codeberg') hostRules = 'Codeberg\'s';
+    var filesPlace = 'in this repository, where ' + hostRules + ' own rules apply';
+    if (readmeSite() === 'other') filesPlace = 'on your web server, where its own rules apply';
     more.push('docsify-this.net asks search engines and AI crawlers to skip its page addresses, including your ' + course.kind + '\'s. ' +
-      'Your Markdown files are in this repository, where ' + hostRules + ' own rules apply.');
+      'Your Markdown files are ' + filesPlace + '.');
   }
   // the AI tools files, when chosen (Starter Kit only)
   if (course.aiTools === 'welcome') {
@@ -3410,11 +3518,11 @@ function editSection(course, folder) {
       'at the top of a site\'s own domain, so it takes effect once your ' + course.kind + ' has one; the noai line works at any address.');
   }
   // a kit's Edit this Page link needs the repository's address, which wasn't entered
-  if (course.editLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim())) {
+  if (course.editLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim()) && readmeSite() !== 'other') {
     beforeSharing.push('To show the Edit this Page link on each page, put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.');
   }
   // courses don't have the option, so where to add the link, for an instructor who wants one for quick edits
-  if (course.kind === 'course') {
+  if (course.kind === 'course' && readmeSite() !== 'other') {
     if (course.destination === 'kit') {
       more.push('Want an Edit this Page link on each page, for quick edits? Put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.');
     } else {
@@ -3506,6 +3614,7 @@ function kitReadmeTop(course) {
     editSection(course, 'docs/') +
     // the kit's own README, below, sets the site up on GitHub
     (readmeSite() === 'codeberg' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the Codeberg ones are above.\n' : '') +
+    (readmeSite() === 'other' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '') +
     '\n---\n\n';
 }
 
@@ -3521,8 +3630,12 @@ function kitLicenseNote(course) {
 
 // The kit README's check for when the site doesn't show yet: GitHub Pages also needs /docs chosen
 function kitNotShowing() {
-  var check = 'Not showing? Check that this repository is public and the `docs` folder is at its top level, not inside another folder';
   var site = readmeSite();
+  if (site === 'other') {
+    return 'Not showing? Check that `index.html` is right inside the folder, not inside a `docs` folder, and that `_sidebar.md` and the other files ' +
+      'starting with `_` are there too.';
+  }
+  var check = 'Not showing? Check that this repository is public and the `docs` folder is at its top level, not inside another folder';
   if (site === 'github') check += ', and that Pages uses **/docs**';
   if (!site) check += ', and on GitHub that Pages uses **/docs**';
   return check + ', then try again in a few minutes.';
@@ -3530,6 +3643,12 @@ function kitNotShowing() {
 
 // The kit README's publishing steps: GitHub Pages, Codeberg Pages, or both when the repo isn't known
 function kitPublishSteps(course) {
+  if (readmeSite() === 'other') {
+    var address = ownServerAddress();
+    return '1. Upload everything inside the `docs` folder to a folder on your web server, including the files whose names start with `_`, ' +
+      'such as `_sidebar.md`.\n' +
+      '2. Open that folder\'s web address' + (address ? ', ' + address + '/' : '') + ' – that\'s your ' + course.kind + '.\n';
+  }
   var repo = repoParts(document.getElementById('repo').value.trim());
   // docs/.nojekyll first: uploads leave it out (its name starts with a dot), and without it GitHub Pages hides _sidebar.md and the others
   var github = '1. Check that `docs/.nojekyll` is in this repository. If it isn\'t (uploads leave it out), in the `docs` folder choose ' +
@@ -4205,7 +4324,7 @@ var codebergSite = {
   signOutHtml: 'Sign out of <a href="https://codeberg.org/" target="_blank" rel="noopener" class="underline underline-offset-2">Codeberg <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> (under your picture)',
   help: 'You\'ll be asked to securely sign in to Codeberg in a popup. Codeberg asks to allow full access to your account – ' +
     'Site Starter uses it only to create this one new public repository with your site, and its access ends within an hour.',
-  doneNote: ' You can remove Site Starter\'s access any time in Codeberg\'s <strong>Settings</strong> → <strong>Applications</strong>.'
+  doneNote: ' Remove Site Starter\'s access any time in <strong>Settings</strong> → <strong>Applications</strong>.'
 };
 
 var publishSites = { github: githubSite, codeberg: codebergSite };
@@ -4257,8 +4376,8 @@ function doneMessage(site, owner, name, live) {
       (isKit ? '<dt>Site</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
       '<dt>Repository</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
-    '<p class="mt-3"><strong>Making changes from now on:</strong> open a page\'s <code>.md</code> file in the repository, choose the pencil (<strong>Edit</strong>), then <strong>Commit changes</strong>. ' +
-    'Publishing again from Site Starter creates a separate ' + course.kind + ' with its own address.' + site.doneNote + '</p>';
+    '<p class="mt-3"><strong>Making changes:</strong> in the repository, open a page\'s <code>.md</code> file, choose the pencil, then <strong>Commit changes</strong>. ' +
+    'Publishing again creates a separate ' + course.kind + '.' + site.doneNote + '</p>';
 }
 
 // A plain message for what went wrong. repoCreated says whether a repository was already made.
@@ -5386,9 +5505,11 @@ try {
     if (/^docsify-keep-my-place\|[^|]*\/[0-9a-f-]{36}\|/.test(key)) localStorage.removeItem(key);
   });
 } catch (error) { /* saving isn't allowed here */ }
-// a saved repo address picks the GitHub or Codeberg tab
-var savedRepo = repoParts(document.getElementById('repo').value.trim());
+// a saved repo address picks the GitHub or Codeberg tab, and another web address the Other tab
+var savedAddress = document.getElementById('repo').value.trim();
+var savedRepo = repoParts(savedAddress);
 if (savedRepo) publishSite = savedRepo.site;
+else if (/^https?:\/\//i.test(savedAddress)) publishSite = 'other';
 update();
 </script>
 
