@@ -871,62 +871,9 @@ var sectionCardLists = {
   3: 'card-list-sections'
 };
 
-// Images on the left (card-images-side) are new: Docsify-This has them, but until the Starter Kits' next release their
-// styles go in a kit's custom.css (after any CSS of its own), copied from Docsify-This's docsify-v5-core.css
-var sideCardsCSS = '/* Section cards with images on the left (card-images-side), until the Starter Kit includes them */\n' +
-  '@media screen and (min-width: 601px) {\n' +
-  '  .markdown-section .card-images-side > :is(.card, .card-rounded):has(> p:first-child > img) {\n' +
-  '    position: relative;\n' +
-  '    min-height: 9rem;\n' +
-  '    padding-left: calc(12rem + 1.25rem);\n' +
-  '  }\n' +
-  '\n' +
-  '  .markdown-section .card-images-side > :is(.card, .card-rounded) > p:has(img):first-child {\n' +
-  '    position: absolute;\n' +
-  '    top: 0;\n' +
-  '    bottom: 0;\n' +
-  '    left: 0;\n' +
-  '    width: 12rem;\n' +
-  '    margin: 0;\n' +
-  '  }\n' +
-  '\n' +
-  '  .markdown-section .card-images-side > :is(.card, .card-rounded) > p:has(img):first-child img {\n' +
-  '    width: 100%;\n' +
-  '    height: 100%;\n' +
-  '  }\n' +
-  '\n' +
-  '  .markdown-section .card-images-side > :is(.card, .card-rounded) > p:has(img):first-child + * {\n' +
-  '    margin-top: 0;\n' +
-  '  }\n' +
-  '\n' +
-  '  /* with card-images-portrait: the whole image, centred on its band */\n' +
-  '  .markdown-section .card-images-side.card-images-portrait > :is(.card, .card-rounded) > p:has(img):first-child img {\n' +
-  '    width: 100%;\n' +
-  '    object-fit: contain;\n' +
-  '  }\n' +
-  '}\n' +
-  '\n' +
-  '@media screen and (max-width: 600px) {\n' +
-  '  .markdown-section .card-images-side > :is(.card, .card-rounded) > p:has(img):first-child img {\n' +
-  '    height: 10rem;\n' +
-  '  }\n' +
-  '}\n';
-
 // True when the cover's section cards have images
 function hasSectionImages(course) {
   return !!course.sectionImages;
-}
-
-// True when a guide's section cards have images on the left (1 per row, with images)
-function usesSideCards(kind) {
-  return kind === 'guide' && document.getElementById('section-per-row').value === '1' && document.getElementById('section-images').checked;
-}
-
-// A Starter Kit's CSS, with the side card styles added when needed (Docsify-This already has them)
-function withSideCardsCSS(kind, css) {
-  var kit = document.querySelector('input[name="destination"]:checked').value === 'kit';
-  if (!kit || !usesSideCards(kind)) return css;
-  return (css ? css + '\n\n' : '') + sideCardsCSS.trim();
 }
 
 // The example page's video (YouTube's own, on embedding videos): the same iframe works in Docsify-This and the Starter Kits
@@ -1297,7 +1244,7 @@ function readForm() {
     // lms-schedule.md, a copy of the Schedule for inside an LMS: always made for a course with a Schedule (not in its
     // sidebar, so students don't come across it), for the few who show their schedule inside their LMS
     lmsSchedule: kind === 'course',
-    customCSS: withSideCardsCSS(kind, document.getElementById('custom-css').value.trim()),
+    customCSS: document.getElementById('custom-css').value.trim(),
     embeddedCSS: document.getElementById('embedded-css').value.trim(),   // embedded pages only, on top of customCSS
     // LaTeX math and Mermaid diagrams, switched on in a Starter Kit (Docsify-This always has them)
     mathDiagrams: document.querySelector('input[name="destination"]:checked').value === 'kit' && document.getElementById('math-diagrams').checked,
@@ -1986,14 +1933,10 @@ function makeFileList(course, pages) {
     }
     lines.push(indent + file);
   });
-  // custom.css may hold only the styles for section cards with images on the left, with no CSS of the person's own
-  var sideCardsOnly = course.customCSS === sideCardsCSS.trim();
   if (course.destination === 'kit') {
     if (course.customCSS || course.colours) {
-      var added = 'your colors';
-      if (course.customCSS && !sideCardsOnly) added = 'your CSS';
-      if (sideCardsOnly) added = (course.colours ? 'your colors and ' : '') + 'the section card styles';
-      lines.push('  assets/css/custom.css <span class="dim">the kit’s, with ' + added + ' added</span>');
+      var added = course.customCSS ? 'CSS' : 'colors';
+      lines.push('  assets/css/custom.css <span class="dim">the kit’s, with your ' + added + ' added</span>');
     }
     if (course.embeddedCSS) {
       lines.push('  assets/css/embedded.css <span class="dim">your styles for embedded pages</span>');
@@ -2011,7 +1954,7 @@ function makeFileList(course, pages) {
     lines.push('LICENSE, .gitignore <span class="dim">from the kit</span>');
   } else {
     if (course.customCSS) {
-      lines.push('custom.css <span class="dim">' + (sideCardsOnly ? 'styles for the section cards' : 'your CSS') + '</span>');
+      lines.push('custom.css <span class="dim">your CSS</span>');
     }
     if (course.embeddedCSS) {
       lines.push('embedded.css <span class="dim">your CSS for embedded pages</span>');
@@ -2376,10 +2319,6 @@ function makeFramedPage() {
 
   // 4. the course's colours and CSS, right after the kit's custom.css ("</" is escaped so the CSS can't end the style tag)
   var extraCSS = kitCustomCSS(course);
-  // the preview uses the kit's released CSS, without the side card styles yet, so a Docsify-This site's preview adds them
-  if (course.destination !== 'kit' && usesSideCards(course.kind)) {
-    extraCSS += sideCardsCSS;
-  }
   if (previewView === 'embedded' && course.embeddedCSS) {
     extraCSS += course.embeddedCSS + '\n';   // embedded.css, on top of custom.css, as on a real site
   }
