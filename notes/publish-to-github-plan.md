@@ -41,7 +41,17 @@ test GitHub account.
 
 **Stop here if** any of these fails in a way that needs more than `token.php` – then revisit the design.
 
-## Phase 2 – `token.php` (small)
+**Results (12/10, test page + accounts paulhibbitts and hibbittsdesign):** all proven.
+- sign-in through `token.php` with the secret works; people already signed in to GitHub go straight to Authorize
+  (it publishes to whichever account the browser is signed in to – say so on the card)
+- `auto_init: true`, then one tree with text files inline and images as blobs, one commit, `main` moved: works
+- Starter Kit: Pages on `main` + `/docs` straight after the commit; `_sidebar.md`, `_navbar.md`, `_footer.md` served
+  (with `.nojekyll`); the no-`.nojekyll` run was skipped (long-standing GitHub behaviour, and the zip always has it)
+- Docsify-This: the link works from the new repository at once
+- long course: 157 files (30 images) in one commit, about 17 s; text-only sites about 7 s; the site works to its last page
+- not tested: signing up for a new account inside the popup (doesn't change the design)
+
+## Phase 2 – `token.php` (done 12/10)
 
 The page GitHub returns to after sign-in. It:
 
@@ -76,6 +86,12 @@ The token never appears in an address, a log or the browser's history, and the w
 5. **Afterwards:** the live link, Copy the link, "Edit it on GitHub" (as the README says), and a link to revoke
    Site Starter's access.
 
+**Drafted 12/10:** an Publish to GitHub first, with an "Or set it up yourself, step by step" link to the manual steps (Paul's idea, in place of folding the manual
+steps; Codeberg is always Manual); confirm-the-account step ("Publish to github.com/owner/name? Your pages are public
+as soon as they're published.", with "Not your account? Sign out of GitHub"); token kept inside `publishToGitHub`
+and revoked straight after through `github-publish/revoke.php` (grav-converters); `buildSiteFiles()` feeds both the
+zip and publishing; a check in `tests/check.html` that publishing sends exactly the zip's files.
+
 ## Phase 4 – Checking it
 
 - **`tests/check.html`:** the files for publishing match the zip's, for a course and a guide, Docsify-This and
@@ -102,8 +118,8 @@ The token never appears in an address, a log or the browser's history, and the w
 | Phase | Size |
 |---|---|
 | 0 Decisions | done 12/10 |
-| 1 Proof | about half a day, mostly waiting on GitHub |
-| 2 `token.php` | small |
+| 1 Proof | done 12/10 |
+| 2 `token.php` | done 12/10 (grav-converters 0f5e666 + 4b6251e, secrets file on the web server) |
 | 3 Site Starter | the bulk – one new section in `index.html` plus the card |
 | 4 Checking | a test addition plus an hour of real publishes |
 | 5 Words | small |

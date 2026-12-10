@@ -12,14 +12,14 @@
 - **Two ways to publish** – as plain Markdown files shown with [Docsify-This](https://docsify-this.net), the simplest to look after, or as a complete Starter Kit site on GitHub Pages or Codeberg Pages, with its own web address and style. Pages can move from one to the other later
 - **Ready for your LMS** – links in the sidebar, an optional Schedule whose links go to your LMS's modules, and extra styles for embedded pages, such as a different font, size and colour inside Canvas or Moodle
 - **Math and diagrams** – LaTeX math and Mermaid diagrams, always available in Docsify-This and ready to enable in a Starter Kit
-- **Step-by-step publishing help** – for GitHub or Codeberg, right below the download
+- **Publish to GitHub in one step** – sign in and Site Starter creates the repository and, for a Starter Kit, switches on GitHub Pages; or follow the step-by-step help for GitHub or Codeberg
 - **Pick up where you left off** – save a copy of your setup and open it on another computer, or share it as a link
 
-Everything runs in your browser – nothing you add is uploaded.
+Everything runs in your browser – nothing you add is uploaded unless you choose Publish to GitHub, which sends your site's files straight to your new repository. Its sign-in passes once through a small page on tools.hibbittsdesign.org (`github-publish/` in the [grav-converters](https://github.com/paulhibbitts/grav-converters) repository) and isn't kept; the sign-in is revoked as soon as publishing ends.
 
 ## Running It Yourself
 
-It's a single web page (`index.html`) with no web server code. The live preview doesn't work from a `file://` page, so serve the folder instead:
+It's a single web page (`index.html`) – its only web server piece is the GitHub sign-in page mentioned above. The live preview doesn't work from a `file://` page, so serve the folder instead:
 
 ```bash
 python3 -m http.server 8790

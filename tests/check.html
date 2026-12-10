@@ -296,6 +296,35 @@ document.getElementById('app').addEventListener('load', function () {
       });
     }));
   }).then(function () {
+    // 3. Publish to GitHub sends exactly the zip's files: every file, text as text and images as base64
+    return ['course docsify-this', 'guide kit'].reduce(function (chain, name) {
+      return chain.then(function () {
+        var parts = name.split(' ');
+        var answer = Object.assign({}, answers[parts[0]], { destination: parts[1] });
+        app.document.getElementById('repo').value = '';
+        app.publishSite = 'github';
+        app.course = answer;
+        app.pages = app.makePages(answer);
+        return app.buildSiteFiles().then(function (zip) {
+          var zipPaths = Object.keys(zip.files).filter(function (path) { return !zip.files[path].dir; }).sort();
+          return app.siteFilesForGitHub(zip).then(function (files) {
+            var differences = [];
+            var paths = files.map(function (file) { return file.path; }).sort();
+            if (paths.join('\n') !== zipPaths.join('\n')) differences.push('the files differ from the zip\'s');
+            files.forEach(function (file) {
+              var isImage = /\.(png|jpe?g)$/i.test(file.path);
+              if (isImage && file.base64 === undefined) differences.push(file.path + ' isn\'t sent as an image');
+              if (/\.(md|html|css)$/.test(file.path) && file.text === undefined) differences.push(file.path + ' isn\'t sent as text');
+            });
+            if (parts[1] === 'kit' && paths.indexOf('docs/.nojekyll') === -1) differences.push('docs/.nojekyll is missing');
+            report('Publish to GitHub sends the zip\'s files (' + parts[0] + ', ' + (parts[1] === 'kit' ? 'Starter Kit' : 'Docsify-This') + ', ' + files.length + ' files)', differences);
+          });
+        });
+      }).catch(function (error) {
+        report('Publish to GitHub\'s files could be made (' + name + ')', [String(error)]);
+      });
+    }, Promise.resolve());
+  }).then(function () {
     document.getElementById('summary').textContent = failed === 0 ? 'All checks passed.' : failed + ' check(s) failed.';
   });
 });
