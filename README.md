@@ -15,7 +15,19 @@
 - **Publish to GitHub or Codeberg in one step** – sign in and Site Starter creates the repository, and your site is live on GitHub Pages, Codeberg Pages or Docsify-This; or follow the step-by-step help for GitHub, Codeberg or your own web server
 - **Pick up where you left off** – save a copy of your setup and open it on another computer, or share it as a link
 
-Everything runs in your browser – nothing you add is uploaded unless you choose Publish to GitHub or Codeberg, which sends your site's files straight to your new repository. GitHub's sign-in passes once through a small page on tools.hibbittsdesign.org (`github-publish/` in the [grav-converters](https://github.com/paulhibbitts/grav-converters) repository) without being saved, and its access is cancelled as soon as publishing ends. Codeberg's sign-in goes straight between your browser and Codeberg (`codeberg-return.html` here); Codeberg asks for full access to your account, which Site Starter uses only to create the new repository, and that access ends within an hour.
+Everything runs in your browser – nothing you add is uploaded unless you choose Publish to GitHub or Codeberg, which sends your site's files straight to your new repository.
+
+## How Signing In Works
+
+Publish to GitHub or Codeberg uses **OAuth**, the standard way to let an app do one job for you without giving it your password.
+
+- **You sign in on GitHub's or Codeberg's own page**, in a popup. Site Starter never sees your password.
+- **You're asked to allow it.** GitHub asks to let Site Starter create public repositories. Codeberg asks for full access to your account – it has no narrower choice – and Site Starter uses it only to create the new repository.
+- **It does one job.** Site Starter creates one new public repository with your site's files, and nothing else.
+- **Its access doesn't last.** GitHub's access is cancelled as soon as publishing ends. Codeberg's ends within an hour.
+- **You can remove it any time** in GitHub's [Authorized OAuth Apps](https://github.com/settings/applications) or Codeberg's [Applications](https://codeberg.org/user/settings/applications) settings. GitHub explains more in [Authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps).
+
+For the technically curious: GitHub's sign-in passes once through a small page on tools.hibbittsdesign.org (`github-publish/` in the [grav-converters](https://github.com/paulhibbitts/grav-converters) repository) without being saved. Codeberg's goes straight between your browser and Codeberg (`codeberg-return.html` here).
 
 ## Running It Yourself
 

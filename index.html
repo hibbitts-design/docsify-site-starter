@@ -4394,6 +4394,10 @@ var codebergSite = {
 
 var publishSites = { github: githubSite, codeberg: codebergSite };
 
+// After the help line in the Publish box: a plain explanation of the sign-in (OAuth) in the README, for anyone who wants it
+var signInInfoLink = '<a href="https://github.com/hibbitts-design/docsify-site-starter#how-signing-in-works" target="_blank" rel="noopener" ' +
+  'class="underline underline-offset-2">How signing in works <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>';
+
 // ---- the confirm step and messages ----
 
 // Shows who's signed in and the repository that will be created. Resolves true for Create now, false for Cancel.
@@ -4587,7 +4591,7 @@ function showPublishBox() {
       'Create a free account <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, then come back here.';
     document.getElementById('publish-start-text').textContent = 'Publish to ' + site.name;
     document.getElementById('publish-name-hint').textContent = '(a folder for your site\'s files on ' + site.name + ')';
-    document.getElementById('publish-help').textContent = site.help;
+    document.getElementById('publish-help').innerHTML = escapeHtml(site.help) + ' ' + signInInfoLink;
     document.getElementById('publish-sign-out').innerHTML = 'Not your account? ' + site.signOutHtml + ', then choose Publish to ' + site.name + ' again.';
     document.getElementById('show-automatic').textContent = '← Back to Publish to ' + site.name;
     if (document.getElementById('publish-start').getAttribute('aria-disabled') !== 'true') {
