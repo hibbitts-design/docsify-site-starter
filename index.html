@@ -1817,9 +1817,8 @@ function makeGuidePages(course) {
   // each section's overview, then its pages
   sections.forEach(function (section, index) {
     var overview = '# ' + section.title + '\n\n' + label + ' ' + (index + 1) + '\n\n';
-    // learning objectives for each section, except a closing one (the last of four or more, such as Next Steps)
-    var closing = index >= 3 && index === sections.length - 1;
-    if (!closing) {
+    // learning objectives on the first section only, as an example to repeat where they help
+    if (index === 0) {
       overview += '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n';
     }
     pages[section.folder + '/README.md'] = overview + 'Introduce this section – what it covers and what your readers will learn.\n';
@@ -1851,8 +1850,26 @@ function makeGuidePages(course) {
   if (firstSection.pages.length > 1) {
     calloutPage = firstSection.folder + '/' + firstSection.pages[1].file;
   }
-  pages[calloutPage] += '\n> [!TIP]\n> **Exercise**\n>\n> Give your readers something to try – a question to answer or a task to do.\n\n' +
-    '> [!NOTE]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n';
+  // sample callouts of each kind, one per page at most, spread through the guide: an exercise on the first section's
+  // second page, a key point and key takeaways on the second section's first and last pages, and a common mistake on
+  // the third section's last page (such as How to Use It, The First Idea, The Second Idea and Try It Yourself)
+  var calloutPages = {};
+  function addCallout(section, pageIndex, callout) {
+    if (!section || !section.pages[pageIndex]) return;
+    var file = section.folder + '/' + section.pages[pageIndex].file;
+    if (calloutPages[file]) return;   // one callout per page
+    calloutPages[file] = true;
+    pages[file] += '\n' + callout;
+  }
+  if (firstSection.pages.length > 1) {
+    addCallout(firstSection, 1, '> [!TIP]\n> **Exercise**\n>\n> Give your readers something to try – a question to answer or a task to do.\n');
+  } else if (firstSection.pages.length) {
+    // just one page: the exercise goes on it (an overview alone keeps only its learning objectives)
+    pages[calloutPage] += '\n> [!TIP]\n> **Exercise**\n>\n> Give your readers something to try – a question to answer or a task to do.\n';
+  }
+  addCallout(sections[1], 0, '> [!IMPORTANT]\n> **Key Point**\n>\n> State the one idea your readers shouldn\'t miss.\n');
+  if (sections[1]) addCallout(sections[1], sections[1].pages.length - 1, '> [!NOTE]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n');
+  if (sections[2]) addCallout(sections[2], sections[2].pages.length - 1, '> [!WARNING]\n> **Common Mistake**\n>\n> Point out a mistake people often make, and how to avoid it.\n');
 
   // one more page shows a few things a page can have: an image, a table, a video and (where they work) a diagram.
   // It's the first page of the third section (or the last, in a shorter guide), such as "An Example", unless that page
