@@ -437,9 +437,9 @@
   <div class="jumpstart-form">
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]">
     <h2 class="text-[19px] font-semibold mb-1">Your guide or course</h2>
-    <!-- Start over and Open a copy sit up top, where someone coming back looks first (each link 24px tall, the WCAG 2.2 minimum) -->
+    <!-- Start over and Open a saved copy sit up top, where someone coming back looks first (each link 24px tall, the WCAG 2.2 minimum) -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Start with a title – everything else is optional, and you can change any of it later.
-      <span class="block text-[15px] mt-1">All data kept in this browser ·
+      <span class="block text-[15px] mt-1">Your work stays in this browser ·
         <button type="button" id="start-over" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button> ·
         <button type="button" id="open-answers-top" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Open a saved copy…</button></span></p>
 
@@ -4075,7 +4075,7 @@ function saveAnswersFile() {
 }
 document.getElementById('save-answers').addEventListener('click', saveAnswersFile);
 
-// Open a copy, at the bottom with Save a copy and at the top next to Start over
+// Open a copy, at the bottom with Save a copy, and Open a saved copy, at the top next to Start over
 ['open-answers', 'open-answers-top'].forEach(function (id) {
   document.getElementById(id).addEventListener('click', function () {
     document.getElementById('open-answers-file').click();
