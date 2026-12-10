@@ -840,10 +840,10 @@ Next Steps
            with every file (and switches on Pages for a Starter Kit). See "publishing to GitHub" in the script -->
       <div id="publish-box" class="mt-4">
         <div id="publish-start-area">
-        <label for="publish-name">Repository to create</label>
-        <input type="text" id="publish-name" class="field-input mt-1" spellcheck="false" autocomplete="off" aria-describedby="publish-help">
-        <button type="button" id="publish-start" class="w-full mt-3 align-top py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>Publish to GitHub</button>
-        <span class="block text-[16px] text-stone-600 dark:text-stone-300 mt-2" id="publish-help">You'll be asked to securely sign in to GitHub in a popup (or sign up free), then Site Starter creates a new public repository with your site. Site Starter doesn't keep access to your account.</span>
+          <label for="publish-name">Repository to create</label>
+          <input type="text" id="publish-name" class="field-input mt-1" spellcheck="false" autocomplete="off" aria-describedby="publish-help">
+          <button type="button" id="publish-start" class="w-full mt-3 align-top py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>Publish to GitHub</button>
+          <span class="block text-[16px] text-stone-600 dark:text-stone-300 mt-2" id="publish-help">You'll be asked to securely sign in to GitHub in a popup (or sign up free), then Site Starter creates a new public repository with your site. Site Starter doesn't keep access to your account.</span>
         </div>
         <!-- after signing in: which account and name it goes to, before anything is created -->
         <div id="publish-confirm" class="mt-3" hidden>
@@ -4101,9 +4101,7 @@ async function publishToGitHub() {
       built = await switchOnPages(token, owner, name);
     }
     showPublishStatus(doneMessage(owner, name, built), 'done');
-    // Done is the end: the name and button make way for a "Publish another copy" link
-    document.getElementById('publish-start-area').hidden = true;
-    document.getElementById('publish-again').hidden = false;
+    showPublishedState(true);
     var status = document.getElementById('publish-status');
     status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } catch (error) {
@@ -4121,10 +4119,19 @@ document.getElementById('publish-start').addEventListener('click', publishToGitH
 // Publish another copy: brings back the name and button (the name check will suggest a new name, such as -2)
 document.getElementById('publish-again').addEventListener('click', function () {
   showPublishStatus('');
-  this.hidden = true;
-  document.getElementById('publish-start-area').hidden = false;
+  showPublishedState(false);
   document.getElementById('publish-name').focus();
 });
+
+// Once published, Done is the end: the name and button make way for "Publish another copy", and the link to the
+// steps by hand offers a copy of the files instead (the steps would make a second site)
+function showPublishedState(published) {
+  document.getElementById('publish-start-area').hidden = published;
+  document.getElementById('publish-again').hidden = !published;
+  var link = document.getElementById('show-manual');
+  link.dataset.afterPublish = published ? 'yes' : '';
+  link.textContent = published ? 'Download a copy of its files as a zip' : 'Or view steps to download the zip and set it up yourself';
+}
 
 // ---- automatic or by hand ----
 // Publish to GitHub comes first; a link under it shows the steps by hand instead (and a link there comes back).
@@ -4134,6 +4141,11 @@ var automaticSites = ['github'];
 var publishMethod = 'automatic';
 
 document.getElementById('show-manual').addEventListener('click', function () {
+  // after publishing, this link downloads a copy of the files instead (see showPublishedState)
+  if (this.dataset.afterPublish === 'yes') {
+    document.getElementById('download').click();
+    return;
+  }
   publishMethod = 'manual';
   showPublishBox();
   document.getElementById('show-automatic').focus();
