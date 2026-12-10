@@ -106,22 +106,18 @@ zip and publishing; a check in `tests/check.html` that publishing sends exactly 
 - the README's "View it" / "Publish it" steps say the repository was made for them when published this way
 - the tools page and hibbittsdesign.org: "publish to GitHub in one step"
 
-## Codeberg (next, assessed 12/10 – see the design note)
+## Codeberg (assessed and proof-tested 12/10 – see the design note)
 
-1. **Paul registers an app on Codeberg** (Settings → Applications → OAuth2): name "Docsify Site Starter",
-   "Confidential client" unchecked (a public app, no secret), return addresses
-   `https://docsify-site-starter.hibbittsdesign.org/codeberg-return.html` and `http://localhost:8790/codeberg-return.html`.
-   Under the hibbitts-design organisation if Codeberg allows organisation apps, else his own account.
-2. **Proof test** (scratch page, the Codeberg test account – Paul signs in himself):
-   - what a token can do (try reading a private repository) and how long it lasts;
-   - "change files" on a brand-new repository: without `auto_init`, or replacing its README; a course with
-     30 images in one request (size limit?) – split into a few commits if needed;
-   - how soon `username.codeberg.page/name/@main/docs/` and the Docsify-This link work;
-   - signing up inside the popup.
-3. **Decide:** if tokens are full account access, publish anyway (with wording) or sandbox the preview first.
-4. **Build:** `codeberg-return.html`, the Codeberg sign-in and publishing in Site Starter, `'codeberg'` in
-   `automaticSites`, Codeberg wording (access ends within an hour; create an account link), a check that the files
-   match the zip's.
+1. **App registered 12/10** by Paul: public (no secret), Client ID `ee08cee6-7b56-4e1b-bd85-7702a207efba`, return
+   addresses `…/codeberg-return.html` on the live site and localhost:8790.
+2. **Proof test done 12/10** (scratch `codeberg-test.html` + `codeberg-return.html`, not in the repo): sign-in
+   without a web server piece works; one-commit publishing to an empty repository works up to 10 MB; Pages live in
+   seconds. But tokens have **full account access** for an hour (narrower scopes refused, no revoking).
+3. **Next: sandbox the preview** (security step 2) – the preview runs with its own origin, so code in it can't reach
+   Site Starter's page; answerPageRequests and reading the preview's current page move to `postMessage`.
+4. **Then build:** `codeberg-return.html` in the repo, the Codeberg sign-in and publishing in Site Starter,
+   `'codeberg'` in `automaticSites`, Codeberg wording (full access, ends within an hour, removing access in
+   Settings → Applications; a create-an-account link), a check that the files match the zip's.
 
 ## Later
 

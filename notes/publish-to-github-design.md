@@ -133,6 +133,23 @@ The same button can work on the Codeberg tab. Checked against codeberg.org (Forg
   If confirmed: sandboxing the preview (deferred step 2 of the security fixes) matters more, and Codeberg's
   Authorize screen will look broader.
 
+**Proof test results (12/10, scratch page, Paul's Codeberg account):**
+- Sign-in with PKCE and the token step straight from the page: works (3 s); token lasts 3600 s; Codeberg also
+  offers a refresh token (not kept).
+- **Full account access, confirmed:** the token listed a private repository. Narrower permissions are refused at
+  sign-in (`write:repository` alone, or `public-only write:repository read:user` → `server_error`), so there's
+  no way to ask for less. No revoking either: access ends when the token expires (1 hour).
+- A brand-new **empty** repository (no `auto_init`) takes all files in **one commit** through "change files":
+  7 files in 2.7 s; 35 files / 10 MB in one request in 16 s – no splitting needed.
+- The Starter Kit site is live at `username.codeberg.page/name/@main/docs/` within seconds, nothing to switch on.
+- A taken name answers 409 "already exists".
+
+**Decision (recommended):** build Codeberg publishing only **after sandboxing the preview**, the one place outside
+code could run in Site Starter's page while a full-access token is there. Wording for Codeberg: "Codeberg asks
+to allow full access to your account; Site Starter uses it only to create this repository, and its access ends
+within an hour." The Done box adds "You can remove Site Starter's access any time in Codeberg's Settings →
+Applications."
+
 **How it fits Site Starter:** `automaticSites` gains `'codeberg'`; sign-in and publishing get a Codeberg version
 (sign in with PKCE, `GET /api/v1/user`, the name check, `POST /api/v1/user/repos`, one "change files" request);
 the confirm step, status boxes and Done box are shared. Codeberg needs its own "create an account" link (its
