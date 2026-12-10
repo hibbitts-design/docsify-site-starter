@@ -2329,8 +2329,9 @@ function inlineStylesheets(html, kit) {
 //  4. links within the site: the page is given to the frame as srcdoc, whose links would point at Site Starter's own
 //     address, so a click on a "#/…" link changes the page's "#/…" instead (as on the real site).
 function previewMessenger(start) {
-  // the page to open, such as "#/module-03" (a srcdoc page has no address to add it to)
-  location.hash = start.route;
+  // the page to open, such as "#/module-03" (a srcdoc page has no address to add it to). replaceState, not
+  // location.hash, so it isn't an extra step for the browser's Back button
+  history.replaceState(null, '', location.href.split('#')[0] + start.route);
 
   function tell(message) {
     message.source = 'site-starter-preview';
