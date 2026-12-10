@@ -1476,6 +1476,11 @@ function makeCoursePages(course) {
   var courseBreak = readBreak(course);
   // without assignments typed in, the pages keep their "Add an assignment" examples
   var hasAssignments = hasAnyAssignments(course);
+  // the example goes in every fourth week (4, 8, 12…), as a course's main assignments often do, so there are only a few
+  // to replace – or in the last week, for a course shorter than four
+  function hasExampleAssignment(number) {
+    return number % 4 === 0 || (course.count < 4 && number === course.count);
+  }
   // a week's assignments as list lines, each with the badge given
   function assignmentLines(index, badge) {
     if (!course.assignments || !course.assignments[index]) return '';
@@ -1552,7 +1557,7 @@ function makeCoursePages(course) {
       if (hasAssignments && section === assignmentSection) {
         text += assignmentLines(index, badge);
       }
-      if (!hasAssignments && section === 'Activities') {
+      if (!hasAssignments && section === 'Activities' && hasExampleAssignment(index + 1)) {
         text += '* Add an assignment' + badge + '\n';   // an example, as in the Open Course Starter Kit
       }
     });
@@ -1572,7 +1577,7 @@ function makeCoursePages(course) {
       var number = index + 1;
       // the same badge as on the week's page, so one find and replace changes both
       var dueBadge = ' <span class=\'badge\'>' + dueDate(course.start, calendarWeek(course, number)) + '</span>';
-      var assignmentText = '* Add an assignment' + dueBadge + '\n';
+      var assignmentText = hasExampleAssignment(number) ? '* Add an assignment' + dueBadge + '\n' : '';
       if (hasAssignments) {
         assignmentText = assignmentLines(index, dueBadge);
       }
