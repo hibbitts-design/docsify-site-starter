@@ -2568,6 +2568,12 @@ function sampleTextStep(course, folder, codeStart, codeEnd) {
     if (course.pages.indexOf('syllabus') !== -1) toFill.push(file('syllabus.md'));
     var samples = 'the sample reminder at the top of ' + file('home.md') + ' and the examples in ' + file('module-01.md') +
       ' (' + course.unit + ' 1).';
+    // every week after the first starts with a learning objectives box to fill in, such as "Add a learning objective"
+    var objectives = course.sections.filter(isObjectives)[0];
+    if (objectives && course.count > 1) {
+      samples = 'the sample reminder at the top of ' + file('home.md') + ', the examples in ' + file('module-01.md') +
+        ' (' + course.unit + ' 1) and each ' + course.unit.toLowerCase() + '\'s ' + objectives.toLowerCase() + '.';
+    }
     if (!toFill.length) return 'Replace ' + samples;
     return 'Fill in ' + toFill.join(' and ') + ', and replace ' + samples;
   }
