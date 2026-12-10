@@ -161,7 +161,7 @@ sign-up confirms an email too).
   "are you sure?" to design. Publishing again into the same repository waits for a later version.
 - **Personal accounts only.** Publishing into a department's GitHub organisation needs its owners to allow the
   app – a support question not needed yet.
-- **GitHub only.** The Codeberg tab keeps its manual steps for now (Codeberg assessed 12/10 – see above).
+- **GitHub and Codeberg.** Codeberg added 12/10, after sandboxing the preview (see above).
 - **Both downloads.** Docsify-This is the simplest case (no Pages step), so it's in from the start.
 
 ## Still open

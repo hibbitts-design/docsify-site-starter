@@ -113,11 +113,12 @@ zip and publishing; a check in `tests/check.html` that publishing sends exactly 
 2. **Proof test done 12/10** (scratch `codeberg-test.html` + `codeberg-return.html`, not in the repo): sign-in
    without a web server piece works; one-commit publishing to an empty repository works up to 10 MB; Pages live in
    seconds. But tokens have **full account access** for an hour (narrower scopes refused, no revoking).
-3. **Next: sandbox the preview** (security step 2) – the preview runs with its own origin, so code in it can't reach
-   Site Starter's page; answerPageRequests and reading the preview's current page move to `postMessage`.
-4. **Then build:** `codeberg-return.html` in the repo, the Codeberg sign-in and publishing in Site Starter,
-   `'codeberg'` in `automaticSites`, Codeberg wording (full access, ends within an hour, removing access in
-   Settings → Applications; a create-an-account link), a check that the files match the zip's.
+3. **Preview sandboxed 12/10** (ac1b9dd, ca64266, 2d3baa3) – the preview's page is given to a sandboxed frame
+   (`srcdoc`), so code in it can't reach Site Starter's page; it reports its page and scroll with `postMessage`.
+4. **Built 12/10:** `codeberg-return.html` in the repo; one Publish button for both sites, whose differences sit in
+   `githubSite` and `codebergSite` (sign-in, requests, finishing, wording); Codeberg wording (full access, ends within
+   an hour, removing access in Settings → Applications, a create-an-account link). Still to prove with real
+   publishes: Docsify-This and a Starter Kit on Codeberg.
 
 ## Later
 

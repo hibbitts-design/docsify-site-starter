@@ -12,10 +12,10 @@
 - **Two ways to publish** – as plain Markdown files shown with [Docsify-This](https://docsify-this.net), the simplest to look after, or as a complete Starter Kit site on GitHub Pages or Codeberg Pages, with its own web address and style. Pages can move from one to the other later
 - **Ready for your LMS** – links in the sidebar, an optional Schedule whose links go to your LMS's modules, and extra styles for embedded pages, such as a different font, size and colour inside Canvas or Moodle
 - **Math and diagrams** – LaTeX math and Mermaid diagrams, always available in Docsify-This and ready to enable in a Starter Kit
-- **Publish to GitHub in one step** – sign in and Site Starter creates the repository and, for a Starter Kit, switches on GitHub Pages; or follow the step-by-step help for GitHub or Codeberg
+- **Publish to GitHub or Codeberg in one step** – sign in and Site Starter creates the repository, and your site is live on GitHub Pages, Codeberg Pages or Docsify-This; or follow the step-by-step help
 - **Pick up where you left off** – save a copy of your setup and open it on another computer, or share it as a link
 
-Everything runs in your browser – nothing you add is uploaded unless you choose Publish to GitHub, which sends your site's files straight to your new repository. Its sign-in passes once through a small page on tools.hibbittsdesign.org (`github-publish/` in the [grav-converters](https://github.com/paulhibbitts/grav-converters) repository) without being saved, and Site Starter doesn't keep access to your account – its access is cancelled as soon as publishing ends.
+Everything runs in your browser – nothing you add is uploaded unless you choose Publish to GitHub or Codeberg, which sends your site's files straight to your new repository. GitHub's sign-in passes once through a small page on tools.hibbittsdesign.org (`github-publish/` in the [grav-converters](https://github.com/paulhibbitts/grav-converters) repository) without being saved, and its access is cancelled as soon as publishing ends. Codeberg's sign-in goes straight between your browser and Codeberg (`codeberg-return.html` here); Codeberg asks for full access to your account, which Site Starter uses only to create the new repository, and that access ends within an hour.
 
 ## Running It Yourself
 

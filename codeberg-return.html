@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Back from Codeberg</title>
+</head>
+<body>
+<p>Signing in… this window closes by itself.</p>
+<script>
+  // Codeberg sends people back here with ?code=…&state=… (or ?error=…). Hand them to the page that opened this
+  // window – only if it's this same site – then close.
+  var params = new URLSearchParams(location.search);
+  var message = { source: 'site-starter-codeberg', state: params.get('state'), code: params.get('code'), error: params.get('error') };
+  if (window.opener) {
+    window.opener.postMessage(message, location.origin);
+    window.close();
+  } else {
+    document.body.textContent = 'Nothing to do here – this page is for signing in from Docsify Site Starter.';
+  }
+</script>
+</body>
+</html>

@@ -307,7 +307,7 @@ document.getElementById('app').addEventListener('load', function () {
         app.pages = app.makePages(answer);
         return app.buildSiteFiles().then(function (zip) {
           var zipPaths = Object.keys(zip.files).filter(function (path) { return !zip.files[path].dir; }).sort();
-          return app.siteFilesForGitHub(zip).then(function (files) {
+          return app.siteFilesToPublish(zip).then(function (files) {
             var differences = [];
             var paths = files.map(function (file) { return file.path; }).sort();
             if (paths.join('\n') !== zipPaths.join('\n')) differences.push('the files differ from the zip\'s');

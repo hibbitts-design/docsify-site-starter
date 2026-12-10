@@ -76,7 +76,7 @@
   .version-tag { display: inline-block; font-size: 11px; line-height: 1.3; font-weight: 600; padding: 3px 7px; border-radius: 999px;
     background: #dcfce7; color: #15803d; margin-left: 4px; vertical-align: middle; white-space: nowrap; letter-spacing: 0.02em; }
   @media (prefers-color-scheme: dark) { .version-tag { background: #14532d; color: #4ade80; } }
-  /* Download ZIP and Publish to GitHub: the page's two main buttons, styled alike */
+  /* Download ZIP and Publish: the page's two main buttons, styled alike */
   #download, #publish-start { background: #158740; border: none; border-radius: 8px; padding: 14px 22px; font-size: 19px; font-weight: 700; line-height: 1.625; letter-spacing: -0.01em;
     box-shadow: 0 1px 2px 0 rgba(22, 163, 74, 0.1), 0 4px 6px -1px rgba(22, 163, 74, 0.1);
     transition: background-color 0.15s ease, box-shadow 0.15s ease; }
@@ -160,7 +160,7 @@
   #next-steps a { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
     text-decoration-thickness: 1px; text-underline-offset: 3px; }
   #next-steps a:hover { text-decoration-color: currentColor; }
-  /* buttons that look like the links around them (switching between Publish to GitHub and the steps by hand) */
+  /* buttons that look like the links around them (switching between Publish and the steps by hand) */
   #next-steps .text-link { color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
     text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
   #next-steps .text-link:hover { text-decoration-color: currentColor; }
@@ -839,15 +839,15 @@ Next Steps
         <button type="button" id="publish-codeberg" class="mode-button" aria-pressed="false">Codeberg</button>
       </div>
       <!-- Automatic: publish in one step – sign in, check the account and name, and Site Starter creates the repository
-           with every file (and switches on Pages for a Starter Kit). See "publishing to GitHub" in the script -->
+           with every file (and switches on Pages for a Starter Kit). See "publishing to GitHub or Codeberg" in the script -->
       <div id="publish-box" class="mt-4">
         <div id="publish-start-area">
           <!-- signing up inside the small sign-in popup is a long journey (email code, puzzle), so new people sign up first -->
-          <p class="text-[16px] text-stone-600 dark:text-stone-300 mb-3">New to GitHub? <a href="https://github.com/signup" target="_blank" rel="noopener">Create a free account <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, then come back here.</p>
+          <p id="publish-signup" class="text-[16px] text-stone-600 dark:text-stone-300 mb-3"></p>
           <label for="publish-name">Repository to create</label>
           <input type="text" id="publish-name" class="field-input mt-1" spellcheck="false" autocomplete="off" aria-describedby="publish-help">
-          <button type="button" id="publish-start" class="w-full mt-3 align-top py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>Publish to GitHub</button>
-          <span class="block text-[16px] text-stone-600 dark:text-stone-300 mt-2" id="publish-help">You'll be asked to securely sign in to GitHub in a popup and allow Site Starter to create repositories. It creates just this one new public repository with your site, and doesn't keep access to your account.</span>
+          <button type="button" id="publish-start" class="w-full mt-3 align-top py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg><span id="publish-start-text">Publish to GitHub</span></button>
+          <span class="block text-[16px] text-stone-600 dark:text-stone-300 mt-2" id="publish-help"></span>
         </div>
         <!-- after signing in: which account and name it goes to, before anything is created -->
         <div id="publish-confirm" class="mt-3" hidden>
@@ -856,16 +856,16 @@ Next Steps
             <button type="button" id="publish-yes" class="py-[8px] px-4 text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800">Create now</button>
             <button type="button" id="publish-no" class="py-[8px] px-4 text-[16px] border border-stone-300 dark:border-stone-600 rounded-lg cursor-pointer">Cancel</button>
           </div>
-          <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-2">Not your account? <a href="https://github.com/logout" target="_blank" rel="noopener" class="underline underline-offset-2">Sign out of GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, then choose Publish to GitHub again.</p>
+          <p id="publish-sign-out" class="text-[15px] text-stone-500 dark:text-stone-400 mt-2"></p>
         </div>
         <div id="publish-status" class="publish-status mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed" role="status" aria-live="polite"></div>
         <!-- after Done, in place of the name and button above: publishing again makes a second repository -->
         <button type="button" id="publish-again" class="text-link block text-left mt-3 text-[16px]" hidden>Publish another copy</button>
         <button type="button" id="show-manual" class="text-link block text-left mt-3 text-[16px]">Or view steps to download the zip and set it up yourself</button>
       </div>
-      <!-- Manual: the steps by hand (always, on Codeberg) -->
+      <!-- Manual: the steps by hand -->
       <div id="manual-steps">
-      <button type="button" id="show-automatic" class="text-link mt-3 text-[16px]">← Back to Publish to GitHub</button>
+      <button type="button" id="show-automatic" class="text-link mt-3 text-[16px]"></button>
       <p id="next-steps-account" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       <!-- the first three steps hold the address field and the download button; the rest follow, numbered on from 4 -->
       <ol class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed">
@@ -928,7 +928,7 @@ Next Steps
     <a href="https://github.com/hibbitts-design/docsify-open-course-starter-kit" class="underline underline-offset-2">Open Course</a> Starter Kits,
     built on <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a> ·
     <a href="https://github.com/hibbitts-design/docsify-site-starter" class="underline underline-offset-2">Site Starter on GitHub</a> – free and open source (MIT) ·
-    Everything is made in your browser – nothing you add is uploaded, unless you choose Publish to GitHub.
+    Everything is made in your browser – nothing you add is uploaded, unless you choose Publish to GitHub or Codeberg.
   </div>
   <!-- "See it in the preview ↑", fixed at the bottom of the screen: below 1100px, shown after a change to the form while
        the preview is out of sight (see offerPreview) -->
@@ -3810,7 +3810,7 @@ function zipName() {
 }
 
 // Gathers the site's files for the chosen destination, in a JSZip – the same files for the download and for
-// Publish to GitHub, so what's published is exactly what's downloaded
+// Publish, so what's published is exactly what's downloaded
 function buildSiteFiles() {
   var zip = new JSZip();
   return loadKitVersion(currentKit()).then(function () {
@@ -3859,16 +3859,18 @@ document.getElementById('download').addEventListener('click', function () {
     });
 });
 
-// ---- publishing to GitHub ----
-// Automatic publishing: sign in to GitHub in a popup, confirm the account and name, then Site Starter creates the
-// repository with all the site's files (and, for a Starter Kit, switches on GitHub Pages).
-// The sign-in token stays inside publishToGitHub and is revoked as soon as publishing ends.
-// The sign-in step needs the app's secret, so it goes through token.php on our web server (grav-converters repo).
+// ---- publishing to GitHub or Codeberg ----
+// Automatic publishing: sign in in a popup, confirm the account and name, then Site Starter creates the repository
+// with all the site's files. GitHub and Codeberg work the same way: what differs between them is in githubSite and
+// codebergSite (near the end of this section).
+// The sign-in token stays inside publishSiteNow and is forgotten as soon as publishing ends (on GitHub it's also
+// cancelled; Codeberg can't cancel one, so its access ends when the token expires, within an hour).
 // This section uses async/await: each "await" waits for that step to finish before the next line runs.
 
 var githubApp = {
   clientId: 'Ov23lihcQLHiaOYaZ25s',
-  // where GitHub sends people after they sign in (the local copy has its own page)
+  // where GitHub sends people after they sign in (the local copy has its own page). The sign-in step needs the
+  // app's secret, so it goes through token.php on our web server (grav-converters repo)
   tokenPage: location.origin === 'http://localhost:8790'
     ? 'https://tools.hibbittsdesign.org/github-publish/local/token.php'
     : 'https://tools.hibbittsdesign.org/github-publish/token.php',
@@ -3877,11 +3879,20 @@ var githubApp = {
   api: 'https://api.github.com'
 };
 
-// Images and fonts are sent to GitHub as base64; everything else is sent as text
+var codebergApp = {
+  // a public app: no secret, so no web server piece – the sign-in uses PKCE (see signInWithCodeberg)
+  clientId: 'ee08cee6-7b56-4e1b-bd85-7702a207efba',
+  address: 'https://codeberg.org',
+  // a small page in this site that hands the sign-in back to Site Starter (registered with Codeberg)
+  returnPage: new URL('codeberg-return.html', location.href).href,
+  api: 'https://codeberg.org/api/v1'
+};
+
+// Images and fonts are sent as base64; everything else is sent as text
 var binaryFile = /\.(png|jpe?g|gif|webp|ico|bmp|woff2?|ttf|otf|eot|pdf|zip|mp3|mp4)$/i;
 
 // Turns the zip's files into a list of { path, text } or { path, base64 } – the same files as the download
-async function siteFilesForGitHub(zip) {
+async function siteFilesToPublish(zip) {
   var files = [];
   for (var path in zip.files) {
     if (zip.files[path].dir) continue;   // skip folders
@@ -3893,6 +3904,11 @@ async function siteFilesForGitHub(zip) {
 
 function wait(ms) {
   return new Promise(function (resolve) { setTimeout(resolve, ms); });
+}
+
+// A random value such as "9f3a…" (2 letters per byte)
+function randomHex(bytes) {
+  return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), function (n) { return n.toString(16).padStart(2, '0'); }).join('');
 }
 
 // The status box under the button (HTML, so it can hold links). kind sets its look:
@@ -3908,14 +3924,10 @@ function showPublishStatus(html, kind) {
 // Set while waiting for the sign-in popup, so the Cancel link can stop the wait
 var cancelSignIn = null;
 
-// Opens GitHub's sign-in popup and resolves with the token that token.php sends back
-function signInWithGitHub() {
+// Opens a sign-in popup and resolves with the reply that isOurReply accepts (a message sent back to this page)
+function waitForSignIn(address, popupName, isOurReply) {
   return new Promise(function (resolve, reject) {
-    // a random value that token.php sends back, so we only accept the reply to this sign-in
-    var state = Array.from(crypto.getRandomValues(new Uint8Array(32)), function (n) { return n.toString(16).padStart(2, '0'); }).join('');
-    var popup = window.open('https://github.com/login/oauth/authorize?client_id=' + githubApp.clientId +
-      '&redirect_uri=' + encodeURIComponent(githubApp.tokenPage) + '&scope=public_repo&state=' + state,
-      'github-sign-in', 'width=620,height=760');
+    var popup = window.open(address, popupName, 'width=620,height=760');
     if (!popup) return reject(new Error('popup-blocked'));
 
     function stopListening() {
@@ -3934,12 +3946,9 @@ function signInWithGitHub() {
       }, 1500);
     }, 500);
     function onMessage(event) {
-      var message = event.data || {};
-      // ignore messages from anywhere else, or for another sign-in
-      if (event.origin !== githubApp.tokenPageOrigin || message.state !== state) return;
+      if (!isOurReply(event)) return;   // from anywhere else, or for another sign-in
       stopListening();
-      if (message.token) resolve(message.token);
-      else reject(new Error(message.error || 'no-token'));
+      resolve(event.data);
     }
     window.addEventListener('message', onMessage);
     cancelSignIn = function () {
@@ -3950,48 +3959,103 @@ function signInWithGitHub() {
   });
 }
 
-// Asks revoke.php to cancel the token, so it can't be used again (keepalive: it still runs if the tab closes)
-function revokeToken(token) {
+// GitHub: token.php swaps the sign-in for a token and sends it back. state is a random value it returns too, so we
+// only accept the reply to this sign-in.
+async function signInWithGitHub() {
+  var state = randomHex(32);
+  var reply = await waitForSignIn('https://github.com/login/oauth/authorize?client_id=' + githubApp.clientId +
+    '&redirect_uri=' + encodeURIComponent(githubApp.tokenPage) + '&scope=public_repo&state=' + state, 'github-sign-in',
+    function (event) {
+      return event.origin === githubApp.tokenPageOrigin && event.data && event.data.state === state;
+    });
+  if (!reply.token) throw new Error(reply.error || 'no-token');
+  return reply.token;
+}
+
+// Codeberg (PKCE): a fresh random "verifier" takes the place of a secret. Codeberg gets its fingerprint (the
+// "challenge") at sign-in, and the verifier itself when the sign-in is swapped for a token – which this page does
+// itself, as Codeberg allows it.
+async function signInWithCodeberg() {
+  var state = randomHex(32);
+  var verifier = randomHex(32);
+  var hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  var challenge = btoa(String.fromCharCode.apply(null, new Uint8Array(hash))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  var reply = await waitForSignIn(codebergApp.address + '/login/oauth/authorize?client_id=' + codebergApp.clientId +
+    '&redirect_uri=' + encodeURIComponent(codebergApp.returnPage) + '&response_type=code&state=' + state +
+    '&code_challenge=' + challenge + '&code_challenge_method=S256', 'codeberg-sign-in',
+    function (event) {
+      // codeberg-return.html is part of this site, so its reply comes from this page's own origin
+      return event.origin === location.origin && event.data && event.data.source === 'site-starter-codeberg' && event.data.state === state;
+    });
+  if (!reply.code) throw new Error(reply.error === 'access_denied' ? 'cancelled' : 'no-token');
+  var response = await fetch(codebergApp.address + '/login/oauth/access_token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ grant_type: 'authorization_code', client_id: codebergApp.clientId, code: reply.code,
+      code_verifier: verifier, redirect_uri: codebergApp.returnPage })
+  });
+  var answer = await response.json().catch(function () { return {}; });
+  if (!answer.access_token) throw new Error('no-token');
+  return answer.access_token;
+}
+
+// Asks revoke.php to cancel a GitHub token, so it can't be used again (keepalive: it still runs if the tab closes)
+function revokeGitHubToken(token) {
   fetch(githubApp.revokePage, { method: 'POST', body: token, keepalive: true }).catch(function () {});
 }
 
-// ---- talking to GitHub ----
+// ---- talking to GitHub and Codeberg ----
 
-// Sends one request to GitHub's API and returns its JSON answer. A refusal throws an error with the status code.
-// If GitHub asks us to slow down, waits as long as it says and tries once more.
-async function askGitHub(token, method, path, body, isRetry) {
-  var response = await fetch(githubApp.api + path, {
+// Sends one request to an API and returns its JSON answer. A refusal throws an error with the status code.
+// accept: the kind of answer asked for (GitHub has its own)
+async function askApi(address, token, method, body, accept) {
+  var response = await fetch(address, {
     method: method,
-    headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' },
+    headers: { 'Authorization': 'Bearer ' + token, 'Accept': accept || 'application/json', 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined
   });
-  var retryAfter = response.headers.get('Retry-After');
-  if ((response.status === 403 || response.status === 429) && retryAfter && !isRetry) {
-    showPublishStatus('GitHub asked us to slow down – carrying on in ' + retryAfter + ' seconds…', 'working');
-    await wait(Number(retryAfter) * 1000);
-    return askGitHub(token, method, path, body, true);
-  }
   var text = await response.text();
-  var answer = text ? JSON.parse(text) : null;
+  var answer = null;
+  try { answer = text ? JSON.parse(text) : null; } catch (error) { /* not JSON, such as an error page */ }
   if (!response.ok) {
-    var error = new Error((answer && answer.message) || 'GitHub answered ' + response.status);
+    var error = new Error((answer && answer.message) || 'answered ' + response.status);
     error.status = response.status;
+    error.retryAfter = response.headers.get('Retry-After');
     throw error;
   }
   return answer;
 }
 
-// GitHub's rule for repository names: letters, numbers, - _ and . only
+// GitHub: if it asks us to slow down, waits as long as it says and tries once more
+async function askGitHub(token, method, path, body) {
+  try {
+    return await askApi(githubApp.api + path, token, method, body, 'application/vnd.github+json');
+  } catch (error) {
+    if ((error.status === 403 || error.status === 429) && error.retryAfter) {
+      showPublishStatus('GitHub asked us to slow down – carrying on in ' + error.retryAfter + ' seconds…', 'working');
+      await wait(Number(error.retryAfter) * 1000);
+      return askApi(githubApp.api + path, token, method, body, 'application/vnd.github+json');
+    }
+    throw error;
+  }
+}
+
+function askCodeberg(token, method, path, body) {
+  return askApi(codebergApp.api + path, token, method, body);
+}
+
+// The rule for repository names on both sites: letters, numbers, - _ and . only
 function validRepoName(name) {
   return /^[A-Za-z0-9._-]{1,100}$/.test(name) && name !== '.' && name !== '..';
 }
 
-// Returns the name if it's free, or the first free one with -2, -3… added (we never overwrite a repository)
-async function findFreeRepoName(token, owner, name) {
+// Returns the name if it's free, or the first free one with -2, -3… added (we never overwrite a repository).
+// Both sites answer the same request: 404 means no repository has that name.
+async function findFreeRepoName(site, token, owner, name) {
   for (var number = 1; number <= 20; number++) {
     var tryName = number === 1 ? name : name + '-' + number;
     try {
-      await askGitHub(token, 'GET', '/repos/' + owner + '/' + tryName);
+      await site.ask(token, 'GET', '/repos/' + owner + '/' + tryName);
       // no error: that name is taken, so try the next one
     } catch (error) {
       if (error.status === 404) return tryName;   // not found: free
@@ -4001,9 +4065,11 @@ async function findFreeRepoName(token, owner, name) {
   throw new Error('Choose another repository name – ' + name + ' and the next 19 are taken.');
 }
 
-// Creates an empty public repository. auto_init adds GitHub's own README, because the API can't add files to a
+// ---- GitHub: creating the repository and adding the files ----
+
+// Creates an empty public repository. auto_init adds GitHub's own README, because GitHub's API can't add files to a
 // repository with no commits at all; our files replace it.
-async function createRepo(token, name) {
+async function createGitHubRepo(token, name) {
   await askGitHub(token, 'POST', '/user/repos', {
     name: name, description: course.description || course.title, private: false, auto_init: true
   });
@@ -4011,7 +4077,7 @@ async function createRepo(token, name) {
 
 // Adds all the files to the repository in a single commit, using GitHub's Git API:
 // 1. find the latest commit  2. upload images  3. make a tree (the list of files)  4. make a commit  5. move main to it
-async function addFiles(token, owner, name, files) {
+async function addFilesToGitHub(token, owner, name, files) {
   var repoPath = '/repos/' + owner + '/' + name;
 
   // 1. the latest commit on main (a brand-new repository can take a moment to be ready)
@@ -4045,10 +4111,12 @@ async function addFiles(token, owner, name, files) {
   await askGitHub(token, 'PATCH', repoPath + '/git/refs/heads/main', { sha: commit.sha });
 }
 
-// Starter Kit only: switches on GitHub Pages for the docs folder, then checks every 5 seconds (for up to
-// 3 minutes) whether the site is built. Returns true once it's built.
-async function switchOnPages(token, owner, name) {
+// A Docsify-This site works straight away. A Starter Kit: switches on GitHub Pages for the docs folder, then checks
+// every 5 seconds (for up to 3 minutes) whether the site is built. Returns true once it's live.
+async function finishOnGitHub(token, owner, name) {
+  if (course.destination !== 'kit') return true;
   var repoPath = '/repos/' + owner + '/' + name;
+  showPublishStatus('Switching on GitHub Pages…', 'working');
   await askGitHub(token, 'POST', repoPath + '/pages', { source: { branch: 'main', path: '/docs' } });
   showPublishStatus('Building your site on GitHub Pages – this takes a minute or two…', 'working');
   for (var check = 0; check < 36; check++) {
@@ -4063,16 +4131,95 @@ async function switchOnPages(token, owner, name) {
   return false;
 }
 
+// ---- Codeberg: creating the repository and adding the files ----
+
+// Creates an empty public repository (Codeberg can add files to one with no commits, so no README of its own)
+async function createCodebergRepo(token, name) {
+  await askCodeberg(token, 'POST', '/user/repos', {
+    name: name, description: course.description || course.title, private: false, auto_init: false, default_branch: 'main'
+  });
+}
+
+// Text as base64, the way Codeberg takes every file (TextEncoder keeps letters such as é and – intact)
+function textToBase64(text) {
+  var bytes = new TextEncoder().encode(text);
+  var binary = '';
+  for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+// Adds all the files in one request, as a single commit ("change files")
+async function addFilesToCodeberg(token, owner, name, files) {
+  var changes = files.map(function (file) {
+    return { operation: 'create', path: file.path, content: file.base64 !== undefined ? file.base64 : textToBase64(file.text) };
+  });
+  await askCodeberg(token, 'POST', '/repos/' + owner + '/' + name + '/contents', {
+    branch: 'main', message: 'Publish from Docsify Site Starter', files: changes
+  });
+}
+
+// Codeberg Pages shows any repository with nothing to switch on: checks every 5 seconds (for up to a minute) until
+// it serves the site's first file. Returns true once it's live.
+async function finishOnCodeberg(token, owner, name) {
+  showPublishStatus('Getting your site ready on Codeberg Pages…', 'working');
+  var firstFile = 'https://raw.codeberg.page/' + owner + '/' + name + '/' + (course.destination === 'kit' ? 'docs/index.html' : 'home.md');
+  for (var check = 0; check < 12; check++) {
+    var ready = await fetch(firstFile + '?check=' + Date.now()).then(function (response) { return response.ok; }, function () { return false; });
+    if (ready) return true;
+    await wait(5000);
+  }
+  return false;
+}
+
+// ---- what differs between GitHub and Codeberg ----
+
+var githubSite = {
+  name: 'GitHub',
+  host: 'github.com',
+  signIn: signInWithGitHub,
+  ask: askGitHub,
+  createRepo: createGitHubRepo,
+  addFiles: addFilesToGitHub,
+  finish: finishOnGitHub,
+  forget: revokeGitHubToken,
+  siteAddress: function (owner, name) { return githubPagesAddress({ owner: owner, name: name }); },
+  signUp: 'https://github.com/signup',
+  signOutHtml: '<a href="https://github.com/logout" target="_blank" rel="noopener" class="underline underline-offset-2">Sign out of GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>',
+  help: 'You\'ll be asked to securely sign in to GitHub in a popup and allow Site Starter to create repositories. ' +
+    'It creates just this one new public repository with your site, and doesn\'t keep access to your account.',
+  doneNote: ''
+};
+
+var codebergSite = {
+  name: 'Codeberg',
+  host: 'codeberg.org',
+  signIn: signInWithCodeberg,
+  ask: askCodeberg,
+  createRepo: createCodebergRepo,
+  addFiles: addFilesToCodeberg,
+  finish: finishOnCodeberg,
+  forget: function () { /* Codeberg can't cancel a token: it expires within an hour */ },
+  siteAddress: codebergPagesAddress,
+  signUp: 'https://codeberg.org/user/sign_up',
+  // Codeberg signs out from its own menu (a link can't do it)
+  signOutHtml: 'Sign out of <a href="https://codeberg.org/" target="_blank" rel="noopener" class="underline underline-offset-2">Codeberg <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> (under your picture)',
+  help: 'You\'ll be asked to securely sign in to Codeberg in a popup. Codeberg asks to allow full access to your account – ' +
+    'Site Starter uses it only to create this one new public repository with your site, and its access ends within an hour.',
+  doneNote: ' You can remove Site Starter\'s access any time in Codeberg\'s <strong>Settings</strong> → <strong>Applications</strong>.'
+};
+
+var publishSites = { github: githubSite, codeberg: codebergSite };
+
 // ---- the confirm step and messages ----
 
 // Shows who's signed in and the repository that will be created. Resolves true for Create now, false for Cancel.
-function confirmPublish(owner, name, askedFor) {
+function confirmPublish(site, owner, name, askedFor) {
   var taken = name !== askedFor ? ' (<code>' + escapeHtml(askedFor) + '</code> is taken)' : '';
   document.getElementById('publish-confirm-text').innerHTML =
-    'You\'re signed in to GitHub as <strong>' + escapeHtml(owner) + '</strong>. ' +
-    'Your ' + course.kind + ' will be created at <strong>github.com/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>' + taken +
+    'You\'re signed in to ' + site.name + ' as <strong>' + escapeHtml(owner) + '</strong>. ' +
+    'Your ' + course.kind + ' will be created at <strong>' + site.host + '/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>' + taken +
     ', and it\'s public as soon as it\'s there.';
-  // the question replaces the Publish to GitHub button while it's shown
+  // the question replaces the Publish button while it's shown
   setConfirmShown(true);
   document.getElementById('publish-yes').focus();
   return new Promise(function (resolve) {
@@ -4094,11 +4241,11 @@ function linkHtml(address, text) {
 
 // The message once it's published: a heading with a tick, a button to open the site, Copy the link, and where its
 // files are
-function doneMessage(owner, name, built) {
-  var repoAddress = 'https://github.com/' + owner + '/' + name;
+function doneMessage(site, owner, name, live) {
+  var repoAddress = 'https://' + site.host + '/' + owner + '/' + name;
   var isKit = course.destination === 'kit';
-  var siteLink = isKit ? githubPagesAddress({ owner: owner, name: name }) : docsifyThisLink(course, pages, repoBasePath(repoAddress));
-  var heading = built ? 'Your ' + course.kind + ' is live!' : 'Published! Your ' + course.kind + ' will be live in a few minutes.';
+  var siteLink = isKit ? site.siteAddress(owner, name) : docsifyThisLink(course, pages, repoBasePath(repoAddress));
+  var heading = live ? 'Your ' + course.kind + ' is live!' : 'Published! Your ' + course.kind + ' will be live in a few minutes.';
   return '<p class="publish-done-heading"><span class="publish-tick" aria-hidden="true">✓</span>' + heading + '</p>' +
     '<p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">' +
       '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + course.kind +
@@ -4108,39 +4255,41 @@ function doneMessage(owner, name, built) {
     // the addresses, so it's clear where everything went
     '<dl class="publish-addresses mt-3">' +
       (isKit ? '<dt>Site</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
-      '<dt>Repository</dt><dd>' + linkHtml(repoAddress, 'github.com/' + owner + '/' + name) + '</dd>' +
+      '<dt>Repository</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
     '<p class="mt-3"><strong>Making changes from now on:</strong> open a page\'s <code>.md</code> file in the repository, choose the pencil (<strong>Edit</strong>), then <strong>Commit changes</strong>. ' +
-    'Publishing again from Site Starter creates a separate ' + course.kind + ' with its own address.</p>';
+    'Publishing again from Site Starter creates a separate ' + course.kind + ' with its own address.' + site.doneNote + '</p>';
 }
 
 // A plain message for what went wrong. repoCreated says whether a repository was already made.
-function errorMessage(error, owner, name, repoCreated) {
+function errorMessage(error, site, owner, name, repoCreated) {
   var known = {
     'cancelled': 'Publishing cancelled – nothing was created.',
-    'popup-blocked': 'Your browser blocked the GitHub sign-in window – allow pop-ups for this page and try again.',
-    'popup-closed': 'The GitHub sign-in window was closed before signing in finished – nothing was created. Try again when you\'re ready.',
-    'not-set-up': 'Publishing to GitHub isn\'t available right now – download the zip and set it up yourself instead (the link below).',
-    'no-token': 'GitHub didn\'t complete the sign-in – try again.'
+    'popup-blocked': 'Your browser blocked the ' + site.name + ' sign-in window – allow pop-ups for this page and try again.',
+    'popup-closed': 'The ' + site.name + ' sign-in window was closed before signing in finished – nothing was created. Try again when you\'re ready.',
+    'not-set-up': 'Publishing to ' + site.name + ' isn\'t available right now – download the zip and set it up yourself instead (the link below).',
+    'no-token': site.name + ' didn\'t complete the sign-in – try again.'
   };
   if (known[error.message]) return known[error.message];
   if (repoCreated) {
     return 'Publishing stopped partway (' + escapeHtml(error.message) + '). Your repository is at ' +
-      linkHtml('https://github.com/' + owner + '/' + name, 'github.com/' + owner + '/' + name) +
-      ' – delete it on GitHub (<strong>Settings</strong>, at the bottom) and try again, or finish with the steps by hand.';
+      linkHtml('https://' + site.host + '/' + owner + '/' + name, site.host + '/' + owner + '/' + name) +
+      ' – delete it on ' + site.name + ' (<strong>Settings</strong>, at the bottom) and try again, or finish with the steps by hand.';
   }
-  if (error.status === 422) {
-    // GitHub refused the name – usually a private repository with that name, which our name check can't see
-    return 'Your GitHub account already has a repository named <code>' + escapeHtml(name) + '</code> (perhaps a private one) – choose another name and try again.';
+  if (error.status === 422 || error.status === 409) {
+    // the name was refused – usually a private repository with that name, which GitHub's name check can't see
+    return 'Your ' + site.name + ' account already has a repository named <code>' + escapeHtml(name) + '</code> (perhaps a private one) – choose another name and try again.';
   }
   return 'Couldn\'t publish – check your connection and try again. (' + escapeHtml(error.message) + ')';
 }
 
-// ---- the Publish to GitHub button ----
+// ---- the Publish button ----
 
-async function publishToGitHub() {
+async function publishSiteNow() {
   var button = document.getElementById('publish-start');
   if (button.getAttribute('aria-disabled') === 'true') return;   // already publishing
+  var siteKey = publishSite;   // 'github' or 'codeberg', the tab that's shown
+  var site = publishSites[siteKey];
   var askedFor = document.getElementById('publish-name').value.trim();
   if (!validRepoName(askedFor)) {
     showPublishStatus('Use letters, numbers, - _ or . for the repository name, such as <code>' + escapeHtml(slugify(course.title)) + '</code>.', 'problem');
@@ -4155,53 +4304,49 @@ async function publishToGitHub() {
   button.setAttribute('aria-disabled', 'true');
 
   try {
-    showPublishStatus('Signing in with GitHub in the popup window (it may be behind this one)… <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>', 'working');
+    showPublishStatus('Signing in with ' + site.name + ' in the popup window (it may be behind this one)… <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>', 'working');
     document.getElementById('publish-cancel-sign-in').onclick = function () { if (cancelSignIn) cancelSignIn(); };
-    token = await signInWithGitHub();
+    token = await site.signIn();
 
     showPublishStatus('Checking the name…', 'working');
-    var user = await askGitHub(token, 'GET', '/user');
+    var user = await site.ask(token, 'GET', '/user');
     owner = user.login;
-    name = await findFreeRepoName(token, owner, askedFor);
+    name = await findFreeRepoName(site, token, owner, askedFor);
 
     showPublishStatus('');
-    var confirmed = await confirmPublish(owner, name, askedFor);
+    var confirmed = await confirmPublish(site, owner, name, askedFor);
     if (!confirmed) throw new Error('cancelled');
 
     // put the real address in the repository field, so the README's links point to it
-    document.getElementById('repo').value = 'https://github.com/' + owner + '/' + name;
-    publishSite = 'github';
+    document.getElementById('repo').value = 'https://' + site.host + '/' + owner + '/' + name;
+    publishSite = siteKey;
     update();
-    var files = await siteFilesForGitHub(await buildSiteFiles());
+    var files = await siteFilesToPublish(await buildSiteFiles());
 
-    var repoText = '<strong>github.com/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
+    var repoText = '<strong>' + site.host + '/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
     showPublishStatus('Creating ' + repoText + '…', 'working');
-    await createRepo(token, name);
+    await site.createRepo(token, name);
     repoCreated = true;
 
     showPublishStatus('Adding your files to ' + repoText + '…', 'working');
-    await addFiles(token, owner, name, files);
+    await site.addFiles(token, owner, name, files);
 
-    var built = true;   // a Docsify-This site works straight away
-    if (course.destination === 'kit') {
-      showPublishStatus('Switching on GitHub Pages…', 'working');
-      built = await switchOnPages(token, owner, name);
-    }
-    showPublishStatus(doneMessage(owner, name, built), 'done');
+    var live = await site.finish(token, owner, name);
+    showPublishStatus(doneMessage(site, owner, name, live), 'done');
     showPublishedState(true);
     var status = document.getElementById('publish-status');
     status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } catch (error) {
-    showPublishStatus(errorMessage(error, owner, name, repoCreated), 'problem');
+    showPublishStatus(errorMessage(error, site, owner, name, repoCreated), 'problem');
   } finally {
-    // whatever happened, cancel the token and forget it
-    if (token) revokeToken(token);
+    // whatever happened, forget the token (and cancel it, where the site allows)
+    if (token) site.forget(token);
     token = null;
     button.removeAttribute('aria-disabled');
   }
 }
 
-document.getElementById('publish-start').addEventListener('click', publishToGitHub);
+document.getElementById('publish-start').addEventListener('click', publishSiteNow);
 
 // Publish another copy: brings back the name and button (the name check will suggest a new name, such as -2)
 document.getElementById('publish-again').addEventListener('click', function () {
@@ -4221,10 +4366,11 @@ function showPublishedState(published) {
 }
 
 // ---- automatic or by hand ----
-// Publish to GitHub comes first; a link under it shows the steps by hand instead (and a link there comes back).
-// Codeberg has no automatic publishing yet, so it always shows the steps by hand.
+// Publish comes first; a link under it shows the steps by hand instead (and a link there comes back).
+// A site without automatic publishing would always show the steps by hand.
 
-var automaticSites = ['github'];
+var automaticSites = ['github', 'codeberg'];
+var publishBoxSite = '';   // the site the publish box last showed
 var publishMethod = 'automatic';
 
 document.getElementById('show-manual').addEventListener('click', function () {
@@ -4248,7 +4394,23 @@ function showPublishBox() {
   var showAutomatic = siteHasAutomatic && publishMethod === 'automatic';
   document.getElementById('publish-box').hidden = !showAutomatic;
   document.getElementById('manual-steps').hidden = showAutomatic;
-  document.getElementById('show-automatic').hidden = !siteHasAutomatic;   // no way back on Codeberg
+  document.getElementById('show-automatic').hidden = !siteHasAutomatic;   // no way back for a site without it
+
+  // the words for GitHub or Codeberg; switching sites starts afresh (unless it's publishing)
+  if (siteHasAutomatic && publishSite !== publishBoxSite) {
+    var site = publishSites[publishSite];
+    document.getElementById('publish-signup').innerHTML = 'New to ' + site.name + '? <a href="' + site.signUp + '" target="_blank" rel="noopener">' +
+      'Create a free account <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, then come back here.';
+    document.getElementById('publish-start-text').textContent = 'Publish to ' + site.name;
+    document.getElementById('publish-help').textContent = site.help;
+    document.getElementById('publish-sign-out').innerHTML = 'Not your account? ' + site.signOutHtml + ', then choose Publish to ' + site.name + ' again.';
+    document.getElementById('show-automatic').textContent = '← Back to Publish to ' + site.name;
+    if (document.getElementById('publish-start').getAttribute('aria-disabled') !== 'true') {
+      showPublishStatus('');
+      showPublishedState(false);
+    }
+    publishBoxSite = publishSite;
+  }
 
   // the repository name follows the title, until someone types their own
   var nameField = document.getElementById('publish-name');
