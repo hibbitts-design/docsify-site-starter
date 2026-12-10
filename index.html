@@ -846,7 +846,7 @@ Next Steps
         <div id="publish-start-area">
           <!-- signing up inside the small sign-in popup is a long journey (email code, puzzle), so new people sign up first -->
           <p id="publish-signup" class="text-[16px] text-stone-600 dark:text-stone-300 mb-3"></p>
-          <label for="publish-name">Repository to create</label>
+          <label for="publish-name">Repository to create <span id="publish-name-hint" class="text-stone-500 dark:text-stone-400">(a folder for your site's files on GitHub)</span></label>
           <input type="text" id="publish-name" class="field-input mt-1" spellcheck="false" autocomplete="off" aria-describedby="publish-help">
           <button type="button" id="publish-start" class="w-full mt-3 align-top py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg><span id="publish-start-text">Publish to GitHub</span></button>
           <span class="block text-[16px] text-stone-600 dark:text-stone-300 mt-2" id="publish-help"></span>
@@ -1999,7 +1999,12 @@ function addingLaterNote(course) {
 function makeFileList(course, pages) {
   var lines = [];
   var indent = '';
-  if (course.destination === 'kit') {
+  // on your own web server, the site's files are at the top of the zip (kitZipForWebServer)
+  var forWebServer = course.destination === 'kit' && publishSite === 'other';
+  if (forWebServer) {
+    lines.push('index.html, assets/ <span class="dim">from the kit</span>');
+    lines.push(photoListLine(course));
+  } else if (course.destination === 'kit') {
     lines.push('docs/');
     lines.push('  index.html, assets/ <span class="dim">from the kit</span>');
     // GitHub Pages needs it to publish _sidebar.md and the other _ files. It's hidden on a Mac, so it's easy to
@@ -2022,24 +2027,25 @@ function makeFileList(course, pages) {
     lines.push(indent + file);
   });
   if (course.destination === 'kit') {
+    var more = forWebServer ? '' : '  ';
     if (course.customCSS || course.colours) {
       var added = course.customCSS ? 'CSS' : 'colors';
-      lines.push('  assets/css/custom.css <span class="dim">the kit’s, with your ' + added + ' added</span>');
+      lines.push(more + 'assets/css/custom.css <span class="dim">the kit’s, with your ' + added + ' added</span>');
     }
     if (course.embeddedCSS) {
-      lines.push('  assets/css/embedded.css <span class="dim">your styles for embedded pages</span>');
+      lines.push(more + 'assets/css/embedded.css <span class="dim">your styles for embedded pages</span>');
     }
     if (course.favicon) {
-      lines.push('  assets/favicon/favicon.png <span class="dim">your favicon</span>');
+      lines.push(more + 'assets/favicon/favicon.png <span class="dim">your favicon</span>');
     }
     if (course.aiTools === 'welcome') {
-      lines.push('  llms.txt <span class="dim">points AI tools to your pages’ Markdown</span>');
+      lines.push(more + 'llms.txt <span class="dim">points AI tools to your pages’ Markdown</span>');
     }
     if (course.aiTools === 'decline') {
-      lines.push('  robots.txt <span class="dim">asks AI crawlers not to use your pages</span>');
+      lines.push(more + 'robots.txt <span class="dim">asks AI crawlers not to use your pages</span>');
     }
     lines.push('README.md <span class="dim">how to publish yours, then the kit’s README</span>');
-    lines.push('LICENSE, .gitignore <span class="dim">from the kit</span>');
+    lines.push(forWebServer ? 'LICENSE <span class="dim">from the kit</span>' : 'LICENSE, .gitignore <span class="dim">from the kit</span>');
   } else {
     if (course.customCSS) {
       lines.push('custom.css <span class="dim">your CSS</span>');
@@ -2068,7 +2074,7 @@ function photoListLine(course) {
     }
     banners += ' <span class="dim">a placeholder banner for each ' + course.unit.toLowerCase() + '</span>';
     if (!pages['course-welcome.md']) return banners;
-    var indent = course.destination === 'kit' ? '  ' : '';
+    var indent = kitPagesFolder(course) ? '  ' : '';   // inside docs/ in a Starter Kit's list
     var welcomeNote = course.photo ? 'your banner for the Course Welcome page' : 'a placeholder banner for the Course Welcome page';
     return welcomeImage + ' <span class="dim">' + welcomeNote + '</span>\n' + indent + banners;
   }
@@ -2843,7 +2849,7 @@ function publishSteps(course) {
   }
   var otherFileCount = course.destination === 'kit' ? 40 : 1;
   var fileCount = Object.keys(pages).length + imageCount + otherFileCount;
-  var docsFolder = course.destination === 'kit' ? 'docs/' : '';   // where the pages are in the download
+  var docsFolder = kitPagesFolder(course);   // where the pages are in the download
   var imagesFolder = '<code>' + docsFolder + 'images</code>';
   var tooManyFiles = onGitHub && fileCount > 100;
   if (tooManyFiles) {
@@ -2885,7 +2891,7 @@ function publishSteps(course) {
       ' – <strong>' + (course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics') + '</strong> above sets them all at once, before you publish.';
   }
   var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep, ownPhoto, weeklyStep, embedStep, changeStep];
-  if (publishSite === 'other') return ownServerSteps(course, unzip, lmsStep, later);
+  if (publishSite === 'other') return ownServerSteps(course, lmsStep, later);
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a few minutes.';
@@ -2971,11 +2977,15 @@ function publishSteps(course) {
 // The steps for your own web server (the Other tab): choose a folder, download, upload, and open it.
 // A Starter Kit is a plain website, so any web server shows it; Docsify-This also needs the web server to let it read
 // the files (CORS), which most web hosts allow with one line in an .htaccess file.
-function ownServerSteps(course, unzip, lmsStep, later) {
+function ownServerSteps(course, lmsStep, later) {
   var thing = course.kind;
   var address = ownServerAddress();
   var folder = '<code>public_html/' + slugify(course.title) + '</code>';
   var share = 'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.');
+  // uploading the zip and choosing Extract is the easy way in most web hosts' file managers; the files are at the zip's top
+  var uploadStep = 'Upload the zip to that folder in your web host\'s file manager and choose <strong>Extract</strong>, then delete the zip. ' +
+    'Or unzip it and upload everything inside – including the files whose names start with <code>_</code>, such as <code>_sidebar.md</code> ' +
+    '(some apps hide them).';
   var steps = {
     account: 'Any web server or web host that serves files will do – there\'s nothing to install and no database.',
     newRepo: 'Choose a folder for your ' + thing + ' on your web server, such as ' + folder + ' – your web host\'s file manager or an FTP app can make one.',
@@ -2984,15 +2994,14 @@ function ownServerSteps(course, unzip, lmsStep, later) {
   if (course.destination === 'kit') {
     var siteAddress = address ? address + '/' : '';
     steps.publish = [
-      unzip + 'Upload everything <em>inside</em> its <code>docs</code> folder to that folder – including the files whose names start with ' +
-        '<code>_</code>, such as <code>_sidebar.md</code> (some apps hide them).',
+      uploadStep,
       'Open the folder\'s web address' + (address
         ? ', <a href="' + escapeHtml(siteAddress) + '" target="_blank" rel="noopener">' + escapeHtml(siteAddress) + '</a>'
         : '') + ' – that\'s your ' + thing + '.',
       lmsStep,
       share
     ];
-    steps.check = 'Not showing? Check that <code>index.html</code> is right inside the folder, not inside a <code>docs</code> folder, and that ' +
+    steps.check = 'Not showing? Check that <code>index.html</code> is right inside the folder, not inside another folder, and that ' +
       '<code>_sidebar.md</code> and the other files starting with <code>_</code> are there too.';
     return steps;
   }
@@ -3006,10 +3015,10 @@ function ownServerSteps(course, unzip, lmsStep, later) {
       '<span class="sr-only" role="status"></span>';
   }
   steps.publish = [
-    unzip + 'Upload everything <em>inside</em> the unzipped folder to that folder – including the files whose names start with <code>_</code>, ' +
-      'such as <code>_sidebar.md</code> (some apps hide them).',
+    uploadStep,
     'Let Docsify-This read the files: add a file named <code>.htaccess</code> to the folder with the line ' +
-      '<code>Header set Access-Control-Allow-Origin "*"</code>. That works on most web hosts – others have a CORS setting, or their help can switch it on.',
+      '<code>Header set Access-Control-Allow-Origin "*"</code>. That works on most web hosts – others have a CORS setting, or their help can switch it on. ' +
+      '(A Starter Kit site needs no settings like this.)',
     linkStep,
     lmsStep,
     share
@@ -3341,7 +3350,8 @@ function makeReadme(course, pages) {
     (licenses[course.license] ? ' Its pages are licensed under a ' + licenses[course.license] + ', as their footer shows.' : '') + '\n\n' +
     '## View it\n\n' +
     (readmeSite() === 'other'
-      ? '1. Upload these files to a folder on your web server, and let Docsify-This read them: add a file named `.htaccess` to that folder ' +
+      ? '1. Upload these files to a folder on your web server (upload the zip and choose **Extract** in your web host\'s file manager, or upload the unzipped files), ' +
+        'and let Docsify-This read them: add a file named `.htaccess` to that folder ' +
         'with the line `Header set Access-Control-Allow-Origin "*"` (on most web hosts – others have a CORS setting).\n'
       : '1. Make sure this repository is public.\n') +
     '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n' +
@@ -3615,13 +3625,19 @@ function editSection(course, folder) {
   return readme;
 }
 
+// Where the pages are in the download: a Starter Kit's docs/ folder, except for your own web server, whose zip holds
+// the site's files at the top (kitZipForWebServer); Docsify-This pages are always at the top
+function kitPagesFolder(course) {
+  return course.destination === 'kit' && publishSite !== 'other' ? 'docs/' : '';
+}
+
 // For the Starter Kit download: how to publish and edit the guide or course, put above the kit's own README
 function kitReadmeTop(course) {
   return '# ' + course.title + '\n\n' +
     (course.kind === 'guide' ? 'A guide' : 'A course site') + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
     'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' + kitLicenseNote(course) + '\n\n' +
     '## Publish it\n\n' + kitPublishSteps(course) + '\n' + kitNotShowing() + '\n\n' +
-    editSection(course, 'docs/') +
+    editSection(course, kitPagesFolder(course)) +
     // the kit's own README, below, sets the site up on GitHub
     (readmeSite() === 'codeberg' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the Codeberg ones are above.\n' : '') +
     (readmeSite() === 'other' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '') +
@@ -3642,7 +3658,7 @@ function kitLicenseNote(course) {
 function kitNotShowing() {
   var site = readmeSite();
   if (site === 'other') {
-    return 'Not showing? Check that `index.html` is right inside the folder, not inside a `docs` folder, and that `_sidebar.md` and the other files ' +
+    return 'Not showing? Check that `index.html` is right inside the folder, not inside another folder, and that `_sidebar.md` and the other files ' +
       'starting with `_` are there too.';
   }
   var check = 'Not showing? Check that this repository is public and the `docs` folder is at its top level, not inside another folder';
@@ -3655,8 +3671,8 @@ function kitNotShowing() {
 function kitPublishSteps(course) {
   if (readmeSite() === 'other') {
     var address = ownServerAddress();
-    return '1. Upload everything inside the `docs` folder to a folder on your web server, including the files whose names start with `_`, ' +
-      'such as `_sidebar.md`.\n' +
+    return '1. Upload the zip to a folder on your web server and choose **Extract** in your web host\'s file manager. Or unzip it and upload ' +
+      'everything inside, including the files whose names start with `_`, such as `_sidebar.md`. This README and `LICENSE` can stay or go.\n' +
       '2. Open that folder\'s web address' + (address ? ', ' + address + '/' : '') + ' – that\'s your ' + course.kind + '.\n';
   }
   var repo = repoParts(document.getElementById('repo').value.trim());
@@ -3946,7 +3962,27 @@ function buildSiteFiles() {
     if (course.destination === 'kit') return buildKitZip(zip);
     return buildDocsifyThisZip(zip);
   }).then(function () {
+    if (course.destination === 'kit' && publishSite === 'other') return kitZipForWebServer(zip);
     return zip;
+  });
+}
+
+// For your own web server (the Other tab), a Starter Kit's zip holds the site itself: what's inside docs/ moves to the
+// top, so "upload the zip, then Extract" in a web host's file manager puts index.html right in the folder. README.md and
+// LICENSE come along (the kit's home page is home.md, so README.md is never shown); .gitignore and .nojekyll are for
+// GitHub, so they're left out.
+function kitZipForWebServer(zip) {
+  var siteZip = new JSZip();
+  var copies = [];
+  zip.forEach(function (path, file) {
+    if (file.dir || path === '.gitignore' || path === 'docs/.nojekyll') return;
+    var newPath = path.indexOf('docs/') === 0 ? path.slice(5) : path;
+    copies.push(file.async('uint8array').then(function (data) {
+      siteZip.file(newPath, data);
+    }));
+  });
+  return Promise.all(copies).then(function () {
+    return siteZip;
   });
 }
 
@@ -4531,6 +4567,7 @@ function showPublishBox() {
     document.getElementById('publish-signup').innerHTML = 'New to ' + site.name + '? <a href="' + site.signUp + '" target="_blank" rel="noopener">' +
       'Create a free account <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, then come back here.';
     document.getElementById('publish-start-text').textContent = 'Publish to ' + site.name;
+    document.getElementById('publish-name-hint').textContent = '(a folder for your site\'s files on ' + site.name + ')';
     document.getElementById('publish-help').textContent = site.help;
     document.getElementById('publish-sign-out').innerHTML = 'Not your account? ' + site.signOutHtml + ', then choose Publish to ' + site.name + ' again.';
     document.getElementById('show-automatic').textContent = '← Back to Publish to ' + site.name;
