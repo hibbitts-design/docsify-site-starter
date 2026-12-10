@@ -118,6 +118,16 @@
     .jumpstart-preview { grid-area: preview; position: sticky; top: calc(var(--header-height) + 1rem); }
     .jumpstart-preview iframe { height: calc(100vh - var(--header-height) - 15rem); min-height: 400px; }
   }
+  /* "See it in the preview ↑": below 1100px the preview is above the form, so after a change this button leads back up
+     to it (side by side, from 1100px, the preview is always in view, so it's never shown) */
+  .see-preview { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 30; min-height: 44px;
+    padding: 0.5rem 1.1rem; border-radius: 999px; background: #158740; color: #ffffff; font-size: 16px; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); white-space: nowrap; }
+  .see-preview:hover { background: #116b33; }
+  @media (min-width: 1100px) { .see-preview { display: none !important; } }
+  /* the preview's top lands below the sticky header (on screens 768px and wider) */
+  .jumpstart-preview { scroll-margin-top: 1rem; }
+  @media (min-width: 768px) { .jumpstart-preview { scroll-margin-top: calc(var(--header-height) + 1rem); } }
   /* anything hidden stays hidden, even with a layout class such as flex (such as an option for courses only) */
   [hidden] { display: none !important; }
   /* the course / guide cards: the chosen one gets a green border and a check mark */
@@ -427,10 +437,11 @@
   <div class="jumpstart-form">
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]">
     <h2 class="text-[19px] font-semibold mb-1">Your guide or course</h2>
-    <!-- Start over sits up top, where someone coming back looks first (the link 24px tall, the WCAG 2.2 minimum) -->
-    <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Everything but the title is optional, and you can change any of it later.
-      <span class="block text-[15px] mt-1">Your answers are kept in this browser ·
-        <button type="button" id="start-over" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button></span></p>
+    <!-- Start over and Open a copy sit up top, where someone coming back looks first (each link 24px tall, the WCAG 2.2 minimum) -->
+    <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Start with a title – everything else is optional, and you can change any of it later.
+      <span class="block text-[15px] mt-1">All data kept in this browser ·
+        <button type="button" id="start-over" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button> ·
+        <button type="button" id="open-answers-top" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Open a saved copy…</button></span></p>
 
     <form id="course-form">
       <fieldset>
@@ -823,6 +834,8 @@ Next Steps
       <span class="block mt-1" id="setup-status" role="status"></span>
     </p>
     <input type="file" id="open-answers-file" accept=".json,application/json" hidden>
+    <!-- below 1100px, shown after a change while the preview is out of sight (see offerPreview) -->
+    <button type="button" id="see-preview" class="see-preview" hidden>See it in the preview <span aria-hidden="true">↑</span></button>
   </div>
   </div>
 
@@ -4062,8 +4075,11 @@ function saveAnswersFile() {
 }
 document.getElementById('save-answers').addEventListener('click', saveAnswersFile);
 
-document.getElementById('open-answers').addEventListener('click', function () {
-  document.getElementById('open-answers-file').click();
+// Open a copy, at the bottom with Save a copy and at the top next to Start over
+['open-answers', 'open-answers-top'].forEach(function (id) {
+  document.getElementById(id).addEventListener('click', function () {
+    document.getElementById('open-answers-file').click();
+  });
 });
 
 document.getElementById('open-answers-file').addEventListener('change', function () {
@@ -4543,6 +4559,28 @@ document.getElementById('assignments').addEventListener('input', function () {
     }
   }
 });
+// Below 1100px the preview sits above the form, so a change is made out of sight: "See it in the preview ↑" offers the
+// way back up, until the preview is in view again
+var seePreview = document.getElementById('see-preview');
+var previewInView = true;
+new IntersectionObserver(function (entries) {
+  previewInView = entries[0].isIntersecting;
+  if (previewInView) seePreview.hidden = true;
+}).observe(document.getElementById('frame-area'));
+function offerPreview() {
+  if (!previewInView && !window.matchMedia('(min-width: 1100px)').matches) seePreview.hidden = false;
+}
+seePreview.addEventListener('click', function () {
+  seePreview.hidden = true;
+  var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelector('.jumpstart-preview').scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  // keyboard and screen reader users carry on from the preview's heading
+  var heading = document.getElementById('preview-title');
+  heading.setAttribute('tabindex', '-1');
+  heading.focus({ preventScroll: true });
+});
+document.getElementById('course-form').addEventListener('input', offerPreview);
+document.getElementById('course-form').addEventListener('change', offerPreview);
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
 document.getElementById('course-form').addEventListener('input', update);
 document.getElementById('course-form').addEventListener('change', update);
