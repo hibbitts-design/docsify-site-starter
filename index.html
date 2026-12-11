@@ -4655,7 +4655,10 @@ async function publishSiteNow(useExampleTitle) {
           chooseAgain.push(publishedCourse.destination === 'kit' ? 'Starter Kit' : 'Docsify-This');
         }
         if (publishSite !== siteKey) chooseAgain.push(site.name);
-        showPublishStatus('Your ' + publishedCourse.kind + ' is published – choose ' + chooseAgain.join(' and ') +
+        // such as "Guide and Starter Kit", or "Guide, Starter Kit and GitHub"
+        var chooseText = chooseAgain.pop();
+        if (chooseAgain.length) chooseText = chooseAgain.join(', ') + ' and ' + chooseText;
+        showPublishStatus('Your ' + publishedCourse.kind + ' is published – choose ' + chooseText +
           ' again to see its link.', 'done');
       }
     }

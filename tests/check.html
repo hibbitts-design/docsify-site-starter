@@ -343,37 +343,43 @@ document.getElementById('app').addEventListener('load', function () {
       return JSON.stringify({ site: site, owner: owner, name: 'my-site', destination: destination });
     }
 
-    app.history.replaceState(null, '', '#title=Shared&published-' + kind + '=' + encodeURIComponent(record('someone', 'github', app.course.destination)));
-    var fromLink = app.valuesFromLink();
-    app.history.replaceState(null, '', app.location.pathname);
-    if (fromLink['published-' + kind] !== '') differences.push('a site setup link can set the published repository');
-
-    box.value = record('someone', 'github', app.course.destination);
-    if (!app.rememberedPublish()) differences.push('a published repository with plain names isn\'t shown');
-    box.value = record('evil.example/x#', 'github', app.course.destination);
-    if (app.rememberedPublish()) differences.push('a published repository is shown with an owner that isn\'t a plain name');
-    box.value = record('someone', 'codeberg', app.course.destination);
-    if (app.rememberedPublish()) differences.push('a GitHub tab shows a repository published to Codeberg');
-
-    // Save a copy, with its download caught (nothing is saved)
-    box.value = record('someone', 'github', app.course.destination);
+    var checkName = 'A published repository stays in the browser it was published from';
     var anchor = app.HTMLAnchorElement.prototype;
     var keepClick = anchor.click;
     var savedAddress = '';
-    anchor.click = function () { savedAddress = this.href; };
-    app.saveAnswersFile();
-    anchor.click = keepClick;
+    try {
+      app.history.replaceState(null, '', '#title=Shared&published-' + kind + '=' + encodeURIComponent(record('someone', 'github', app.course.destination)));
+      var fromLink = app.valuesFromLink();
+      if (fromLink['published-' + kind] !== '') differences.push('a site setup link can set the published repository');
 
-    // put back what was there
-    box.value = keepValue;
-    app.publishSite = keepSite;
+      box.value = record('someone', 'github', app.course.destination);
+      if (!app.rememberedPublish()) differences.push('a published repository with plain names isn\'t shown');
+      box.value = record('evil.example/x#', 'github', app.course.destination);
+      if (app.rememberedPublish()) differences.push('a published repository is shown with an owner that isn\'t a plain name');
+      box.value = record('someone', 'codeberg', app.course.destination);
+      if (app.rememberedPublish()) differences.push('a GitHub tab shows a repository published to Codeberg');
+
+      // Save a copy, with its download caught (nothing is saved)
+      box.value = record('someone', 'github', app.course.destination);
+      anchor.click = function () { savedAddress = this.href; };
+      app.saveAnswersFile();
+    } catch (error) {
+      report(checkName, [String(error)]);
+      return;
+    } finally {
+      // put back what was there, whatever happened – the app shares this browser's saved answers
+      anchor.click = keepClick;
+      app.history.replaceState(null, '', app.location.pathname);
+      box.value = keepValue;
+      app.publishSite = keepSite;
+    }
     return fetch(savedAddress).then(function (response) { return response.json(); }).then(function (saved) {
       if ('published-guide' in saved.answers || 'published-course' in saved.answers) {
         differences.push('a saved copy has the published repository');
       }
-      report('A published repository stays in the browser it was published from', differences);
+      report(checkName, differences);
     }).catch(function (error) {
-      report('A published repository stays in the browser it was published from', [String(error)]);
+      report(checkName, [String(error)]);
     });
   }).then(function () {
     document.getElementById('summary').textContent = failed === 0 ? 'All checks passed.' : failed + ' check(s) failed.';
