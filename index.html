@@ -83,6 +83,9 @@
   /* on hover a shade darker, with a larger shadow, as on Docsify-This; nothing moves, and white on it is 5.0:1 */
   #download:hover, #publish-start:hover { background: #15803d;
     box-shadow: 0 10px 20px -5px rgba(22, 163, 74, 0.25), 0 4px 6px -2px rgba(22, 163, 74, 0.1); }
+  /* while the zip is made or the site is published: dimmed, with no hover */
+  #download[aria-disabled="true"], #publish-start[aria-disabled="true"] { opacity: 0.55; cursor: default; background: #158740;
+    box-shadow: 0 1px 2px 0 rgba(22, 163, 74, 0.1), 0 4px 6px -1px rgba(22, 163, 74, 0.1); }
   /* "form fieldset" so Tailwind's reset (added after this style) doesn't take the spacing away */
   form fieldset { border: 0; padding: 0; margin: 0 0 1.75rem; min-width: 0; counter-increment: step; }
   form legend { font-size: 18px; font-weight: 600; margin-bottom: 0.6rem; }
@@ -4670,6 +4673,7 @@ async function publishSiteNow(useExampleTitle) {
   var repoCreated = false;
   var isDone = false;
   button.setAttribute('aria-disabled', 'true');
+  document.getElementById('publish-name').readOnly = true;   // the name is set once publishing starts
   publishing = { site: site, token: null, started: false };
 
   try {
@@ -4725,6 +4729,7 @@ async function publishSiteNow(useExampleTitle) {
     token = null;
     publishing = null;
     button.removeAttribute('aria-disabled');
+    document.getElementById('publish-name').readOnly = false;
   }
   // the kind, tab or destination changed while it published: the box now shows that choice instead
   if (isDone) {
