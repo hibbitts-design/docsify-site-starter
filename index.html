@@ -119,8 +119,7 @@
     .jumpstart-form { grid-area: form; }
     /* below the sticky header (--header-height, set by the script), and short enough to fit the window */
     .jumpstart-preview { grid-area: preview; position: sticky; top: calc(var(--header-height) + 1rem); }
-    /* the preview fills the window below the header (1rem above and below): the panel's heading and tabs take what
-       they need, however many lines they wrap to, and the frame gets the rest */
+    /* the preview fills the window below the header; the frame gets what the heading and tabs leave */
     .jumpstart-preview { display: flex; flex-direction: column; height: calc(100vh - var(--header-height) - 2rem); min-height: 520px; }
     .jumpstart-preview .pv-box { flex: 1; min-height: 0; margin-bottom: 0; display: flex; flex-direction: column; }
     .jumpstart-preview .pv-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -421,17 +420,16 @@
     <div class="pv-panel">
       <div class="pv-panel-head">
         <div>
-          <!-- the heading and the hint share a line where there's room, so the preview gets more of the window -->
+          <!-- heading and hint share a line when there's room -->
           <div class="flex items-baseline gap-x-3 gap-y-1 flex-wrap">
             <h2 class="pv-label" id="preview-title">Your guide, live</h2>
-            <!-- below 1100px the guide and course cards are under the preview, so this lets a course maker see a course
-                 first (the same as choosing a card; side by side, from 1100px, the cards are in view, so it's hidden) -->
+            <!-- below 1100px the cards are under the preview, so this switch does the same job (hidden from 1100px) -->
             <div class="mode-switch kind-switch" role="group" aria-label="What you're making">
               <button type="button" id="kind-switch-guide" class="mode-button" aria-pressed="true">Guide</button>
               <button type="button" id="kind-switch-course" class="mode-button" aria-pressed="false">Course</button>
             </div>
             <p class="preview-hint"><span id="preview-hint">Click around – this is what your readers will see.</span>
-              <!-- the site in a whole window, to get a real feel for it (shown once the preview is made) -->
+              <!-- the site in a whole tab (shown once the preview is made) -->
               <button type="button" id="open-full" class="open-full" hidden><span id="open-full-text">View your guide in a new tab</span> <span aria-hidden="true">↗</span></button></p>
           </div>
           <p class="colour-note" id="colour-note" role="status" aria-live="polite"></p>
@@ -573,8 +571,7 @@
       <fieldset>
         <legend id="each-unit-legend">Each week</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <!-- the placeholder shows the example's first four weeks, as many as the box has room for; Use the example fills
-             all 12 a course starts with (data-example – lines past the last week are left out) -->
+        <!-- the placeholder shows 4 weeks; Use the example fills all 12 from data-example -->
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice" data-example="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice&#10;5. Case Studies&#10;6. Working Together&#10;7. Midterm Review&#10;8. Planning a Project&#10;9. Building the Project&#10;10. Testing and Feedback&#10;11. Presenting Your Work&#10;12. Review and Reflection"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One line per week, in order – each becomes that week's title.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
@@ -845,7 +842,7 @@ Next Steps
       </div>
       <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="ai-tools-help">Your pages stay public either way. AI tools read llms.txt and robots.txt only at the top of a site's own domain – the README explains both.</span>
     </fieldset>
-    <!-- the same files whether they're published from here or downloaded as a zip and uploaded -->
+    <!-- the same files for Publish and for the zip -->
     <details class="mb-5">
       <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What gets published</summary>
       <pre class="pv-tree mt-2" id="file-list"></pre>
@@ -853,7 +850,7 @@ Next Steps
     <!-- how to publish it, in the order it's done: create the repository, paste its address (so the README's links and
          the later steps are ready to use), download, then upload. Always shown, so people can see what's ahead -->
     <div id="next-steps">
-      <!-- a course without topics: the one "Making it yours" step that's for before publishing (empty otherwise) -->
+      <!-- a course without topics: a reminder to add them before publishing (empty otherwise) -->
       <p id="before-publish" class="mb-4 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       <h3 class="text-[17px] font-semibold">How to publish it</h3>
       <!-- the steps for GitHub or Codeberg: the one in the repo address, if entered -->
@@ -886,8 +883,7 @@ Next Steps
         <div id="publish-status" class="publish-status mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed" role="status" aria-live="polite"></div>
         <!-- after Done, in place of the name and button above: publishing again makes a second repository -->
         <button type="button" id="publish-again" class="text-link block text-left mt-3 text-[16px]" hidden>Publish another copy</button>
-        <!-- the repository last published from here, for a guide and for a course (saved with the form), so coming back
-             shows it again instead of a fresh Publish button -->
+        <!-- the repository last published from here, one for each kind (saved with the form) -->
         <input type="hidden" id="published-guide" value="">
         <input type="hidden" id="published-course" value="">
         <button type="button" id="show-manual" class="text-link block text-left mt-3 text-[16px]">Or view steps to download the zip and set it up yourself</button>
@@ -916,13 +912,12 @@ Next Steps
       <!-- what to check when the site doesn't show yet, after the steps, as only some people need it -->
       <p id="next-steps-check" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       </div>
-      <!-- after it's live: the placeholder images and changing pages, folded so publishing looks as short as it is
-           (it opens by itself once it's published – see showPublishedState) -->
+      <!-- next steps after publishing, folded until it's published (see showPublishedState) -->
       <details id="making-it-yours" class="mt-5">
-        <!-- a heading inside the summary, so screen reader users can still jump to it by heading -->
+        <!-- a heading, so screen reader users can jump to it -->
         <summary class="text-[16px] cursor-pointer select-none"><h4 class="inline text-[16px] font-semibold">Making it yours</h4> <span class="font-normal text-stone-500 dark:text-stone-400">– next steps once it's published</span></summary>
         <ol id="later-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
-        <!-- for someone back after publishing: a new download would replace the pages they've changed since -->
+        <!-- for someone back after publishing: a new download would overwrite their changes -->
         <p id="already-published" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       </details>
     </div>
@@ -2815,14 +2810,21 @@ function thisWeekStep(course, folder, format) {
     ' – its ' + unitWord + ', reminders, reading and View ' + course.unit + ' button – and Looking Ahead below it.';
 }
 
-// Without topics, each week's title and schedule line is a placeholder – the Weekly topics box sets them all at once.
-// Returns that reminder, or '' when there's nothing to say. (One of the "Making it yours" steps, also shown above
-// How to publish it, as it's for before publishing.)
+// A course without topics: a reminder to fill in Weekly topics, or '' when there's nothing to say.
+// Shown above How to publish it, as it's for before publishing.
 function topicsStep(course) {
-  if (course.kind !== 'course' || course.topics.some(Boolean)) return '';
-  return 'Each ' + course.unit.toLowerCase() + ' is still called "' + course.unit + ' 2" and so on' +
-    (course.pages.indexOf('schedule') !== -1 ? ', with "Add ' + course.unit.toLowerCase() + ' 2\'s topic" in the schedule' : '') +
-    ' – <strong>' + (course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics') + '</strong> above sets them all at once, before you publish.';
+  if (course.kind !== 'course') return '';
+  var hasTopic = course.topics.some(function (topic) { return topic !== ''; });
+  if (hasTopic) return '';
+
+  var unit = course.unit.toLowerCase();   // such as "week"
+  var step = 'Each ' + unit + ' is still called "' + course.unit + ' 2" and so on';
+  if (course.pages.indexOf('schedule') !== -1) {
+    step += ', with "Add ' + unit + ' 2\'s topic" in the schedule';
+  }
+  var boxName = course.unit + ' topics';
+  if (course.unit === 'Week') boxName = 'Weekly topics';
+  return step + ' – <strong>' + boxName + '</strong> above sets them all at once, before you publish.';
 }
 
 // How to change a page once it's published (a new download wouldn't have the changes made in the repository).
@@ -3180,14 +3182,14 @@ function showDownloadDetails() {
   document.getElementById('new-repo-step').innerHTML = steps.newRepo;
   document.getElementById('next-steps-list').innerHTML = asListItems(steps.publish);
   document.getElementById('next-steps-check').innerHTML = steps.check;
-  // the topics reminder is for before publishing, so it's shown above How to publish it rather than in the folded steps
+  // the topics reminder goes above How to publish it, so it's left out of the folded steps
   var beforePublish = topicsStep(course);
   document.getElementById('before-publish').innerHTML = beforePublish;
   document.getElementById('before-publish').hidden = !beforePublish;
   var laterSteps = steps.later.filter(function (step) { return step !== beforePublish; });
   document.getElementById('later-steps-list').innerHTML = asListItems(laterSteps);
   var published = '<strong>Already published?</strong> Upload only new files, so the pages you\'ve changed stay as they are.';
-  // with Publish to GitHub or Codeberg, publishing again makes a separate site, so new files go into the one there
+  // with Publish, publishing again makes a separate site, so new files are uploaded to the existing one
   var withPublish = automaticSites.indexOf(publishSite) !== -1 && publishMethod === 'automatic';
   if (withPublish) {
     published = '<strong>Already published?</strong> Publishing again creates a separate ' + course.kind + '. To add something ' +
@@ -3660,7 +3662,7 @@ function editSection(course, folder) {
     // a Starter Kit without them: how to enable them later
     more.push('To use LaTeX math or Mermaid diagrams later, uncomment the two LaTeX plugin lines and change `var mermaidDiagrams = false;` to `true` in `docs/index.html`.');
   }
-  // reusing a page elsewhere, such as inside an LMS or another platform, with a ready-made address for the first week or the guide's first page
+  // reusing a page elsewhere, with a ready-made address for the first page
   var embedPage = course.kind === 'course' ? 'module-01' : embedExamplePage(course).replace('.md', '');
   // the same address with an "On this page" box (toc=true), right after ?embedded=true for a Starter Kit
   var tocAddress = course.destination === 'kit'
@@ -4407,8 +4409,7 @@ async function finishOnCodeberg(token, owner, name) {
 
 // ---- what differs between GitHub and Codeberg ----
 
-// Where sign-in opens, for the note under Publish: phones and tablets open it as a new tab, computers as a popup
-// (see publishSiteNow)
+// Where sign-in opens: a new tab on phones and tablets, a popup on computers
 function signInPlace() {
   if (window.matchMedia('(pointer: coarse)').matches) return 'in a new tab';
   return 'in a popup';
@@ -4493,9 +4494,8 @@ function linkHtml(address, text) {
 
 // The message once it's published: a heading with a tick, a button to open the site, Copy the link, and where its
 // files are
-// when: 'live' (just published and live), 'soon' (just published, still building) or 'earlier' (published on an
-// earlier visit)
-// forCourse, forPages: the course or guide (and its pages) that was published – the form can change while it publishes
+// when: 'live', 'soon' (still building) or 'earlier' (published on an earlier visit)
+// forCourse, forPages: what was published (the form may have changed since)
 function doneMessage(site, owner, name, when, forCourse, forPages) {
   var repoAddress = 'https://' + site.host + '/' + owner + '/' + name;
   var isKit = forCourse.destination === 'kit';
@@ -4564,8 +4564,8 @@ window.addEventListener('pagehide', function () {
   if (publishing && publishing.token) publishing.site.forget(publishing.token);
 });
 
-// True when this page is shown in a frame on another site – at any level, up to the top page. A frame on this same
-// site (such as tests/check.html) doesn't count: the browser lets this page read that page's address, and not another site's.
+// True when any frame around this page, up to the top, is on another site.
+// A frame on this site (such as tests/check.html) is fine: only another site's address can't be read.
 function insideAnotherSite() {
   var frame = window;
   while (frame !== window.top) {
@@ -4586,8 +4586,7 @@ async function publishSiteNow(useExampleTitle) {
   var siteKey = publishSite;   // 'github' or 'codeberg', the tab that's shown
   var site = publishSites[siteKey];
 
-  // Shown inside another site's page: that page could hide Site Starter under its own buttons and get a click on
-  // Publish and Create now, so publishing starts only in Site Starter's own tab
+  // Inside another site's page, that page could trick someone into clicking Publish, so it only works in its own tab
   if (insideAnotherSite()) {
     showPublishStatus('To publish, <a href="' + escapeHtml(location.origin + location.pathname) + '" target="_blank" rel="noopener" class="underline underline-offset-2">' +
       'open Site Starter in its own tab <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>.', 'problem');
@@ -4624,8 +4623,7 @@ async function publishSiteNow(useExampleTitle) {
   publishing = { site: site, token: null, started: false };
 
   try {
-    // phones and tablets open the sign-in as a new tab, computers as a popup window (the same choice as the note
-    // under Publish – see signInPlace)
+    // a new tab on phones and tablets, a popup on computers (see signInPlace)
     var signInWhere = 'in the popup window (it may be behind this one)…';
     if (signInPlace() === 'in a new tab') {
       signInWhere = 'in a new tab… Once you\'re signed in, switch back to this tab if it doesn\'t bring you back by itself.';
@@ -4649,7 +4647,7 @@ async function publishSiteNow(useExampleTitle) {
     document.getElementById('repo').value = 'https://' + site.host + '/' + owner + '/' + name;
     publishSite = siteKey;
     update();
-    // what's being published, kept as it is now: the form stays open to changes while the files go up and Pages builds
+    // kept as they are now, as the form can change while it publishes
     var publishedCourse = course;
     var publishedPages = pages;
     var files = await siteFilesToPublish(await buildSiteFiles());
@@ -4678,14 +4676,13 @@ async function publishSiteNow(useExampleTitle) {
     publishing = null;
     button.removeAttribute('aria-disabled');
   }
-  // the form changed to another kind, tab or destination while it published: the box shows that choice instead
-  // (the Done box comes back when the published one is chosen again)
+  // the kind, tab or destination changed while it published: the box now shows that choice instead
   if (isDone) {
     var changed = publishSite !== siteKey || course.kind !== publishedCourse.kind || course.destination !== publishedCourse.destination;
     if (changed) {
       publishBoxChoice = '';
       showPublishBox();
-      // with nothing published for the new choice, the box is empty, so say it worked and how to see it again
+      // nothing published for the new choice: say it worked and how to see it again
       if (document.getElementById('publish-status').textContent === '') {
         var chooseAgain = [];
         if (course.kind !== publishedCourse.kind) chooseAgain.push(publishedCourse.kind === 'guide' ? 'Guide' : 'Course');
@@ -4693,9 +4690,12 @@ async function publishSiteNow(useExampleTitle) {
           chooseAgain.push(publishedCourse.destination === 'kit' ? 'Starter Kit' : 'Docsify-This');
         }
         if (publishSite !== siteKey) chooseAgain.push(site.name);
-        // such as "Guide and Starter Kit", or "Guide, Starter Kit and GitHub"
-        var chooseText = chooseAgain.pop();
-        if (chooseAgain.length) chooseText = chooseAgain.join(', ') + ' and ' + chooseText;
+        // such as "Guide", "Guide and Starter Kit", or "Guide, Starter Kit and GitHub"
+        var lastChoice = chooseAgain.pop();
+        var chooseText = lastChoice;
+        if (chooseAgain.length > 0) {
+          chooseText = chooseAgain.join(', ') + ' and ' + lastChoice;
+        }
         showPublishStatus('Your ' + publishedCourse.kind + ' is published – choose ' + chooseText +
           ' again to see its link.', 'done');
       }
@@ -4717,16 +4717,15 @@ document.getElementById('publish-again').addEventListener('click', function () {
   document.getElementById('publish-name').focus();
 });
 
-// The repository just published, kept with the form (one for a guide, one for a course), so it shows again next time
-// (forCourse: the course or guide that was published, as the form may have changed since)
+// Saves the repository just published with the form, so it shows again next time
+// (forCourse: what was published, as the form may have changed since)
 function rememberPublished(siteKey, owner, name, forCourse) {
   var published = { site: siteKey, owner: owner, name: name, destination: forCourse.destination };
   document.getElementById('published-' + forCourse.kind).value = JSON.stringify(published);
   saveForm();
 }
 
-// The repository published earlier for what's chosen now (guide or course, the tab, Docsify-This or a Starter Kit),
-// or null when there isn't one
+// The repository published earlier for the current kind, tab and destination, or null
 function rememberedPublish() {
   var saved = document.getElementById('published-' + course.kind).value;
   if (!saved) return null;
@@ -4737,7 +4736,7 @@ function rememberedPublish() {
     return null;
   }
   if (published.site !== publishSite || published.destination !== course.destination) return null;
-  // only plain names (letters, numbers, - _ and .), as they become web addresses – a saved copy could hold anything
+  // only plain names, as they go into web addresses
   if (!validRepoName(String(published.owner)) || !validRepoName(String(published.name))) return null;
   return published;
 }
@@ -4798,8 +4797,7 @@ function showPublishBox() {
     publishBoxSite = publishSite;
   }
 
-  // a change of site, kind or destination starts afresh (unless it's publishing): with the repository published earlier
-  // for that choice, as when coming back to the page, or else the name and button
+  // a new site, kind or destination (when not publishing): show its earlier repository, or the name and button
   var choice = publishSite + '|' + course.kind + '|' + course.destination;
   var isPublishing = document.getElementById('publish-start').getAttribute('aria-disabled') === 'true';
   if (siteHasAutomatic && choice !== publishBoxChoice && !isPublishing) {
@@ -4820,8 +4818,7 @@ function showPublishBox() {
   var followsTitle = !nameField.value || nameField.value === nameField.dataset.suggested;
   if (followsTitle && nameField.value !== suggested) {
     nameField.value = suggested;
-    // saved again here, as the form was saved just before this (with the name for the title before) – otherwise
-    // after a reload the name wouldn't match the title, would look typed, and would stop following it
+    // saved again, so after a reload the name still follows the title
     saveForm();
   }
   nameField.dataset.suggested = suggested;
@@ -5645,8 +5642,7 @@ function update() {
   showMarkdown();
 }
 
-// "Use the example" links: each fills its field (data-example-for) with the field's placeholder (or its data-example,
-// when the example is longer than the box shows), the same way
+// "Use the example" links fill their field (data-example-for) with its data-example, or else its placeholder
 document.querySelectorAll('.use-example[data-example-for]').forEach(function (button) {
   button.addEventListener('click', function () {
     var field = document.getElementById(button.getAttribute('data-example-for'));

@@ -330,12 +330,10 @@ document.getElementById('app').addEventListener('load', function () {
       });
     }, Promise.resolve());
   }).then(function () {
-    // 4. A published repository stays in the browser it was published from: never from a link or a saved copy,
-    // and a saved one shows only with plain names (they become web addresses)
+    // 4. A published repository is never taken from a link or saved copy, and shows only with plain names
     var differences = [];
-    var doc = app.document;
     var kind = app.course.kind;
-    var box = doc.getElementById('published-' + kind);
+    var box = app.document.getElementById('published-' + kind);
     var keepValue = box.value;
     var keepSite = app.publishSite;
     app.publishSite = 'github';
@@ -359,7 +357,7 @@ document.getElementById('app').addEventListener('load', function () {
       box.value = record('someone', 'codeberg', app.course.destination);
       if (app.rememberedPublish()) differences.push('a GitHub tab shows a repository published to Codeberg');
 
-      // Save a copy, with its download caught (nothing is saved)
+      // Save a copy: links' click is swapped so the file's address is kept instead of downloaded
       box.value = record('someone', 'github', app.course.destination);
       anchor.click = function () { savedAddress = this.href; };
       app.saveAnswersFile();
@@ -367,7 +365,7 @@ document.getElementById('app').addEventListener('load', function () {
       report(checkName, [String(error)]);
       return;
     } finally {
-      // put back what was there, whatever happened – the app shares this browser's saved answers
+      // put everything back, even after an error (the app shares this browser's saved answers)
       anchor.click = keepClick;
       app.history.replaceState(null, '', app.location.pathname);
       box.value = keepValue;
