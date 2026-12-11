@@ -579,14 +579,14 @@
       <fieldset>
         <legend id="each-unit-legend">Each week</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <!-- the example has a topic for each of the 12 weeks a course starts with, so Use the example fills them all
-             (the box shows the first four; lines past the last week are left out) -->
-        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice&#10;5. Case Studies&#10;6. Working Together&#10;7. Midterm Review&#10;8. Planning a Project&#10;9. Building the Project&#10;10. Testing and Feedback&#10;11. Presenting Your Work&#10;12. Review and Reflection"></textarea>
+        <!-- the placeholder shows the example's first four weeks, as many as the box has room for; Use the example fills
+             all 12 a course starts with (data-example – lines past the last week are left out) -->
+        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice" data-example="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice&#10;5. Case Studies&#10;6. Working Together&#10;7. Midterm Review&#10;8. Planning a Project&#10;9. Building the Project&#10;10. Testing and Feedback&#10;11. Presenting Your Work&#10;12. Review and Reflection"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One line per week, in order – each becomes that week's title.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
         <!-- assignments, each starting with its week's number -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Usability Test Report"></textarea>
+        <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Case Study Analysis"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One per line, starting with its week, as in "3. Project Proposal" – due that week's Friday.</span>
         <!-- the same warning, read out by screen readers as it appears (the help above is only read on moving into the box) -->
         <span id="assignments-status" class="sr-only" role="status"></span>
@@ -4413,6 +4413,13 @@ async function finishOnCodeberg(token, owner, name) {
 
 // ---- what differs between GitHub and Codeberg ----
 
+// Where sign-in opens, for the note under Publish: phones and tablets open it as a new tab, computers as a popup
+// (see publishSiteNow)
+function signInPlace() {
+  if (window.matchMedia('(pointer: coarse)').matches) return 'in a new tab';
+  return 'in a popup';
+}
+
 var githubSite = {
   name: 'GitHub',
   host: 'github.com',
@@ -4426,8 +4433,10 @@ var githubSite = {
   signUp: 'https://github.com/signup',
   folderPath: '/tree/main/',   // a folder's page in a repository, such as …/tree/main/docs
   signOutHtml: '<a href="https://github.com/logout" target="_blank" rel="noopener" class="underline underline-offset-2">Sign out of GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>',
-  help: 'You\'ll be asked to securely sign in to GitHub in a popup and allow Site Starter to create repositories. ' +
-    'It creates just this one new public repository with your site, and doesn\'t keep access to your account.',
+  help: function () {
+    return 'You\'ll be asked to securely sign in to GitHub ' + signInPlace() + ' and allow Site Starter to create repositories. ' +
+      'It creates just this one new public repository with your site, and doesn\'t keep access to your account.';
+  },
   doneNote: ''
 };
 
@@ -4445,8 +4454,10 @@ var codebergSite = {
   folderPath: '/src/branch/main/',   // a folder's page in a repository, such as …/src/branch/main/docs
   // Codeberg signs out from its own menu (a link can't do it)
   signOutHtml: 'Sign out of <a href="https://codeberg.org/" target="_blank" rel="noopener" class="underline underline-offset-2">Codeberg <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> (under your picture)',
-  help: 'You\'ll be asked to securely sign in to Codeberg in a popup. Codeberg asks to allow full access to your account – ' +
-    'Site Starter uses it only to create this one new public repository with your site, and its access ends within an hour.',
+  help: function () {
+    return 'You\'ll be asked to securely sign in to Codeberg ' + signInPlace() + '. Codeberg asks to allow full access to your account – ' +
+      'Site Starter uses it only to create this one new public repository with your site, and its access ends within an hour.';
+  },
   doneNote: ' Remove Site Starter\'s access any time in <strong>Settings</strong> → <strong>Applications</strong>.'
 };
 
@@ -4763,10 +4774,7 @@ function showPublishBox() {
       'Create a free account <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, then come back here.';
     document.getElementById('publish-start-text').textContent = 'Publish to ' + site.name;
     document.getElementById('publish-name-hint').textContent = '(a folder for your site\'s files on ' + site.name + ')';
-    // phones and tablets open the sign-in as a new tab, not a popup (see publishSiteNow)
-    var help = site.help;
-    if (window.matchMedia('(pointer: coarse)').matches) help = help.replace('in a popup', 'in a new tab');
-    document.getElementById('publish-help').innerHTML = escapeHtml(help) + ' ' + signInInfoLink;
+    document.getElementById('publish-help').innerHTML = escapeHtml(site.help()) + ' ' + signInInfoLink;
     document.getElementById('publish-sign-out').innerHTML = 'Not your account? ' + site.signOutHtml + ', then choose Publish to ' + site.name + ' again.';
     document.getElementById('show-automatic').textContent = '← Back to Publish to ' + site.name;
     publishBoxSite = publishSite;
@@ -5637,12 +5645,15 @@ function update() {
   showMarkdown();
 }
 
-// "Use the example" links: each fills its field (data-example-for) with the field's placeholder, the same way
+// "Use the example" links: each fills its field (data-example-for) with the field's placeholder (or its data-example,
+// when the example is longer than the box shows), the same way
 document.querySelectorAll('.use-example[data-example-for]').forEach(function (button) {
   button.addEventListener('click', function () {
     var field = document.getElementById(button.getAttribute('data-example-for'));
     if (!field.value.trim()) {   // only fills an empty field, so nothing typed is lost
-      field.value = field.placeholder;
+      var example = field.placeholder;
+      if (field.hasAttribute('data-example')) example = field.getAttribute('data-example');
+      field.value = example;
       field.dispatchEvent(new Event('input', { bubbles: true }));
     }
     field.focus();   // the button hides once its field is filled, so keyboard focus moves to the field
