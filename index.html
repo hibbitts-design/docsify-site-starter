@@ -4607,9 +4607,10 @@ async function publishSiteNow(useExampleTitle) {
   publishing = { site: site, token: null, started: false };
 
   try {
-    // phones and tablets open the sign-in as a new tab (it closes by itself once signed in), computers as a popup window
+    // phones and tablets open the sign-in as a new tab, computers as a popup window (the same choice as the note
+    // under Publish – see signInPlace)
     var signInWhere = 'in the popup window (it may be behind this one)…';
-    if (window.matchMedia('(pointer: coarse)').matches) {
+    if (signInPlace() === 'in a new tab') {
       signInWhere = 'in a new tab… Once you\'re signed in, switch back to this tab if it doesn\'t bring you back by itself.';
     }
     showPublishStatus('Signing in with ' + site.name + ' ' + signInWhere + ' <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>', 'working');
