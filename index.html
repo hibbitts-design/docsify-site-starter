@@ -139,6 +139,16 @@
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); white-space: nowrap; }
   .see-preview:hover { background: #116b33; }
   @media (min-width: 1100px) { .see-preview { display: none !important; } }
+  /* "Make it yours ↓": below 1100px the form is under the preview, so this link, on the first screen, shows it's there
+     and leads down to it (24px tall, the WCAG 2.2 minimum) */
+  .make-it-yours { display: inline-block; min-height: 24px; margin-left: 0.3rem; font-weight: 600; color: #15803d;
+    text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .make-it-yours:hover { color: #116b33; }
+  @media (prefers-color-scheme: dark) { .make-it-yours { color: #4ade80; } .make-it-yours:hover { color: #86efac; } }
+  @media (min-width: 1100px) { .make-it-yours { display: none; } }
+  /* the form's card lands below the sticky header (on screens 768px and wider) */
+  #form-card { scroll-margin-top: 1rem; }
+  @media (min-width: 768px) { #form-card { scroll-margin-top: calc(var(--header-height) + 1rem); } }
   /* the preview's top lands below the sticky header (on screens 768px and wider) */
   .jumpstart-preview { scroll-margin-top: 1rem; }
   @media (min-width: 768px) { .jumpstart-preview { scroll-margin-top: calc(var(--header-height) + 1rem); } }
@@ -438,7 +448,9 @@
             </div>
             <p class="preview-hint"><span id="preview-hint">Click around – this is what your readers will see.</span>
               <!-- the site in a whole tab (shown once the preview is made) -->
-              <button type="button" id="open-full" class="open-full" hidden><span id="open-full-text">View your guide in a new tab</span> <span aria-hidden="true">↗</span></button></p>
+              <button type="button" id="open-full" class="open-full" hidden><span id="open-full-text">View your guide in a new tab</span> <span aria-hidden="true">↗</span></button>
+              <!-- below 1100px the form is under the preview: a link down to it (hidden from 1100px, where they're side by side) -->
+              <a href="#form-card" class="make-it-yours">Make it yours <span aria-hidden="true">↓</span></a></p>
           </div>
           <p class="colour-note" id="colour-note" role="status" aria-live="polite"></p>
         </div>
@@ -497,7 +509,7 @@
   </div>
 
   <div class="jumpstart-form">
-  <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]">
+  <div id="form-card" class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]">
     <h2 class="text-[19px] font-semibold mb-1">Your guide or course</h2>
     <!-- Start over and Open a saved copy sit up top, where someone coming back looks first (each link 24px tall, the WCAG 2.2 minimum) -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Start with a title – everything else is optional, and you can change any of it later.
