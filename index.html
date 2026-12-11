@@ -4564,15 +4564,19 @@ window.addEventListener('pagehide', function () {
   if (publishing && publishing.token) publishing.site.forget(publishing.token);
 });
 
-// True when this page is shown in a frame on another site. A frame on this same site (such as tests/check.html)
-// doesn't count: the browser lets this page read that page's address, and not another site's.
+// True when this page is shown in a frame on another site – at any level, up to the top page. A frame on this same
+// site (such as tests/check.html) doesn't count: the browser lets this page read that page's address, and not another site's.
 function insideAnotherSite() {
-  if (window.top === window.self) return false;
-  try {
-    return window.top.location.origin !== location.origin;
-  } catch (error) {
-    return true;   // another site's page, whose address can't be read
+  var frame = window;
+  while (frame !== window.top) {
+    frame = frame.parent;
+    try {
+      if (frame.location.origin !== location.origin) return true;
+    } catch (error) {
+      return true;   // another site's page, whose address can't be read
+    }
   }
+  return false;
 }
 
 // useExampleTitle: true once someone has chosen to publish with the example title (see the nudge below)
