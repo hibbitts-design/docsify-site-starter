@@ -205,6 +205,9 @@
   .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; color: #334155; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #475569; background: #0f172a; color: #e2e8f0; } }
+  /* read-only (the repository name while publishing): greyed, so it doesn't look ready for typing */
+  .field-input[readonly] { background: #f1f5f9; color: #475569; cursor: default; }
+  @media (prefers-color-scheme: dark) { .field-input[readonly] { background: #1e293b; color: #94a3b8; } }
   .checks { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
   /* dropdowns draw their own arrow, so it has the same space on its right as the text has on its left */
   select.field-input {
@@ -4869,6 +4872,7 @@ function showPublishBox() {
 
   // the repository name follows the title, until someone types their own
   var nameField = document.getElementById('publish-name');
+  if (nameField.readOnly) return;   // publishing: the name stays as it is
   var suggested = slugify(course.title);
   var followsTitle = !nameField.value || nameField.value === nameField.dataset.suggested;
   if (followsTitle && nameField.value !== suggested) {
