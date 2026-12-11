@@ -4647,6 +4647,17 @@ async function publishSiteNow(useExampleTitle) {
     if (changed) {
       publishBoxChoice = '';
       showPublishBox();
+      // with nothing published for the new choice, the box is empty, so say it worked and how to see it again
+      if (document.getElementById('publish-status').textContent === '') {
+        var chooseAgain = [];
+        if (course.kind !== publishedCourse.kind) chooseAgain.push(publishedCourse.kind === 'guide' ? 'Guide' : 'Course');
+        if (course.destination !== publishedCourse.destination) {
+          chooseAgain.push(publishedCourse.destination === 'kit' ? 'Starter Kit' : 'Docsify-This');
+        }
+        if (publishSite !== siteKey) chooseAgain.push(site.name);
+        showPublishStatus('Your ' + publishedCourse.kind + ' is published – choose ' + chooseAgain.join(' and ') +
+          ' again to see its link.', 'done');
+      }
     }
   }
 }
