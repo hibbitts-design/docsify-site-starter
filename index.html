@@ -3660,13 +3660,13 @@ function editSection(course, folder) {
     // a Starter Kit without them: how to enable them later
     more.push('To use LaTeX math or Mermaid diagrams later, uncomment the two LaTeX plugin lines and change `var mermaidDiagrams = false;` to `true` in `docs/index.html`.');
   }
-  // reusing a page elsewhere, such as inside an LMS, with a ready-made address for the first week or the guide's first page
+  // reusing a page elsewhere, such as inside an LMS or another platform, with a ready-made address for the first week or the guide's first page
   var embedPage = course.kind === 'course' ? 'module-01' : embedExamplePage(course).replace('.md', '');
   // the same address with an "On this page" box (toc=true), right after ?embedded=true for a Starter Kit
   var tocAddress = course.destination === 'kit'
     ? embedAddress(course).replace('?embedded=true', '?embedded=true&toc=true')
     : embedAddress(course) + '&toc=true';
-  more.push('The same pages can be reused elsewhere, such as inside your LMS. For ' + (course.kind === 'course' ? course.unit + ' 1' : 'the first page') +
+  more.push('The same pages can be reused elsewhere, such as inside your LMS or another platform. For ' + (course.kind === 'course' ? course.unit + ' 1' : 'the first page') +
     ', use ' + embedAddress(course) + ' – change `' + embedPage + '` to another page. Many LMSs show a page from its address alone, ' +
     'such as a Canvas External URL module item or a Moodle URL resource set to Embed, or add it in an `<iframe>` as in ' +
     '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms). ' +
