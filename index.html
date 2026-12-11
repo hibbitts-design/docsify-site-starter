@@ -4945,8 +4945,10 @@ swatchColours.forEach(function (swatch, index) {
   document.getElementById('swatch-buttons').appendChild(button);
 });
 
-// Coloris, with Docsify-This's settings (its defaults), on every field marked data-coloris
-Coloris({ el: '[data-coloris]', alpha: false });
+// Coloris, with Docsify-This's settings (its defaults), on every field marked data-coloris – and its own field's text
+// selected when it opens, so a typed code replaces it (otherwise an empty box's #000000 stays after what's typed,
+// and the site turns black)
+Coloris({ el: '[data-coloris]', alpha: false, selectInput: true });
 
 // A colour field's value as "#rrggbb", or the given fallback if it isn't a full colour code yet (still being typed)
 function colourValue(id, fallback) {
