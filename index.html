@@ -881,6 +881,7 @@ Next Steps
           <p id="publish-signup" class="text-[16px] text-stone-600 dark:text-stone-300 mb-3"></p>
           <label for="publish-name">Repository to create <span id="publish-name-hint" class="text-stone-500 dark:text-stone-400">(a folder for your site's files on GitHub)</span></label>
           <input type="text" id="publish-name" class="field-input mt-1" spellcheck="false" autocomplete="off" aria-describedby="publish-help">
+          <p id="publish-replace-repo" class="text-[16px]" hidden></p>   <!-- with ?replace=…: the repository to replace -->
           <button type="button" id="publish-start" class="w-full mt-3 align-top py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg><span id="publish-start-text">Publish to GitHub</span></button>
           <span class="block text-[16px] text-stone-600 dark:text-stone-300 mt-2" id="publish-help"></span>
         </div>
@@ -4607,7 +4608,13 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
     '</dl>' +
     '<p class="mt-3"><strong>To edit a page</strong>, ' + openPages +
       ' its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – it updates within a few minutes. ' +
-    'Publishing again creates a separate ' + forCourse.kind + '.' + site.doneNote + '</p>';
+    againText(forCourse) + site.doneNote + '</p>';
+}
+
+// What publishing again does: with ?replace=…, replaces the same repository's files; otherwise makes a new one
+function againText(forCourse) {
+  if (replaceRepo && publishSite === 'github') return 'Replacing again updates this same repository with your latest changes.';
+  return 'Publishing again creates a separate ' + forCourse.kind + '.';
 }
 
 // A plain message for what went wrong. repoCreated says whether a repository was already made.
@@ -4617,9 +4624,19 @@ function errorMessage(error, site, owner, name, repoCreated) {
     'popup-blocked': 'Your browser blocked the ' + site.name + ' sign-in window – allow pop-ups for this page and try again.',
     'popup-closed': 'The ' + site.name + ' sign-in window was closed before signing in finished – nothing was created. Try again when you\'re ready.',
     'not-set-up': 'Publishing to ' + site.name + ' isn\'t available right now – download the zip and set it up yourself instead (the link below).',
-    'no-token': site.name + ' didn\'t complete the sign-in – try again.'
+    'no-token': site.name + ' didn\'t complete the sign-in – try again.',
+    // replacing a repository's files (?replace=…): nothing was changed
+    'not-your-repo': 'You\'re signed in as <strong>' + escapeHtml(owner) + '</strong>, so only your own repositories can be replaced – nothing was changed.',
+    'no-such-repo': 'There\'s no repository named <code>' + escapeHtml(owner + '/' + name) + '</code> on GitHub – check the ?replace part of the address. Nothing was changed.',
+    'not-main': 'Site Starter replaces files on a repository\'s <code>main</code> branch, and this one uses another – nothing was changed.',
+    'not-from-site-starter': 'Site Starter only replaces repositories it published, and <code>' + escapeHtml(owner + '/' + name) + '</code> isn\'t one of them – nothing was changed.',
+    'too-many-changes': '<code>' + escapeHtml(owner + '/' + name) + '</code> has over 100 changes since Site Starter published it, if it did – too many to replace safely, so nothing was changed.'
   };
   if (known[error.message]) return known[error.message];
+  if (replaceRepo && (error.status === 422 || error.status === 409)) {
+    // GitHub moves main only if nothing was added since Site Starter looked, so the repository is as it was
+    return 'The repository changed while your files were going up, so GitHub kept it as it was – try again.';
+  }
   if (repoCreated) {
     return 'Publishing stopped partway (' + escapeHtml(error.message) + '). Your repository is at ' +
       linkHtml('https://' + site.host + '/' + owner + '/' + name, site.host + '/' + owner + '/' + name) +
@@ -4667,6 +4684,84 @@ function insideAnotherSite() {
   return false;
 }
 
+// A hidden setting for updating a site: Site Starter's address with ?replace=your-name/your-repo (or #replace=…)
+// replaces every file in that GitHub repository (one Site Starter published) instead of creating a new one.
+// Read now, before loadAnswers() tidies the address. null when it isn't there.
+var replaceRepo = null;
+var replaceSetting = new URLSearchParams(location.search).get('replace');
+if (!replaceSetting) {
+  replaceSetting = new URLSearchParams(location.hash.slice(1)).get('replace');
+}
+if (replaceSetting) {
+  var replaceParts = replaceSetting.split('/');
+  if (replaceParts.length === 2 && validRepoName(replaceParts[0]) && validRepoName(replaceParts[1])) {
+    replaceRepo = { owner: replaceParts[0], name: replaceParts[1] };
+  }
+}
+
+// Checks the repository to replace, and returns how many changes were made in it since Site Starter last published.
+// It must be the signed-in person's own, use a main branch and have been published by Site Starter.
+async function checkRepoToReplace(token, owner, name) {
+  // GitHub names ignore capitals: PaulHibbitts is paulhibbitts
+  if (owner.toLowerCase() !== replaceRepo.owner.toLowerCase()) throw new Error('not-your-repo');
+  var repo;
+  try {
+    repo = await askGitHub(token, 'GET', '/repos/' + owner + '/' + name);
+  } catch (error) {
+    if (error.status === 404) throw new Error('no-such-repo');
+    throw error;
+  }
+  if (repo.default_branch !== 'main') throw new Error('not-main');
+  // the latest 100 changes, newest first: the ones before Site Starter's last commit were made since
+  var commits = await askGitHub(token, 'GET', '/repos/' + owner + '/' + name + '/commits?per_page=100');
+  for (var i = 0; i < commits.length; i++) {
+    if (commits[i].commit.message.indexOf('Publish from Docsify Site Starter') === 0) return i;
+  }
+  // 100 changes with none from Site Starter: perhaps it's further back, after too many changes to replace safely
+  if (commits.length === 100) throw new Error('too-many-changes');
+  throw new Error('not-from-site-starter');
+}
+
+// Asks before replacing a repository's files. Resolves true for Replace now, false for Cancel.
+function confirmReplace(owner, name, laterChanges) {
+  var repoText = '<strong>github.com/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
+  var changesText = '';
+  if (laterChanges > 0) {
+    var changesWord = laterChanges === 1 ? '1 change' : laterChanges + ' changes';
+    changesText = ' <strong>It has ' + changesWord + ' made since Site Starter last published, such as pages edited on GitHub – ' +
+      'they\'ll be replaced too</strong> (they stay in the repository\'s history).';
+  }
+  document.getElementById('publish-confirm-text').innerHTML =
+    'You\'re signed in to GitHub as <strong>' + escapeHtml(owner) + '</strong>. Every file in ' + repoText +
+    ' will be replaced with your ' + course.kind + '\'s files.' + changesText;
+  document.getElementById('publish-yes').textContent = 'Replace now';
+  setConfirmShown(true);
+  document.getElementById('publish-yes').focus();
+  return new Promise(function (resolve) {
+    function answer(yes) {
+      setConfirmShown(false);
+      document.getElementById('publish-yes').textContent = 'Create now';
+      resolve(yes);
+    }
+    document.getElementById('publish-yes').onclick = function () { answer(true); };
+    document.getElementById('publish-no').onclick = function () { answer(false); };
+  });
+}
+
+// After replacing: a Starter Kit needs GitHub Pages switched on, if it wasn't already (such as a repository that
+// had a Docsify-This site). Returns true once the site is live, false while it's still updating.
+async function finishReplaceOnGitHub(token, owner, name) {
+  // Docsify-This: GitHub can keep showing the old files for a few minutes
+  if (course.destination !== 'kit') return false;
+  try {
+    await askGitHub(token, 'GET', '/repos/' + owner + '/' + name + '/pages');
+    return false;   // already on: GitHub rebuilds it with the new files in a minute or two
+  } catch (error) {
+    if (error.status !== 404) throw error;
+  }
+  return finishOnGitHub(token, owner, name);
+}
+
 // useExampleTitle: true once someone has chosen to publish with the example title (see the nudge below)
 async function publishSiteNow(useExampleTitle) {
   var button = document.getElementById('publish-start');
@@ -4685,7 +4780,9 @@ async function publishSiteNow(useExampleTitle) {
   var titleBox = document.getElementById('title');
   if (titleBox.value.trim() === '' && !useExampleTitle) {
     var exampleTitle = exampleTitles[course.kind];
-    showPublishStatus('Add your ' + course.kind + '\'s title first – it goes on every page and in the repository\'s name. ' +
+    var titleGoes = 'it goes on every page and in the repository\'s name';
+    if (replaceRepo) titleGoes = 'it goes on every page';   // replacing: the repository keeps its name
+    showPublishStatus('Add your ' + course.kind + '\'s title first – ' + titleGoes + '. ' +
       '<span class="block mt-2"><button type="button" id="publish-add-title" class="underline underline-offset-2">Add a title</button> · ' +
       '<button type="button" id="publish-title-anyway" class="underline underline-offset-2">Publish as ' + exampleTitle + '</button></span>', 'problem');
     document.getElementById('publish-add-title').onclick = function () {
@@ -4695,7 +4792,13 @@ async function publishSiteNow(useExampleTitle) {
     document.getElementById('publish-title-anyway').onclick = function () { publishSiteNow(true); };
     return;
   }
+  // replacing works with GitHub only, for now
+  if (replaceRepo && siteKey !== 'github') {
+    showPublishStatus('Replacing a repository\'s files works with GitHub – choose GitHub, or open Site Starter without ?replace to create a new repository.', 'problem');
+    return;
+  }
   var askedFor = document.getElementById('publish-name').value.trim();
+  if (replaceRepo) askedFor = replaceRepo.name;
   if (!validRepoName(askedFor)) {
     showPublishStatus('Use letters, numbers, - _ or . for the repository name, such as <code>' + escapeHtml(slugify(course.title)) + '</code>.', 'problem');
     document.getElementById('publish-name').focus();
@@ -4725,10 +4828,17 @@ async function publishSiteNow(useExampleTitle) {
     showPublishStatus('Checking the name…', 'working');
     var user = await site.ask(token, 'GET', '/user');
     owner = user.login;
-    name = await findFreeRepoName(site, token, owner, askedFor);
-
-    showPublishStatus('');
-    var confirmed = await confirmPublish(site, owner, name, askedFor);
+    var confirmed;
+    if (replaceRepo) {
+      showPublishStatus('Checking the repository…', 'working');
+      var laterChanges = await checkRepoToReplace(token, owner, name);
+      showPublishStatus('');
+      confirmed = await confirmReplace(owner, name, laterChanges);
+    } else {
+      name = await findFreeRepoName(site, token, owner, askedFor);
+      showPublishStatus('');
+      confirmed = await confirmPublish(site, owner, name, askedFor);
+    }
     if (!confirmed) throw new Error('cancelled');
     publishing.started = true;   // from here on, closing the tab asks first
 
@@ -4742,14 +4852,21 @@ async function publishSiteNow(useExampleTitle) {
     var files = await siteFilesToPublish(await buildSiteFiles());
 
     var repoText = '<strong>' + site.host + '/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
-    showPublishStatus('Creating ' + repoText + '…', 'working');
-    await site.createRepo(token, name);
-    repoCreated = true;
+    var live;
+    if (replaceRepo) {
+      showPublishStatus('Replacing the files in ' + repoText + '…', 'working');
+      await site.addFiles(token, owner, name, files);
+      live = await finishReplaceOnGitHub(token, owner, name);
+    } else {
+      showPublishStatus('Creating ' + repoText + '…', 'working');
+      await site.createRepo(token, name);
+      repoCreated = true;
 
-    showPublishStatus('Adding your files to ' + repoText + '…', 'working');
-    await site.addFiles(token, owner, name, files);
+      showPublishStatus('Adding your files to ' + repoText + '…', 'working');
+      await site.addFiles(token, owner, name, files);
 
-    var live = await site.finish(token, owner, name);
+      live = await site.finish(token, owner, name);
+    }
     showPublishStatus(doneMessage(site, owner, name, live ? 'live' : 'soon', publishedCourse, publishedPages), 'done');
     showPublishedState(true);
     rememberPublished(siteKey, owner, name, publishedCourse);
@@ -4800,11 +4917,16 @@ document.getElementById('title').addEventListener('input', function () {
   if (document.getElementById('publish-title-anyway')) showPublishStatus('');
 });
 
-// Publish another copy: brings back the name and button (the name check will suggest a new name, such as -2)
+// Publish another copy: brings back the name and button (the name check will suggest a new name, such as -2).
+// Replace again (with ?replace=…): brings back the button, as there's no name to type.
 document.getElementById('publish-again').addEventListener('click', function () {
   showPublishStatus('');
   showPublishedState(false);
-  document.getElementById('publish-name').focus();
+  if (document.getElementById('publish-name').hidden) {
+    document.getElementById('publish-start').focus();
+  } else {
+    document.getElementById('publish-name').focus();
+  }
 });
 
 // Saves the repository just published with the form, so it shows again next time
@@ -4837,6 +4959,9 @@ function showPublishedState(published) {
   document.getElementById('publish-start-area').hidden = published;
   if (published) document.getElementById('making-it-yours').open = true;   // its next steps matter now
   document.getElementById('publish-again').hidden = !published;
+  // with ?replace=…, the button below replaces the same repository again
+  var isReplacing = replaceRepo !== null && publishSite === 'github';
+  document.getElementById('publish-again').textContent = isReplacing ? 'Replace again' : 'Publish another copy';
   var link = document.getElementById('show-manual');
   link.dataset.afterPublish = published ? 'yes' : '';
   link.textContent = published ? 'Download a copy of its files as a zip' : 'Or view steps to download the zip and set it up yourself';
@@ -4887,11 +5012,27 @@ function showPublishBox() {
     publishBoxSite = publishSite;
   }
 
+  // with ?replace=… in the address: the button replaces that repository's files instead of creating one, so the
+  // name box isn't needed
+  var isReplacing = replaceRepo !== null && publishSite === 'github';
+  document.getElementById('publish-name').hidden = isReplacing;
+  document.querySelector('label[for="publish-name"]').hidden = isReplacing;
+  document.getElementById('publish-replace-repo').hidden = !isReplacing;
+  if (isReplacing) {
+    var replaceText = replaceRepo.owner + '/' + replaceRepo.name;
+    document.getElementById('publish-replace-repo').innerHTML = 'Repository to replace: <strong>github.com/' + escapeHtml(replaceText) + '</strong>';
+    document.getElementById('publish-start-text').textContent = 'Replace on GitHub';
+    document.getElementById('publish-help').innerHTML = 'You\'ll be asked to securely sign in to GitHub ' + signInPlace() + '. ' +
+      'Site Starter replaces every file in this repository, which it published earlier, and doesn\'t keep access to your account. ' + signInInfoLink;
+    publishBoxSite = '';   // so the usual words come back on another tab
+  }
+
   // a new site, kind or destination (when not publishing): show its earlier repository, or the name and button
   var choice = publishSite + '|' + course.kind + '|' + course.destination;
   var isPublishing = document.getElementById('publish-start').getAttribute('aria-disabled') === 'true';
   if (siteHasAutomatic && choice !== publishBoxChoice && !isPublishing) {
     var published = rememberedPublish();
+    if (isReplacing) published = null;   // replacing: the button stays
     if (published) {
       showPublishStatus(doneMessage(publishSites[publishSite], published.owner, published.name, 'earlier', course, pages), 'done');
       showPublishedState(true);
@@ -5302,6 +5443,8 @@ function loadAnswers() {
   // the link's answers are now kept in this browser, so the address goes back to the plain page
   if (fromLink) {
     history.replaceState(null, '', location.pathname);
+    // a link with someone's answers can't also replace a repository, so their site can't overwrite yours
+    replaceRepo = null;
   }
 }
 

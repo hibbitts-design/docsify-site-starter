@@ -383,6 +383,79 @@ document.getElementById('app').addEventListener('load', function () {
       report(checkName, [String(error)]);
     });
   }).then(function () {
+    // 5. ?replace=… only replaces the signed-in person's own repository, on main, that Site Starter published.
+    //    GitHub's answers are made up here, so nothing is sent.
+    var differences = [];
+    var keepAsk = app.askGitHub;
+    var keepReplace = app.replaceRepo;
+    var ourCommit = { commit: { message: 'Publish from Docsify Site Starter' } };
+    var editCommit = { commit: { message: 'Update home.md' } };
+    // answers: the repository (or null for "not found") and its latest commits
+    function pretendGitHub(repo, commits) {
+      app.askGitHub = function (token, method, path) {
+        if (method !== 'GET') return Promise.reject(new Error('only reading is expected, not ' + method + ' ' + path));
+        if (path.indexOf('/commits') !== -1) return Promise.resolve(commits);
+        if (!repo) {
+          var notFound = new Error('Not Found');
+          notFound.status = 404;
+          return Promise.reject(notFound);
+        }
+        return Promise.resolve(repo);
+      };
+    }
+    // the error message checkRepoToReplace gives, or the number of changes it counts
+    function outcome(owner) {
+      return app.checkRepoToReplace('token', owner, 'my-site').then(function (count) { return count; }, function (error) { return error.message; });
+    }
+    var cases = [
+      ['two edits since Site Starter published', 'me', { default_branch: 'main' }, [editCommit, editCommit, ourCommit], 2],
+      ['someone else\'s repository', 'someone-else', { default_branch: 'main' }, [ourCommit], 'not-your-repo'],
+      ['no such repository', 'me', null, [], 'no-such-repo'],
+      ['a branch other than main', 'me', { default_branch: 'master' }, [ourCommit], 'not-main'],
+      ['a repository Site Starter didn\'t publish', 'me', { default_branch: 'main' }, [editCommit], 'not-from-site-starter'],
+      ['your name in other capitals', 'Me', { default_branch: 'main' }, [ourCommit], 0],
+      ['over 100 changes since', 'me', { default_branch: 'main' }, new Array(100).fill(editCommit), 'too-many-changes']
+    ];
+    app.replaceRepo = { owner: 'me', name: 'my-site' };
+    return cases.reduce(function (chain, item) {
+      return chain.then(function () {
+        pretendGitHub(item[2], item[3]);
+        return outcome(item[1]).then(function (result) {
+          if (result !== item[4]) differences.push(item[0] + ': gave ' + result + ', not ' + item[4]);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      // the Publish box: the button names the repository, and the name box is hidden until ?replace is gone
+      var keepSite = app.publishSite;
+      app.publishSite = 'github';
+      // a refused replace says the repository changed, not that its name is taken
+      var refused = new Error('Update is not a fast forward');
+      refused.status = 422;
+      var refusedText = app.errorMessage(refused, app.publishSites.github, 'me', 'my-site', false);
+      if (refusedText.indexOf('changed while') === -1) differences.push('a refused replace says: ' + refusedText);
+      if (app.againText(app.course).indexOf('Replacing again') !== 0) differences.push('after replacing, it says publishing again makes a copy');
+      app.showPublishBox();
+      var buttonText = app.document.getElementById('publish-start-text').textContent;
+      if (buttonText !== 'Replace on GitHub') differences.push('the button says "' + buttonText + '"');
+      if (!app.document.getElementById('publish-name').hidden) differences.push('the name box shows while replacing');
+      var repoLine = app.document.getElementById('publish-replace-repo');
+      if (repoLine.hidden || repoLine.textContent !== 'Repository to replace: github.com/me/my-site') differences.push('the repository to replace isn\'t shown above the button');
+      app.replaceRepo = null;
+      app.showPublishBox();
+      buttonText = app.document.getElementById('publish-start-text').textContent;
+      if (buttonText !== 'Publish to GitHub') differences.push('without ?replace, the button says "' + buttonText + '"');
+      if (app.document.getElementById('publish-name').hidden) differences.push('without ?replace, the name box is hidden');
+      if (!repoLine.hidden) differences.push('without ?replace, a repository to replace is shown');
+      app.publishSite = keepSite;
+      app.showPublishBox();
+    }).catch(function (error) {
+      differences.push(String(error));
+    }).then(function () {
+      app.askGitHub = keepAsk;
+      app.replaceRepo = keepReplace;
+      report('?replace only replaces your own repository that Site Starter published', differences);
+    });
+  }).then(function () {
     document.getElementById('summary').textContent = failed === 0 ? 'All checks passed.' : failed + ' check(s) failed.';
   });
 });
