@@ -1,0 +1,97 @@
+# View the Markdown link – plan for the Starter Kits
+
+Draft, 12/11/2026. Nothing is built yet.
+
+**Goal:** a kit setting that turns the Edit this Page link into a link to the page's Markdown, shown as plain text
+in the browser – handy for anyone reusing or adapting open material, and hard to set up by hand. Site Starter
+then offers it by switching one line, as it does for `mermaidDiagrams`.
+
+**Where:** both kits, the same change – their Edit this Page code is word for word the same (`docs/index.html`,
+lines 51–58 for the settings and 298–312 for the address). The local copies in `~/GitHub` match the latest
+releases (Open Course Starter Kit v2.3.10, Open Publishing Starter Kit v2.3.6).
+
+**Who does what:** steps marked **Paul** are releases and anything needing your accounts; the rest I can draft in
+the kits' folders for you to review and commit.
+
+## Phase 0 – Decisions
+
+1. **The setting:** `var editThisPageLinkTo = 'edit';`, or `'markdown'`. `'edit'` is the default, so every existing
+   site stays as it is.
+2. **Link text:** stays its own setting (`editThisPageLinkText`); the README says to change it too, such as to
+   "View the Markdown". The 📝 icon stays as it is.
+
+## Phase 1 – The kits' code (both kits)
+
+**1. The setting**, after `editThisPageLinkText` (line 58):
+
+```js
+// What the Edit this Page link opens: 'edit' (the page's file, ready to edit) or 'markdown' (its plain text)
+var editThisPageLinkTo = 'edit';
+```
+
+**2. The address**, in `hook.beforeEach` (lines 307–312). Today's lines stay where they are, with one new name
+(`isCodeberg`); one plain step after them swaps in the Markdown address when it's chosen. A `github.dev` address
+(which the README suggests for its web editor) gives the same raw link as `github.com`.
+
+```js
+var repoURL = gitLinkRepoURL.replace(/\/+$/, ''); // no trailing /
+var isCodeberg = repoURL.includes('codeberg.org');
+if (isCodeberg) {
+  url = repoURL + '/src/branch/main/docs/' + vm.route.file
+} else {
+  url = repoURL + '/blob/main/docs/' + vm.route.file
+}
+// The page's Markdown as plain text, such as https://raw.githubusercontent.com/owner/repo/main/docs/page.md
+if (editThisPageLinkTo === 'markdown') {
+  if (isCodeberg) {
+    url = repoURL + '/raw/branch/main/docs/' + vm.route.file
+  } else {
+    var rawURL = repoURL.replace('https://github.com/', 'https://raw.githubusercontent.com/')
+    rawURL = rawURL.replace('https://github.dev/', 'https://raw.githubusercontent.com/')
+    url = rawURL + '/main/docs/' + vm.route.file
+  }
+}
+```
+
+Everything else stays as it is: the comment above these lines, the first branch (for the rare site whose pages are
+read from `raw.githubusercontent.com` – its link still opens the GitHub page), the link text and its `[ ]` lines,
+top or bottom placement, `?hidegitlink` and the `edit-link` class.
+
+## Phase 2 – Docs
+
+- **README**, at the end of the "Activating the Edit this Page" section (course kit line ~87, publishing kit ~124): a
+  short paragraph – to link each page to its Markdown instead, set `editThisPageLinkTo` to `'markdown'` and change
+  `editThisPageLinkText`, such as to "View the Markdown". Add that GitHub may take a few minutes to show the latest
+  text after a change (its raw files are cached for about 5 minutes).
+- **CHANGELOG:** a New line in v2.3.11 (course) and v2.3.7 (publishing): "A View the Markdown option for the Edit
+  this Page link (`editThisPageLinkTo`), opening each page's Markdown as plain text".
+
+## Phase 3 – Testing (each kit, served locally)
+
+With `gitLinkRepoURL` set to the kit's own repository (its pages are public), check each page link opens:
+
+| Setting | Address in `gitLinkRepoURL` | Should open |
+|---|---|---|
+| `'edit'` | `https://github.com/hibbitts-design/<kit>` | `…/blob/main/docs/<page>.md`, as today |
+| `'markdown'` | same | `raw.githubusercontent.com/…/main/docs/<page>.md` as plain text |
+| `'markdown'` | `https://github.dev/hibbitts-design/<kit>` | the same raw address |
+| `'markdown'` | a Codeberg copy (**Paul**: a test repository there) | `codeberg.org/…/raw/branch/main/docs/<page>.md` |
+
+Also: a page in a folder (such as a guide section's `README.md`), the link at the top with a full-width header
+image, `?hidegitlink=true` hiding it, and `?embedded=true` pages.
+
+## Phase 4 – Release (**Paul**)
+
+Commit and tag v2.3.11 (course) and v2.3.7 (publishing). jsDelivr may take a few hours to serve the new tags.
+
+## Afterwards – Site Starter
+
+A separate change, once the releases are on jsDelivr:
+
+- Edit this Page becomes a choice of page link: none, Edit this Page, View the Markdown – possibly for courses too.
+- **Kits:** switch `var editThisPageLinkTo = 'edit';` and set the link text – the text only when the setting line
+  was found, so a site never says "View the Markdown" while opening the edit page during jsDelivr's lag.
+- **Docsify-This:** nothing new needed there – the `edit-link` points at the raw `home.md` (its `getPageEditLink`
+  keeps the raw kind of link for every page), with `&edit-link-text=View%20the%20Markdown`.
+- A row in CLAUDE.md's table of what Site Starter relies on in each kit, and the line in each kit's check in
+  `tests/check.html`.
