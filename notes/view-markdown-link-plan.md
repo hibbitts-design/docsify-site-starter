@@ -1,4 +1,4 @@
-# View the Markdown link – plan for the Starter Kits
+# This page as Markdown link – plan for the Starter Kits
 
 Draft, 12/11/2026. Nothing is built yet.
 
@@ -18,7 +18,8 @@ the kits' folders for you to review and commit.
 1. **The setting:** `var editThisPageLinkTo = 'edit';`, or `'markdown'`. `'edit'` is the default, so every existing
    site stays as it is.
 2. **Link text:** stays its own setting (`editThisPageLinkText`); the README says to change it too, such as to
-   "View the Markdown". The 📝 icon stays as it is.
+   "This page as Markdown (.md)", the same text as the Quark2 Open Publishing theme's link in Grav Open Course Space
+   and Open Publishing Space. The 📝 icon stays as it is.
 
 ## Phase 1 – The kits' code (each kit)
 
@@ -61,10 +62,11 @@ top or bottom placement, `?hidegitlink` and the `edit-link` class.
 
 - **README**, at the end of the "Activating the Edit this Page" section (course kit line ~87, publishing kit ~124): a
   short paragraph – to link each page to its Markdown instead, set `editThisPageLinkTo` to `'markdown'` and change
-  `editThisPageLinkText`, such as to "View the Markdown". Add that GitHub may take a few minutes to show the latest
+  `editThisPageLinkText`, such as to "This page as Markdown (.md)". Add that GitHub may take a few minutes to show the latest
   text after a change (its raw files are cached for about 5 minutes).
-- **CHANGELOG:** a New line in v2.3.11 (course) and v2.3.7 (publishing): "A View the Markdown option for the Edit
-  this Page link (`editThisPageLinkTo`), opening each page's Markdown as plain text".
+- **CHANGELOG:** a New line in v2.3.11 (course), v2.3.9 (course local), v1.2.8 (courses) and v2.3.7 (publishing):
+  "The Edit this Page link can open each page's Markdown as plain text instead (`editThisPageLinkTo`), like the This
+  page as Markdown link in Grav Open Publishing Space".
 
 ## Phase 3 – Testing (each kit, served locally)
 
@@ -88,10 +90,10 @@ Commit and tag v2.3.11 (course) and v2.3.7 (publishing). jsDelivr may take a few
 
 A separate change, once the releases are on jsDelivr:
 
-- Edit this Page becomes a choice of page link: none, Edit this Page, View the Markdown – possibly for courses too.
+- Edit this Page becomes a choice of page link: none, Edit this Page, This page as Markdown (.md) – possibly for courses too.
 - **Kits:** switch `var editThisPageLinkTo = 'edit';` and set the link text – the text only when the setting line
-  was found, so a site never says "View the Markdown" while opening the edit page during jsDelivr's lag.
+  was found, so a site never says "This page as Markdown (.md)" while opening the edit page during jsDelivr's lag.
 - **Docsify-This:** nothing new needed there – the `edit-link` points at the raw `home.md` (its `getPageEditLink`
-  keeps the raw kind of link for every page), with `&edit-link-text=View%20the%20Markdown`.
+  keeps the raw kind of link for every page), with `&edit-link-text=This%20page%20as%20Markdown%20(.md)`.
 - A row in CLAUDE.md's table of what Site Starter relies on in each kit, and the line in each kit's check in
   `tests/check.html`.
