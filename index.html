@@ -4096,30 +4096,31 @@ document.getElementById('download').addEventListener('click', function () {
 });
 
 // ---- publishing to GitHub or Codeberg ----
-// Automatic publishing: sign in in a popup, confirm the account and name, then Site Starter creates the repository
-// with all the site's files. GitHub and Codeberg work the same way: what differs between them is in githubSite and
-// codebergSite (near the end of this section).
-// The sign-in token stays inside publishSiteNow and is forgotten as soon as publishing ends (on GitHub it's also
-// cancelled; Codeberg can't cancel one, so its access ends when the token expires, within an hour).
-// This section uses async/await: each "await" waits for that step to finish before the next line runs.
+// Sign in, confirm the account and name, then create the repository with the site's files.
+// What differs between GitHub and Codeberg is in githubSite and codebergSite (end of this section).
+// The token is only kept while publishing (GitHub's is also cancelled; Codeberg's expires within an hour).
+// "await" waits for that step to finish before the next line runs.
+
+// Where GitHub sends people after signing in: token.php on our web server (grav-converters repo), which holds the
+// app's secret. The local copy has its own.
+var githubTokenPage = 'https://tools.hibbittsdesign.org/github-publish/token.php';
+if (location.origin === 'http://localhost:8790') {
+  githubTokenPage = 'https://tools.hibbittsdesign.org/github-publish/local/token.php';
+}
 
 var githubApp = {
   clientId: 'Ov23lihcQLHiaOYaZ25s',
-  // where GitHub sends people after they sign in (the local copy has its own page). The sign-in step needs the
-  // app's secret, so it goes through token.php on our web server (grav-converters repo)
-  tokenPage: location.origin === 'http://localhost:8790'
-    ? 'https://tools.hibbittsdesign.org/github-publish/local/token.php'
-    : 'https://tools.hibbittsdesign.org/github-publish/token.php',
+  tokenPage: githubTokenPage,
   tokenPageOrigin: 'https://tools.hibbittsdesign.org',
   revokePage: 'https://tools.hibbittsdesign.org/github-publish/revoke.php',
   api: 'https://api.github.com'
 };
 
 var codebergApp = {
-  // a public app: no secret, so no web server piece – the sign-in uses PKCE (see signInWithCodeberg)
+  // a public app with no secret: the sign-in uses PKCE (see signInWithCodeberg)
   clientId: 'ee08cee6-7b56-4e1b-bd85-7702a207efba',
   address: 'https://codeberg.org',
-  // a small page in this site that hands the sign-in back to Site Starter (registered with Codeberg)
+  // a page in this site that passes the sign-in back (registered with Codeberg)
   returnPage: new URL('codeberg-return.html', location.href).href,
   api: 'https://codeberg.org/api/v1'
 };
@@ -4142,9 +4143,14 @@ function wait(ms) {
   return new Promise(function (resolve) { setTimeout(resolve, ms); });
 }
 
-// A random value such as "9f3a…" (2 letters per byte)
+// A random value such as "9f3a…", 2 characters per byte
 function randomHex(bytes) {
-  return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), function (n) { return n.toString(16).padStart(2, '0'); }).join('');
+  var values = crypto.getRandomValues(new Uint8Array(bytes));
+  var text = '';
+  for (var i = 0; i < values.length; i++) {
+    text += values[i].toString(16).padStart(2, '0');   // such as 15 → "0f"
+  }
+  return text;
 }
 
 // The status box under the button (HTML, so it can hold links). kind sets its look:
@@ -4157,85 +4163,130 @@ function showPublishStatus(html, kind) {
 
 // ---- signing in ----
 
-// Set while waiting for the sign-in popup, so the Cancel link can stop the wait
+// Set while waiting for sign-in, so the Cancel link can stop the wait
 var cancelSignIn = null;
 
-// Opens a sign-in popup and resolves with the reply that isOurReply accepts (a message sent back to this page)
-function waitForSignIn(address, popupName, isOurReply) {
+// Opens the sign-in window and waits for the message that isOurReply accepts, then resolves with its data.
+// Rejects if the window can't open, is closed first, or Cancel is chosen.
+function waitForSignIn(address, windowName, isOurReply) {
   return new Promise(function (resolve, reject) {
-    var popup = window.open(address, popupName, 'width=620,height=760');
-    if (!popup) return reject(new Error('popup-blocked'));
+    var signInWindow = window.open(address, windowName, 'width=620,height=760');
+    if (!signInWindow) {
+      reject(new Error('popup-blocked'));
+      return;
+    }
 
-    function stopListening() {
+    // 1. the reply: a message sent back to this page
+    function onMessage(event) {
+      if (!isOurReply(event)) return;   // from anywhere else, or for another sign-in
+      stopWaiting();
+      resolve(event.data);
+    }
+    window.addEventListener('message', onMessage);
+
+    // 2. the window closed without a reply: checked twice a second, with a moment's grace for a reply on its way
+    var closedCheck = setInterval(function () {
+      if (!signInWindow.closed) return;
+      clearInterval(closedCheck);
+      setTimeout(function () {
+        if (!cancelSignIn) return;   // the reply arrived after all
+        stopWaiting();
+        reject(new Error('popup-closed'));
+      }, 1500);
+    }, 500);
+
+    // 3. the Cancel link
+    cancelSignIn = function () {
+      stopWaiting();
+      signInWindow.close();
+      reject(new Error('cancelled'));
+    };
+
+    function stopWaiting() {
       window.removeEventListener('message', onMessage);
       clearInterval(closedCheck);
       cancelSignIn = null;
     }
-    // if the popup is closed before signing in finishes, stop waiting (after a moment, in case its reply is on the way)
-    var closedCheck = setInterval(function () {
-      if (!popup.closed) return;
-      clearInterval(closedCheck);
-      setTimeout(function () {
-        if (!cancelSignIn) return;   // the reply arrived after all
-        stopListening();
-        reject(new Error('popup-closed'));
-      }, 1500);
-    }, 500);
-    function onMessage(event) {
-      if (!isOurReply(event)) return;   // from anywhere else, or for another sign-in
-      stopListening();
-      resolve(event.data);
-    }
-    window.addEventListener('message', onMessage);
-    cancelSignIn = function () {
-      stopListening();
-      popup.close();
-      reject(new Error('cancelled'));
-    };
   });
 }
 
-// GitHub: token.php swaps the sign-in for a token and sends it back. state is a random value it returns too, so we
-// only accept the reply to this sign-in.
+// GitHub: token.php swaps the sign-in for a token and sends it back.
+// state is a random value sent back with it, so only the reply to this sign-in is accepted.
 async function signInWithGitHub() {
   var state = randomHex(32);
-  var reply = await waitForSignIn('https://github.com/login/oauth/authorize?client_id=' + githubApp.clientId +
-    '&redirect_uri=' + encodeURIComponent(githubApp.tokenPage) + '&scope=public_repo&state=' + state, 'github-sign-in',
-    function (event) {
-      return event.origin === githubApp.tokenPageOrigin && event.data && event.data.state === state;
-    });
+  var address = 'https://github.com/login/oauth/authorize' +
+    '?client_id=' + githubApp.clientId +
+    '&redirect_uri=' + encodeURIComponent(githubApp.tokenPage) +
+    '&scope=public_repo' +   // public repositories only
+    '&state=' + state;
+
+  function isOurReply(event) {
+    return event.origin === githubApp.tokenPageOrigin && event.data && event.data.state === state;
+  }
+  var reply = await waitForSignIn(address, 'github-sign-in', isOurReply);
+
   if (!reply.token) throw new Error(reply.error || 'no-token');
   return reply.token;
 }
 
-// Codeberg (PKCE): a fresh random "verifier" takes the place of a secret. Codeberg gets its fingerprint (the
-// "challenge") at sign-in, and the verifier itself when the sign-in is swapped for a token – which this page does
-// itself, as Codeberg allows it.
+// Codeberg (PKCE): a random "verifier" takes the place of a secret. Codeberg gets its fingerprint (the "challenge")
+// at sign-in, then the verifier itself when this page swaps the sign-in for a token.
 async function signInWithCodeberg() {
   var state = randomHex(32);
   var verifier = randomHex(32);
-  var hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-  var challenge = btoa(String.fromCharCode.apply(null, new Uint8Array(hash))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  var reply = await waitForSignIn(codebergApp.address + '/login/oauth/authorize?client_id=' + codebergApp.clientId +
-    '&redirect_uri=' + encodeURIComponent(codebergApp.returnPage) + '&response_type=code&state=' + state +
-    '&code_challenge=' + challenge + '&code_challenge_method=S256', 'codeberg-sign-in',
-    function (event) {
-      // codeberg-return.html is part of this site, so its reply comes from this page's own origin
-      return event.origin === location.origin && event.data && event.data.source === 'site-starter-codeberg' && event.data.state === state;
-    });
-  if (!reply.code) throw new Error(reply.error === 'access_denied' ? 'cancelled' : 'no-token');
+  var challenge = await pkceChallenge(verifier);
+  var address = codebergApp.address + '/login/oauth/authorize' +
+    '?client_id=' + codebergApp.clientId +
+    '&redirect_uri=' + encodeURIComponent(codebergApp.returnPage) +
+    '&response_type=code' +
+    '&state=' + state +
+    '&code_challenge=' + challenge +
+    '&code_challenge_method=S256';
+
+  // codeberg-return.html is part of this site, so its reply comes from this page's own origin
+  function isOurReply(event) {
+    return event.origin === location.origin && event.data && event.data.source === 'site-starter-codeberg' &&
+      event.data.state === state;
+  }
+  var reply = await waitForSignIn(address, 'codeberg-sign-in', isOurReply);
+
+  if (!reply.code) {
+    if (reply.error === 'access_denied') throw new Error('cancelled');   // they chose not to allow it
+    throw new Error('no-token');
+  }
+
+  // swap the sign-in's code for a token
   var response = await fetch(codebergApp.address + '/login/oauth/access_token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify({ grant_type: 'authorization_code', client_id: codebergApp.clientId, code: reply.code,
-      code_verifier: verifier, redirect_uri: codebergApp.returnPage })
+    body: JSON.stringify({
+      grant_type: 'authorization_code',
+      client_id: codebergApp.clientId,
+      code: reply.code,
+      code_verifier: verifier,
+      redirect_uri: codebergApp.returnPage
+    })
   });
-  var answer = await response.json().catch(function () { return {}; });
+  var answer = {};
+  try {
+    answer = await response.json();
+  } catch (error) { /* not JSON, such as an error page */ }
   if (!answer.access_token) throw new Error('no-token');
   return answer.access_token;
 }
 
-// Asks revoke.php to cancel a GitHub token, so it can't be used again (keepalive: it still runs if the tab closes)
+// PKCE's challenge: the verifier's SHA-256 fingerprint, in base64url (base64 with - and _, and no = at the end)
+async function pkceChallenge(verifier) {
+  var hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  var bytes = new Uint8Array(hash);
+  var binary = '';
+  for (var i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// Asks revoke.php to cancel a GitHub token (keepalive: it still runs if the tab closes)
 function revokeGitHubToken(token) {
   fetch(githubApp.revokePage, { method: 'POST', body: token, keepalive: true }).catch(function () {});
 }
@@ -4458,8 +4509,7 @@ var codebergSite = {
 
 var publishSites = { github: githubSite, codeberg: codebergSite };
 
-// After the help line in the Publish box: a plain explanation of the sign-in (OAuth) on this site's own page, so it
-// reads the same from the GitHub and Codeberg tabs
+// After the help line in the Publish box: a page explaining sign-in, the same for GitHub and Codeberg
 var signInInfoLink = '<a href="signing-in.html" target="_blank" rel="noopener" ' +
   'class="underline underline-offset-2">How signing in works <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>';
 
