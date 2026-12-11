@@ -1,6 +1,7 @@
 # This page as Markdown link – plan for the Starter Kits
 
-Draft, 12/11/2026. Nothing is built yet.
+12/11/2026. Done: in the four kits (course kit v2.3.11, -local v2.3.9, Open Courses v1.2.8, publishing kit v2.3.7)
+and in Site Starter (commit 2b12e81).
 
 **Goal:** a kit setting that turns the Edit this Page link into a link to the page's Markdown, shown as plain text
 in the browser – handy for anyone reusing or adapting open material, and hard to set up by hand. Site Starter
@@ -19,7 +20,8 @@ the kits' folders for you to review and commit.
    site stays as it is.
 2. **Link text:** stays its own setting (`editThisPageLinkText`); the README says to change it too, such as to
    "This page as Markdown (.md)", the same text as the Quark2 Open Publishing theme's link in Grav Open Course Space
-   and Open Publishing Space. The 📝 icon stays as it is.
+   and Open Publishing Space. The kits' 📝 icon stays as it is; Site Starter shows 📄 for this link instead (see the
+   end).
 
 ## Phase 1 – The kits' code (each kit)
 
@@ -86,14 +88,21 @@ image, `?hidegitlink=true` hiding it, and `?embedded=true` pages.
 
 Commit and tag v2.3.11 (course) and v2.3.7 (publishing). jsDelivr may take a few hours to serve the new tags.
 
-## Afterwards – Site Starter
+## Afterwards – Site Starter (done, commit 2b12e81)
 
-A separate change, once the releases are on jsDelivr:
-
-- Edit this Page becomes a choice of page link: none, Edit this Page, This page as Markdown (.md) – possibly for courses too.
+- Edit this Page became a menu in More options, "Link to each page's Markdown": None, Edit this Page, or This page
+  as Markdown (.md) – for guides (Edit this Page at first) and courses (None at first), each kind keeping its own
+  choice. A setup saved while it was an on/off box opens as Edit this Page or None.
 - **Kits:** switch `var editThisPageLinkTo = 'edit';` and set the link text – the text only when the setting line
   was found, so a site never says "This page as Markdown (.md)" while opening the edit page during jsDelivr's lag.
-- **Docsify-This:** nothing new needed there – the `edit-link` points at the raw `home.md` (its `getPageEditLink`
-  keeps the raw kind of link for every page), with `&edit-link-text=This%20page%20as%20Markdown%20(.md)`.
-- A row in CLAUDE.md's table of what Site Starter relies on in each kit, and the line in each kit's check in
+  The kits' `'[:memo:' + linkText` becomes `'[:page_facing_up:' + linkText`, so the link shows 📄 instead of 📝.
+- **Docsify-This:** the `edit-link` points at the raw `home.md` (its `getPageEditLink` keeps the raw kind of link
+  for every page), with `&edit-link-text=This%20page%20as%20Markdown%20(.md)&edit-link-emoji=page_facing_up`.
+- **The preview** shows the link before a repository address is entered, using the stand-in `YOUR-NAME/YOUR-REPO`
+  address (not on your own web server, and never in the download).
+- Courses' README no longer has the "Want an Edit this Page link?" note, now that they have the choice.
+- Rows in CLAUDE.md's table of what Site Starter relies on in each kit, and the lines in each kit's check in
   `tests/check.html`.
+
+**Possible later (kits):** a site set up by hand with `'markdown'` still shows 📝. The kits could show 📄 themselves
+in that mode; Site Starter's 📄 swap and its check would then come out.
