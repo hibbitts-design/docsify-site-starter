@@ -929,7 +929,7 @@ Next Steps
     <!-- the site setup, kept quiet at the end: save a copy, open one, or share it as a link (each link 24px tall, the WCAG 2.2 minimum) -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-6 pt-4 border-t border-stone-200 dark:border-stone-700">
       Your site setup, to come back to later: <button type="button" id="save-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Save a copy</button> ·
-      <button type="button" id="open-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Open a copy…</button> ·
+      <button type="button" id="open-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Open a saved copy…</button> ·
       <button type="button" id="copy-answers" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Copy a link to open it elsewhere or share it</button>
       <span class="block mt-1" id="setup-status" role="status"></span>
     </p>
@@ -5235,7 +5235,7 @@ function saveAnswersFile() {
 }
 document.getElementById('save-answers').addEventListener('click', saveAnswersFile);
 
-// Open a copy, at the bottom with Save a copy, and Open a saved copy, at the top next to Start over
+// Open a saved copy: at the bottom with Save a copy, and at the top next to Start over
 ['open-answers', 'open-answers-top'].forEach(function (id) {
   document.getElementById(id).addEventListener('click', function () {
     document.getElementById('open-answers-file').click();
