@@ -29,6 +29,7 @@ With your setup open – in the same browser, or from **Open a saved copy** – 
 
 - **It replaces only your own repositories** that Site Starter published, on their `main` branch.
 - **You confirm first.** Site Starter says how many changes were made in the repository since it last published, such as pages edited on GitHub. Those are replaced too, and stay in the repository's history.
+- **Starter Kit or Docsify-This.** Replacing a Docsify-This site with a Starter Kit switches GitHub Pages on, and replacing a Starter Kit with Docsify-This switches its GitHub Pages site off, as Docsify-This shows your site instead. Either way your site gets a new address, so you're asked first – then update any links to it, such as in your LMS.
 - **Keep going.** Change anything after replacing and the **Replace on GitHub** button comes back, ready to update your site again.
 - **New pictures may take a moment.** Your browser can keep its saved copy of a picture, such as a cover or banner in your old colour, for up to 10 minutes – reload with Shift held down to see the new one.
 - **A shared site setup link always creates a new repository**, so someone else's setup can't replace your site.

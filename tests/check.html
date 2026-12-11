@@ -425,6 +425,42 @@ document.getElementById('app').addEventListener('load', function () {
         });
       });
     }, Promise.resolve()).then(function () {
+      // replacing a Starter Kit with Docsify-This switches off its GitHub Pages site (built from docs), and only that
+      var keepCourse = app.course;
+      var pagesCases = [
+        ['Docsify-This over a Starter Kit site', 'docsify-this', { source: { branch: 'main', path: '/docs' } }, true],
+        ['Docsify-This with no GitHub Pages site', 'docsify-this', null, false],
+        ['Docsify-This over a site built from the top folder', 'docsify-this', { source: { branch: 'main', path: '/' } }, false],
+        ['a Starter Kit over a Starter Kit site', 'kit', { source: { branch: 'main', path: '/docs' } }, false]
+      ];
+      return pagesCases.reduce(function (chain, item) {
+        return chain.then(function () {
+          app.course = Object.assign({}, keepCourse, { destination: item[1] });
+          pretendGitHub(item[2], []);
+          return app.hasKitPagesToSwitchOff('token', 'me', 'my-site').then(function (result) {
+            if (result !== item[3]) differences.push(item[0] + ': switching GitHub Pages off is ' + result + ', not ' + item[3]);
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        // Docsify-This files replaced with a Starter Kit: its Docsify-This link stops working (no docs/index.html yet)
+        var docsCases = [
+          ['a Starter Kit over Docsify-This files', 'kit', null, true],
+          ['a Starter Kit over a Starter Kit', 'kit', { name: 'index.html' }, false],
+          ['Docsify-This over Docsify-This files', 'docsify-this', null, false]
+        ];
+        return docsCases.reduce(function (chain, item) {
+          return chain.then(function () {
+            app.course = Object.assign({}, keepCourse, { destination: item[1] });
+            pretendGitHub(item[2], []);
+            return app.isDocsifyThisRepo('token', 'me', 'my-site').then(function (result) {
+              if (result !== item[3]) differences.push(item[0] + ': the Docsify-This link stopping is ' + result + ', not ' + item[3]);
+            });
+          });
+        }, Promise.resolve());
+      }).then(function () {
+        app.course = keepCourse;
+      });
+    }).then(function () {
       // the Publish box: the button names the repository, and the name box is hidden until ?replace is gone
       var keepSite = app.publishSite;
       app.publishSite = 'github';

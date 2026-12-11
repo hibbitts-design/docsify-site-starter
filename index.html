@@ -4743,8 +4743,36 @@ async function checkRepoToReplace(token, owner, name) {
   throw new Error('not-from-site-starter');
 }
 
+// Replacing a Starter Kit with Docsify-This files: true when the repository has the kit's GitHub Pages site (built
+// from the docs folder), which has to be switched off – without the docs folder, every build fails.
+async function hasKitPagesToSwitchOff(token, owner, name) {
+  if (course.destination === 'kit') return false;
+  try {
+    var pagesSite = await askGitHub(token, 'GET', '/repos/' + owner + '/' + name + '/pages');
+    return pagesSite.source && pagesSite.source.path === '/docs';
+  } catch (error) {
+    if (error.status === 404) return false;   // no GitHub Pages site
+    throw error;
+  }
+}
+
+// Replacing Docsify-This files with a Starter Kit: true when the repository has no docs/index.html, so its pages
+// move into the docs folder and its Docsify-This link stops working
+async function isDocsifyThisRepo(token, owner, name) {
+  if (course.destination !== 'kit') return false;
+  try {
+    await askGitHub(token, 'GET', '/repos/' + owner + '/' + name + '/contents/docs/index.html');
+    return false;   // already a Starter Kit
+  } catch (error) {
+    if (error.status === 404) return true;
+    throw error;
+  }
+}
+
 // Asks before replacing a repository's files. Resolves true for Replace now, false for Cancel.
-function confirmReplace(owner, name, laterChanges) {
+// switchPagesOff: the repository's Starter Kit site on GitHub Pages will be switched off.
+// wasDocsifyThis: the repository's Docsify-This pages become a Starter Kit, at a new address.
+function confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThis) {
   var repoText = '<strong>github.com/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
   var changesText = '';
   if (laterChanges > 0) {
@@ -4755,6 +4783,18 @@ function confirmReplace(owner, name, laterChanges) {
   document.getElementById('publish-confirm-text').innerHTML =
     'You\'re signed in to GitHub as <strong>' + escapeHtml(owner) + '</strong>. Every file in ' + repoText +
     ' will be replaced with your ' + course.kind + '\'s files.' + changesText;
+  // switching between a Starter Kit and Docsify-This changes the address, so links to the old one need updating
+  var linksNote = ' – update any links to it, such as in your LMS or bookmarks, with the new one.</strong>';
+  if (switchPagesOff) {
+    var kitAddress = githubSite.siteAddress(owner, name).replace('https://', '');
+    document.getElementById('publish-confirm-text').innerHTML +=
+      ' <strong>Its Starter Kit site at ' + escapeHtml(kitAddress) + ' will be switched off, as Docsify-This shows your ' +
+      course.kind + ' at a new address' + linksNote;
+  }
+  if (wasDocsifyThis) {
+    document.getElementById('publish-confirm-text').innerHTML +=
+      ' <strong>Its Docsify-This link will stop working, as your ' + course.kind + ' becomes a Starter Kit site at a new address' + linksNote;
+  }
   document.getElementById('publish-yes').textContent = 'Replace now';
   setConfirmShown(true);
   document.getElementById('publish-yes').focus();
@@ -4853,8 +4893,10 @@ async function publishSiteNow(useExampleTitle) {
     if (replaceRepo) {
       showPublishStatus('Checking the repository…', 'working');
       var laterChanges = await checkRepoToReplace(token, owner, name);
+      var switchPagesOff = await hasKitPagesToSwitchOff(token, owner, name);
+      var wasDocsifyThis = await isDocsifyThisRepo(token, owner, name);
       showPublishStatus('');
-      confirmed = await confirmReplace(owner, name, laterChanges);
+      confirmed = await confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThis);
     } else {
       name = await findFreeRepoName(site, token, owner, askedFor);
       showPublishStatus('');
@@ -4879,6 +4921,9 @@ async function publishSiteNow(useExampleTitle) {
     if (replaceRepo) {
       showPublishStatus('Replacing the files in ' + repoText + '…', 'working');
       await site.addFiles(token, owner, name, files);
+      if (switchPagesOff && publishedCourse.destination !== 'kit') {
+        await askGitHub(token, 'DELETE', '/repos/' + owner + '/' + name + '/pages');
+      }
       live = await finishReplaceOnGitHub(token, owner, name);
     } else {
       showPublishStatus('Creating ' + repoText + '…', 'working');
