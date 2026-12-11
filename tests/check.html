@@ -434,6 +434,8 @@ document.getElementById('app').addEventListener('load', function () {
       var refusedText = app.errorMessage(refused, app.publishSites.github, 'me', 'my-site', false);
       if (refusedText.indexOf('changed while') === -1) differences.push('a refused replace says: ' + refusedText);
       if (app.againText(app.course).indexOf('Replacing again') !== 0) differences.push('after replacing, it says publishing again makes a copy');
+      if (app.replacedPicturesNote({ kind: 'guide' }).indexOf('the cover') === -1) differences.push('after replacing a guide, the reload note doesn\'t mention the cover');
+      if (app.replacedPicturesNote({ kind: 'course' }).indexOf('the banners') === -1) differences.push('after replacing a course, the reload note doesn\'t mention the banners');
       app.showPublishBox();
       var buttonText = app.document.getElementById('publish-start-text').textContent;
       if (buttonText !== 'Replace on GitHub') differences.push('the button says "' + buttonText + '"');
@@ -442,7 +444,8 @@ document.getElementById('app').addEventListener('load', function () {
       if (repoLine.hidden || repoLine.textContent !== 'Repository to replace: github.com/me/my-site') differences.push('the repository to replace isn\'t shown above the button');
       // after replacing: the done message stays while nothing changes, and a change brings the button back
       var keepReplaced = app.replacedAnswers;
-      app.replacedAnswers = JSON.stringify(app.readValues());
+      var sameAnswers = app.answersToCompare();
+      app.replacedAnswers = sameAnswers;
       app.showPublishedState(true);
       app.showPublishBox();
       if (!app.document.getElementById('publish-start-area').hidden) differences.push('after replacing, the button comes back with nothing changed');
@@ -450,6 +453,16 @@ document.getElementById('app').addEventListener('load', function () {
       app.showPublishBox();
       if (app.document.getElementById('publish-start-area').hidden) differences.push('after replacing, a change doesn\'t bring the button back');
       if (app.document.getElementById('publish-status').textContent.indexOf('Your changes are ready') !== 0) differences.push('after replacing, a change doesn\'t say it\'s ready to replace again');
+      // changing the answers back shows the done message again
+      app.replacedAnswers = sameAnswers;
+      app.showPublishBox();
+      if (!app.document.getElementById('publish-start-area').hidden) differences.push('after replacing, undoing a change keeps the button');
+      if (app.document.getElementById('publish-status').textContent.indexOf('Your guide is published') === -1 && app.document.getElementById('publish-status').textContent.indexOf('Your course is published') === -1) differences.push('after replacing, undoing a change doesn\'t show the done message');
+      // a problem message stays, even when the answers match the last replace
+      app.showPublishedState(false);
+      app.showPublishStatus('Something went wrong', 'problem');
+      app.showPublishBox();
+      if (app.document.getElementById('publish-status').textContent !== 'Something went wrong') differences.push('after replacing, a problem message is swapped for the done message');
       app.replacedAnswers = keepReplaced;
       app.showPublishStatus('');
       app.replaceRepo = null;

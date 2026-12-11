@@ -4608,7 +4608,15 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
     '</dl>' +
     '<p class="mt-3"><strong>To edit a page</strong>, ' + openPages +
       ' its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – it updates within a few minutes. ' +
-    againText(forCourse) + site.doneNote + '</p>';
+    againText(forCourse) + site.doneNote + '</p>' + replacedPicturesNote(forCourse);
+}
+
+// After replacing: browsers can keep the old pictures (same names) for up to 10 minutes, so say how to see the new ones
+function replacedPicturesNote(forCourse) {
+  if (!replaceRepo || publishSite !== 'github') return '';
+  var pictures = forCourse.kind === 'course' ? 'the banners' : 'the cover';
+  return '<p class="mt-3">If a picture still looks as it was, such as ' + pictures + ' in your old colour, your browser is ' +
+    'showing its saved copy – reload the page with Shift held down, or look again in 10 minutes.</p>';
 }
 
 // What publishing again does: with ?replace=…, replaces the same repository's files; otherwise makes a new one
@@ -4690,6 +4698,17 @@ function insideAnotherSite() {
 var replaceRepo = null;
 // the answers as they were last replaced, so a change after that can bring the button back ('' before replacing)
 var replacedAnswers = '';
+var changesReadyText = 'Your changes are ready – choose Replace on GitHub to update your site with them.';
+
+// The answers as text, to tell whether anything changed since replacing. The published repository is left out, as
+// Publish saves it itself once it's done.
+function answersToCompare() {
+  var values = readValues();
+  Object.keys(values).forEach(function (key) {
+    if (key.indexOf('published-') === 0) delete values[key];
+  });
+  return JSON.stringify(values);
+}
 var replaceSetting = new URLSearchParams(location.search).get('replace');
 if (!replaceSetting) {
   replaceSetting = new URLSearchParams(location.hash.slice(1)).get('replace');
@@ -4851,6 +4870,8 @@ async function publishSiteNow(useExampleTitle) {
     // kept as they are now, as the form can change while it publishes
     var publishedCourse = course;
     var publishedPages = pages;
+    // the answers the files are made from (anything changed while they go up isn't in them)
+    var publishedAnswers = answersToCompare();
     var files = await siteFilesToPublish(await buildSiteFiles());
 
     var repoText = '<strong>' + site.host + '/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
@@ -4872,7 +4893,7 @@ async function publishSiteNow(useExampleTitle) {
     showPublishStatus(doneMessage(site, owner, name, live ? 'live' : 'soon', publishedCourse, publishedPages), 'done');
     showPublishedState(true);
     rememberPublished(siteKey, owner, name, publishedCourse);
-    if (replaceRepo) replacedAnswers = JSON.stringify(readValues());
+    if (replaceRepo) replacedAnswers = publishedAnswers;
     isDone = true;
     var status = document.getElementById('publish-status');
     status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -4886,6 +4907,8 @@ async function publishSiteNow(useExampleTitle) {
     button.removeAttribute('aria-disabled');
     document.getElementById('publish-name').readOnly = false;
   }
+  // replaced: anything changed while the files went up brings the button back now
+  if (isDone && replaceRepo) showPublishBox();
   // the kind, tab or destination changed while it published: the box now shows that choice instead
   if (isDone) {
     var changed = publishSite !== siteKey || course.kind !== publishedCourse.kind || course.destination !== publishedCourse.destination;
@@ -5030,11 +5053,19 @@ function showPublishBox() {
     publishBoxSite = '';   // so the usual words come back on another tab
   }
 
-  // after replacing, a change to the answers brings the button back, ready to replace again
-  var isShowingDone = !document.getElementById('publish-again').hidden;
-  if (isReplacing && replacedAnswers && isShowingDone && JSON.stringify(readValues()) !== replacedAnswers) {
-    showPublishedState(false);
-    showPublishStatus('Your changes are ready – choose Replace on GitHub to update your site with them.');
+  // after replacing: a change to the answers brings the button back, ready to replace again, and changing them back
+  // shows the done message again (not while publishing, when the box shows its progress)
+  var isPublishingNow = document.getElementById('publish-start').getAttribute('aria-disabled') === 'true';
+  if (isReplacing && replacedAnswers && !isPublishingNow) {
+    var hasChanges = answersToCompare() !== replacedAnswers;
+    var isShowingDone = !document.getElementById('publish-again').hidden;
+    if (hasChanges && isShowingDone) {
+      showPublishedState(false);
+      showPublishStatus(changesReadyText);
+    } else if (!hasChanges && document.getElementById('publish-status').textContent === changesReadyText) {
+      showPublishStatus(doneMessage(githubSite, replaceRepo.owner, replaceRepo.name, 'earlier', course, pages), 'done');
+      showPublishedState(true);
+    }
   }
 
   // a new site, kind or destination (when not publishing): show its earlier repository, or the name and button
