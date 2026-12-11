@@ -119,7 +119,14 @@
     .jumpstart-form { grid-area: form; }
     /* below the sticky header (--header-height, set by the script), and short enough to fit the window */
     .jumpstart-preview { grid-area: preview; position: sticky; top: calc(var(--header-height) + 1rem); }
-    .jumpstart-preview iframe { height: calc(100vh - var(--header-height) - 15rem); min-height: 400px; }
+    /* the preview fills the window below the header (1rem above and below): the panel's heading and tabs take what
+       they need, however many lines they wrap to, and the frame gets the rest */
+    .jumpstart-preview { display: flex; flex-direction: column; height: calc(100vh - var(--header-height) - 2rem); min-height: 520px; }
+    .jumpstart-preview .pv-box { flex: 1; min-height: 0; margin-bottom: 0; display: flex; flex-direction: column; }
+    .jumpstart-preview .pv-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .jumpstart-preview .pv-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .jumpstart-preview .frame-area { flex: 1; min-height: 0; }
+    .jumpstart-preview iframe { height: 100%; }
   }
   /* "See it in the preview ↑": below 1100px the preview is above the form, so after a change this button leads back up
      to it (side by side, from 1100px, the preview is always in view, so it's never shown) */
@@ -207,7 +214,7 @@
     select.field-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a8a29e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   }
   .skip-link { position: absolute; left: -9999px; }
-  .skip-link:focus { position: static; display: inline-block; margin-bottom: 0.5rem; padding: 0.4rem 0.75rem; border-radius: 0.5rem;
+  .skip-link:focus { position: static; display: inline-block; align-self: flex-start; margin-bottom: 0.5rem; padding: 0.4rem 0.75rem; border-radius: 0.5rem;
     background: #158740; color: #fff; font-size: 14px; font-weight: 600; }
   /* the preview's invitation and colour swatches */
   .preview-hint { font-size: 15px; color: #64748b; margin: 0.15rem 0 0; }
@@ -288,6 +295,8 @@
   /* Desktop | Embedded | Phone: smaller than the Light | Dark | Auto switch, as it only changes the preview */
   .width-switch { margin-left: auto; align-self: center; margin-bottom: 6px; }
   .width-switch .mode-button { font-size: 13px; padding: 0.2rem 0.55rem; }
+  .kind-switch .mode-button { font-size: 13px; padding: 0.2rem 0.55rem; }
+  @media (min-width: 1100px) { .kind-switch { display: none; } }   /* the cards are beside the preview there */
   .width-switch[hidden] { display: none; }   /* [hidden] alone loses to .mode-switch's display */
   /* Phone: the preview at a phone's width, centred, so the site shows its phone layout */
   .frame-area.is-phone { background: #e2e8f0; }
@@ -408,14 +417,23 @@
   <!-- keyboard users can jump past the preview's links to the form; shown only when it has keyboard focus -->
   <a href="#course-form" id="skip-preview" class="skip-link">Skip the preview, go to the form</a>
   <!-- the course as a site: the Starter Kit running in a frame, with the generated pages -->
-  <div class="mb-4">
+  <div class="mb-4 pv-box">
     <div class="pv-panel">
       <div class="pv-panel-head">
         <div>
-          <h2 class="pv-label" id="preview-title">Your guide, live</h2>
-          <p class="preview-hint"><span id="preview-hint">Click around – this is what your readers will see.</span>
-            <!-- the site in a whole window, to get a real feel for it (shown once the preview is made) -->
-            <button type="button" id="open-full" class="open-full" hidden><span id="open-full-text">View your guide in a new tab</span> <span aria-hidden="true">↗</span></button></p>
+          <!-- the heading and the hint share a line where there's room, so the preview gets more of the window -->
+          <div class="flex items-baseline gap-x-3 gap-y-1 flex-wrap">
+            <h2 class="pv-label" id="preview-title">Your guide, live</h2>
+            <!-- below 1100px the guide and course cards are under the preview, so this lets a course maker see a course
+                 first (the same as choosing a card; side by side, from 1100px, the cards are in view, so it's hidden) -->
+            <div class="mode-switch kind-switch" role="group" aria-label="What you're making">
+              <button type="button" id="kind-switch-guide" class="mode-button" aria-pressed="true">Guide</button>
+              <button type="button" id="kind-switch-course" class="mode-button" aria-pressed="false">Course</button>
+            </div>
+            <p class="preview-hint"><span id="preview-hint">Click around – this is what your readers will see.</span>
+              <!-- the site in a whole window, to get a real feel for it (shown once the preview is made) -->
+              <button type="button" id="open-full" class="open-full" hidden><span id="open-full-text">View your guide in a new tab</span> <span aria-hidden="true">↗</span></button></p>
+          </div>
           <p class="colour-note" id="colour-note" role="status" aria-live="polite"></p>
         </div>
         <div class="flex items-center gap-3 flex-wrap">
@@ -436,7 +454,7 @@
           </div>
         </div>
       </div>
-      <div>
+      <div class="pv-body">
         <!-- two ways to see the same pages: the site, or the Markdown behind the open page -->
         <div class="view-tabs" role="group" aria-label="Show the preview or its Markdown">
           <button type="button" id="view-site" class="view-tab" aria-pressed="true">Preview</button>
@@ -730,7 +748,7 @@ Next Steps
       <fieldset id="edit-link-fieldset">
         <legend>Edit this Page link</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="edit-link" aria-describedby="edit-link-help"> On each page, a link to its Markdown file, for suggesting changes</label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Appears once you add a GitHub or Codeberg address below.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Appears once it's published to GitHub or Codeberg, or you add its address below.</span>
         <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
         <input type="hidden" id="edit-link-guide" value="on">    <!-- on for guides at first: readers suggest corrections -->
         <input type="hidden" id="edit-link-course" value="off">  <!-- off for courses at first: students rarely suggest edits -->
@@ -792,7 +810,7 @@ Next Steps
 
   <!-- the download -->
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]" id="download-card">
-    <h2 class="text-[19px] font-semibold mb-1">Looks right? Download it</h2>
+    <h2 class="text-[19px] font-semibold mb-1">Looks right? Publish it</h2>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose where it's going – not sure? Start with Docsify-This; your pages can move to a Starter Kit later.</p>
     <!-- the same cards as "What you're making": each is a radio button underneath, hidden visually -->
     <div class="kind-cards mb-4" role="radiogroup" aria-label="Where it's going">
@@ -832,6 +850,8 @@ Next Steps
     <!-- how to publish it, in the order it's done: create the repository, paste its address (so the README's links and
          the later steps are ready to use), download, then upload. Always shown, so people can see what's ahead -->
     <div id="next-steps">
+      <!-- a course without topics: the one "Making it yours" step that's for before publishing (empty otherwise) -->
+      <p id="before-publish" class="mb-4 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       <h3 class="text-[17px] font-semibold">How to publish it</h3>
       <!-- the steps for GitHub or Codeberg: the one in the repo address, if entered -->
       <div class="mode-switch publish-switch mt-2" role="group" aria-label="Show the steps for GitHub, Codeberg or your own web server">
@@ -863,6 +883,10 @@ Next Steps
         <div id="publish-status" class="publish-status mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed" role="status" aria-live="polite"></div>
         <!-- after Done, in place of the name and button above: publishing again makes a second repository -->
         <button type="button" id="publish-again" class="text-link block text-left mt-3 text-[16px]" hidden>Publish another copy</button>
+        <!-- the repository last published from here, for a guide and for a course (saved with the form), so coming back
+             shows it again instead of a fresh Publish button -->
+        <input type="hidden" id="published-guide" value="">
+        <input type="hidden" id="published-course" value="">
         <button type="button" id="show-manual" class="text-link block text-left mt-3 text-[16px]">Or view steps to download the zip and set it up yourself</button>
       </div>
       <!-- Manual: the steps by hand -->
@@ -889,11 +913,15 @@ Next Steps
       <!-- what to check when the site doesn't show yet, after the steps, as only some people need it -->
       <p id="next-steps-check" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       </div>
-      <!-- after it's live: the placeholder images and changing pages, kept apart so publishing looks as short as it is -->
-      <h4 class="text-[16px] font-semibold mt-5">Making it yours</h4>
-      <ol id="later-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
-      <!-- for someone back after publishing: a new download would replace the pages they've changed since -->
-      <p id="already-published" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
+      <!-- after it's live: the placeholder images and changing pages, folded so publishing looks as short as it is
+           (it opens by itself once it's published – see showPublishedState) -->
+      <details id="making-it-yours" class="mt-5">
+        <!-- a heading inside the summary, so screen reader users can still jump to it by heading -->
+        <summary class="text-[16px] cursor-pointer select-none"><h4 class="inline text-[16px] font-semibold">Making it yours</h4> <span class="font-normal text-stone-500 dark:text-stone-400">– next steps once it's published</span></summary>
+        <ol id="later-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
+        <!-- for someone back after publishing: a new download would replace the pages they've changed since -->
+        <p id="already-published" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
+      </details>
     </div>
     <!-- the site setup, kept quiet at the end: save a copy, open one, or share it as a link (each link 24px tall, the WCAG 2.2 minimum) -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-6 pt-4 border-t border-stone-200 dark:border-stone-700">
@@ -2784,6 +2812,16 @@ function thisWeekStep(course, folder, format) {
     ' – its ' + unitWord + ', reminders, reading and View ' + course.unit + ' button – and Looking Ahead below it.';
 }
 
+// Without topics, each week's title and schedule line is a placeholder – the Weekly topics box sets them all at once.
+// Returns that reminder, or '' when there's nothing to say. (One of the "Making it yours" steps, also shown above
+// How to publish it, as it's for before publishing.)
+function topicsStep(course) {
+  if (course.kind !== 'course' || course.topics.some(Boolean)) return '';
+  return 'Each ' + course.unit.toLowerCase() + ' is still called "' + course.unit + ' 2" and so on' +
+    (course.pages.indexOf('schedule') !== -1 ? ', with "Add ' + course.unit.toLowerCase() + ' 2\'s topic" in the schedule' : '') +
+    ' – <strong>' + (course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics') + '</strong> above sets them all at once, before you publish.';
+}
+
 // How to change a page once it's published (a new download wouldn't have the changes made in the repository).
 // $place: such as " in your repository"; $site: 'github', 'codeberg', or null when it isn't known (the wording covers both)
 function editStep(course, format, place, site) {
@@ -2884,14 +2922,7 @@ function publishSteps(course) {
     ? 'To show a page inside your LMS, such as in a Canvas External URL module item, use <code class="break-all">' +
       escapeHtml(embedAddress(course)) + '</code> – change <code>module-01</code> to another page. The README has more.'
     : null;
-  // without topics, each week's title and schedule line is a placeholder – the Weekly topics box sets them all at once
-  var topicsStep = '';
-  if (course.kind === 'course' && !course.topics.some(Boolean)) {
-    topicsStep = 'Each ' + course.unit.toLowerCase() + ' is still called "' + course.unit + ' 2" and so on' +
-      (course.pages.indexOf('schedule') !== -1 ? ', with "Add ' + course.unit.toLowerCase() + ' 2\'s topic" in the schedule' : '') +
-      ' – <strong>' + (course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics') + '</strong> above sets them all at once, before you publish.';
-  }
-  var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep, ownPhoto, weeklyStep, embedStep, changeStep];
+  var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep(course), ownPhoto, weeklyStep, embedStep, changeStep];
   if (onOwnServer()) return ownServerSteps(course, lmsStep, later);
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
@@ -3146,8 +3177,20 @@ function showDownloadDetails() {
   document.getElementById('new-repo-step').innerHTML = steps.newRepo;
   document.getElementById('next-steps-list').innerHTML = asListItems(steps.publish);
   document.getElementById('next-steps-check').innerHTML = steps.check;
-  document.getElementById('later-steps-list').innerHTML = asListItems(steps.later);
+  // the topics reminder is for before publishing, so it's shown above How to publish it rather than in the folded steps
+  var beforePublish = topicsStep(course);
+  document.getElementById('before-publish').innerHTML = beforePublish;
+  document.getElementById('before-publish').hidden = !beforePublish;
+  var laterSteps = steps.later.filter(function (step) { return step !== beforePublish; });
+  document.getElementById('later-steps-list').innerHTML = asListItems(laterSteps);
   var published = '<strong>Already published?</strong> Upload only new files, so the pages you\'ve changed stay as they are.';
+  // with Publish to GitHub or Codeberg, publishing again makes a separate site, so new files go into the one there
+  var withPublish = automaticSites.indexOf(publishSite) !== -1 && publishMethod === 'automatic';
+  if (withPublish) {
+    published = '<strong>Already published?</strong> Publishing again creates a separate ' + course.kind + '. To add something ' +
+      'new to the one you have, download its files as a zip from this card and upload only the new files, so the pages you\'ve ' +
+      'changed stay as they are.';
+  }
   if (course.kind === 'course') {
     published += ' The README says how to add a ' + course.unit.toLowerCase() + '.';
   }
@@ -4436,17 +4479,22 @@ function linkHtml(address, text) {
 
 // The message once it's published: a heading with a tick, a button to open the site, Copy the link, and where its
 // files are
-function doneMessage(site, owner, name, live) {
+// when: 'live' (just published and live), 'soon' (just published, still building) or 'earlier' (published on an
+// earlier visit)
+// forCourse, forPages: the course or guide (and its pages) that was published – the form can change while it publishes
+function doneMessage(site, owner, name, when, forCourse, forPages) {
   var repoAddress = 'https://' + site.host + '/' + owner + '/' + name;
-  var isKit = course.destination === 'kit';
-  var siteLink = isKit ? site.siteAddress(owner, name) : docsifyThisLink(course, pages, repoBasePath(repoAddress));
-  var heading = live ? 'Your ' + course.kind + ' is live!' : 'Published! Your ' + course.kind + ' will be live in a few minutes.';
+  var isKit = forCourse.destination === 'kit';
+  var siteLink = isKit ? site.siteAddress(owner, name) : docsifyThisLink(forCourse, forPages, repoBasePath(repoAddress));
+  var heading = 'Published! Your ' + forCourse.kind + ' will be live in a few minutes.';
+  if (when === 'live') heading = 'Your ' + forCourse.kind + ' is live!';
+  if (when === 'earlier') heading = 'Your ' + forCourse.kind + ' is published';
   // where the pages are: a link to a Starter Kit's docs folder (worth bookmarking); for Docsify-This they're at the
   // repository's top level, already linked above
   var openPages = isKit ? linkHtml(repoAddress + site.folderPath + 'docs', 'open your pages') + ', choose' : 'in the repository, choose';
   return '<p class="publish-done-heading"><span class="publish-tick" aria-hidden="true">✓</span>' + heading + '</p>' +
     '<p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">' +
-      '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + course.kind +
+      '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + forCourse.kind +
         ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>' +
       '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button><span class="sr-only" role="status"></span>' +
     '</p>' +
@@ -4457,7 +4505,7 @@ function doneMessage(site, owner, name, live) {
     '</dl>' +
     '<p class="mt-3"><strong>To edit a page</strong>, ' + openPages +
       ' its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – it updates within a few minutes. ' +
-    'Publishing again creates a separate ' + course.kind + '.' + site.doneNote + '</p>';
+    'Publishing again creates a separate ' + forCourse.kind + '.' + site.doneNote + '</p>';
 }
 
 // A plain message for what went wrong. repoCreated says whether a repository was already made.
@@ -4502,11 +4550,27 @@ window.addEventListener('pagehide', function () {
   if (publishing && publishing.token) publishing.site.forget(publishing.token);
 });
 
-async function publishSiteNow() {
+// useExampleTitle: true once someone has chosen to publish with the example title (see the nudge below)
+async function publishSiteNow(useExampleTitle) {
   var button = document.getElementById('publish-start');
   if (button.getAttribute('aria-disabled') === 'true') return;   // already publishing
   var siteKey = publishSite;   // 'github' or 'codeberg', the tab that's shown
   var site = publishSites[siteKey];
+
+  // No title typed: the example one would go on every page and in a public repository's name, so ask first
+  var titleBox = document.getElementById('title');
+  if (titleBox.value.trim() === '' && !useExampleTitle) {
+    var exampleTitle = exampleTitles[course.kind];
+    showPublishStatus('Add your ' + course.kind + '\'s title first – it goes on every page and in the repository\'s name. ' +
+      '<span class="block mt-2"><button type="button" id="publish-add-title" class="underline underline-offset-2">Add a title</button> · ' +
+      '<button type="button" id="publish-title-anyway" class="underline underline-offset-2">Publish as ' + exampleTitle + '</button></span>', 'problem');
+    document.getElementById('publish-add-title').onclick = function () {
+      titleBox.scrollIntoView({ block: 'center' });
+      titleBox.focus({ preventScroll: true });
+    };
+    document.getElementById('publish-title-anyway').onclick = function () { publishSiteNow(true); };
+    return;
+  }
   var askedFor = document.getElementById('publish-name').value.trim();
   if (!validRepoName(askedFor)) {
     showPublishStatus('Use letters, numbers, - _ or . for the repository name, such as <code>' + escapeHtml(slugify(course.title)) + '</code>.', 'problem');
@@ -4518,11 +4582,17 @@ async function publishSiteNow() {
   var owner = '';
   var name = askedFor;
   var repoCreated = false;
+  var isDone = false;
   button.setAttribute('aria-disabled', 'true');
   publishing = { site: site, token: null, started: false };
 
   try {
-    showPublishStatus('Signing in with ' + site.name + ' in the popup window (it may be behind this one)… <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>', 'working');
+    // phones and tablets open the sign-in as a new tab (it closes by itself once signed in), computers as a popup window
+    var signInWhere = 'in the popup window (it may be behind this one)…';
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      signInWhere = 'in a new tab… Once you\'re signed in, switch back to this tab if it doesn\'t bring you back by itself.';
+    }
+    showPublishStatus('Signing in with ' + site.name + ' ' + signInWhere + ' <button type="button" id="publish-cancel-sign-in" class="underline underline-offset-2">Cancel</button>', 'working');
     document.getElementById('publish-cancel-sign-in').onclick = function () { if (cancelSignIn) cancelSignIn(); };
     token = await site.signIn();
     publishing.token = token;
@@ -4541,6 +4611,9 @@ async function publishSiteNow() {
     document.getElementById('repo').value = 'https://' + site.host + '/' + owner + '/' + name;
     publishSite = siteKey;
     update();
+    // what's being published, kept as it is now: the form stays open to changes while the files go up and Pages builds
+    var publishedCourse = course;
+    var publishedPages = pages;
     var files = await siteFilesToPublish(await buildSiteFiles());
 
     var repoText = '<strong>' + site.host + '/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
@@ -4552,8 +4625,10 @@ async function publishSiteNow() {
     await site.addFiles(token, owner, name, files);
 
     var live = await site.finish(token, owner, name);
-    showPublishStatus(doneMessage(site, owner, name, live), 'done');
+    showPublishStatus(doneMessage(site, owner, name, live ? 'live' : 'soon', publishedCourse, publishedPages), 'done');
     showPublishedState(true);
+    rememberPublished(siteKey, owner, name, publishedCourse);
+    isDone = true;
     var status = document.getElementById('publish-status');
     status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } catch (error) {
@@ -4565,9 +4640,23 @@ async function publishSiteNow() {
     publishing = null;
     button.removeAttribute('aria-disabled');
   }
+  // the form changed to another kind, tab or destination while it published: the box shows that choice instead
+  // (the Done box comes back when the published one is chosen again)
+  if (isDone) {
+    var changed = publishSite !== siteKey || course.kind !== publishedCourse.kind || course.destination !== publishedCourse.destination;
+    if (changed) {
+      publishBoxChoice = '';
+      showPublishBox();
+    }
+  }
 }
 
-document.getElementById('publish-start').addEventListener('click', publishSiteNow);
+document.getElementById('publish-start').addEventListener('click', function () { publishSiteNow(false); });
+
+// Once a title is typed, the nudge above has done its job
+document.getElementById('title').addEventListener('input', function () {
+  if (document.getElementById('publish-title-anyway')) showPublishStatus('');
+});
 
 // Publish another copy: brings back the name and button (the name check will suggest a new name, such as -2)
 document.getElementById('publish-again').addEventListener('click', function () {
@@ -4576,10 +4665,36 @@ document.getElementById('publish-again').addEventListener('click', function () {
   document.getElementById('publish-name').focus();
 });
 
+// The repository just published, kept with the form (one for a guide, one for a course), so it shows again next time
+// (forCourse: the course or guide that was published, as the form may have changed since)
+function rememberPublished(siteKey, owner, name, forCourse) {
+  var published = { site: siteKey, owner: owner, name: name, destination: forCourse.destination };
+  document.getElementById('published-' + forCourse.kind).value = JSON.stringify(published);
+  saveForm();
+}
+
+// The repository published earlier for what's chosen now (guide or course, the tab, Docsify-This or a Starter Kit),
+// or null when there isn't one
+function rememberedPublish() {
+  var saved = document.getElementById('published-' + course.kind).value;
+  if (!saved) return null;
+  var published;
+  try {
+    published = JSON.parse(saved);
+  } catch (error) {
+    return null;
+  }
+  if (published.site !== publishSite || published.destination !== course.destination) return null;
+  // only plain names (letters, numbers, - _ and .), as they become web addresses – a saved copy could hold anything
+  if (!validRepoName(String(published.owner)) || !validRepoName(String(published.name))) return null;
+  return published;
+}
+
 // Once published, Done is the end: the name and button make way for "Publish another copy", and the link to the
 // steps by hand offers a copy of the files instead (the steps would make a second site)
 function showPublishedState(published) {
   document.getElementById('publish-start-area').hidden = published;
+  if (published) document.getElementById('making-it-yours').open = true;   // its next steps matter now
   document.getElementById('publish-again').hidden = !published;
   var link = document.getElementById('show-manual');
   link.dataset.afterPublish = published ? 'yes' : '';
@@ -4592,6 +4707,7 @@ function showPublishedState(published) {
 
 var automaticSites = ['github', 'codeberg'];
 var publishBoxSite = '';   // the site the publish box last showed
+var publishBoxChoice = '';   // the site, kind and destination the box last showed, such as "github|guide|kit"
 var publishMethod = 'automatic';
 
 document.getElementById('show-manual').addEventListener('click', function () {
@@ -4601,12 +4717,12 @@ document.getElementById('show-manual').addEventListener('click', function () {
     return;
   }
   publishMethod = 'manual';
-  showPublishBox();
+  showDownloadDetails();   // the box, and the Already published? note below it
   document.getElementById('show-automatic').focus();
 });
 document.getElementById('show-automatic').addEventListener('click', function () {
   publishMethod = 'automatic';
-  showPublishBox();
+  showDownloadDetails();   // the box, and the Already published? note below it
   document.getElementById('show-manual').focus();
 });
 
@@ -4617,7 +4733,7 @@ function showPublishBox() {
   document.getElementById('manual-steps').hidden = showAutomatic;
   document.getElementById('show-automatic').hidden = !siteHasAutomatic;   // no way back for a site without it
 
-  // the words for GitHub or Codeberg; switching sites starts afresh (unless it's publishing)
+  // the words for GitHub or Codeberg
   if (siteHasAutomatic && publishSite !== publishBoxSite) {
     var site = publishSites[publishSite];
     document.getElementById('publish-signup').innerHTML = 'New to ' + site.name + '? <a href="' + site.signUp + '" target="_blank" rel="noopener">' +
@@ -4627,17 +4743,35 @@ function showPublishBox() {
     document.getElementById('publish-help').innerHTML = escapeHtml(site.help) + ' ' + signInInfoLink;
     document.getElementById('publish-sign-out').innerHTML = 'Not your account? ' + site.signOutHtml + ', then choose Publish to ' + site.name + ' again.';
     document.getElementById('show-automatic').textContent = '← Back to Publish to ' + site.name;
-    if (document.getElementById('publish-start').getAttribute('aria-disabled') !== 'true') {
+    publishBoxSite = publishSite;
+  }
+
+  // a change of site, kind or destination starts afresh (unless it's publishing): with the repository published earlier
+  // for that choice, as when coming back to the page, or else the name and button
+  var choice = publishSite + '|' + course.kind + '|' + course.destination;
+  var isPublishing = document.getElementById('publish-start').getAttribute('aria-disabled') === 'true';
+  if (siteHasAutomatic && choice !== publishBoxChoice && !isPublishing) {
+    var published = rememberedPublish();
+    if (published) {
+      showPublishStatus(doneMessage(publishSites[publishSite], published.owner, published.name, 'earlier', course, pages), 'done');
+      showPublishedState(true);
+    } else {
       showPublishStatus('');
       showPublishedState(false);
     }
-    publishBoxSite = publishSite;
   }
+  publishBoxChoice = choice;
 
   // the repository name follows the title, until someone types their own
   var nameField = document.getElementById('publish-name');
   var suggested = slugify(course.title);
-  if (!nameField.value || nameField.value === nameField.dataset.suggested) nameField.value = suggested;
+  var followsTitle = !nameField.value || nameField.value === nameField.dataset.suggested;
+  if (followsTitle && nameField.value !== suggested) {
+    nameField.value = suggested;
+    // saved again here, as the form was saved just before this (with the name for the title before) – otherwise
+    // after a reload the name wouldn't match the title, would look typed, and would stop following it
+    saveForm();
+  }
   nameField.dataset.suggested = suggested;
 }
 
@@ -4927,6 +5061,7 @@ function answersLink() {
   var parts = [];
   Object.keys(values).forEach(function (key) {
     if (key === 'favicon-data' || key === 'repo' || key.indexOf('photo-') === 0) return;   // images are too long for a link
+    if (key.indexOf('published-') === 0) return;   // the sharer's own published repository, like the repo address
     // a course's first day is always in the link, as the page's own (a sample date) changes with today's date
     var keepFirstDay = key === 'start' && values['kind:course'];
     if (values[key] === defaultValues[key] && !keepFirstDay) return;
@@ -4950,6 +5085,7 @@ function valuesFromLink() {
   var found = false;
   params.forEach(function (value, key) {
     if (!(key in defaultValues)) return;   // something this page doesn't ask (or no longer asks)
+    if (key.indexOf('published-') === 0) return;   // a published repository is the sharer's own, never set from a link
     found = true;
     if (typeof defaultValues[key] === 'boolean') {
       values[key] = value === '1';
@@ -5054,7 +5190,11 @@ function showSetupStatus(message) {
 function saveAnswersFile() {
   var course = readForm();
   var today = new Date().toISOString().slice(0, 10);   // such as 2026-12-06
-  var saved = { type: answersFileType, saved: today, answers: readValues() };
+  var answers = readValues();
+  // a published repository is the saver's own (a copy may go to a colleague), so it stays in this browser
+  delete answers['published-guide'];
+  delete answers['published-course'];
+  var saved = { type: answersFileType, saved: today, answers: answers };
   var blob = new Blob([JSON.stringify(saved, null, 2) + '\n'], { type: 'application/json' });
   var link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
@@ -5083,6 +5223,9 @@ document.getElementById('open-answers-file').addEventListener('change', function
     if (!saved || saved.type !== answersFileType || typeof saved.answers !== 'object') throw new Error('not a saved file');
     var hasOwnAnswers = JSON.stringify(readValues()) !== JSON.stringify(defaultValues);
     if (hasOwnAnswers && !window.confirm('Open ' + file.name + '? It replaces what\'s in the form now.')) return;
+    // a fresh Publish button, as the file may be someone else's (or another guide or course than the one published here)
+    saved.answers['published-guide'] = '';
+    saved.answers['published-course'] = '';
     // keep the answers in this browser, then reload, as Start over does
     try {
       localStorage.setItem(savedFormKey, JSON.stringify(saved.answers));
@@ -5361,11 +5504,21 @@ function showFieldsFor(kind) {
   document.getElementById('description').placeholder = descriptionHint;
   document.getElementById('kit-option-name').textContent = 'Docsify ' + kits[kind].label;
   document.getElementById('preview-title').textContent = isGuide ? 'Your guide, live' : 'Your course, live';
+  document.getElementById('kind-switch-guide').setAttribute('aria-pressed', isGuide ? 'true' : 'false');
+  document.getElementById('kind-switch-course').setAttribute('aria-pressed', isGuide ? 'false' : 'true');
   document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
   document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + (isGuide ? 'readers' : 'students') + ' will see.';
   document.getElementById('open-full-text').textContent = 'View your ' + kind + ' in a new tab';
   document.getElementById('title').placeholder = exampleTitles[kind];
 }
+
+// Guide | Course above the preview (narrower screens): the same as choosing that card in the form
+['guide', 'course'].forEach(function (kind) {
+  document.getElementById('kind-switch-' + kind).addEventListener('click', function () {
+    var card = document.querySelector('input[name="kind"][value="' + kind + '"]');
+    if (!card.checked) card.click();   // the form hears it as usual, so everything follows
+  });
+});
 
 // "What you'll get", under each card, such as "13 weekly pages · schedule · 3 more pages" or "cover · 2 sections · 4 pages"
 function plural(count, word) {
