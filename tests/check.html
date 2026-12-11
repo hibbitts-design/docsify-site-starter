@@ -440,6 +440,18 @@ document.getElementById('app').addEventListener('load', function () {
       if (!app.document.getElementById('publish-name').hidden) differences.push('the name box shows while replacing');
       var repoLine = app.document.getElementById('publish-replace-repo');
       if (repoLine.hidden || repoLine.textContent !== 'Repository to replace: github.com/me/my-site') differences.push('the repository to replace isn\'t shown above the button');
+      // after replacing: the done message stays while nothing changes, and a change brings the button back
+      var keepReplaced = app.replacedAnswers;
+      app.replacedAnswers = JSON.stringify(app.readValues());
+      app.showPublishedState(true);
+      app.showPublishBox();
+      if (!app.document.getElementById('publish-start-area').hidden) differences.push('after replacing, the button comes back with nothing changed');
+      app.replacedAnswers = '{"title":"an earlier title"}';
+      app.showPublishBox();
+      if (app.document.getElementById('publish-start-area').hidden) differences.push('after replacing, a change doesn\'t bring the button back');
+      if (app.document.getElementById('publish-status').textContent.indexOf('Your changes are ready') !== 0) differences.push('after replacing, a change doesn\'t say it\'s ready to replace again');
+      app.replacedAnswers = keepReplaced;
+      app.showPublishStatus('');
       app.replaceRepo = null;
       app.showPublishBox();
       buttonText = app.document.getElementById('publish-start-text').textContent;

@@ -4688,6 +4688,8 @@ function insideAnotherSite() {
 // replaces every file in that GitHub repository (one Site Starter published) instead of creating a new one.
 // Read now, before loadAnswers() tidies the address. null when it isn't there.
 var replaceRepo = null;
+// the answers as they were last replaced, so a change after that can bring the button back ('' before replacing)
+var replacedAnswers = '';
 var replaceSetting = new URLSearchParams(location.search).get('replace');
 if (!replaceSetting) {
   replaceSetting = new URLSearchParams(location.hash.slice(1)).get('replace');
@@ -4870,6 +4872,7 @@ async function publishSiteNow(useExampleTitle) {
     showPublishStatus(doneMessage(site, owner, name, live ? 'live' : 'soon', publishedCourse, publishedPages), 'done');
     showPublishedState(true);
     rememberPublished(siteKey, owner, name, publishedCourse);
+    if (replaceRepo) replacedAnswers = JSON.stringify(readValues());
     isDone = true;
     var status = document.getElementById('publish-status');
     status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -5025,6 +5028,13 @@ function showPublishBox() {
     document.getElementById('publish-help').innerHTML = 'You\'ll be asked to securely sign in to GitHub ' + signInPlace() + '. ' +
       'Site Starter replaces every file in this repository, which it published earlier, and doesn\'t keep access to your account. ' + signInInfoLink;
     publishBoxSite = '';   // so the usual words come back on another tab
+  }
+
+  // after replacing, a change to the answers brings the button back, ready to replace again
+  var isShowingDone = !document.getElementById('publish-again').hidden;
+  if (isReplacing && replacedAnswers && isShowingDone && JSON.stringify(readValues()) !== replacedAnswers) {
+    showPublishedState(false);
+    showPublishStatus('Your changes are ready – choose Replace on GitHub to update your site with them.');
   }
 
   // a new site, kind or destination (when not publishing): show its earlier repository, or the name and button
