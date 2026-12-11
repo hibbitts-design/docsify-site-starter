@@ -17,13 +17,28 @@
 
 Everything runs in your browser – nothing you add is uploaded unless you choose Publish to GitHub or Codeberg, which sends your site's files straight to your new repository.
 
+## Updating a Published Site
+
+To update a site that Site Starter published on GitHub, add `?replace=` and your repository's name to Site Starter's address (`#replace=` works too):
+
+```
+https://docsify-site-starter.hibbittsdesign.org/?replace=your-name/your-repo
+```
+
+With your setup open – in the same browser, or from **Open a saved copy** – make your changes and choose **Replace on GitHub**. Site Starter replaces every file in that repository with your site's latest files, in one commit, and your site updates within a few minutes.
+
+- **It replaces only your own repositories** that Site Starter published, on their `main` branch.
+- **You confirm first.** Site Starter says how many changes were made in the repository since it last published, such as pages edited on GitHub. Those are replaced too, and stay in the repository's history.
+- **A shared site setup link always creates a new repository**, so someone else's setup can't replace your site.
+- **Replacing works with GitHub** for now.
+
 ## How Signing In Works
 
 Publish to GitHub or Codeberg uses **OAuth**, the standard way to let an app do one job for you without giving it your password.
 
 - **You sign in on GitHub's or Codeberg's own page**, in a popup. Site Starter never sees your password.
 - **You're asked to allow it.** GitHub asks to let Site Starter create public repositories. Codeberg asks for full access to your account – it has no narrower choice – and Site Starter uses it only to create the new repository.
-- **It does one job.** Site Starter creates one new public repository with your site's files, and nothing else.
+- **It does one job.** Site Starter creates one new public repository with your site's files – or, when updating a site, replaces the files in the repository you named – and nothing else.
 - **Its access doesn't last.** GitHub's access is cancelled as soon as publishing ends. Codeberg's ends within an hour.
 - **You can remove it any time** in GitHub's [Authorized OAuth Apps](https://github.com/settings/applications) or Codeberg's [Applications](https://codeberg.org/user/settings/applications) settings. GitHub explains more in [Authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps).
 
