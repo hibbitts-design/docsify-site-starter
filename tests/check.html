@@ -437,7 +437,7 @@ document.getElementById('app').addEventListener('load', function () {
         return chain.then(function () {
           app.course = Object.assign({}, keepCourse, { destination: item[1] });
           pretendGitHub(item[2], []);
-          return app.hasKitPagesToSwitchOff('token', 'me', 'my-site').then(function (result) {
+          return app.hasKitPagesToSwitchOff('token', 'me', 'my-site', app.course).then(function (result) {
             if (result !== item[3]) differences.push(item[0] + ': switching GitHub Pages off is ' + result + ', not ' + item[3]);
           });
         });
@@ -457,6 +457,17 @@ document.getElementById('app').addEventListener('load', function () {
             });
           });
         }, Promise.resolve());
+      }).then(function () {
+        // GitHub refusing to switch Pages off: the files are already replaced, so it's a note, not a failure
+        app.askGitHub = function (token, method, path) {
+          if (method === 'GET') return Promise.resolve({ source: { branch: 'main', path: '/docs' } });
+          var refusedOff = new Error('Resource not accessible');
+          refusedOff.status = 403;
+          return Promise.reject(refusedOff);
+        };
+        return app.switchKitPagesOff('token', 'me', 'my-site', { destination: 'docsify-this' }).then(function (note) {
+          if (note.indexOf('GitHub Pages is still on') === -1) differences.push('a refused switch-off doesn\'t say GitHub Pages is still on');
+        });
       }).then(function () {
         app.course = keepCourse;
       });

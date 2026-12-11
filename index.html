@@ -4745,8 +4745,9 @@ async function checkRepoToReplace(token, owner, name) {
 
 // Replacing a Starter Kit with Docsify-This files: true when the repository has the kit's GitHub Pages site (built
 // from the docs folder), which has to be switched off – without the docs folder, every build fails.
-async function hasKitPagesToSwitchOff(token, owner, name) {
-  if (course.destination === 'kit') return false;
+// forCourse: the answers the files are made from.
+async function hasKitPagesToSwitchOff(token, owner, name, forCourse) {
+  if (forCourse.destination === 'kit') return false;
   try {
     var pagesSite = await askGitHub(token, 'GET', '/repos/' + owner + '/' + name + '/pages');
     return pagesSite.source && pagesSite.source.path === '/docs';
@@ -4809,11 +4810,26 @@ function confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThi
   });
 }
 
+// After replacing with Docsify-This files: switches off the Starter Kit's GitHub Pages site, if there is one. The files
+// are already replaced, so if GitHub refuses, this returns a note saying how to do it by hand ('' when all's well).
+async function switchKitPagesOff(token, owner, name, forCourse) {
+  try {
+    if (await hasKitPagesToSwitchOff(token, owner, name, forCourse)) {
+      await askGitHub(token, 'DELETE', '/repos/' + owner + '/' + name + '/pages');
+    }
+    return '';
+  } catch (error) {
+    var pagesSettings = linkHtml('https://github.com/' + owner + '/' + name + '/settings/pages', 'Settings › Pages');
+    return '<p class="mt-3"><strong>GitHub Pages is still on</strong> for this repository, and without the Starter Kit\'s ' +
+      '<code>docs</code> folder its builds will fail – switch it off in the repository\'s ' + pagesSettings + '.</p>';
+  }
+}
+
 // After replacing: a Starter Kit needs GitHub Pages switched on, if it wasn't already (such as a repository that
 // had a Docsify-This site). Returns true once the site is live, false while it's still updating.
-async function finishReplaceOnGitHub(token, owner, name) {
+async function finishReplaceOnGitHub(token, owner, name, forCourse) {
   // Docsify-This: GitHub can keep showing the old files for a few minutes
-  if (course.destination !== 'kit') return false;
+  if (forCourse.destination !== 'kit') return false;
   try {
     await askGitHub(token, 'GET', '/repos/' + owner + '/' + name + '/pages');
     return false;   // already on: GitHub rebuilds it with the new files in a minute or two
@@ -4893,7 +4909,7 @@ async function publishSiteNow(useExampleTitle) {
     if (replaceRepo) {
       showPublishStatus('Checking the repository…', 'working');
       var laterChanges = await checkRepoToReplace(token, owner, name);
-      var switchPagesOff = await hasKitPagesToSwitchOff(token, owner, name);
+      var switchPagesOff = await hasKitPagesToSwitchOff(token, owner, name, course);
       var wasDocsifyThis = await isDocsifyThisRepo(token, owner, name);
       showPublishStatus('');
       confirmed = await confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThis);
@@ -4918,13 +4934,12 @@ async function publishSiteNow(useExampleTitle) {
 
     var repoText = '<strong>' + site.host + '/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
     var live;
+    var pagesNote = '';   // a note for the done message, if GitHub Pages couldn't be switched off
     if (replaceRepo) {
       showPublishStatus('Replacing the files in ' + repoText + '…', 'working');
       await site.addFiles(token, owner, name, files);
-      if (switchPagesOff && publishedCourse.destination !== 'kit') {
-        await askGitHub(token, 'DELETE', '/repos/' + owner + '/' + name + '/pages');
-      }
-      live = await finishReplaceOnGitHub(token, owner, name);
+      pagesNote = await switchKitPagesOff(token, owner, name, publishedCourse);
+      live = await finishReplaceOnGitHub(token, owner, name, publishedCourse);
     } else {
       showPublishStatus('Creating ' + repoText + '…', 'working');
       await site.createRepo(token, name);
@@ -4935,7 +4950,7 @@ async function publishSiteNow(useExampleTitle) {
 
       live = await site.finish(token, owner, name);
     }
-    showPublishStatus(doneMessage(site, owner, name, live ? 'live' : 'soon', publishedCourse, publishedPages), 'done');
+    showPublishStatus(doneMessage(site, owner, name, live ? 'live' : 'soon', publishedCourse, publishedPages) + pagesNote, 'done');
     showPublishedState(true);
     rememberPublished(siteKey, owner, name, publishedCourse);
     if (replaceRepo) replacedAnswers = publishedAnswers;
