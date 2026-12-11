@@ -292,7 +292,7 @@
     .mode-button { color: #cbd5e1; }
     .mode-button[aria-pressed="true"] { background: #4ade80; color: #020617; }
   }
-  /* Desktop | Embedded | Phone: smaller than the Light | Dark | Auto switch, as it only changes the preview */
+  /* Desktop | In an LMS | Phone: smaller than the Light | Dark | Auto switch, as it only changes the preview */
   .width-switch { margin-left: auto; align-self: center; margin-bottom: 6px; }
   .width-switch .mode-button { font-size: 13px; padding: 0.2rem 0.55rem; }
   .kind-switch .mode-button { font-size: 13px; padding: 0.2rem 0.55rem; }
@@ -358,6 +358,8 @@
   .pv-panel-foot { margin: 0; padding: 0.65rem 1rem; border-top: 1px solid #e2e8f0; font-size: 16px; color: #64748b; }
   .open-full { margin-left: 0.3rem; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
   .open-full[hidden] { display: none; }
+  .jump-to-form { margin-left: 0; }
+  @media (min-width: 1100px) { .jump-form-line { display: none; } }
   .open-full:hover { color: #334155; }
   @media (prefers-color-scheme: dark) { .open-full:hover { color: #e2e8f0; } }
   @media (prefers-color-scheme: dark) {
@@ -434,6 +436,10 @@
               <!-- the site in a whole window, to get a real feel for it (shown once the preview is made) -->
               <button type="button" id="open-full" class="open-full" hidden><span id="open-full-text">View your guide in a new tab</span> <span aria-hidden="true">↗</span></button></p>
           </div>
+          <!-- below 1100px the form is under the preview, well down the page (the title over two screens down on a phone),
+               and a swipe on the preview scrolls the preview, so this goes straight there: to the title while there isn't
+               one, then to the top of the form (side by side, from 1100px, the form is in view, so it's hidden) -->
+          <p class="preview-hint jump-form-line"><button type="button" id="jump-to-form" class="open-full jump-to-form"><span id="jump-to-form-text">Start with a title</span> <span aria-hidden="true">↓</span></button></p>
           <p class="colour-note" id="colour-note" role="status" aria-live="polite"></p>
         </div>
         <div class="flex items-center gap-3 flex-wrap">
@@ -463,7 +469,7 @@
           <!-- the preview's view: a laptop's, embedded in another page, or a phone's (only the preview changes, not the download) -->
           <div id="width-switch" class="mode-switch width-switch" role="group" aria-label="Preview view">
             <button type="button" id="width-desktop" class="mode-button" aria-pressed="true">Desktop</button>
-            <button type="button" id="width-embedded" class="mode-button" aria-pressed="false" title="A page as it looks reused inside an LMS or another page">Embedded</button>
+            <button type="button" id="width-embedded" class="mode-button" aria-pressed="false" title="A page as it looks reused inside an LMS or another page">In an LMS</button>
             <button type="button" id="width-phone" class="mode-button" aria-pressed="false">Phone</button>
           </div>
         </div>
@@ -492,7 +498,7 @@
 
   <div class="jumpstart-form">
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]">
-    <h2 class="text-[19px] font-semibold mb-1">Your guide or course</h2>
+    <h2 class="text-[19px] font-semibold mb-1" id="form-heading">Your guide or course</h2>
     <!-- Start over and Open a saved copy sit up top, where someone coming back looks first (each link 24px tall, the WCAG 2.2 minimum) -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Start with a title – everything else is optional, and you can change any of it later.
       <span class="block text-[15px] mt-1">Your work stays in this browser ·
@@ -573,7 +579,9 @@
       <fieldset>
         <legend id="each-unit-legend">Each week</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
+        <!-- the example has a topic for each of the 12 weeks a course starts with, so Use the example fills them all
+             (the box shows the first four; lines past the last week are left out) -->
+        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice&#10;5. Case Studies&#10;6. Working Together&#10;7. Midterm Review&#10;8. Planning a Project&#10;9. Building the Project&#10;10. Testing and Feedback&#10;11. Presenting Your Work&#10;12. Review and Reflection"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One line per week, in order – each becomes that week's title.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
         <!-- assignments, each starting with its week's number -->
@@ -784,7 +792,7 @@ Next Steps
         <div id="css-panel-embedded" class="css-panel" hidden>
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="embedded-css">Extra styles for embedded pages, such as inside an LMS (embedded.css)</label>
           <textarea id="embedded-css" aria-describedby="embedded-css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=":root { --theme-color: #0f6cbf !important; --link-color: #0f6cbf !important; } body .markdown-section { font-family: system-ui, sans-serif; font-size: 15px; }"></textarea>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="embedded-css-help">Saved as <code>embedded.css</code>, added on top of the site's – try the Embedded view above the preview. <code>!important</code> lets a color here win over "Try a color".</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="embedded-css-help">Saved as <code>embedded.css</code>, added on top of the site's – try <strong>In an LMS</strong> above the preview. <code>!important</code> lets a color here win over "Try a color".</span>
           <button type="button" class="use-example" data-example-for="embedded-css" data-watches="embedded-css">Use the example</button>
         </div>
       </fieldset>
@@ -843,8 +851,9 @@ Next Steps
       </div>
       <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="ai-tools-help">Your pages stay public either way. AI tools read llms.txt and robots.txt only at the top of a site's own domain – the README explains both.</span>
     </fieldset>
+    <!-- the same files whether they're published from here or downloaded as a zip and uploaded -->
     <details class="mb-5">
-      <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What's in the zip</summary>
+      <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What gets published</summary>
       <pre class="pv-tree mt-2" id="file-list"></pre>
     </details>
     <!-- how to publish it, in the order it's done: create the repository, paste its address (so the README's links and
@@ -2636,7 +2645,7 @@ function showMarkdown() {
   });
 });
 
-// Desktop | Embedded | Phone: the preview at full width, as a page looks reused inside an LMS or another page (no sidebar
+// Desktop | In an LMS | Phone: the preview at full width, as a page looks reused inside an LMS or another page (no sidebar
 // or navbar, as with ?embedded=true on a real site), or at a phone's width (the site then shows its phone layout)
 var previewView = 'desktop';
 ['desktop', 'embedded', 'phone'].forEach(function (view) {
@@ -4754,7 +4763,10 @@ function showPublishBox() {
       'Create a free account <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, then come back here.';
     document.getElementById('publish-start-text').textContent = 'Publish to ' + site.name;
     document.getElementById('publish-name-hint').textContent = '(a folder for your site\'s files on ' + site.name + ')';
-    document.getElementById('publish-help').innerHTML = escapeHtml(site.help) + ' ' + signInInfoLink;
+    // phones and tablets open the sign-in as a new tab, not a popup (see publishSiteNow)
+    var help = site.help;
+    if (window.matchMedia('(pointer: coarse)').matches) help = help.replace('in a popup', 'in a new tab');
+    document.getElementById('publish-help').innerHTML = escapeHtml(help) + ' ' + signInInfoLink;
     document.getElementById('publish-sign-out').innerHTML = 'Not your account? ' + site.signOutHtml + ', then choose Publish to ' + site.name + ' again.';
     document.getElementById('show-automatic').textContent = '← Back to Publish to ' + site.name;
     publishBoxSite = publishSite;
@@ -5526,6 +5538,22 @@ function showFieldsFor(kind) {
   document.getElementById('title').placeholder = exampleTitles[kind];
 }
 
+// Start with a title ↓ or Go to the form ↓, above the preview (narrower screens): to the title box, ready to type,
+// or once there's a title, to the top of the form
+document.getElementById('jump-to-form').addEventListener('click', function () {
+  var titleBox = document.getElementById('title');
+  if (titleBox.value.trim() === '') {
+    titleBox.scrollIntoView({ block: 'center' });
+    titleBox.focus({ preventScroll: true });
+  } else {
+    var formHeading = document.getElementById('form-heading');
+    formHeading.parentElement.scrollIntoView({ block: 'start' });   // the form's card, with a little room above its heading
+    // keyboard and screen reader users carry on from the form's heading
+    formHeading.setAttribute('tabindex', '-1');
+    formHeading.focus({ preventScroll: true });
+  }
+});
+
 // Guide | Course above the preview (narrower screens): the same as choosing that card in the form
 ['guide', 'course'].forEach(function (kind) {
   document.getElementById('kind-switch-' + kind).addEventListener('click', function () {
@@ -5564,6 +5592,8 @@ function update() {
   course = readForm();
   pages = makePages(course);
   saveForm();
+  var hasTitle = document.getElementById('title').value.trim() !== '';
+  document.getElementById('jump-to-form-text').textContent = hasTitle ? 'Go to the form' : 'Start with a title';
   showSummaries(course);
   showSwatchState();
   // the Light | Dark | Auto switch shows the chosen one
