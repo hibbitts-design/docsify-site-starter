@@ -4701,12 +4701,14 @@ var replacedAnswers = '';
 var changesReadyText = 'Your changes are ready – choose Replace on GitHub to update your site with them.';
 
 // The answers as text, to tell whether anything changed since replacing. The published repository is left out, as
-// Publish saves it itself once it's done.
+// Publish saves it itself once it's done, and so is the repository name: it follows the title, but replacing doesn't
+// use it, and it's updated after this comparison (so undoing a title change would otherwise still look like a change).
 function answersToCompare() {
   var values = readValues();
   Object.keys(values).forEach(function (key) {
     if (key.indexOf('published-') === 0) delete values[key];
   });
+  delete values['publish-name'];
   return JSON.stringify(values);
 }
 var replaceSetting = new URLSearchParams(location.search).get('replace');
@@ -4770,10 +4772,26 @@ async function isDocsifyThisRepo(token, owner, name) {
   }
 }
 
+// Which kind the repository holds now: 'course' (it has module-01.md), 'guide' (home.md without it), or null when
+// it can't tell. A Starter Kit's pages are in its docs folder; Docsify-This pages are at the top.
+async function kindInRepo(token, owner, name) {
+  try {
+    var path = '/repos/' + owner + '/' + name + '/contents/';
+    var names = (await askGitHub(token, 'GET', path)).map(function (file) { return file.name; });
+    if (names.indexOf('home.md') === -1 && names.indexOf('docs') !== -1) {
+      names = (await askGitHub(token, 'GET', path + 'docs')).map(function (file) { return file.name; });
+    }
+    if (names.indexOf('module-01.md') !== -1) return 'course';
+    if (names.indexOf('home.md') !== -1) return 'guide';
+  } catch (error) { /* can't tell: the confirmation just doesn't mention it */ }
+  return null;
+}
+
 // Asks before replacing a repository's files. Resolves true for Replace now, false for Cancel.
 // switchPagesOff: the repository's Starter Kit site on GitHub Pages will be switched off.
 // wasDocsifyThis: the repository's Docsify-This pages become a Starter Kit, at a new address.
-function confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThis) {
+// kindNow: 'guide' or 'course', what the repository holds now (null when it can't tell).
+function confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThis, kindNow) {
   var repoText = '<strong>github.com/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
   var changesText = '';
   if (laterChanges > 0) {
@@ -4784,6 +4802,11 @@ function confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThi
   document.getElementById('publish-confirm-text').innerHTML =
     'You\'re signed in to GitHub as <strong>' + escapeHtml(owner) + '</strong>. Every file in ' + repoText +
     ' will be replaced with your ' + course.kind + '\'s files.' + changesText;
+  // a guide becoming a course, or the other way round: easy to miss, such as with the wrong ?replace address
+  if (kindNow && kindNow !== course.kind) {
+    document.getElementById('publish-confirm-text').innerHTML +=
+      ' <strong>It has a ' + kindNow + ' now – it will become a ' + course.kind + '.</strong>';
+  }
   // switching between a Starter Kit and Docsify-This changes the address, so links to the old one need updating
   var linksNote = ' – update any links to it, such as in your LMS or bookmarks, with the new one.</strong>';
   if (switchPagesOff) {
@@ -4911,8 +4934,9 @@ async function publishSiteNow(useExampleTitle) {
       var laterChanges = await checkRepoToReplace(token, owner, name);
       var switchPagesOff = await hasKitPagesToSwitchOff(token, owner, name, course);
       var wasDocsifyThis = await isDocsifyThisRepo(token, owner, name);
+      var kindNow = await kindInRepo(token, owner, name);
       showPublishStatus('');
-      confirmed = await confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThis);
+      confirmed = await confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThis, kindNow);
     } else {
       name = await findFreeRepoName(site, token, owner, askedFor);
       showPublishStatus('');
