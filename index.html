@@ -358,8 +358,6 @@
   .pv-panel-foot { margin: 0; padding: 0.65rem 1rem; border-top: 1px solid #e2e8f0; font-size: 16px; color: #64748b; }
   .open-full { margin-left: 0.3rem; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
   .open-full[hidden] { display: none; }
-  .jump-to-form { margin-left: 0; }
-  @media (min-width: 1100px) { .jump-form-line { display: none; } }
   .open-full:hover { color: #334155; }
   @media (prefers-color-scheme: dark) { .open-full:hover { color: #e2e8f0; } }
   @media (prefers-color-scheme: dark) {
@@ -436,10 +434,6 @@
               <!-- the site in a whole window, to get a real feel for it (shown once the preview is made) -->
               <button type="button" id="open-full" class="open-full" hidden><span id="open-full-text">View your guide in a new tab</span> <span aria-hidden="true">↗</span></button></p>
           </div>
-          <!-- below 1100px the form is under the preview, well down the page (the title over two screens down on a phone),
-               and a swipe on the preview scrolls the preview, so this goes straight there: to the title while there isn't
-               one, then to the top of the form (side by side, from 1100px, the form is in view, so it's hidden) -->
-          <p class="preview-hint jump-form-line"><button type="button" id="jump-to-form" class="open-full jump-to-form"><span id="jump-to-form-text">Start with a title</span> <span aria-hidden="true">↓</span></button></p>
           <p class="colour-note" id="colour-note" role="status" aria-live="polite"></p>
         </div>
         <div class="flex items-center gap-3 flex-wrap">
@@ -498,7 +492,7 @@
 
   <div class="jumpstart-form">
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]">
-    <h2 class="text-[19px] font-semibold mb-1" id="form-heading">Your guide or course</h2>
+    <h2 class="text-[19px] font-semibold mb-1">Your guide or course</h2>
     <!-- Start over and Open a saved copy sit up top, where someone coming back looks first (each link 24px tall, the WCAG 2.2 minimum) -->
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Start with a title – everything else is optional, and you can change any of it later.
       <span class="block text-[15px] mt-1">Your work stays in this browser ·
@@ -5547,22 +5541,6 @@ function showFieldsFor(kind) {
   document.getElementById('title').placeholder = exampleTitles[kind];
 }
 
-// Start with a title ↓ or Go to the form ↓, above the preview (narrower screens): to the title box, ready to type,
-// or once there's a title, to the top of the form
-document.getElementById('jump-to-form').addEventListener('click', function () {
-  var titleBox = document.getElementById('title');
-  if (titleBox.value.trim() === '') {
-    titleBox.scrollIntoView({ block: 'center' });
-    titleBox.focus({ preventScroll: true });
-  } else {
-    var formHeading = document.getElementById('form-heading');
-    formHeading.parentElement.scrollIntoView({ block: 'start' });   // the form's card, with a little room above its heading
-    // keyboard and screen reader users carry on from the form's heading
-    formHeading.setAttribute('tabindex', '-1');
-    formHeading.focus({ preventScroll: true });
-  }
-});
-
 // Guide | Course above the preview (narrower screens): the same as choosing that card in the form
 ['guide', 'course'].forEach(function (kind) {
   document.getElementById('kind-switch-' + kind).addEventListener('click', function () {
@@ -5601,8 +5579,6 @@ function update() {
   course = readForm();
   pages = makePages(course);
   saveForm();
-  var hasTitle = document.getElementById('title').value.trim() !== '';
-  document.getElementById('jump-to-form-text').textContent = hasTitle ? 'Go to the form' : 'Start with a title';
   showSummaries(course);
   showSwatchState();
   // the Light | Dark | Auto switch shows the chosen one
