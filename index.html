@@ -102,6 +102,8 @@
     background: #158740; color: #ffffff; font-size: 0.8em; font-weight: 700; }
   @media (prefers-color-scheme: dark) { #course-form legend::before { background: #4ade80; color: #020617; } }
   .more-options { border-top: 1px solid #e2e8f0; padding-top: 1.25rem; }
+  /* an open More options shows its fields' focus rings in full (Chrome clips what's inside <details> at its edges) */
+  #more-options::details-content { overflow: visible; }
   @media (prefers-color-scheme: dark) { .more-options { border-top-color: #334155; } }
   .more-options > summary { font-size: 18px; font-weight: 600; cursor: pointer; }
   /* the layout: preview first on narrow screens; side by side from 1100px, with the preview staying in view */
@@ -673,7 +675,7 @@ Next Steps
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">other pages, Continue reading link, Edit this Page link, custom CSS and favicon</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">other pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
            keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait.
@@ -748,15 +750,20 @@ Next Steps
         <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
       </fieldset>
 
-      <!-- an Edit this Page link on each page, to its Markdown file (Docsify-This's edit-link, or the kits' gitLinkRepoURL):
-           guides only, where readers suggest corrections -->
+      <!-- a link on each page to its Markdown file, to edit it or to see it as plain text (Docsify-This's edit-link,
+           or the kits' gitLinkRepoURL and editThisPageLinkTo) -->
       <fieldset id="edit-link-fieldset">
-        <legend>Edit this Page link</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="edit-link" aria-describedby="edit-link-help"> On each page, a link to its Markdown file, for suggesting changes</label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Appears once it's published to GitHub or Codeberg, or you add its address below.</span>
-        <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
-        <input type="hidden" id="edit-link-guide" value="on">    <!-- on for guides at first: readers suggest corrections -->
-        <input type="hidden" id="edit-link-course" value="off">  <!-- off for courses at first: students rarely suggest edits -->
+        <legend>Link to each page's Markdown</legend>
+        <label class="sr-only" for="edit-link">Link to each page's Markdown</label>
+        <select id="edit-link" aria-describedby="edit-link-help" class="field-input" style="width:auto">
+          <option value="none">None</option>
+          <option value="edit">Edit this Page</option>
+          <option value="markdown">This page as Markdown (.md)</option>
+        </select>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Shows once it's published to GitHub or Codeberg, or you add its address in the publishing options below.</span>
+        <!-- each kind's own choice, kept here (and saved with the form); the menu above shows the current kind's -->
+        <input type="hidden" id="edit-link-guide" value="edit">    <!-- Edit this Page for guides at first: readers suggest corrections -->
+        <input type="hidden" id="edit-link-course" value="none">   <!-- none for courses at first: students rarely suggest edits -->
       </fieldset>
 
       <!-- courses only (guides always have one): a search box in the sidebar, off at first, as in the Open Course Starter Kit -->
@@ -1346,7 +1353,7 @@ function readForm() {
     unit: document.getElementById('unit').value,   // 'Week', 'Module' or 'Unit'
     topics: readTopics(document.getElementById('topics').value),
     assignments: readAssignments(document.getElementById('assignments').value),   // each week's assignment names
-    editLink: kind === 'guide' && document.getElementById('edit-link').checked,   // an Edit this Page link on each page (guides only)
+    pageLink: document.getElementById('edit-link').value,   // 'none', 'edit' or 'markdown': a link on each page
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
     breakAfter: Number(document.getElementById('break-after').value),   // the week before the break week, or 0 for none
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
@@ -2497,7 +2504,7 @@ function makeFramedPage(place) {
   // 1. the kit's own files load from jsDelivr
   var html = switchOnDarkMode(kit.page.replace(/(src|href)="assets\//g, '$1="' + kitAddress + 'assets/'));
   html = kitKeepMyPlace(html, course);   // the Continue reading link, on or off, as in the download
-  html = kitEditLink(html, course);      // the Edit this Page link, as in the download
+  html = kitEditLink(html, course, true);   // the page link, as in the download (with a stand-in address until there's one)
   html = kitMathDiagrams(html, { mathDiagrams: hasMathDiagrams(course) });   // LaTeX math and Mermaid diagrams, as on the site
   html = kitSearch(html, course);        // the search box, as in the download
 
@@ -3334,8 +3341,8 @@ function docsifyThisLink(course, pages, basePath) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
   }
   // (not on your own web server, which has no page for editing a file)
-  if (course.editLink && !onOwnServer()) {
-    link += '&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite());
+  if (hasPageLink(course) && !onOwnServer()) {
+    link += pageLinkSetting(course);
   }
   if (course.customCSS) {
     link += '&loadCSS=custom.css';
@@ -3382,7 +3389,7 @@ function webPageBuilderLink(course, pages, homeFile) {
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
   }
-  if (course.editLink) {
+  if (course.pageLink === 'edit') {
     link += '&edit-link-checkbox=true';
   }
   if (course.customCSS) {
@@ -3404,11 +3411,32 @@ function homeFileAddress(address, site) {
   return repoPage(repo, 'src/branch/main/home.md');
 }
 
+// True when each page gets a link to its Markdown: Edit this Page, or This page as Markdown
+function hasPageLink(course) {
+  return course.pageLink === 'edit' || course.pageLink === 'markdown';
+}
+
+// Docsify-This's settings for the page link: its edit-link to home.md (Docsify-This points it at each page in turn),
+// as the file's page for Edit this Page, or as its plain text, with the link's own text and 📄, for This page as Markdown
+function pageLinkSetting(course) {
+  var address = document.getElementById('repo').value.trim();
+  if (course.pageLink !== 'markdown') {
+    return '&edit-link=' + homeFileAddress(address, placeholderSite());
+  }
+  var repo = repoParts(address) || { site: placeholderSite(), owner: 'YOUR-NAME', name: 'YOUR-REPO' };
+  var rawFile = repoPage(repo, 'raw/branch/main/home.md');   // Codeberg
+  if (repo.site === 'github') {
+    rawFile = 'https://raw.githubusercontent.com/' + repo.owner + '/' + repo.name + '/main/home.md';
+  }
+  return '&edit-link=' + rawFile + '&edit-link-text=' + encodeURIComponent('This page as Markdown (.md)') + '&edit-link-emoji=page_facing_up';
+}
+
 // The README's note on settings the Web Page Builder doesn't have (the theme colour), to add back to the end of
 // the link it makes ('' when there are none)
 function builderMissingNote(course) {
   var missing = [];
   if (course.colours) missing.push(['theme color', '&theme-color=' + course.colours.theme.slice(1)]);
+  if (course.pageLink === 'markdown' && !onOwnServer()) missing.push(['This page as Markdown link', pageLinkSetting(course)]);
   if (!missing.length) return '';
   return ' The Web Page Builder has no ' + missing.map(function (item) { return item[0] + ' setting'; }).join(' or ') +
     ', so add `' + missing.map(function (item) { return item[1]; }).join('') + '` to the end of the new link.';
@@ -3612,18 +3640,11 @@ function editSection(course, folder) {
       'They\'re requests that well-known AI crawlers follow, not locks, as your pages stay public. Crawlers only read robots.txt ' +
       'at the top of a site\'s own domain, so it takes effect once your ' + course.kind + ' has one; the noai line works at any address.');
   }
-  // a kit's Edit this Page link needs the repository's address, which wasn't entered
-  if (course.editLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim()) && !onOwnServer()) {
-    beforeSharing.push('To show the Edit this Page link on each page, put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.');
-  }
-  // courses don't have the option, so where to add the link, for an instructor who wants one for quick edits
-  if (course.kind === 'course' && !onOwnServer()) {
-    if (course.destination === 'kit') {
-      more.push('Want an Edit this Page link on each page, for quick edits? Put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.');
-    } else {
-      more.push('Want an Edit this Page link on each page, for quick edits? Add `&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite()) +
-        '` to the Docsify-This link.');
-    }
+  // a kit's page link needs the repository's address, which wasn't entered
+  if (hasPageLink(course) && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim()) && !onOwnServer()) {
+    var linkName = 'Edit this Page';
+    if (course.pageLink === 'markdown') linkName = 'This page as Markdown (.md)';
+    beforeSharing.push('To show the ' + linkName + ' link on each page, put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.');
   }
   var quickLinks = quickLinksStep(course, folder, asMarkdown);
   if (quickLinks) beforeSharing.push(quickLinks);
@@ -3874,11 +3895,22 @@ function leaveOutOfKit(path) {
 
 // ---- the Starter Kit's index.html settings ----
 
-// The kits' Edit this Page link: their gitLinkRepoURL setting, filled in with the repository's address when there is one
-// (without one, the README says where to add it)
-function kitEditLink(html, course) {
+// The kits' page link: their gitLinkRepoURL setting, filled in with the repository's address when there is one
+// (without one, the README says where to add it, and the preview uses a stand-in address so the link still shows),
+// and editThisPageLinkTo for the This page as Markdown link
+function kitEditLink(html, course, forPreview) {
+  if (!hasPageLink(course)) return html;
+  // the Markdown link, in a kit release that has the setting (the link text changes only then, so it always matches)
+  if (course.pageLink === 'markdown' && html.indexOf("var editThisPageLinkTo = 'edit';") !== -1) {
+    html = html.replace("var editThisPageLinkTo = 'edit';", "var editThisPageLinkTo = 'markdown';");
+    html = html.replace("var editThisPageLinkText = 'Edit this Page';", "var editThisPageLinkText = 'This page as Markdown (.md)';");
+    html = html.replace("'[:memo:' + linkText", "'[:page_facing_up:' + linkText");   // 📄 instead of the kit's 📝
+  }
   var repo = repoParts(document.getElementById('repo').value.trim());
-  if (!course.editLink || !repo) return html;
+  if (!repo && forPreview && !onOwnServer()) {
+    repo = { site: placeholderSite(), owner: 'YOUR-NAME', name: 'YOUR-REPO' };
+  }
+  if (!repo) return html;
   var address = (repo.site === 'codeberg' ? 'https://codeberg.org/' : 'https://github.com/') + repo.owner + '/' + repo.name;
   return html.replace("var gitLinkRepoURL = '';", function () { return 'var gitLinkRepoURL = ' + asScriptValue(address) + ';'; });
 }
@@ -3942,7 +3974,7 @@ function buildKitZip(zip) {
           });
           html = kitColourScheme(html, course.scheme);   // light, dark, or following each reader's device
           html = kitKeepMyPlace(html, course);           // the Continue reading link, on or off
-          html = kitEditLink(html, course);              // the Edit this Page link, to the repository
+          html = kitEditLink(html, course);              // the page link, to the repository
           html = kitMathDiagrams(html, course);          // LaTeX math and Mermaid diagrams, on or off
           html = kitSearch(html, course);                // the search box, on or off
           if (course.aiTools === 'decline') {
@@ -5554,16 +5586,17 @@ function showContinueChoice(kind) {
   continueKind = kind;
 }
 
-// The Edit this Page box remembers each kind's choice the same way. Only guides have the option now, but the course's
-// is still kept, so switching to a course and back never changes the guide's choice
+// The page link remembers each kind's choice the same way: 'none', 'edit' or 'markdown'
 var editLinkKind = null;
 function showEditLinkChoice(kind) {
-  var box = document.getElementById('edit-link');
   var kept = document.getElementById('edit-link-' + kind);
   if (editLinkKind === kind) {
-    kept.value = box.checked ? 'on' : 'off';
+    kept.value = document.getElementById('edit-link').value;
   } else {
-    box.checked = kept.value !== 'off';
+    var choice = kept.value;
+    if (choice === 'on') choice = 'edit';   // saved while it was an on or off box
+    if (choice !== 'edit' && choice !== 'markdown') choice = 'none';
+    document.getElementById('edit-link').value = choice;
   }
   editLinkKind = kind;
 }
@@ -5595,14 +5628,12 @@ function showFieldsFor(kind) {
     var continueFieldset = document.getElementById('continue-fieldset');
     continueFieldset.parentNode.insertBefore(licenseFieldset, continueFieldset);
   }
-  // the Edit this Page link: guides only (readers suggest corrections; students rarely do)
-  document.getElementById('edit-link-fieldset').hidden = !isGuide;
   // a course's banner is for its Course Welcome page, so it's hidden without one
   var hasWelcome = document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
-  var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, custom CSS and favicon';
+  var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, Markdown link, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'other pages, Continue reading link, Edit this Page link, custom CSS and favicon';
+    moreOptions = 'other pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
