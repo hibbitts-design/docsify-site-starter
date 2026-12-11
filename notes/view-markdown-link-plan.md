@@ -6,9 +6,9 @@ Draft, 12/11/2026. Nothing is built yet.
 in the browser – handy for anyone reusing or adapting open material, and hard to set up by hand. Site Starter
 then offers it by switching one line, as it does for `mermaidDiagrams`.
 
-**Where:** both kits, the same change – their Edit this Page code is word for word the same (`docs/index.html`,
-lines 51–58 for the settings and 298–312 for the address). The local copies in `~/GitHub` match the latest
-releases (Open Course Starter Kit v2.3.10, Open Publishing Starter Kit v2.3.6).
+**Where:** the four active kits – Open Course (and its -local variant), Open Courses and Open Publishing – whose
+Edit this Page code is word for word the same. The MultiCourse kit is retired and left out. The change goes into the
+test copies first (`~/GitHub/test-docsify-open-…-starter-kit`); applied there on 12/11 (Phase 1 code only).
 
 **Who does what:** steps marked **Paul** are releases and anything needing your accounts; the rest I can draft in
 the kits' folders for you to review and commit.
@@ -20,7 +20,7 @@ the kits' folders for you to review and commit.
 2. **Link text:** stays its own setting (`editThisPageLinkText`); the README says to change it too, such as to
    "View the Markdown". The 📝 icon stays as it is.
 
-## Phase 1 – The kits' code (both kits)
+## Phase 1 – The kits' code (each kit)
 
 **1. The setting**, after `editThisPageLinkText` (line 58):
 
