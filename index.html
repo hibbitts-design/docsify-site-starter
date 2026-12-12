@@ -3188,6 +3188,42 @@ function codebergPagesAddress(owner, name) {
   return 'https://' + user + '.codeberg.page/' + name + '/@main/docs/';
 }
 
+// The Already published? note under Making it yours: how to add to a site that's already out there
+function showAlreadyPublished() {
+  var published = '<strong>Already published?</strong> Upload only new files, so the pages you\'ve changed stay as they are.';
+  // with Publish, publishing again makes a separate site, so new files are uploaded to the existing one
+  var withPublish = automaticSites.indexOf(publishSite) !== -1 && publishMethod === 'automatic';
+  if (withPublish) {
+    published = '<strong>Already published?</strong> Publishing again creates a separate ' + course.kind + '. To add something ' +
+      'new to the one you have, download its files as a zip from this card and upload only the new files, so the pages you\'ve ' +
+      'changed stay as they are.';
+  }
+  // published to GitHub from here: the update link (or Replace) is simpler while no pages have been edited on GitHub
+  var isReplacing = replaceRepo !== null && publishSite === 'github';
+  var hasUpdateLink = publishSite === 'github' && rememberedPublish() !== null;
+  if (withPublish && (isReplacing || hasUpdateLink)) {
+    var updateWay = 'use the update link above';
+    if (isReplacing) updateWay = 'use Replace on GitHub';
+    published = '<strong>Already published?</strong> While you\'re still setting it up, ' + updateWay + '. Once you\'ve edited ' +
+      'pages on GitHub, download its files as a zip from this card and upload only the new files, so those pages stay as they are.';
+  }
+  if (course.kind === 'course') {
+    published += ' The README says how to add a ' + course.unit.toLowerCase() + '.';
+  }
+  if (course.destination !== 'kit') {
+    // Docsify-This keeps the colour and other settings in the link, not in the files
+    published += ' A new color or setting means a new link – it\'s in the download\'s README.';
+  } else {
+    // a Starter Kit keeps the colour and custom CSS in custom.css
+    published += ' A new color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
+  }
+  if (course.kind === 'course' && course.start) {
+    // the setup is what a new term's download comes from, and a browser's copy may be gone by then
+    published += ' <strong>Teaching it again next term?</strong> Save a copy of your setup now, then see "Teaching it again?" in the README.';
+  }
+  document.getElementById('already-published').innerHTML = published;
+}
+
 function showDownloadDetails() {
   document.getElementById('math-field').hidden = course.destination !== 'kit';   // a Starter Kit setting
   document.getElementById('ai-field').hidden = course.destination !== 'kit';     // also a Starter Kit setting
@@ -3207,29 +3243,7 @@ function showDownloadDetails() {
   document.getElementById('before-publish').hidden = !beforePublish;
   var laterSteps = steps.later.filter(function (step) { return step !== beforePublish; });
   document.getElementById('later-steps-list').innerHTML = asListItems(laterSteps);
-  var published = '<strong>Already published?</strong> Upload only new files, so the pages you\'ve changed stay as they are.';
-  // with Publish, publishing again makes a separate site, so new files are uploaded to the existing one
-  var withPublish = automaticSites.indexOf(publishSite) !== -1 && publishMethod === 'automatic';
-  if (withPublish) {
-    published = '<strong>Already published?</strong> Publishing again creates a separate ' + course.kind + '. To add something ' +
-      'new to the one you have, download its files as a zip from this card and upload only the new files, so the pages you\'ve ' +
-      'changed stay as they are.';
-  }
-  if (course.kind === 'course') {
-    published += ' The README says how to add a ' + course.unit.toLowerCase() + '.';
-  }
-  if (course.destination !== 'kit') {
-    // Docsify-This keeps the colour and other settings in the link, not in the files
-    published += ' A new color or setting means a new link – it\'s in the download\'s README.';
-  } else {
-    // a Starter Kit keeps the colour and custom CSS in custom.css
-    published += ' A new color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
-  }
-  if (course.kind === 'course' && course.start) {
-    // the setup is what a new term's download comes from, and a browser's copy may be gone by then
-    published += ' <strong>Teaching it again next term?</strong> Save a copy of your setup now, then see "Teaching it again?" in the README.';
-  }
-  document.getElementById('already-published').innerHTML = published;
+  showAlreadyPublished();
   ['github', 'codeberg', 'other'].forEach(function (site) {
     document.getElementById('publish-' + site).setAttribute('aria-pressed', publishSite === site ? 'true' : 'false');
   });
@@ -5053,6 +5067,7 @@ async function publishSiteNow(useExampleTitle) {
     showPublishStatus(doneMessage(site, owner, name, live ? 'live' : 'soon', publishedCourse, publishedPages) + pagesNote, 'done');
     showPublishedState(true);
     rememberPublished(siteKey, owner, name, publishedCourse);
+    showAlreadyPublished();   // its note now points to the update link
     if (replaceRepo) replacedAnswers = publishedAnswers;
     isDone = true;
     var status = document.getElementById('publish-status');
