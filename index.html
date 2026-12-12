@@ -758,8 +758,8 @@ Next Steps
       <!-- a link on each page to its Markdown file, to edit it or to see it as plain text (Docsify-This's edit-link,
            or the kits' gitLinkRepoURL and editThisPageLinkTo) -->
       <fieldset id="edit-link-fieldset">
-        <legend>Link to each page's Markdown</legend>
-        <label class="sr-only" for="edit-link">Link to each page's Markdown</label>
+        <legend id="edit-link-legend">Link to each guide page's Markdown</legend>
+        <label class="sr-only" for="edit-link" id="edit-link-label">Link to each guide page's Markdown</label>
         <select id="edit-link" aria-describedby="edit-link-help" class="field-input" style="width:auto">
           <option value="none">None</option>
           <option value="edit">Edit this Page</option>
@@ -5991,6 +5991,8 @@ function showFieldsFor(kind) {
   document.getElementById('author-field').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   document.getElementById('description-label').textContent = 'Short ' + kind + ' description';
+  document.getElementById('edit-link-legend').textContent = 'Link to each ' + kind + ' page\'s Markdown';
+  document.getElementById('edit-link-label').textContent = 'Link to each ' + kind + ' page\'s Markdown';
   var descriptionHint = isGuide ? 'Shown below the cover' : 'Shown on the Welcome page';
   document.getElementById('description').placeholder = descriptionHint;
   document.getElementById('kit-option-name').textContent = 'Docsify ' + kits[kind].label;
