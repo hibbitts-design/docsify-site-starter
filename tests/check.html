@@ -546,9 +546,10 @@ document.getElementById('app').addEventListener('load', function () {
       titleBox.value = app.exampleTitles[otherKind];
       app.showFieldsFor(kind);
       if (titleBox.value !== app.exampleTitles[otherKind]) differences.push('typing "' + app.exampleTitles[otherKind] + '" changes it to "' + titleBox.value + '"');
-      // a typed title stays when switching
+      // a typed title stays with its kind: the other kind shows its own (here its example)
       titleBox.value = 'Intro to Ecology';
       app.showFieldsFor(otherKind);
+      if (titleBox.value !== app.exampleTitles[otherKind]) differences.push('switching kinds carries the title over as "' + titleBox.value + '"');
       app.showFieldsFor(kind);
       if (titleBox.value !== 'Intro to Ecology') differences.push('switching kinds changes a typed title to "' + titleBox.value + '"');
       // a setup saved with an empty title gets the example title

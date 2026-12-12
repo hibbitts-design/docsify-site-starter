@@ -535,8 +535,13 @@
         <legend>Name and description</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="title" id="title-label">Guide title</label>
         <input type="text" id="title" class="field-input" value="My Open Guide" placeholder="My Open Guide">
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="description">Short description <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="description"><span id="description-label">Short guide description</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="text" id="description" class="field-input" placeholder="Shown below the cover">
+        <!-- each kind keeps its own title and description (saved with the form) -->
+        <input type="hidden" id="guide-title" value="">
+        <input type="hidden" id="course-title" value="">
+        <input type="hidden" id="guide-description" value="">
+        <input type="hidden" id="course-description" value="">
         <!-- guides only: shown on the cover and in the license line at the bottom of each page -->
         <div id="author-field">
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="author">Author <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -5944,8 +5949,8 @@ function showEditLinkChoice(kind) {
   editLinkKind = kind;
 }
 
-// The kind the title box's example title was last set for (null before the first update)
-var titleKind = null;
+// The kind the title and description boxes last showed (null before the first update)
+var shownKind = null;
 
 // Shows the fields and wording for a course or a guide
 function showFieldsFor(kind) {
@@ -5985,6 +5990,7 @@ function showFieldsFor(kind) {
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('author-field').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
+  document.getElementById('description-label').textContent = 'Short ' + kind + ' description';
   var descriptionHint = isGuide ? 'Shown below the cover' : 'Shown on the Welcome page';
   document.getElementById('description').placeholder = descriptionHint;
   document.getElementById('kit-option-name').textContent = 'Docsify ' + kits[kind].label;
@@ -5994,15 +6000,23 @@ function showFieldsFor(kind) {
   document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
   document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + (isGuide ? 'readers' : 'students') + ' will see.';
   document.getElementById('open-full-text').textContent = 'View your ' + kind + ' in a new tab';
-  // on switching Guide or Course, the example title follows (a title that's been typed stays).
-  // Only on a switch, so typing a title that starts like the other example isn't changed
   var titleBox = document.getElementById('title');
+  var descriptionBox = document.getElementById('description');
   titleBox.placeholder = exampleTitles[kind];
-  var isExampleTitle = titleBox.value === exampleTitles.course || titleBox.value === exampleTitles.guide;
-  if (titleKind !== kind && isExampleTitle) {
-    titleBox.value = exampleTitles[kind];
+  if (shownKind === null) {
+    // first time: an example title from the page follows the kind
+    if (titleBox.value === exampleTitles.course || titleBox.value === exampleTitles.guide) {
+      titleBox.value = exampleTitles[kind];
+    }
+  } else if (shownKind !== kind) {
+    // on switching Guide or Course: keep the title and description for the kind being left,
+    // then show the other kind's (or its example title)
+    document.getElementById(shownKind + '-title').value = titleBox.value;
+    document.getElementById(shownKind + '-description').value = descriptionBox.value;
+    titleBox.value = document.getElementById(kind + '-title').value || exampleTitles[kind];
+    descriptionBox.value = document.getElementById(kind + '-description').value;
   }
-  titleKind = kind;
+  shownKind = kind;
 }
 
 // Guide | Course above the preview (narrower screens): the same as choosing that card in the form
