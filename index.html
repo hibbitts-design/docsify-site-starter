@@ -4617,7 +4617,8 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
 function updateLinkNote(site, owner, name) {
   if (site !== githubSite || replaceRepo) return '';
   var updateAddress = location.origin + location.pathname + '?replace=' + owner + '/' + name;
-  return '<p class="mt-3"><strong>To update it later</strong>, use ' + linkHtml(updateAddress, 'this update link') +
+  // "while you're still setting it up": an update replaces pages written on GitHub since, too
+  return '<p class="mt-3"><strong>To update it while you\'re still setting it up</strong>, use ' + linkHtml(updateAddress, 'this update link') +
     ' (worth bookmarking).</p>';
 }
 
@@ -4822,8 +4823,8 @@ function confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThi
   var changesText = '';
   if (laterChanges > 0) {
     var changesWord = laterChanges === 1 ? '1 change' : laterChanges + ' changes';
-    changesText = ' <strong>It has ' + changesWord + ' made since Site Starter last published, such as pages edited on GitHub – ' +
-      'they\'ll be replaced too</strong> (they stay in the repository\'s history).';
+    changesText = ' It has <strong>' + changesWord + '</strong> made since Site Starter last published, such as pages edited ' +
+      'on GitHub – they\'ll be replaced too (they stay in its history).';
   }
   document.getElementById('publish-confirm-text').innerHTML =
     'You\'re signed in to GitHub as <strong>' + escapeHtml(owner) + '</strong>. Every file in ' + repoText +
@@ -4831,24 +4832,22 @@ function confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThi
   // another browser's site: this one may have only the example, or an older setup
   if (!publishedHere(owner, name)) {
     document.getElementById('publish-confirm-text').innerHTML +=
-      ' <strong>This browser didn\'t publish it – check it\'s the right setup.</strong>';
+      ' <strong>This browser didn\'t publish it</strong> – check it\'s the right setup.';
   }
   // a guide becoming a course, or the other way round: easy to miss, such as with the wrong ?replace address
   if (kindNow && kindNow !== course.kind) {
     document.getElementById('publish-confirm-text').innerHTML +=
-      ' <strong>It has a ' + kindNow + ' now – it will become a ' + course.kind + '.</strong>';
+      ' It has a ' + kindNow + ' now – <strong>it will become a ' + course.kind + '</strong>.';
   }
   // switching between a Starter Kit and Docsify-This changes the address, so links to the old one need updating
-  var linksNote = ' – update any links to it, such as in your LMS or bookmarks, with the new one.</strong>';
+  var linksNote = ' – update any links to it, such as in your LMS.';
   if (switchPagesOff) {
-    var kitAddress = githubSite.siteAddress(owner, name).replace('https://', '');
     document.getElementById('publish-confirm-text').innerHTML +=
-      ' <strong>Its Starter Kit site at ' + escapeHtml(kitAddress) + ' will be switched off, as Docsify-This shows your ' +
-      course.kind + ' at a new address' + linksNote;
+      ' Its Starter Kit site will be <strong>switched off</strong>, and Docsify-This shows it at a new address' + linksNote;
   }
   if (wasDocsifyThis) {
     document.getElementById('publish-confirm-text').innerHTML +=
-      ' <strong>Its Docsify-This link will stop working, as your ' + course.kind + ' becomes a Starter Kit site at a new address' + linksNote;
+      ' Its Docsify-This link <strong>will stop working</strong>, and its Starter Kit site has a new address' + linksNote;
   }
   document.getElementById('publish-yes').textContent = 'Replace now';
   setConfirmShown(true);
