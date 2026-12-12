@@ -4749,11 +4749,33 @@ async function checkRepoToReplace(token, owner, name) {
   // the latest 100 changes, newest first: the ones before Site Starter's last commit were made since
   var commits = await askGitHub(token, 'GET', '/repos/' + owner + '/' + name + '/commits?per_page=100');
   for (var i = 0; i < commits.length; i++) {
-    if (commits[i].commit.message.indexOf('Publish from Docsify Site Starter') === 0) return i;
+    if (commits[i].commit.message.indexOf('Publish from Docsify Site Starter') === 0) {
+      lastPublishCommit = commits[i].sha;
+      return i;
+    }
   }
   // 100 changes with none from Site Starter: perhaps it's further back, after too many changes to replace safely
   if (commits.length === 100) throw new Error('too-many-changes');
   throw new Error('not-from-site-starter');
+}
+
+// Site Starter's last publish commit, found by checkRepoToReplace
+var lastPublishCommit = null;
+
+// The files changed since that commit, such as ['docs/home.md'] – an empty list if GitHub can't say
+async function filesChangedSince(token, owner, name) {
+  if (!lastPublishCommit) return [];
+  var path = '/repos/' + owner + '/' + name + '/compare/' + lastPublishCommit + '...main';
+  try {
+    var comparison = await askGitHub(token, 'GET', path);
+    var fileNames = [];
+    (comparison.files || []).forEach(function (file) {
+      fileNames.push(file.filename);
+    });
+    return fileNames;
+  } catch (error) {
+    return [];
+  }
 }
 
 // Replacing a Starter Kit with Docsify-This files: true when the repository has the kit's GitHub Pages site (built
@@ -4818,13 +4840,27 @@ function publishedHere(owner, name) {
 // switchPagesOff: the repository's Starter Kit site on GitHub Pages will be switched off.
 // wasDocsifyThis: the repository's Docsify-This pages become a Starter Kit, at a new address.
 // kindNow: 'guide' or 'course', what the repository holds now (null when it can't tell).
-function confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThis, kindNow) {
+// The changed files as words, such as ", to home.md and module-01.md" (at most 4 names)
+function filesText(files) {
+  if (files.length === 0) return ', such as pages edited on GitHub';
+  var names = [];
+  for (var i = 0; i < files.length && i < 4; i++) {
+    names.push('<code>' + escapeHtml(files[i]) + '</code>');
+  }
+  if (files.length > 4) names.push((files.length - 4) + ' more');
+  if (names.length === 1) return ', to ' + names[0];
+  // "a, b and c": commas between all but the last two
+  var allButLast = names.slice(0, names.length - 1);
+  return ', to ' + allButLast.join(', ') + ' and ' + names[names.length - 1];
+}
+
+function confirmReplace(owner, name, laterChanges, changedFiles, switchPagesOff, wasDocsifyThis, kindNow) {
   var repoText = '<strong>github.com/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>';
   var changesText = '';
   if (laterChanges > 0) {
     var changesWord = laterChanges === 1 ? '1 change' : laterChanges + ' changes';
-    changesText = ' It has <strong>' + changesWord + '</strong> made since Site Starter last published, such as pages edited ' +
-      'on GitHub – they\'ll be replaced too (they stay in its history).';
+    changesText = ' It has <strong>' + changesWord + '</strong> made since Site Starter last published' + filesText(changedFiles) +
+      ' – they\'ll be replaced too (they stay in its history).';
   }
   document.getElementById('publish-confirm-text').innerHTML =
     'You\'re signed in to GitHub as <strong>' + escapeHtml(owner) + '</strong>. Every file in ' + repoText +
@@ -4965,11 +5001,13 @@ async function publishSiteNow(useExampleTitle) {
     if (replaceRepo) {
       showPublishStatus('Checking the repository…', 'working');
       var laterChanges = await checkRepoToReplace(token, owner, name);
+      var changedFiles = [];
+      if (laterChanges > 0) changedFiles = await filesChangedSince(token, owner, name);
       var switchPagesOff = await hasKitPagesToSwitchOff(token, owner, name, course);
       var wasDocsifyThis = await isDocsifyThisRepo(token, owner, name);
       var kindNow = await kindInRepo(token, owner, name);
       showPublishStatus('');
-      confirmed = await confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThis, kindNow);
+      confirmed = await confirmReplace(owner, name, laterChanges, changedFiles, switchPagesOff, wasDocsifyThis, kindNow);
     } else {
       name = await findFreeRepoName(site, token, owner, askedFor);
       showPublishStatus('');
