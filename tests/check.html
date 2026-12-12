@@ -528,7 +528,7 @@ document.getElementById('app').addEventListener('load', function () {
       report('?replace only replaces your own repository that Site Starter published', differences);
     });
   }).then(function () {
-    // 6. The title box starts with the example title, which follows Guide or Course, and Publish asks for a title first
+    // 6. The title box starts with the example title, which follows Guide or Course, and Publish with no title asks first
     var differences = [];
     var titleBox = app.document.getElementById('title');
     var keepTitle = titleBox.value;
@@ -558,11 +558,11 @@ document.getElementById('app').addEventListener('load', function () {
     } catch (error) {
       differences.push(String(error));
     }
-    // Publish with the example title asks first (it stops before anything is sent)
-    titleBox.value = app.exampleTitles[kind];
+    // Publish with an empty title box asks first (it stops before anything is sent)
+    titleBox.value = '';
     app.publishSite = 'github';
     return app.publishSiteNow(false).then(function () {
-      if (!app.document.getElementById('publish-title-anyway')) differences.push('Publish with the example title doesn\'t ask for a title first');
+      if (!app.document.getElementById('publish-title-anyway')) differences.push('Publish with no title doesn\'t ask for one first');
     }).catch(function (error) {
       differences.push(String(error));
     }).then(function () {
@@ -571,7 +571,7 @@ document.getElementById('app').addEventListener('load', function () {
       app.publishSite = keepSite;
       app.showPublishStatus('');
       app.update();
-      report('The title box starts with the example title, and Publish asks for a title first', differences);
+      report('The title box starts with the example title, and Publish with no title asks first', differences);
     });
   }).then(function () {
     document.getElementById('summary').textContent = failed === 0 ? 'All checks passed.' : failed + ' check(s) failed.';

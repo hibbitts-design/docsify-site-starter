@@ -4947,7 +4947,7 @@ async function finishReplaceOnGitHub(token, owner, name, forCourse) {
   return finishOnGitHub(token, owner, name);
 }
 
-// useExampleTitle: true once someone has chosen to publish with the example title (see the nudge below)
+// useExampleTitle: true once someone with an empty title box has chosen to publish with the example title (see below)
 async function publishSiteNow(useExampleTitle) {
   var button = document.getElementById('publish-start');
   if (button.getAttribute('aria-disabled') === 'true') return;   // already publishing
@@ -4961,21 +4961,19 @@ async function publishSiteNow(useExampleTitle) {
     return;
   }
 
-  // Still the example title: it would go on every page and in a public repository's name, so ask first
+  // An empty title box: it would go on every page and in a public repository's name, so ask first
+  // (the example title publishes as it is – it's easy to change later)
   var titleBox = document.getElementById('title');
-  var typedTitle = titleBox.value.trim();
-  if ((typedTitle === '' || typedTitle === exampleTitles[course.kind]) && !useExampleTitle) {
+  if (titleBox.value.trim() === '' && !useExampleTitle) {
     var exampleTitle = exampleTitles[course.kind];
     var titleGoes = 'it goes on every page and in the repository\'s name';
     if (replaceRepo) titleGoes = 'it goes on every page';   // replacing: the repository keeps its name
-    showPublishStatus('Your ' + course.kind + ' still has the example title, ' + exampleTitle + ' – ' + titleGoes + '. ' +
-      '<span class="block mt-2"><button type="button" id="publish-add-title" class="underline underline-offset-2">Change the title</button> · ' +
+    showPublishStatus('Your ' + course.kind + ' has no title yet – ' + titleGoes + '. ' +
+      '<span class="block mt-2"><button type="button" id="publish-add-title" class="underline underline-offset-2">Add a title</button> · ' +
       '<button type="button" id="publish-title-anyway" class="underline underline-offset-2">Publish as ' + exampleTitle + '</button></span>', 'problem');
-    // Change the title: the example is selected, so typing replaces it
     document.getElementById('publish-add-title').onclick = function () {
       titleBox.scrollIntoView({ block: 'center' });
       titleBox.focus({ preventScroll: true });
-      titleBox.select();
     };
     document.getElementById('publish-title-anyway').onclick = function () { publishSiteNow(true); };
     return;
