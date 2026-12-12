@@ -11,7 +11,7 @@
 - **Course dates and assignments** – each week's dates, a break week, and assignments with due dates on their week's page and in the schedule
 - **Two ways to publish** – as plain Markdown files shown with [Docsify-This](https://docsify-this.net), the simplest to look after, or as a complete Starter Kit site on GitHub Pages or Codeberg Pages, with its own web address and style. Pages can move from one to the other later
 - **Ready for your LMS** – links in the sidebar, an optional Schedule whose links go to your LMS's modules, and extra styles for embedded pages, such as a different font, size and colour inside Canvas or Moodle
-- **Math and diagrams** – LaTeX math and Mermaid diagrams, always available in Docsify-This and ready to enable in a Starter Kit
+- **Math and diagrams** – Mermaid diagrams everywhere, and LaTeX math always available in Docsify-This and ready to enable in a Starter Kit
 - **Publish to GitHub or Codeberg in one step** – sign in and Site Starter creates the repository, and your site is live on GitHub Pages, Codeberg Pages or Docsify-This; or follow the step-by-step help for GitHub, Codeberg or your own web server
 - **Pick up where you left off** – save a copy of your setup and open it on another computer, or share it as a link
 

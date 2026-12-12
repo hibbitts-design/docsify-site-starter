@@ -136,7 +136,7 @@ function kitDifferences(kit, html) {
     ["'[:memo:' + linkText", "'[:memo:' + linkText (the link's 📝, switched to 📄 for This page as Markdown)"],
     ['var standalone = false;', 'var standalone = false; (for the Embedded view in the preview)'],
     ['search: {', 'the search settings, search: { (the search box is placed below the site name)'],
-    ['var mermaidDiagrams = false;', 'var mermaidDiagrams = false; (switched on for Math and diagrams)'],
+    ['var mermaidDiagrams = ', 'the var mermaidDiagrams setting (switched on in releases where it\'s off)'],
     ["getURLParameterByName('toc')", "the toc setting in the address (for the On this page box that the README mentions)"]
   ];
   var differences = needed.filter(function (item) {
@@ -148,7 +148,7 @@ function kitDifferences(kit, html) {
   if (!/<!--\s*<link[^>]*core-dark\.min\.css[^>]*>\s*-->/.test(html)) {
     differences.push('no longer has the commented Core Dark stylesheet');
   }
-  // the two commented math script lines (MathJax and docsify-latex), switched on for Math and diagrams
+  // the two commented math script lines (MathJax and docsify-latex), switched on for Math
   if ((html.match(/<!-- <script src="[^"]*(mathjax|docsify-latex)[^"]*"><\/script> -->/g) || []).length !== 2) {
     differences.push('no longer has the two commented math script lines (MathJax and docsify-latex)');
   }
