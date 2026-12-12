@@ -528,6 +528,51 @@ document.getElementById('app').addEventListener('load', function () {
       report('?replace only replaces your own repository that Site Starter published', differences);
     });
   }).then(function () {
+    // 6. The title box starts with the example title, which follows Guide or Course, and Publish asks for a title first
+    var differences = [];
+    var titleBox = app.document.getElementById('title');
+    var keepTitle = titleBox.value;
+    var kind = app.course.kind;
+    var otherKind = kind === 'guide' ? 'course' : 'guide';
+    var keepSite = app.publishSite;
+    try {
+      // switching kinds swaps the example title, and back again
+      titleBox.value = app.exampleTitles[kind];
+      app.showFieldsFor(otherKind);
+      if (titleBox.value !== app.exampleTitles[otherKind]) differences.push('switching to ' + otherKind + ' leaves the title as "' + titleBox.value + '"');
+      app.showFieldsFor(kind);
+      if (titleBox.value !== app.exampleTitles[kind]) differences.push('switching back to ' + kind + ' leaves the title as "' + titleBox.value + '"');
+      // typing the other kind's example (as the start of a longer title) isn't changed
+      titleBox.value = app.exampleTitles[otherKind];
+      app.showFieldsFor(kind);
+      if (titleBox.value !== app.exampleTitles[otherKind]) differences.push('typing "' + app.exampleTitles[otherKind] + '" changes it to "' + titleBox.value + '"');
+      // a typed title stays when switching
+      titleBox.value = 'Intro to Ecology';
+      app.showFieldsFor(otherKind);
+      app.showFieldsFor(kind);
+      if (titleBox.value !== 'Intro to Ecology') differences.push('switching kinds changes a typed title to "' + titleBox.value + '"');
+      // a setup saved with an empty title gets the example title
+      app.applyValues({ title: '' });
+      if (titleBox.value !== app.exampleTitles[kind]) differences.push('a saved empty title gives "' + titleBox.value + '"');
+    } catch (error) {
+      differences.push(String(error));
+    }
+    // Publish with the example title asks first (it stops before anything is sent)
+    titleBox.value = app.exampleTitles[kind];
+    app.publishSite = 'github';
+    return app.publishSiteNow(false).then(function () {
+      if (!app.document.getElementById('publish-title-anyway')) differences.push('Publish with the example title doesn\'t ask for a title first');
+    }).catch(function (error) {
+      differences.push(String(error));
+    }).then(function () {
+      // put everything back (the app shares this browser's saved answers)
+      titleBox.value = keepTitle;
+      app.publishSite = keepSite;
+      app.showPublishStatus('');
+      app.update();
+      report('The title box starts with the example title, and Publish asks for a title first', differences);
+    });
+  }).then(function () {
     document.getElementById('summary').textContent = failed === 0 ? 'All checks passed.' : failed + ' check(s) failed.';
   });
 });

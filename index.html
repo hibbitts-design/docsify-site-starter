@@ -5904,6 +5904,9 @@ function showEditLinkChoice(kind) {
   editLinkKind = kind;
 }
 
+// The kind the title box's example title was last set for (null before the first update)
+var titleKind = null;
+
 // Shows the fields and wording for a course or a guide
 function showFieldsFor(kind) {
   showPhoto();   // the photo field's words and picture for this kind
@@ -5951,12 +5954,15 @@ function showFieldsFor(kind) {
   document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
   document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + (isGuide ? 'readers' : 'students') + ' will see.';
   document.getElementById('open-full-text').textContent = 'View your ' + kind + ' in a new tab';
-  // the example title follows Guide or Course (a title that's been typed stays)
+  // on switching Guide or Course, the example title follows (a title that's been typed stays).
+  // Only on a switch, so typing a title that starts like the other example isn't changed
   var titleBox = document.getElementById('title');
   titleBox.placeholder = exampleTitles[kind];
-  if (titleBox.value === exampleTitles.course || titleBox.value === exampleTitles.guide) {
+  var isExampleTitle = titleBox.value === exampleTitles.course || titleBox.value === exampleTitles.guide;
+  if (titleKind !== kind && isExampleTitle) {
     titleBox.value = exampleTitles[kind];
   }
+  titleKind = kind;
 }
 
 // Guide | Course above the preview (narrower screens): the same as choosing that card in the form
