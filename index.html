@@ -4444,7 +4444,7 @@ async function finishOnGitHub(token, owner, name) {
   var repoPath = '/repos/' + owner + '/' + name;
   showPublishStatus('Switching on GitHub Pages…', 'working');
   await askGitHub(token, 'POST', repoPath + '/pages', { source: { branch: 'main', path: '/docs' } });
-  showPublishStatus('Building your site on GitHub Pages – this takes a minute or two…', 'working');
+  showPublishStatus('Getting your site ready on GitHub Pages – this takes a minute or two…', 'working');
   for (var check = 0; check < 36; check++) {
     await wait(5000);
     try {
