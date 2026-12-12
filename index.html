@@ -4608,7 +4608,17 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
     '</dl>' +
     '<p class="mt-3"><strong>To edit a page</strong>, ' + openPages +
       ' its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – it updates within a few minutes. ' +
-    againText(forCourse) + site.doneNote + '</p>' + replacedPicturesNote(forCourse);
+    againText(forCourse) + site.doneNote + '</p>' + updateLinkNote(site, owner, name) +
+    replacedPicturesNote(forCourse);
+}
+
+// A link to update this site from Site Starter later (?replace=…), worth bookmarking – GitHub only, as replacing
+// works only there. Not shown while replacing, as the page is already that link.
+function updateLinkNote(site, owner, name) {
+  if (site !== githubSite || replaceRepo) return '';
+  var updateAddress = location.origin + location.pathname + '?replace=' + owner + '/' + name;
+  return '<p class="mt-3"><strong>To update it later</strong>, use ' + linkHtml(updateAddress, 'this update link') +
+    ' (worth bookmarking).</p>';
 }
 
 // After replacing: browsers can keep the old pictures (same names) for up to 10 minutes, so say how to see the new ones
@@ -4787,6 +4797,22 @@ async function kindInRepo(token, owner, name) {
   return null;
 }
 
+// True when this browser published owner/name (it remembers one guide and one course), so its setup is likely the
+// one the site was made from
+function publishedHere(owner, name) {
+  return ['guide', 'course'].some(function (kind) {
+    var saved = document.getElementById('published-' + kind).value;
+    if (!saved) return false;
+    try {
+      var published = JSON.parse(saved);
+      return published.site === 'github' && String(published.owner).toLowerCase() === owner.toLowerCase() &&
+        String(published.name).toLowerCase() === name.toLowerCase();
+    } catch (error) {
+      return false;
+    }
+  });
+}
+
 // Asks before replacing a repository's files. Resolves true for Replace now, false for Cancel.
 // switchPagesOff: the repository's Starter Kit site on GitHub Pages will be switched off.
 // wasDocsifyThis: the repository's Docsify-This pages become a Starter Kit, at a new address.
@@ -4802,6 +4828,11 @@ function confirmReplace(owner, name, laterChanges, switchPagesOff, wasDocsifyThi
   document.getElementById('publish-confirm-text').innerHTML =
     'You\'re signed in to GitHub as <strong>' + escapeHtml(owner) + '</strong>. Every file in ' + repoText +
     ' will be replaced with your ' + course.kind + '\'s files.' + changesText;
+  // another browser's site: this one may have only the example, or an older setup
+  if (!publishedHere(owner, name)) {
+    document.getElementById('publish-confirm-text').innerHTML +=
+      ' <strong>This browser didn\'t publish it – check it\'s the right setup.</strong>';
+  }
   // a guide becoming a course, or the other way round: easy to miss, such as with the wrong ?replace address
   if (kindNow && kindNow !== course.kind) {
     document.getElementById('publish-confirm-text').innerHTML +=
