@@ -534,7 +534,7 @@
       <fieldset>
         <legend>Name and description</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="title" id="title-label">Guide title</label>
-        <input type="text" id="title" class="field-input" placeholder="My Open Guide">
+        <input type="text" id="title" class="field-input" value="My Open Guide" placeholder="My Open Guide">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="description">Short description <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="text" id="description" class="field-input" placeholder="Shown below the cover">
         <!-- guides only: shown on the cover and in the license line at the bottom of each page -->
@@ -1342,7 +1342,7 @@ function readForm() {
   }
   return {
     kind: kind,   // 'course' or 'guide'
-    // the example title, shown in the empty box, until one is typed
+    // the example title if the box is emptied
     title: document.getElementById('title').value.trim() || exampleTitles[kind],
     description: document.getElementById('description').value.trim(),
     author: kind === 'guide' ? document.getElementById('author').value.trim() : '',   // a guide's author, or ''
@@ -4906,9 +4906,10 @@ async function publishSiteNow(useExampleTitle) {
     return;
   }
 
-  // No title typed: the example one would go on every page and in a public repository's name, so ask first
+  // Still the example title: it would go on every page and in a public repository's name, so ask first
   var titleBox = document.getElementById('title');
-  if (titleBox.value.trim() === '' && !useExampleTitle) {
+  var typedTitle = titleBox.value.trim();
+  if ((typedTitle === '' || typedTitle === exampleTitles[course.kind]) && !useExampleTitle) {
     var exampleTitle = exampleTitles[course.kind];
     var titleGoes = 'it goes on every page and in the repository\'s name';
     if (replaceRepo) titleGoes = 'it goes on every page';   // replacing: the repository keeps its name
@@ -5441,9 +5442,12 @@ function applyValues(values) {
       document.getElementById('lms-address-' + row).value = link ? link[1] : '';
     });
   }
-  // a setup saved while the example title was a value in the box: the box starts empty instead, showing it as a placeholder
+  // a setup saved while the box showed the example as a placeholder: the box gets the example title
   var titleBox = document.getElementById('title');
-  if (titleBox.value === exampleTitles.course || titleBox.value === exampleTitles.guide) titleBox.value = '';
+  if (titleBox.value.trim() === '') {
+    var savedKind = document.querySelector('input[name="kind"]:checked').value;
+    titleBox.value = exampleTitles[savedKind];
+  }
   // a download choice that's no longer offered (such as the course folder, removed since it was saved) → Docsify-This
   if (!document.querySelector('input[name="destination"]:checked')) {
     document.querySelector('input[name="destination"][value="docsify-this"]').checked = true;
@@ -5865,7 +5869,7 @@ document.getElementById('photo-remove').addEventListener('click', function () {
 
 // ---- any change to the form ----
 
-// The example titles, shown in the empty title box (a placeholder, so typing replaces it) and used until one is typed
+// The example titles, in the title box until one is typed (Guide or Course swaps them)
 var exampleTitles = { course: 'My Open Course', guide: 'My Open Guide' };
 
 // The kind whose Continue reading choice the fields show (null before the first update)
@@ -5947,7 +5951,12 @@ function showFieldsFor(kind) {
   document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
   document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + (isGuide ? 'readers' : 'students') + ' will see.';
   document.getElementById('open-full-text').textContent = 'View your ' + kind + ' in a new tab';
-  document.getElementById('title').placeholder = exampleTitles[kind];
+  // the example title follows Guide or Course (a title that's been typed stays)
+  var titleBox = document.getElementById('title');
+  titleBox.placeholder = exampleTitles[kind];
+  if (titleBox.value === exampleTitles.course || titleBox.value === exampleTitles.guide) {
+    titleBox.value = exampleTitles[kind];
+  }
 }
 
 // Guide | Course above the preview (narrower screens): the same as choosing that card in the form
