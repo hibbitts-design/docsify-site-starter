@@ -4913,12 +4913,14 @@ async function publishSiteNow(useExampleTitle) {
     var exampleTitle = exampleTitles[course.kind];
     var titleGoes = 'it goes on every page and in the repository\'s name';
     if (replaceRepo) titleGoes = 'it goes on every page';   // replacing: the repository keeps its name
-    showPublishStatus('Add your ' + course.kind + '\'s title first – ' + titleGoes + '. ' +
-      '<span class="block mt-2"><button type="button" id="publish-add-title" class="underline underline-offset-2">Add a title</button> · ' +
+    showPublishStatus('Your ' + course.kind + ' still has the example title, ' + exampleTitle + ' – ' + titleGoes + '. ' +
+      '<span class="block mt-2"><button type="button" id="publish-add-title" class="underline underline-offset-2">Change the title</button> · ' +
       '<button type="button" id="publish-title-anyway" class="underline underline-offset-2">Publish as ' + exampleTitle + '</button></span>', 'problem');
+    // Change the title: the example is selected, so typing replaces it
     document.getElementById('publish-add-title').onclick = function () {
       titleBox.scrollIntoView({ block: 'center' });
       titleBox.focus({ preventScroll: true });
+      titleBox.select();
     };
     document.getElementById('publish-title-anyway').onclick = function () { publishSiteNow(true); };
     return;
