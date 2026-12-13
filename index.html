@@ -324,7 +324,7 @@
   .view-tab:hover { color: #166534; }
   /* the chosen tab opens into the preview below it */
   .view-tab[aria-pressed="true"] { background: #fff; border-color: #e2e8f0; border-bottom-color: #fff; color: #166534; font-weight: 600; }
-  /* GitHub | Codeberg under "How to publish it": the same switch as Light | Dark | Auto, a little larger */
+  /* GitHub | Codeberg under "Where to publish it": the same switch as Light | Dark | Auto, a little larger */
   .publish-switch .mode-button { font-size: 15px; padding: 0.35rem 0.9rem; }
   /* Site view | Embedded view tabs in Custom CSS */
   .css-tabs { padding: 0; margin-bottom: 0.75rem; }
@@ -828,9 +828,9 @@ Next Steps
   <!-- the download -->
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]" id="download-card">
     <h2 class="text-[19px] font-semibold mb-1">Looks right? Publish it</h2>
-    <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose where it's going – not sure? Start with Docsify-This; your pages can move to a Starter Kit later.</p>
+    <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose how it's shared – not sure? Start with Docsify-This; your pages can move to a Starter Kit later.</p>
     <!-- the same cards as "What would you like to create?": each is a radio button underneath, hidden visually -->
-    <div class="kind-cards mb-4" role="radiogroup" aria-label="Where it's going">
+    <div class="kind-cards mb-4" role="radiogroup" aria-label="How it's shared">
       <label class="kind-card">
         <input type="radio" name="destination" value="docsify-this" class="sr-only" aria-describedby="docsify-this-card-text" checked>
         <span class="kind-card-check" aria-hidden="true">✓</span>
@@ -871,7 +871,7 @@ Next Steps
     <div id="next-steps">
       <!-- a course without topics: a reminder to add them before publishing (empty otherwise) -->
       <p id="before-publish" class="mb-4 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
-      <h3 class="text-[17px] font-semibold">How to publish it</h3>
+      <h3 class="text-[17px] font-semibold">Where to publish it</h3>
       <!-- the steps for GitHub or Codeberg: the one in the repo address, if entered -->
       <div class="mode-switch publish-switch mt-2" role="group" aria-label="Show the steps for GitHub, Codeberg or your own web server">
         <button type="button" id="publish-github" class="mode-button" aria-pressed="true">GitHub</button>
@@ -2829,7 +2829,7 @@ function thisWeekStep(course, folder, format) {
 }
 
 // A course without topics: a reminder to fill in Weekly topics, or '' when there's nothing to say.
-// Shown above How to publish it, as it's for before publishing.
+// Shown above Where to publish it, as it's for before publishing.
 function topicsStep(course) {
   if (course.kind !== 'course') return '';
   var hasTopic = course.topics.some(function (topic) { return topic !== ''; });
@@ -3236,7 +3236,7 @@ function showDownloadDetails() {
   document.getElementById('new-repo-step').innerHTML = steps.newRepo;
   document.getElementById('next-steps-list').innerHTML = asListItems(steps.publish);
   document.getElementById('next-steps-check').innerHTML = steps.check;
-  // the topics reminder goes above How to publish it, so it's left out of the folded steps
+  // the topics reminder goes above Where to publish it, so it's left out of the folded steps
   var beforePublish = topicsStep(course);
   document.getElementById('before-publish').innerHTML = beforePublish;
   document.getElementById('before-publish').hidden = !beforePublish;
