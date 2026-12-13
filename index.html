@@ -503,7 +503,9 @@
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Only the title is needed – everything else is optional, and you can change any of it later.
       <span class="block text-[15px] mt-1">Your work stays in this browser ·
         <button type="button" id="start-over" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button> ·
-        <button type="button" id="open-answers-top" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Open a saved copy…</button></span></p>
+        <button type="button" id="open-answers-top" class="min-h-6 whitespace-nowrap underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Open a saved copy…</button></span>
+      <!-- shown once this browser has published the guide or course: its card is far down the page (see showPublishedNote) -->
+      <span id="published-note" class="block text-[15px] mt-1" hidden></span></p>
 
     <form id="course-form">
       <fieldset>
@@ -3223,6 +3225,20 @@ function showAlreadyPublished() {
   document.getElementById('already-published').innerHTML = published;
 }
 
+// The note at the top of the form once this browser has published the guide or course (for the kind, tab and
+// destination shown): someone coming back sees it first, as its card with the links is far down the page
+function showPublishedNote() {
+  var note = document.getElementById('published-note');
+  var published = rememberedPublish();
+  note.hidden = !published;
+  if (!published) return;
+  var whatToDo = 'edit it';
+  if (published.site === 'github') whatToDo = 'edit or update it';   // updating (Replace) works with GitHub
+  note.innerHTML = '<strong>Your ' + course.kind + ' is published</strong> – <a href="#publish-status" ' +
+    'class="underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">open it, and see how to ' + whatToDo +
+    ' <span aria-hidden="true">↓</span></a>';
+}
+
 function showDownloadDetails() {
   document.getElementById('math-field').hidden = course.destination !== 'kit';   // a Starter Kit setting
   document.getElementById('ai-field').hidden = course.destination !== 'kit';     // also a Starter Kit setting
@@ -3243,6 +3259,7 @@ function showDownloadDetails() {
   var laterSteps = steps.later.filter(function (step) { return step !== beforePublish; });
   document.getElementById('later-steps-list').innerHTML = asListItems(laterSteps);
   showAlreadyPublished();
+  showPublishedNote();
   ['github', 'codeberg', 'other'].forEach(function (site) {
     document.getElementById('publish-' + site).setAttribute('aria-pressed', publishSite === site ? 'true' : 'false');
   });
@@ -3563,6 +3580,22 @@ function embedAddress(course) {
 
 // The README's "Edit it" section: where the pages are, how to add one, and the sample photo.
 // $folder: where the pages are – '' for Docsify-This, 'docs/' for a Starter Kit
+// The README's update link, for a repository Site Starter publishes (or published) to GitHub – the only kind it can
+// replace. Empty for a download, as a repository set up by hand can't be replaced.
+function readmeUpdateLinkStep(course) {
+  var repo = repoParts(document.getElementById('repo').value.trim());
+  if (!repo || repo.site !== 'github') return '';
+  var isPublishingNow = publishing !== null && publishing.started;
+  var published = rememberedPublish();
+  var wasPublishedHere = published !== null && published.site === 'github' &&
+    published.owner.toLowerCase() === repo.owner.toLowerCase() && published.name.toLowerCase() === repo.name.toLowerCase();
+  if (!isPublishingNow && !wasPublishedHere) return '';
+  var updateAddress = 'https://docsify-site-starter.hibbittsdesign.org/?replace=' + repo.owner + '/' + repo.name;
+  return '**Changing its setup?** While you\'re still setting it up, open [its update link](' + updateAddress + ') in the browser ' +
+    'you published it from (or open your saved copy there), change what you need, such as its color, then choose **Replace on GitHub**. ' +
+    'It replaces every file, including pages edited here – once you\'re writing your ' + course.kind + '\'s pages, change things here instead.';
+}
+
 function editSection(course, folder) {
   var where = folder ? ' in the `docs` folder' : '';
   // the tips in four groups, so the things to do stand out: editing, before sharing it, each week (courses), and when they want more.
@@ -3602,6 +3635,9 @@ function editSection(course, folder) {
   // when they want more: changing many files at once, then adding pages or weeks
   more.push(replaceEverywhereTip(course));
   more.push(addingLaterNote(course));
+  // published to GitHub from Site Starter: its update link, here in the repository, where it's easy to find again
+  var updateLinkStep = readmeUpdateLinkStep(course);
+  if (updateLinkStep) more.push(updateLinkStep);
   // when no topics were given: where a week's topic goes, the same places Site Starter puts it
   if (course.kind === 'course' && !course.topics.some(Boolean)) {
     var topicPlaces = 'make it the heading in its file, such as `# Introduction`';
@@ -5065,6 +5101,7 @@ async function publishSiteNow(useExampleTitle) {
     showPublishedState(true);
     rememberPublished(siteKey, owner, name, publishedCourse);
     showAlreadyPublished();   // its note now points to the update link
+    showPublishedNote();      // and the note at the top says it's published
     if (replaceRepo) replacedAnswers = publishedAnswers;
     isDone = true;
     var status = document.getElementById('publish-status');
@@ -5701,8 +5738,15 @@ function saveAnswersFile() {
   link.download = slugify(course.title) + '.site-starter.json';
   link.click();
   setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
-  showSetupStatus('Saved as ' + link.download + ' – open it here any time to keep working on this ' + course.kind +
-    '. Once it\'s published, make changes in its repository, or open it here next term for new dates.');
+  var savedMessage = 'Saved as ' + link.download + ' – open it here any time to keep working on this ' + course.kind +
+    '. Once it\'s published, make changes in its repository, or open it here next term for new dates.';
+  // published to GitHub from here: the file and the update link together update it from any browser
+  var published = rememberedPublish();
+  if (published && published.site === 'github') {
+    savedMessage += ' To update the published ' + course.kind + ' from another browser, open its update link there ' +
+      '(it\'s in the ' + course.kind + '\'s README), then this file.';
+  }
+  showSetupStatus(savedMessage);
 }
 document.getElementById('save-answers').addEventListener('click', saveAnswersFile);
 
