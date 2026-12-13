@@ -431,8 +431,9 @@
           <!-- heading and hint share a line when there's room -->
           <div class="flex items-baseline gap-x-3 gap-y-1 flex-wrap">
             <h2 class="pv-label" id="preview-title">Your guide, live</h2>
-            <!-- below 1100px the cards are under the preview, so this switch does the same job (hidden from 1100px) -->
-            <div class="mode-switch kind-switch" role="group" aria-label="What would you like to start?">
+            <!-- below 1100px the cards are under the preview, so this switch does the same job (hidden from 1100px).
+                 Its own name, so screen readers don't hear the form's question twice -->
+            <div class="mode-switch kind-switch" role="group" aria-label="Guide or course">
               <button type="button" id="kind-switch-guide" class="mode-button" aria-pressed="true">Guide</button>
               <button type="button" id="kind-switch-course" class="mode-button" aria-pressed="false">Course</button>
             </div>
