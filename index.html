@@ -432,7 +432,7 @@
           <div class="flex items-baseline gap-x-3 gap-y-1 flex-wrap">
             <h2 class="pv-label" id="preview-title">Your guide, live</h2>
             <!-- below 1100px the cards are under the preview, so this switch does the same job (hidden from 1100px) -->
-            <div class="mode-switch kind-switch" role="group" aria-label="What you're making">
+            <div class="mode-switch kind-switch" role="group" aria-label="What would you like to create?">
               <button type="button" id="kind-switch-guide" class="mode-button" aria-pressed="true">Guide</button>
               <button type="button" id="kind-switch-course" class="mode-button" aria-pressed="false">Course</button>
             </div>
@@ -507,7 +507,7 @@
 
     <form id="course-form">
       <fieldset>
-        <legend>What you're making</legend>
+        <legend>What would you like to create?</legend>
         <!-- two cards; each is a radio button underneath (hidden visually), so keyboards and screen readers work as usual -->
         <div class="kind-cards">
           <label class="kind-card">
@@ -829,19 +829,20 @@ Next Steps
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]" id="download-card">
     <h2 class="text-[19px] font-semibold mb-1">Looks right? Publish it</h2>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose where it's going – not sure? Start with Docsify-This; your pages can move to a Starter Kit later.</p>
-    <!-- the same cards as "What you're making": each is a radio button underneath, hidden visually -->
+    <!-- the same cards as "What would you like to create?": each is a radio button underneath, hidden visually -->
     <div class="kind-cards mb-4" role="radiogroup" aria-label="Where it's going">
       <label class="kind-card">
         <input type="radio" name="destination" value="docsify-this" class="sr-only" aria-describedby="docsify-this-card-text" checked>
         <span class="kind-card-check" aria-hidden="true">✓</span>
-        <span class="kind-card-title">Docsify-This</span>
-        <span class="kind-card-text" id="docsify-this-card-text">Your files shown as a site from one shareable link – the simplest to set&nbsp;up</span>
+        <span class="kind-card-title">Share a link</span>
+        <span class="kind-card-text" id="docsify-this-card-text">With Docsify-This – your files shown as a site from one shareable link, the quickest to set&nbsp;up</span>
       </label>
       <label class="kind-card">
         <input type="radio" name="destination" value="kit" class="sr-only" aria-describedby="kit-card-text">
         <span class="kind-card-check" aria-hidden="true">✓</span>
-        <span class="kind-card-title" id="kit-option-name">Docsify Starter Kit</span>
-        <span class="kind-card-text" id="kit-card-text">Your own site with its own web address (or your domain) and more custom styling&nbsp;possibilities</span>
+        <span class="kind-card-title">Your own website</span>
+        <!-- the kit's name changes with guide or course (see kit-option-name in the script) -->
+        <span class="kind-card-text" id="kit-card-text">With a <span id="kit-option-name">Docsify Starter Kit</span> – its own web address (or your domain) and more custom&nbsp;styling</span>
       </label>
     </div>
     <!-- Starter Kit only: LaTeX math (diagrams are always on; the old id keeps saved choices) -->
