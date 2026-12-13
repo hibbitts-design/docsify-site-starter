@@ -1,6 +1,6 @@
 # Docsify Site Starter
 
-**Docsify Site Starter** is a free web app that gets you started on a guide, textbook or course as portable Markdown files. Answer a few questions, see the result take shape in a live preview, then download a zip that's ready to fill in and publish on GitHub, Codeberg or elsewhere.
+**Docsify Site Starter** is a free web app that sets up your own guide, textbook or course website. Answer a few questions, see it take shape in a live preview, then publish it to GitHub or Codeberg right from your browser (a free GitHub or Codeberg account is all you need) – or download it for your own web server – ready for you to add your content. Your pages stay plain Markdown files that move with you.
 
 **Try it:** [docsify-site-starter.hibbittsdesign.org](https://docsify-site-starter.hibbittsdesign.org/)
 
