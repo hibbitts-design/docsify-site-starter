@@ -680,7 +680,7 @@ Next Steps
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">other pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
            keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait.
@@ -710,7 +710,7 @@ Next Steps
             <option value="by-sa">CC BY-SA 4.0</option>
             <option value="by-nc">CC BY-NC 4.0</option>
             <option value="by-nc-sa">CC BY-NC-SA 4.0</option>
-            <option value="none" selected>None</option>   <!-- to start with: the license is often decided later -->
+            <option value="none" selected>Choose later</option>   <!-- to start with: the license is often decided later -->
           </select>
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="license-help">Can be chosen later – the README says how.</span>
         </div>
@@ -5996,7 +5996,7 @@ function showFieldsFor(kind) {
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
   var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, Markdown link, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'other pages, Continue reading link, Markdown link, custom CSS and favicon';
+    moreOptions = 'Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
