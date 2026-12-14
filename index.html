@@ -3246,7 +3246,7 @@ function showAlreadyPublished() {
   }
   if (course.kind === 'course' && course.start) {
     // the setup is what a new term's download comes from, and a browser's copy may be gone by then
-    published += ' <strong>Teaching it again next term?</strong> Save a copy of your setup now, then see "Teaching it again?" in the README.';
+    published += ' <strong>Teaching it again next term?</strong> Save a copy of your setup now, then see "Teaching it again" in the README.';
   }
   document.getElementById('already-published').innerHTML = published;
 }
@@ -3533,11 +3533,13 @@ function makeReadme(course, pages) {
   var placeholder = !repoParts(document.getElementById('repo').value.trim());
   var basePath = basePathOrPlaceholder();
   var link = docsifyThisLink(course, pages, basePath);
-  var readme = '# ' + course.title + '\n\n' +
+  // the link to the site, once its address is known (it has no YOUR-NAME or YOUR-WEB-ADDRESS left in it)
+  var siteAddress = link.indexOf('YOUR-') === -1 ? link : '';
+  var top = '# ' + course.title + '\n\n' + readmeVisitorLine(course, siteAddress) +
     (course.kind === 'guide' ? 'A guide' : 'A course site') +
     ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/), shown by [Docsify-This](https://docsify-this.net).' +
-    (licenses[course.license] ? ' Its pages are licensed under a ' + licenses[course.license] + ', as their footer shows.' : '') + '\n\n' +
-    '## View it\n\n' +
+    (licenses[course.license] ? ' Its pages are licensed under a ' + licenses[course.license] + ', as their footer shows.' : '') + '\n\n';
+  var readme = '## View it\n\n' +
     (onOwnServer()
       ? '1. Upload these files to a folder on your web server (upload the zip and choose **Extract** in your web host\'s file manager, or upload the unzipped files), ' +
         'and let Docsify-This read them: add a file named `.htaccess` to that folder ' +
@@ -3562,7 +3564,8 @@ function makeReadme(course, pages) {
   readme += '\n' + editSection(course, '');
   // last, as reference: its settings, one per line, and a link to change them in the Web Page Builder
   readme += '\n## Change its settings in Docsify-This\n\n' +
-    'The settings in its Docsify-This link:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
+    // named as Docsify-This's own documentation names them, which explains each one
+    'The [URL parameters](https://docsify-this.net/#/?id=page-appearance-url-parameters-basic) in its Docsify-This link, one per line:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
     'To change them, such as its fonts or colors, [open it in the Docsify-This Web Page Builder](' +
     webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite())) +
     ') with these settings filled in, then choose **Publish as a Web Page** for its new link ' +
@@ -3570,7 +3573,34 @@ function makeReadme(course, pages) {
     // settings the Web Page Builder doesn't have, such as the theme colour
     builderMissingNote(course) +
     '\n';
-  return readme;
+  return top + readmeForOwner(course, readme);
+}
+
+// The README's first line for anyone who finds the repository, such as students following the course files link:
+// where to see the site ('' while its address isn't known)
+function readmeVisitorLine(course, address) {
+  if (!address) return '';
+  var label = course.kind === 'guide' ? '**Read the guide:** ' : '**View the course:** ';
+  return label + '[' + course.title + '](' + address + ')\n\n';
+}
+
+// The README's steps and tips, under one heading for the person who made the site, so visitors can tell they're
+// not for them. Their own headings go one level down (## becomes ###)
+function readmeForOwner(course, text) {
+  var heading = course.kind === 'guide' ? '## For the author\n\n' : '## For the instructor\n\n';
+  return heading + text.replace(/^## /gm, '### ');
+}
+
+// A Starter Kit's web address, once it's known: from the repository's address, or the web server's ('' otherwise)
+function kitSiteAddress() {
+  if (onOwnServer()) {
+    var folder = ownServerAddress();
+    return folder ? folder + '/' : '';
+  }
+  var repo = repoParts(document.getElementById('repo').value.trim());
+  if (!repo) return '';
+  if (repo.site === 'codeberg') return codebergPagesAddress(repo.owner, repo.name);
+  return githubPagesAddress(repo);
 }
 
 // How to switch the Previous/Next bar at the bottom of phone screens: it's on for guides and off for courses, as in the
@@ -3648,12 +3678,15 @@ function readmeUpdateLinkStep(course) {
 
 function editSection(course, folder) {
   var where = folder ? ' in the `docs` folder' : '';
-  // the tips in four groups, so the things to do stand out: editing, before sharing it, each week (courses), and when they want more.
+  // the tips in groups, so the things to do stand out: editing, before sharing it, each week (courses), when they want more,
+  // teaching it again (courses with dates) and good to know (the rarer tips).
   // Each is a paragraph, joined with a blank line; a group with nothing in it is left out
   var edit = [];
   var beforeSharing = [];
   var eachWeek = [];
   var more = [];
+  var teachingAgain = [];
+  var goodToKnow = [];
   var text = '';
   if (course.kind === 'guide') {
     text += 'Each page is a Markdown file' + where + '. `home.md` is the cover, and each section has a folder with `README.md` (its overview) and a file per page. ' +
@@ -3663,6 +3696,10 @@ function editSection(course, folder) {
   }
   edit.push(text);
   edit.push(editStep(course, asMarkdown, ' in this repository', readmeSite()));
+  // a Starter Kit on GitHub: its own README, below, shows the same steps with pictures, under the kit's own heading
+  if (folder && placeholderSite() === 'github') {
+    edit.push('The Starter Kit\'s README below shows these steps with pictures, under **Editing Your Docsify Site Pages on GitHub**.');
+  }
   // the few bits of a page that aren't plain Markdown: they look odd while editing, so people may think they're mistakes
   var extras = course.kind === 'course'
     ? '`\':class=banner-image\'` after a banner and `<span class=\'badge\'>` around a due date'
@@ -3713,7 +3750,7 @@ function editSection(course, folder) {
     var replaceable = ['`' + folder + '_sidebar.md`'];
     if (course.pages.indexOf('schedule') !== -1) replaceable.push('`' + folder + 'schedule.md`');
     var byHand = dateFiles.filter(function (place) { return replaceable.indexOf(place) === -1; });
-    more.push('Teaching it again? Open your setup in [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
+    teachingAgain.push('Open your setup in [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
       '(it\'s kept in the browser you used, or open the copy you saved), change **First day**' +
       (course.breakAfter ? ' (and **Break week**, if it moves)' : '') + ' and download again. ' +
       'If you haven\'t edited ' + replaceable.join(' or ') + ', upload just ' + (replaceable.length > 1 ? 'those two' : 'that file') +
@@ -3724,7 +3761,7 @@ function editSection(course, folder) {
       (course.pages.indexOf('schedule') !== -1 ? ' Edited `' + folder + 'schedule.md`? Put this term\'s topics and assignments into the form first, ' +
         'so the new one can replace yours – then copy over any notes you added.' : ''));
   }
-  more.push(stickyPaginationTip(course));
+  goodToKnow.push(stickyPaginationTip(course));
   // a Docsify-This site: what search engines and AI crawlers are asked, and where the Markdown is
   if (course.destination !== 'kit') {
     var hostRules = 'GitHub\'s or Codeberg\'s';
@@ -3732,7 +3769,7 @@ function editSection(course, folder) {
     if (readmeSite() === 'codeberg') hostRules = 'Codeberg\'s';
     var filesPlace = 'in this repository, where ' + hostRules + ' own rules apply';
     if (onOwnServer()) filesPlace = 'on your web server, where its own rules apply';
-    more.push('docsify-this.net asks search engines and AI crawlers to skip its page addresses, including your ' + course.kind + '\'s. ' +
+    goodToKnow.push('docsify-this.net asks search engines and AI crawlers to skip its page addresses, including your ' + course.kind + '\'s. ' +
       'Your Markdown files are ' + filesPlace + '.');
   }
   // the AI tools files, when chosen (Starter Kit only)
@@ -3762,7 +3799,7 @@ function editSection(course, folder) {
   if (course.kind === 'course') {
     beforeSharing.push(bannersStep(course, folder, asMarkdown));
     // a preview card (Embedly) of a reading or video, as the Open Course Starter Kit shows on its home page
-    more.push('To show a preview card of an article or video under next week, such as a required reading, add a line like this to `' + folder +
+    goodToKnow.push('To show a preview card of an article or video under next week, such as a required reading, add a line like this to `' + folder +
       'home.md`, with your own address in both places:\n\n' +
       '```html\n<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="https://example.com/an-article">https://example.com/an-article</a>\n```');
   } else {
@@ -3789,13 +3826,13 @@ function editSection(course, folder) {
   // math and diagrams: diagrams always work; math in Docsify-This, or in a Starter Kit with it enabled
   var diagramExample = 'A diagram is a `mermaid` code block, such as:\n\n```mermaid\nflowchart LR\n  Read --> Discuss --> Apply\n```';
   if (course.destination !== 'kit') {
-    more.push('Math and diagrams work as is. Write math between `$` signs, such as `$E = mc^2$` (or `$$` for a line of its own). ' + diagramExample);
+    goodToKnow.push('Math and diagrams work as is. Write math between `$` signs, such as `$E = mc^2$` (or `$$` for a line of its own). ' + diagramExample);
   } else if (course.math) {
-    more.push('The LaTeX math plugin is enabled. Write math between `$` signs, such as `$E = mc^2$` (or `$$` for a line of its own), ' +
+    goodToKnow.push('The LaTeX math plugin is enabled. Write math between `$` signs, such as `$E = mc^2$` (or `$$` for a line of its own), ' +
       'and a dollar sign on its own as `\\$`. ' + diagramExample);
   } else {
     // a Starter Kit without math: how to enable it later
-    more.push('To use LaTeX math later, uncomment the two LaTeX plugin lines in `docs/index.html`. ' + diagramExample);
+    goodToKnow.push('To use LaTeX math later, uncomment the two LaTeX plugin lines in `docs/index.html`. ' + diagramExample);
   }
   // reusing a page elsewhere, with a ready-made address for the first page
   var embedPage = course.kind === 'course' ? 'module-01' : embedExamplePage(course).replace('.md', '');
@@ -3815,11 +3852,13 @@ function editSection(course, folder) {
       embedAddress(course).replace('module-01', 'lms-schedule') + '.');
   }
   // the way on to Grav, when a guide or course needs more than Docsify
-  more.push('Outgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
+  goodToKnow.push('Outgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
     ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.');
   // each group under its heading, its paragraphs a blank line apart
   var weekly = course.kind === 'course' ? 'Each ' + course.unit.toLowerCase() : '';   // such as "Each week" (a guide has none)
-  var groups = [['Edit it', edit], ['Before you share it', beforeSharing], [weekly, eachWeek], ['When you want more', more]];
+  // the things most people do first, then teaching it again (courses), then the rarer tips
+  var groups = [['Edit it', edit], ['Before you share it', beforeSharing], [weekly, eachWeek], ['When you want more', more],
+    ['Teaching it again', teachingAgain], ['Good to know', goodToKnow]];
   var readme = '';
   groups.forEach(function (group) {
     var paragraphs = group[1].map(function (paragraph) { return paragraph.trim(); }).filter(Boolean);
@@ -3837,14 +3876,15 @@ function kitPagesFolder(course) {
 
 // For the Starter Kit download: how to publish and edit the guide or course, put above the kit's own README
 function kitReadmeTop(course) {
-  return '# ' + course.title + '\n\n' +
-    (course.kind === 'guide' ? 'A guide' : 'A course site') + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
-    'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' + kitLicenseNote(course) + '\n\n' +
-    '## Publish it\n\n' + kitPublishSteps(course) + '\n' + kitNotShowing() + '\n\n' +
+  var forOwner = '## Publish it\n\n' + kitPublishSteps(course) + '\n' + kitNotShowing() + '\n\n' +
     editSection(course, kitPagesFolder(course)) +
     // the kit's own README, below, sets the site up on GitHub
     (readmeSite() === 'codeberg' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the Codeberg ones are above.\n' : '') +
-    (onOwnServer() ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '') +
+    (onOwnServer() ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '');
+  return '# ' + course.title + '\n\n' + readmeVisitorLine(course, kitSiteAddress()) +
+    (course.kind === 'guide' ? 'A guide' : 'A course site') + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
+    'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' + kitLicenseNote(course) + '\n\n' +
+    readmeForOwner(course, forOwner) +
     '\n---\n\n';
 }
 

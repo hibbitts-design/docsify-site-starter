@@ -110,6 +110,7 @@ too. Otherwise Site Starter carries on without an error, but courses or guides l
 | `<script src="assets/js/search.min.js"></script>`, commented out or not | ✓ (commented out) | ✓ (on) | Switched on in the download and the preview when the Search box option (courses, More options, off at first as in the kit) is ticked – the same choice adds `searchbox=true` to the Docsify-This links; guides always have search. `insertBefore: '.sidebar-nav'` is added after `search: {` when missing (the course kit), so the box goes below the site name |
 | `announcement-card` rules in `assets/css/docsify-v5-core.css` (the course home's This Week box: `###` labels bold at text size) | ✓ | – | Course homes use `class="announcement announcement-card"`; with a kit release that lacks the rules, the box simply keeps the classic announcement look |
 | `guide-cover-portrait` rules in `assets/css/docsify-v5-core.css` (a portrait cover shown whole) | – | ✓ | A guide's own cover photo that's portrait gets `class="guide-cover guide-cover-portrait"` in `home.md`; without the rules, the cover is simply cropped like a landscape one |
+| The heading **Editing Your Docsify Site Pages on GitHub** in the kit's `README.md` | ✓ | ✓ | The README's Edit it, for GitHub, says the kit's README below shows the same steps with pictures under that heading |
 | About 40 files of the kit's own, once its sample pages and images are left out | ✓ (40) | ✓ (35) | Counted in `publishSteps` to tell when a download goes over GitHub's 100-files-per-upload limit; then the steps upload the `images` folder on its own |
 
 ### What's left out, and what's drawn instead
@@ -129,6 +130,16 @@ too. Otherwise Site Starter carries on without an error, but courses or guides l
 The generated pages follow each kit's layout: one page per week or module for courses, and for guides a cover
 (`home.md`), a folder per section with a `README.md` overview, and a `_footer.md` copy in each section folder
 (Docsify's footer plugin only looks in the current page's folder).
+
+### The README it makes
+
+The README is the repository's front page, and visitors see it too – such as students following a course's
+repository link. So it starts with a line for them: **View the course** (or **Read the guide**) with the site's link,
+once its address is known, then what it was made with and its license. It uses Docsify-This's and the kits' own
+names where they overlap, such as URL parameters, so people can look them up there. Everything else is under one heading,
+For the instructor (or For the author), with its sections one level down: View it or Publish it, Edit it, Before you
+share it, Each week (courses), When you want more, Teaching it again (courses with dates), Good to know (the rarer
+tips) and, for Docsify-This, its settings. A Starter Kit's own README follows below a `---` line.
 
 ## How things behave
 

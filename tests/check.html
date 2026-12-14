@@ -214,13 +214,14 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('The extra styles for embedded pages come after the site\'s', embeddedDifferences);
 
-  // 1c. each README's headings, in order: the steps first, then the tips in their groups (a course has Each week),
-  //     and for Docsify-This its settings last
+  // 1c. each README's headings, in order: the line for visitors, then everything for the instructor or author under one
+  //     heading – the steps first, then the tips in their groups (a course has Each week and Teaching it again), and for
+  //     Docsify-This its settings last
   var readmeHeadings = {
-    'course for Docsify-This': ['View it', 'Edit it', 'Before you share it', 'Each week', 'When you want more', 'Change its settings in Docsify-This'],
-    'guide for Docsify-This': ['View it', 'Edit it', 'Before you share it', 'When you want more', 'Change its settings in Docsify-This'],
-    'course for a Starter Kit': ['Publish it', 'Edit it', 'Before you share it', 'Each week', 'When you want more'],
-    'guide for a Starter Kit': ['Publish it', 'Edit it', 'Before you share it', 'When you want more']
+    'course for Docsify-This': ['## For the instructor', '### View it', '### Edit it', '### Before you share it', '### Each week', '### When you want more', '### Teaching it again', '### Good to know', '### Change its settings in Docsify-This'],
+    'guide for Docsify-This': ['## For the author', '### View it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know', '### Change its settings in Docsify-This'],
+    'course for a Starter Kit': ['## For the instructor', '### Publish it', '### Edit it', '### Before you share it', '### Each week', '### When you want more', '### Teaching it again', '### Good to know'],
+    'guide for a Starter Kit': ['## For the author', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know']
   };
   var readmeDifferences = [];
   Object.keys(readmeHeadings).forEach(function (name) {
@@ -229,9 +230,10 @@ document.getElementById('app').addEventListener('load', function () {
     var course = Object.assign({}, answers[kind], { destination: toKit ? 'kit' : 'docsify-this' });
     try {
       var readme = toKit ? app.kitReadmeTop(course) : app.makeReadme(course, app.makePages(course));
-      // the README's own headings (a Starter Kit's README follows below the --- line, so it's left out)
-      var headings = readme.split('\n---\n')[0].split('\n').filter(function (line) { return line.indexOf('## ') === 0; })
-        .map(function (line) { return line.slice(3); });
+      // the README's own ## and ### headings, whole (a Starter Kit's README follows below the --- line, so it's left out)
+      var headings = readme.split('\n---\n')[0].split('\n').filter(function (line) {
+        return line.indexOf('## ') === 0 || line.indexOf('### ') === 0;
+      });
       if (headings.join(' | ') !== readmeHeadings[name].join(' | ')) {
         readmeDifferences.push('the ' + name + ':\n  expected: ' + readmeHeadings[name].join(' | ') + '\n  now: ' + headings.join(' | '));
       }
@@ -297,10 +299,19 @@ document.getElementById('app').addEventListener('load', function () {
   Promise.all(pageChecks).then(function () {
     return Promise.all(['course', 'guide'].map(function (kind) {
       var kit = app.kits[kind];
+      var html;
       return app.loadKitVersion(kit).then(function () {
         return app.fetchFile(kit.address + 'index.html', true);
-      }).then(function (html) {
-        report('The ' + kit.label + ' (' + kit.version + ') has the lines Site Starter relies on', kitDifferences(kit, html));
+      }).then(function (page) {
+        html = page;
+        // the kit's own README (beside its docs folder), whose editing heading Site Starter's README points to
+        return app.fetchFile(kit.address.replace(/docs\/$/, '') + 'README.md', true);
+      }).then(function (readme) {
+        var differences = kitDifferences(kit, html);
+        if (readme.indexOf('Editing Your Docsify Site Pages on GitHub') === -1) {
+          differences.push('its README no longer has the heading Editing Your Docsify Site Pages on GitHub');
+        }
+        report('The ' + kit.label + ' (' + kit.version + ') has the lines Site Starter relies on', differences);
       }).catch(function (error) {
         report('The ' + kit.label + ' could be read', ['couldn\'t be read: ' + error]);
       });
