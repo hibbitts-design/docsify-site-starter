@@ -2217,8 +2217,17 @@ function loadKitVersion(kit) {
   if (kit.fixedVersion) {
     lookup = Promise.resolve(kit.fixedVersion);
   } else {
-    lookup = fetchFile('https://data.jsdelivr.com/v1/packages/gh/' + kit.repo + '/resolved?specifier=latest', true)
-      .then(function (text) { return JSON.parse(text).version; });
+    // asked afresh each time (no-cache): jsDelivr lets browsers keep its answer for up to an hour, which would keep
+    // showing the previous release to anyone who visited just before a new one
+    var address = 'https://data.jsdelivr.com/v1/packages/gh/' + kit.repo + '/resolved?specifier=latest';
+    lookup = fetch(address, { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error(address + ' – ' + response.status);
+        }
+        return response.json();
+      })
+      .then(function (answer) { return answer.version; });
   }
   return lookup.then(function (version) {
     kit.version = version;
