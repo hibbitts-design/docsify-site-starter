@@ -214,14 +214,14 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('The extra styles for embedded pages come after the site\'s', embeddedDifferences);
 
-  // 1c. each README's headings, in order: the line for visitors, then everything for the instructor or author under one
+  // 1c. each README's headings, in order: the line for visitors, then everything for working on it under one
   //     heading – the steps first, then the tips in their groups (a course has Each week and Teaching it again), and for
   //     Docsify-This its settings last
   var readmeHeadings = {
-    'course for Docsify-This': ['## For the instructor', '### View it', '### Edit it', '### Before you share it', '### Each week', '### When you want more', '### Teaching it again', '### Good to know', '### Change its settings in Docsify-This'],
-    'guide for Docsify-This': ['## For the author', '### View it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know', '### Change its settings in Docsify-This'],
-    'course for a Starter Kit': ['## For the instructor', '### Publish it', '### Edit it', '### Before you share it', '### Each week', '### When you want more', '### Teaching it again', '### Good to know'],
-    'guide for a Starter Kit': ['## For the author', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know']
+    'course for Docsify-This': ['## Working on this course', '### View it', '### Edit it', '### Before you share it', '### Each week', '### When you want more', '### Teaching it again', '### Good to know', '### Change its settings in Docsify-This'],
+    'guide for Docsify-This': ['## Working on this guide', '### View it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know', '### Change its settings in Docsify-This'],
+    'course for a Starter Kit': ['## Working on this course', '### Publish it', '### Edit it', '### Before you share it', '### Each week', '### When you want more', '### Teaching it again', '### Good to know'],
+    'guide for a Starter Kit': ['## Working on this guide', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know']
   };
   var readmeDifferences = [];
   Object.keys(readmeHeadings).forEach(function (name) {

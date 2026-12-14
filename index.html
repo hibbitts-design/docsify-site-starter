@@ -3584,11 +3584,10 @@ function readmeVisitorLine(course, address) {
   return label + '[' + course.title + '](' + address + ')\n\n';
 }
 
-// The README's steps and tips, under one heading for the person who made the site, so visitors can tell they're
+// The README's steps and tips, under one heading for whoever works on the site (Working on this guide), so visitors can tell they're
 // not for them. Their own headings go one level down (## becomes ###)
 function readmeForOwner(course, text) {
-  var heading = course.kind === 'guide' ? '## For the author\n\n' : '## For the instructor\n\n';
-  return heading + text.replace(/^## /gm, '### ');
+  return '## Working on this ' + course.kind + '\n\n' + text.replace(/^## /gm, '### ');
 }
 
 // A Starter Kit's web address, once it's known: from the repository's address, or the web server's ('' otherwise)

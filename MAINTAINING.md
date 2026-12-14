@@ -137,7 +137,7 @@ The README is the repository's front page, and visitors see it too – such as s
 repository link. So it starts with a line for them: **View the course** (or **Read the guide**) with the site's link,
 once its address is known, then what it was made with and its license. It uses Docsify-This's and the kits' own
 names where they overlap, such as URL parameters, so people can look them up there. Everything else is under one heading,
-For the instructor (or For the author), with its sections one level down: View it or Publish it, Edit it, Before you
+Working on this course (or guide), with its sections one level down: View it or Publish it, Edit it, Before you
 share it, Each week (courses), When you want more, Teaching it again (courses with dates), Good to know (the rarer
 tips) and, for Docsify-This, its settings. A Starter Kit's own README follows below a `---` line.
 
