@@ -760,20 +760,22 @@ Next Steps
         <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
       </fieldset>
 
-      <!-- a link on each page to its Markdown file, to edit it or to see it as plain text (Docsify-This's edit-link,
-           or the kits' gitLinkRepoURL and editThisPageLinkTo) -->
+      <!-- a link to the Markdown: on each page, to edit its file or to see it as plain text (Docsify-This's edit-link,
+           or the kits' gitLinkRepoURL and editThisPageLinkTo), or to the repository, in the same place -->
       <fieldset id="edit-link-fieldset">
-        <legend id="edit-link-legend">Link to each guide page's Markdown</legend>
-        <label class="sr-only" for="edit-link" id="edit-link-label">Link to each guide page's Markdown</label>
+        <legend id="edit-link-legend">Link to the guide's Markdown</legend>
+        <label class="sr-only" for="edit-link" id="edit-link-label">Link to the guide's Markdown</label>
         <select id="edit-link" aria-describedby="edit-link-help" class="field-input" style="width:auto">
           <option value="none">None</option>
+          <option value="repo">The repository</option>
           <option value="edit">Edit this Page</option>
           <option value="markdown">This page as Markdown (.md)</option>
         </select>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Shows once it's published to GitHub or Codeberg, or you add its address in the download steps below. Until then, the preview's link goes to a stand-in address.</span>
         <!-- each kind's own choice, kept here (and saved with the form); the menu above shows the current kind's -->
         <input type="hidden" id="edit-link-guide" value="edit">    <!-- Edit this Page for guides at first: readers suggest corrections -->
-        <input type="hidden" id="edit-link-course" value="none">   <!-- none for courses at first: students rarely suggest edits -->
+        <!-- the repository for courses at first: instructors get to their files, without asking students to suggest edits -->
+        <input type="hidden" id="edit-link-course" value="repo">
       </fieldset>
 
       <!-- courses only (guides always have one): a search box in the sidebar, off at first, as in the Open Course Starter Kit -->
@@ -1364,7 +1366,7 @@ function readForm() {
     unit: document.getElementById('unit').value,   // 'Week', 'Module' or 'Unit'
     topics: readTopics(document.getElementById('topics').value),
     assignments: readAssignments(document.getElementById('assignments').value),   // each week's assignment names
-    pageLink: document.getElementById('edit-link').value,   // 'none', 'edit' or 'markdown': a link on each page
+    pageLink: document.getElementById('edit-link').value,   // 'none', 'edit', 'markdown' or 'repo': a link on each page
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
     breakAfter: Number(document.getElementById('break-after').value),   // the week before the break week, or 0 for none
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
@@ -3449,15 +3451,35 @@ function homeFileAddress(address, site) {
   return repoPage(repo, 'src/branch/main/home.md');
 }
 
-// True when each page gets a link to its Markdown: Edit this Page, or This page as Markdown
+// True when each page gets a link to its Markdown: Edit this Page, This page as Markdown, or the repository
 function hasPageLink(course) {
-  return course.pageLink === 'edit' || course.pageLink === 'markdown';
+  return course.pageLink === 'edit' || course.pageLink === 'markdown' || course.pageLink === 'repo';
+}
+
+// True when the kit's page has the repository link (course kit v2.3.13, publishing kit v2.3.9 and later)
+function kitHasRepositoryLink(html) {
+  return Boolean(html) && html.indexOf("editThisPageLinkTo === 'repo'") !== -1;
+}
+
+// The repository link's text, such as Course files on GitHub
+function repositoryLinkText(course, site) {
+  var kindName = 'Guide';
+  if (course.kind === 'course') kindName = 'Course';
+  var siteName = 'GitHub';
+  if (site === 'codeberg') siteName = 'Codeberg';
+  return kindName + ' files on ' + siteName;
 }
 
 // Docsify-This's settings for the page link: its edit-link to home.md (Docsify-This points it at each page in turn),
-// as the file's page for Edit this Page, or as its plain text, with the link's own text and 📄, for This page as Markdown
+// as the file's page for Edit this Page, or as its plain text, with the link's own text and 📄, for This page as Markdown.
+// For the repository link, the edit-link is the repository itself (not a .md file, so Docsify-This uses it as given), with 📁
 function pageLinkSetting(course) {
   var address = document.getElementById('repo').value.trim();
+  if (course.pageLink === 'repo') {
+    var repository = repoParts(address) || { site: placeholderSite(), owner: 'YOUR-NAME', name: 'YOUR-REPO' };
+    return '&edit-link=' + repoPage(repository, '').replace(/\/$/, '') +
+      '&edit-link-text=' + encodeURIComponent(repositoryLinkText(course, repository.site)) + '&edit-link-emoji=file_folder';
+  }
   if (course.pageLink !== 'markdown') {
     return '&edit-link=' + homeFileAddress(address, placeholderSite());
   }
@@ -3475,6 +3497,7 @@ function builderMissingNote(course) {
   var missing = [];
   if (course.colours) missing.push(['theme color', '&theme-color=' + course.colours.theme.slice(1)]);
   if (course.pageLink === 'markdown' && !onOwnServer()) missing.push(['This page as Markdown link', pageLinkSetting(course)]);
+  if (course.pageLink === 'repo' && !onOwnServer()) missing.push([course.kind + ' files link', pageLinkSetting(course)]);
   if (!missing.length) return '';
   return ' The Web Page Builder has no ' + missing.map(function (item) { return item[0] + ' setting'; }).join(' or ') +
     ', so add `' + missing.map(function (item) { return item[1]; }).join('') + '` to the end of the new link.';
@@ -3698,9 +3721,12 @@ function editSection(course, folder) {
       'at the top of a site\'s own domain, so it takes effect once your ' + course.kind + ' has one; the noai line works at any address.');
   }
   // a kit's page link needs the repository's address, which wasn't entered
-  if (hasPageLink(course) && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim()) && !onOwnServer()) {
+  // (an earlier kit release has no repository link, so then there's nothing to fill in)
+  var kitShowsLink = course.pageLink !== 'repo' || kitHasRepositoryLink(currentKit().page);
+  if (hasPageLink(course) && kitShowsLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim()) && !onOwnServer()) {
     var linkName = 'Edit this Page';
     if (course.pageLink === 'markdown') linkName = 'This page as Markdown (.md)';
+    if (course.pageLink === 'repo') linkName = repositoryLinkText(course, placeholderSite());
     beforeSharing.push('To show the ' + linkName + ' link on each page, put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.');
   }
   var quickLinks = quickLinksStep(course, folder, asMarkdown);
@@ -3954,9 +3980,12 @@ function leaveOutOfKit(path) {
 
 // The kits' page link: their gitLinkRepoURL setting, filled in with the repository's address when there is one
 // (without one, the README says where to add it, and the preview uses a stand-in address so the link still shows),
-// and editThisPageLinkTo for the This page as Markdown link
+// and editThisPageLinkTo for the This page as Markdown link and the repository link
 function kitEditLink(html, course, forPreview) {
   if (!hasPageLink(course)) return html;
+  // the repository link needs a kit release that has it (course kit v2.3.13, publishing kit v2.3.9); with an earlier
+  // one there's no link at all, rather than an Edit this Page link that asks readers to suggest edits
+  if (course.pageLink === 'repo' && !kitHasRepositoryLink(html)) return html;
   // the Markdown link, in a kit release that has the setting (the link text changes only then, so it always matches)
   if (course.pageLink === 'markdown' && html.indexOf("var editThisPageLinkTo = 'edit';") !== -1) {
     html = html.replace("var editThisPageLinkTo = 'edit';", "var editThisPageLinkTo = 'markdown';");
@@ -3964,6 +3993,14 @@ function kitEditLink(html, course, forPreview) {
     html = html.replace("'[:memo:' + linkText", "'[:page_facing_up:' + linkText");   // 📄 instead of the kit's 📝
   }
   var repo = repoParts(document.getElementById('repo').value.trim());
+  // the repository link, set even before there's an address, so it's ready once gitLinkRepoURL is filled in
+  if (course.pageLink === 'repo') {
+    var linkSite = repo ? repo.site : placeholderSite();
+    html = html.replace("var editThisPageLinkTo = 'edit';", "var editThisPageLinkTo = 'repo';");
+    html = html.replace("var editThisPageLinkText = 'Edit this Page';", function () {
+      return 'var editThisPageLinkText = ' + asScriptValue(repositoryLinkText(course, linkSite)) + ';';
+    });
+  }
   if (!repo && forPreview && !onOwnServer()) {
     repo = { site: placeholderSite(), owner: 'YOUR-NAME', name: 'YOUR-REPO' };
   }
@@ -5994,7 +6031,7 @@ function showContinueChoice(kind) {
   continueKind = kind;
 }
 
-// The page link remembers each kind's choice the same way: 'none', 'edit' or 'markdown'
+// The page link remembers each kind's choice the same way: 'none', 'edit', 'markdown' or 'repo'
 var editLinkKind = null;
 function showEditLinkChoice(kind) {
   var kept = document.getElementById('edit-link-' + kind);
@@ -6003,7 +6040,7 @@ function showEditLinkChoice(kind) {
   } else {
     var choice = kept.value;
     if (choice === 'on') choice = 'edit';   // saved while it was an on or off box
-    if (choice !== 'edit' && choice !== 'markdown') choice = 'none';
+    if (choice !== 'edit' && choice !== 'markdown' && choice !== 'repo') choice = 'none';
     document.getElementById('edit-link').value = choice;
   }
   editLinkKind = kind;
@@ -6051,8 +6088,8 @@ function showFieldsFor(kind) {
   document.getElementById('author-field').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   document.getElementById('description-label').textContent = 'Short ' + kind + ' description';
-  document.getElementById('edit-link-legend').textContent = 'Link to each ' + kind + ' page\'s Markdown';
-  document.getElementById('edit-link-label').textContent = 'Link to each ' + kind + ' page\'s Markdown';
+  document.getElementById('edit-link-legend').textContent = 'Link to the ' + kind + '\'s Markdown';
+  document.getElementById('edit-link-label').textContent = 'Link to the ' + kind + '\'s Markdown';
   var descriptionHint = isGuide ? 'Shown below the cover' : 'Shown on the Welcome page';
   document.getElementById('description').placeholder = descriptionHint;
   document.getElementById('preview-title').textContent = isGuide ? 'Your guide, live' : 'Your course, live';
