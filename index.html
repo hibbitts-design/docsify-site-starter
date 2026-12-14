@@ -780,7 +780,7 @@ Next Steps
           </div>
         </div>
         <input type="hidden" id="link-place-value" value="bottom">   <!-- set by the Bottom | Top switch -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Shows once it's published to GitHub or Codeberg, or you add its address in the download steps below. Until then, the preview's link goes to a stand-in address.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Works once it's published, or you add its address in the download steps.</span>
         <!-- each kind's own choice, kept here (and saved with the form); the menu above shows the current kind's -->
         <input type="hidden" id="edit-link-guide" value="edit">    <!-- Edit this Page for guides at first: readers suggest corrections -->
         <!-- the repository for courses at first: instructors get to their files, without asking students to suggest edits -->
@@ -6090,8 +6090,7 @@ function showEditLinkHelp(kind) {
   if (choice === 'edit') help = 'On each page, a link to its file, so readers can suggest a change.';
   if (choice === 'markdown') help = 'On each page, a link to it as plain text, to read or copy.';
   if (choice !== 'none') {
-    help += ' Shows once it\'s published to GitHub or Codeberg, or you add its address in the download steps below. ' +
-      'Until then, the preview\'s link goes to a stand-in address.';
+    help += ' Works once it\'s published, or you add its address in the download steps.';
   }
   document.getElementById('edit-link-help').textContent = help;
 }
