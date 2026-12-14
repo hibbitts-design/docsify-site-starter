@@ -24,7 +24,7 @@
 <main>
   <h1>Site Starter check</h1>
   <p>Builds a course and a guide from fixed answers and compares them with the copies in <code>tests/expected/</code>,
-    checks each README's headings, then checks that each Starter Kit still has the lines Site Starter relies on (see CLAUDE.md). Open it from a
+    checks each README's headings, then checks that each Starter Kit still has the lines Site Starter relies on (see MAINTAINING.md). Open it from a
     web server, such as <code>python3 -m http.server 8790</code> → http://localhost:8790/tests/check.html.</p>
   <ul id="results"><li>Checking…</li></ul>
   <p id="summary"></p>
@@ -122,7 +122,7 @@ function pageDifferences(expected, made) {
   return differences;
 }
 
-// The lines each kit's docs/index.html must have, as listed in CLAUDE.md
+// The lines each kit's docs/index.html must have, as listed in MAINTAINING.md
 function kitDifferences(kit, html) {
   var needed = [
     [kit.nameLine, 'the site name line ' + kit.nameLine],

@@ -59,6 +59,9 @@ Then open http://localhost:8790/. The Starter Kits are read from their latest re
 
 To check that the downloads are still right, open http://localhost:8790/tests/check.html – every line should say "passed".
 
+For how it works, what it relies on in each Starter Kit and what to keep in mind when changing it, see
+[MAINTAINING.md](MAINTAINING.md).
+
 ## Credits
 
 Uses [Tailwind CSS](https://tailwindcss.com), [JSZip](https://stuk.github.io/jszip/) and [Coloris](https://github.com/mdbassit/Coloris) (all MIT licence), plus [fake-indexeddb](https://github.com/dumbmatter/fakeIndexedDB) (Apache 2.0 licence) for search in the preview.
