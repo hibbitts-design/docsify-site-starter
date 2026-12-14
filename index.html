@@ -4649,6 +4649,9 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
   // where the pages are: a link to a Starter Kit's docs folder (worth bookmarking); for Docsify-This they're at the
   // repository's top level, already linked above
   var openPages = isKit ? linkHtml(repoAddress + site.folderPath + 'docs', 'open your pages') + ', choose' : 'in the repository, choose';
+  var editWay = openPages + ' its <code>.md</code> file and the pencil';
+  // with Edit this Page on (the default), each page links to its own file – easier than finding it in the repository
+  if (forCourse.pageLink === 'edit') editWay = 'open it on your site, choose <strong>Edit this Page</strong> and the pencil';
   return '<p class="publish-done-heading"><span class="publish-tick" aria-hidden="true">✓</span>' + heading + '</p>' +
     '<p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">' +
       '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + forCourse.kind +
@@ -4660,8 +4663,7 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
       (isKit ? '<dt>Site:</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
       '<dt>Repository:</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
-    '<p class="mt-3"><strong>To edit a page</strong>, ' + openPages +
-      ' its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – it updates within a few minutes. ' +
+    '<p class="mt-3"><strong>To edit a page</strong>, ' + editWay + ', then <strong>Commit changes</strong> – it updates within a few minutes. ' +
     againText(forCourse) + site.doneNote + '</p>' + updateLinkNote(site, owner, name) +
     replacedPicturesNote(forCourse);
 }
