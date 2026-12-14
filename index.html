@@ -6086,13 +6086,12 @@ function showFieldsFor(kind) {
   });
 });
 
-// "What you'll get", under each card, such as "weekly pages · schedule · additional pages · Quick Links" or
-// "cover · sections · pages · glossary" – the words follow the form, without counts (they change as you go)
+// "What you'll get", under each card, such as "weekly pages · syllabus · schedule · contact · Quick Links" or
+// "cover · sections · pages · glossary · about" – the words follow the form, without counts (they change as you go)
 function showSummaries(course) {
   var unitWords = { Week: 'weekly pages', Module: 'module pages', Unit: 'unit pages' };
-  var courseParts = [unitWords[course.unit]];
-  if (course.pages.indexOf('schedule') !== -1) courseParts.push('schedule');
-  if (course.pages.some(function (page) { return page !== 'schedule'; })) courseParts.push('additional pages');
+  // then each page ticked in the form, by its name (welcome, syllabus, schedule, resources, contact)
+  var courseParts = [unitWords[course.unit]].concat(course.pages);
   // read from the rows themselves, as this card also shows while a guide is chosen (a guide has no Quick Links)
   if (readLmsLinks().length) courseParts.push('Quick\u00a0Links');   // kept on one line
   // a non-breaking space before each dot, so a line never starts with one
@@ -6100,9 +6099,13 @@ function showSummaries(course) {
   document.getElementById('course-summary').textContent = courseParts.join(between);
 
   var sectionWord = (course.sectionLabel || 'Section').toLowerCase() + 's';   // such as "chapters"
+  // then each other page ticked in the form, by a short name (the preface goes after the cover)
+  var guidePageWords = { glossary: 'glossary', about: 'about', accessibility: 'accessibility', versions: 'version history' };
   var guideParts = ['cover', sectionWord, 'pages'];
-  if (course.guidePages.indexOf('preface') !== -1) guideParts.splice(1, 0, 'preface');   // after the cover
-  if (course.guidePages.indexOf('glossary') !== -1) guideParts.push('glossary');
+  course.guidePages.forEach(function (page) {
+    if (guidePageWords[page]) guideParts.push(guidePageWords[page]);
+  });
+  if (course.guidePages.indexOf('preface') !== -1) guideParts.splice(1, 0, 'preface');
   document.getElementById('guide-summary').textContent = guideParts.join(between);
 }
 
