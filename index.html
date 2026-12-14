@@ -3408,7 +3408,6 @@ function docsifyThisLink(course, pages, basePath) {
   // (not on your own web server, which has no page for editing a file)
   if (hasPageLink(course) && !onOwnServer()) {
     link += pageLinkSetting(course);
-    if (course.pageLinkTop) link += '&edit-link-top=true';
   }
   if (course.customCSS) {
     link += '&loadCSS=custom.css';
@@ -3457,6 +3456,7 @@ function webPageBuilderLink(course, pages, homeFile) {
   }
   if (course.pageLink === 'edit') {
     link += '&edit-link-checkbox=true';
+    if (course.pageLinkTop) link += '&edit-link-top=true';   // ticks the Builder's own top box
   }
   if (course.customCSS) {
     link += '&loadCSS=true';
@@ -3498,23 +3498,25 @@ function repositoryLinkText(course, site) {
 
 // Docsify-This's settings for the page link: its edit-link to home.md (Docsify-This points it at each page in turn),
 // as the file's page for Edit this Page, or as its plain text, with the link's own text and 📄, for This page as Markdown.
-// For the repository link, the edit-link is the repository itself (not a .md file, so Docsify-This uses it as given), with 📁
+// For the repository link, the edit-link is the repository itself (not a .md file, so Docsify-This uses it as given), with 📁.
+// Each ends with edit-link-top when the link goes at the top of each page
 function pageLinkSetting(course) {
   var address = document.getElementById('repo').value.trim();
+  var top = course.pageLinkTop ? '&edit-link-top=true' : '';
   if (course.pageLink === 'repo') {
     var repository = repoParts(address) || { site: placeholderSite(), owner: 'YOUR-NAME', name: 'YOUR-REPO' };
     return '&edit-link=' + repoPage(repository, '').replace(/\/$/, '') +
-      '&edit-link-text=' + encodeURIComponent(repositoryLinkText(course, repository.site)) + '&edit-link-emoji=file_folder';
+      '&edit-link-text=' + encodeURIComponent(repositoryLinkText(course, repository.site)) + '&edit-link-emoji=file_folder' + top;
   }
   if (course.pageLink !== 'markdown') {
-    return '&edit-link=' + homeFileAddress(address, placeholderSite());
+    return '&edit-link=' + homeFileAddress(address, placeholderSite()) + top;
   }
   var repo = repoParts(address) || { site: placeholderSite(), owner: 'YOUR-NAME', name: 'YOUR-REPO' };
   var rawFile = repoPage(repo, 'raw/branch/main/home.md');   // Codeberg
   if (repo.site === 'github') {
     rawFile = 'https://raw.githubusercontent.com/' + repo.owner + '/' + repo.name + '/main/home.md';
   }
-  return '&edit-link=' + rawFile + '&edit-link-text=' + encodeURIComponent('This page as Markdown (.md)') + '&edit-link-emoji=page_facing_up';
+  return '&edit-link=' + rawFile + '&edit-link-text=' + encodeURIComponent('This page as Markdown (.md)') + '&edit-link-emoji=page_facing_up' + top;
 }
 
 // The README's note on settings the Web Page Builder doesn't have (the theme colour), to add back to the end of
