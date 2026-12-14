@@ -771,6 +771,15 @@ Next Steps
           <option value="edit">Edit this Page</option>
           <option value="markdown">This page as Markdown (.md)</option>
         </select>
+        <!-- where on each page the link goes: at the bottom (the kits' and Docsify-This's own) or at the top -->
+        <div id="link-place" class="mt-2 flex items-center gap-2">
+          <span id="link-place-label">On each page:</span>
+          <div class="mode-switch" role="group" aria-labelledby="link-place-label">
+            <button type="button" id="link-place-bottom" class="mode-button" aria-pressed="true">Bottom</button>
+            <button type="button" id="link-place-top" class="mode-button" aria-pressed="false">Top</button>
+          </div>
+        </div>
+        <input type="hidden" id="link-place-value" value="bottom">   <!-- set by the Bottom | Top switch -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Shows once it's published to GitHub or Codeberg, or you add its address in the download steps below. Until then, the preview's link goes to a stand-in address.</span>
         <!-- each kind's own choice, kept here (and saved with the form); the menu above shows the current kind's -->
         <input type="hidden" id="edit-link-guide" value="edit">    <!-- Edit this Page for guides at first: readers suggest corrections -->
@@ -1367,6 +1376,7 @@ function readForm() {
     topics: readTopics(document.getElementById('topics').value),
     assignments: readAssignments(document.getElementById('assignments').value),   // each week's assignment names
     pageLink: document.getElementById('edit-link').value,   // 'none', 'edit', 'markdown' or 'repo': a link on each page
+    pageLinkTop: document.getElementById('link-place-value').value === 'top',   // that link at the top of each page
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
     breakAfter: Number(document.getElementById('break-after').value),   // the week before the break week, or 0 for none
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
@@ -3398,6 +3408,7 @@ function docsifyThisLink(course, pages, basePath) {
   // (not on your own web server, which has no page for editing a file)
   if (hasPageLink(course) && !onOwnServer()) {
     link += pageLinkSetting(course);
+    if (course.pageLinkTop) link += '&edit-link-top=true';
   }
   if (course.customCSS) {
     link += '&loadCSS=custom.css';
@@ -4001,6 +4012,10 @@ function kitEditLink(html, course, forPreview) {
   // the repository link needs a kit release that has it (course kit v2.3.13, publishing kit v2.3.9); with an earlier
   // one there's no link at all, rather than an Edit this Page link that asks readers to suggest edits
   if (course.pageLink === 'repo' && !kitHasRepositoryLink(html)) return html;
+  // at the top of each page (the kit puts it below a full-width header image)
+  if (course.pageLinkTop) {
+    html = html.replace("var editThisPageLinkPosition = 'bottom';", "var editThisPageLinkPosition = 'top';");
+  }
   // the Markdown link, in a kit release that has the setting (the link text changes only then, so it always matches)
   if (course.pageLink === 'markdown' && html.indexOf("var editThisPageLinkTo = 'edit';") !== -1) {
     html = html.replace("var editThisPageLinkTo = 'edit';", "var editThisPageLinkTo = 'markdown';");
@@ -6079,6 +6094,16 @@ function showEditLinkHelp(kind) {
   document.getElementById('edit-link-help').textContent = help;
 }
 
+// The Bottom | Top switch: where the link goes on each page, brought into view in the preview
+['bottom', 'top'].forEach(function (place) {
+  document.getElementById('link-place-' + place).addEventListener('click', function () {
+    document.getElementById('link-place-value').value = place;
+    linkToShow = true;
+    update();
+    offerPreview();   // below 1100px, the way back up to the preview
+  });
+});
+
 // A new choice brings the link into view in the preview, with its help
 document.getElementById('edit-link').addEventListener('change', function () {
   if (this.value !== 'none') linkToShow = true;
@@ -6194,6 +6219,10 @@ function update() {
   saveForm();
   showSummaries(course);
   showSwatchState();
+  // the Bottom | Top switch shows the chosen place, while there's a link to place
+  document.getElementById('link-place').hidden = !hasPageLink(course);
+  document.getElementById('link-place-bottom').setAttribute('aria-pressed', course.pageLinkTop ? 'false' : 'true');
+  document.getElementById('link-place-top').setAttribute('aria-pressed', course.pageLinkTop ? 'true' : 'false');
   // the Light | Dark | Auto switch shows the chosen one
   ['light', 'dark', 'auto'].forEach(function (scheme) {
     document.getElementById('scheme-' + scheme).setAttribute('aria-pressed', course.scheme === scheme ? 'true' : 'false');
