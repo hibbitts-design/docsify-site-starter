@@ -77,7 +77,10 @@ after changing either one, bump that number on every page that links it.
 
 Site Starter looks up each kit's latest release on jsDelivr, so unreleased changes on a kit's `main` branch never
 reach a course or guide. jsDelivr can take a few hours to notice a new tag; until then the preview and downloads
-keep using the previous release. That's expected, not a bug.
+keep using the previous release. That's expected, not a bug. To have it notice straight away, purge the "latest"
+copies on jsDelivr, such as https://purge.jsdelivr.net/gh/hibbitts-design/docsify-open-course-starter-kit@latest
+(and the same address ending `@latest/docs/index.html`). Site Starter asks jsDelivr afresh each visit (`no-cache` in
+`loadKitVersion`), so browsers don't keep showing the previous release for up to an hour.
 
 To hold a kit at one release, set its `fixedVersion` in the `kits` list in `index.html`.
 
