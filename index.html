@@ -2243,6 +2243,7 @@ var previewPlace = { route: '', scroll: 0 };   // the page open in the preview a
 var previewStorage = {};  // the preview's saved places (Continue reading's), passed to each rebuilt preview
 var previewDatabase = ''; // the in-memory IndexedDB for the preview's search (fake-indexeddb), loaded with the first kit
 var pageToShow = '';      // after a change shown only on other pages (such as a week's headings), the page to open, such as "#/module-01"
+var linkToShow = false;   // after the page link choice changes, bring the link (at the bottom of the page) into view
 var siteFrame = document.getElementById('site-frame');
 var siteNote = document.getElementById('site-note');
 // The line under the preview, hidden when there's nothing to say
@@ -2454,7 +2455,7 @@ function previewMessenger(start) {
     location.hash = link.getAttribute('href');
   });
 
-  // 3. the changed card, or the same place as before
+  // 3. the changed card, the page link that was just chosen, or the same place as before
   window.addEventListener('load', function () {
     tellPlace();
     var tries = 0;
@@ -2466,7 +2467,11 @@ function previewMessenger(start) {
       clearInterval(timer);
       if (!drawn) return;
       var cardLink = start.card ? page.querySelector('.card a[href*="#/' + start.card + '/"]') : null;
-      if (cardLink) {
+      var pageLink = start.link ? page.querySelector('a.edit-link') : null;
+      if (pageLink) {
+        var linkTop = pageLink.getBoundingClientRect().top;
+        window.scrollTo(0, linkTop + window.pageYOffset - window.innerHeight / 2);   // the link in the middle
+      } else if (cardLink) {
         var cardTop = cardLink.closest('.card').getBoundingClientRect().top;
         window.scrollTo(0, cardTop + window.pageYOffset - 80);   // a little space above the card
       } else if (start.scroll > 0) {
@@ -2531,7 +2536,7 @@ function makeFramedPage(place) {
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
   html = html.replace(/<head>/i, '<head>\n' + answerer + '\n<script>(' + scrollInsideFrame.toString() + ')();</' + 'script>' +
-    '\n<script>(' + previewMessenger.toString() + ')(' + asScriptValue({ route: place.route, card: place.card, scroll: place.scroll, storage: previewStorage }) + ');</' + 'script>' +
+    '\n<script>(' + previewMessenger.toString() + ')(' + asScriptValue({ route: place.route, card: place.card, scroll: place.scroll, link: place.link, storage: previewStorage }) + ');</' + 'script>' +
     // Docsify's search keeps its index in IndexedDB, which a sandboxed page can't use either: an in-memory one instead.
     // Its text goes in the page, as a sandboxed page isn't allowed to load files from localhost while testing
     '\n<script>' + previewDatabase.replace(/<\/script/gi, '<\\/script') + '</' + 'script>');
@@ -2739,9 +2744,10 @@ function showSite() {
   previewPlace = { route: route, scroll: 0 };
   siteFrame.classList.add('is-updating');
   // srcdoc, not a blob: address – a sandboxed page can't change its own "#/…" when its address is a blob: one
-  siteFrame.srcdoc = makeFramedPage({ route: route, card: cardToShow, scroll: previewScroll });
+  siteFrame.srcdoc = makeFramedPage({ route: route, card: cardToShow, scroll: previewScroll, link: linkToShow });
   siteShown = true;
   cardToShow = '';   // passed to this preview; used once
+  linkToShow = false;
   // with Auto, a few words on what it means (the switch's own explanation only shows on hover). The preview doesn't
   // name the kit it's shown with: Docsify-This and the kits look the same, and the kits aren't explained until later
   showSiteNote(course.scheme === 'auto' ? 'Auto follows each reader\'s light or dark setting.' : '');
@@ -6053,7 +6059,31 @@ function showEditLinkChoice(kind) {
     document.getElementById('edit-link').value = choice;
   }
   editLinkKind = kind;
+  showEditLinkHelp(kind);
 }
+
+// What the chosen page link gives, and when it shows
+function showEditLinkHelp(kind) {
+  var choice = document.getElementById('edit-link').value;
+  var help = 'No link to the Markdown.';
+  if (choice === 'repo') {
+    help = 'One link on every page to all the ' + kind + '\'s files – handy for you, without asking ' +
+      (kind === 'course' ? 'students' : 'readers') + ' to suggest edits.';
+  }
+  if (choice === 'edit') help = 'On each page, a link to its file, so readers can suggest a change.';
+  if (choice === 'markdown') help = 'On each page, a link to it as plain text, to read or copy.';
+  if (choice !== 'none') {
+    help += ' Shows once it\'s published to GitHub or Codeberg, or you add its address in the download steps below. ' +
+      'Until then, the preview\'s link goes to a stand-in address.';
+  }
+  document.getElementById('edit-link-help').textContent = help;
+}
+
+// A new choice brings the link into view in the preview, with its help
+document.getElementById('edit-link').addEventListener('change', function () {
+  if (this.value !== 'none') linkToShow = true;
+  showEditLinkHelp(course.kind);
+});
 
 // The kind the title and description boxes last showed (null before the first update)
 var shownKind = null;
