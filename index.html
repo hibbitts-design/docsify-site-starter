@@ -844,8 +844,7 @@ Next Steps
         <input type="radio" name="destination" value="kit" class="sr-only" aria-describedby="kit-card-text">
         <span class="kind-card-check" aria-hidden="true">✓</span>
         <span class="kind-card-title">Your own site</span>
-        <!-- the kit's name changes with guide or course (see kit-option-name in the script) -->
-        <span class="kind-card-text" id="kit-card-text">Its own web address (or your domain) and full control of its look and features&nbsp;– with a <span id="kit-option-name">Docsify Starter Kit</span></span>
+        <span class="kind-card-text" id="kit-card-text">Its own web address (or your domain) and full control of its look and features&nbsp;– with a Docsify Starter&nbsp;Kit</span>
       </label>
     </div>
     <!-- Starter Kit only: LaTeX math (diagrams are always on; the old id keeps saved choices) -->
@@ -6052,7 +6051,6 @@ function showFieldsFor(kind) {
   document.getElementById('edit-link-label').textContent = 'Link to each ' + kind + ' page\'s Markdown';
   var descriptionHint = isGuide ? 'Shown below the cover' : 'Shown on the Welcome page';
   document.getElementById('description').placeholder = descriptionHint;
-  document.getElementById('kit-option-name').textContent = 'Docsify ' + kits[kind].label;
   document.getElementById('preview-title').textContent = isGuide ? 'Your guide, live' : 'Your course, live';
   document.getElementById('kind-switch-guide').setAttribute('aria-pressed', isGuide ? 'true' : 'false');
   document.getElementById('kind-switch-course').setAttribute('aria-pressed', isGuide ? 'false' : 'true');
