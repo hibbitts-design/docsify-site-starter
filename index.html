@@ -192,6 +192,8 @@
   .publish-addresses { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; }
   .publish-addresses dt { font-weight: 600; }
   .publish-addresses dd { margin: 0; min-width: 0; }
+  /* long addresses wrap at a hyphen or slash where they can, and anywhere only if they must (phones) */
+  .publish-addresses a { word-break: normal; overflow-wrap: anywhere; }
   .publish-status[data-kind="problem"] { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
   .publish-status[data-kind] a, .publish-status[data-kind] button { color: inherit; }
   @media (prefers-color-scheme: dark) {
