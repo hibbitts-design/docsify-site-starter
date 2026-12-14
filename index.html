@@ -6084,29 +6084,24 @@ function showFieldsFor(kind) {
   });
 });
 
-// "What you'll get", under each card, such as "13 weekly pages · schedule · 3 more pages" or "cover · 2 sections · 4 pages"
-function plural(count, word) {
-  return count + ' ' + word + (count === 1 ? '' : 's');
-}
+// "What you'll get", under each card, such as "weekly pages · schedule · additional pages · Quick Links" or
+// "cover · sections · pages · glossary" – the words follow the form, without counts (they change as you go)
 function showSummaries(course) {
-  var unitWords = { Week: 'weekly page', Module: 'module page', Unit: 'unit page' };
-  var courseParts = [plural(course.count, unitWords[course.unit])];
+  var unitWords = { Week: 'weekly pages', Module: 'module pages', Unit: 'unit pages' };
+  var courseParts = [unitWords[course.unit]];
   if (course.pages.indexOf('schedule') !== -1) courseParts.push('schedule');
-  var otherPages = course.pages.filter(function (page) { return page !== 'schedule'; }).length;
-  if (otherPages) courseParts.push(plural(otherPages, 'more page'));
-  // counted from the rows themselves, as this card also shows while a guide is chosen (a guide has no Quick Links)
-  var quickLinks = readLmsLinks().length;
-  // non-breaking spaces, so "3 Quick Links" stays on one line
-  if (quickLinks) courseParts.push(plural(quickLinks, 'Quick Link').replace(/ /g, '\u00a0'));
-  document.getElementById('course-summary').textContent = courseParts.join(' · ');
+  if (course.pages.some(function (page) { return page !== 'schedule'; })) courseParts.push('additional pages');
+  // read from the rows themselves, as this card also shows while a guide is chosen (a guide has no Quick Links)
+  if (readLmsLinks().length) courseParts.push('Quick\u00a0Links');   // kept on one line
+  // a non-breaking space before each dot, so a line never starts with one
+  var between = '\u00a0· ';
+  document.getElementById('course-summary').textContent = courseParts.join(between);
 
-  var sections = readOutline(course.outline);
-  var pageCount = sections.reduce(function (total, section) { return total + section.pages.length; }, 0);
-  var sectionWord = (course.sectionLabel || 'Section').toLowerCase();   // such as "chapter"
-  var guideParts = ['cover', plural(sections.length, sectionWord), plural(pageCount, 'page')];
+  var sectionWord = (course.sectionLabel || 'Section').toLowerCase() + 's';   // such as "chapters"
+  var guideParts = ['cover', sectionWord, 'pages'];
   if (course.guidePages.indexOf('preface') !== -1) guideParts.splice(1, 0, 'preface');   // after the cover
   if (course.guidePages.indexOf('glossary') !== -1) guideParts.push('glossary');
-  document.getElementById('guide-summary').textContent = guideParts.join(' · ');
+  document.getElementById('guide-summary').textContent = guideParts.join(between);
 }
 
 function update() {
