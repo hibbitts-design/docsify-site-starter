@@ -861,21 +861,19 @@ Next Steps
       </label>
     </div>
     <!-- Starter Kit only: LaTeX math (diagrams are always on; the old id keeps saved choices) -->
-    <fieldset id="math-field" class="mb-4" hidden>
-      <legend class="text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1">Math</legend>
-      <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="math-diagrams" aria-describedby="math-diagrams-help"> Enable the LaTeX math plugin</label>
-      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="math-diagrams-help">Math goes between <code>$</code> signs, such as <code>$E = mc^2$</code>.</span>
-    </fieldset>
+    <div id="math-field" class="mb-4" hidden>
+      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="math-diagrams" class="mt-[5px]" aria-describedby="math-diagrams-help"> <span>Enable the LaTeX math plugin <span class="text-stone-500 dark:text-stone-400" id="math-diagrams-help">– math goes between <code>$</code> signs, such as <code>$E = mc^2$</code></span></span></label>
+    </div>
     <!-- Starter Kit only: point AI tools to the pages' Markdown (llms.txt), or ask them not to use the pages (robots.txt) -->
-    <fieldset id="ai-field" class="mb-4" hidden>
-      <legend class="text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1">AI use of your pages</legend>
-      <div class="checks checks-stacked">
-        <label><input type="radio" name="ai-tools" value="none" aria-describedby="ai-tools-help" checked> No preference</label>
-        <label><input type="radio" name="ai-tools" value="welcome" aria-describedby="ai-tools-help"> Point them to my pages (adds llms.txt)</label>
-        <label><input type="radio" name="ai-tools" value="decline" aria-describedby="ai-tools-help"> Ask them not to use my pages (adds robots.txt)</label>
-      </div>
-      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="ai-tools-help">Your pages stay public either way. AI tools read llms.txt and robots.txt only at the top of a site's own domain – the README explains both.</span>
-    </fieldset>
+    <div id="ai-field" class="mb-4" hidden>
+      <label for="ai-tools" class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1">AI use of your pages</label>
+      <select id="ai-tools" aria-describedby="ai-tools-help" class="field-input" style="width:auto;max-width:100%">
+        <option value="none">No preference</option>
+        <option value="welcome">Point them to my pages (adds llms.txt)</option>
+        <option value="decline">Ask them not to use my pages (adds robots.txt)</option>
+      </select>
+      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="ai-tools-help">Your pages stay public either way – the README explains both files.</span>
+    </div>
     <!-- the same files for Publish and for the zip -->
     <details class="mb-5">
       <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What gets published</summary>
@@ -1344,7 +1342,7 @@ function hasAnyAssignments(course) {
 function readAITools() {
   var destination = document.querySelector('input[name="destination"]:checked').value;
   if (destination !== 'kit') return 'none';
-  return document.querySelector('input[name="ai-tools"]:checked').value;
+  return document.getElementById('ai-tools').value;
 }
 
 function readForm() {
@@ -5544,7 +5542,7 @@ var savedFormKey = 'docsify-course-and-guide-jumpstart';
 // The form's fields: each one's saving name is its id, or for radio buttons and checkboxes without one,
 // its group and value (such as "kind:guide" or "pages:schedule")
 function savedFields() {
-  return [].slice.call(document.querySelectorAll('#course-form input, #course-form select, #course-form textarea, #download-card input'))
+  return [].slice.call(document.querySelectorAll('#course-form input, #course-form select, #course-form textarea, #download-card input, #download-card select'))
     .filter(function (field) { return field.type !== 'file'; })   // a file field can't be filled back in
     .map(function (field) {
       // a checkbox without a name is grouped by the id of the box around its label, such as "pages"
@@ -5599,6 +5597,9 @@ function applyValues(values) {
       field.value = values[item.key];
     }
   });
+  // a setup saved while the AI use choice was three radio buttons ("ai-tools:welcome" and so on)
+  if (values['ai-tools:welcome'] === true) document.getElementById('ai-tools').value = 'welcome';
+  if (values['ai-tools:decline'] === true) document.getElementById('ai-tools').value = 'decline';
   // a setup saved while Quick Links was one box (a link per line) fills the rows from it – and one saved with the LMS
   // checkbox unticked didn't use its links (the examples), so its rows are emptied
   if ('lms-links' in values && !('lms-name-1' in values)) {
@@ -5692,6 +5693,12 @@ function valuesFromLink() {
   var values = JSON.parse(JSON.stringify(defaultValues));   // a copy
   var found = false;
   params.forEach(function (value, key) {
+    // a link from while the AI use choice was three radio buttons, such as "ai-tools:welcome=1"
+    if ((key === 'ai-tools:welcome' || key === 'ai-tools:decline') && value === '1') {
+      values['ai-tools'] = key.split(':')[1];
+      found = true;
+      return;
+    }
     if (!(key in defaultValues)) return;   // something this page doesn't ask (or no longer asks)
     if (key.indexOf('published-') === 0) return;   // a published repository is the sharer's own, never set from a link
     found = true;
