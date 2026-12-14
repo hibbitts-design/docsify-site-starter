@@ -4759,6 +4759,11 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
   var editWay = openPages + ' its <code>.md</code> file and the pencil';
   // with Edit this Page on (the default), each page links to its own file – easier than finding it in the repository
   if (forCourse.pageLink === 'edit') editWay = 'open it on your site, choose <strong>Edit this Page</strong> and the pencil';
+  // with the repository link (the course default), every page links to all the files
+  if (forCourse.pageLink === 'repo') {
+    editWay = 'open your ' + forCourse.kind + ', choose <strong>' + repositoryLinkText(forCourse, site.name.toLowerCase()) +
+      '</strong> at the ' + (forCourse.pageLinkTop ? 'top' : 'bottom') + ' of any page, its <code>.md</code> file and the pencil';
+  }
   return '<p class="publish-done-heading"><span class="publish-tick" aria-hidden="true">✓</span>' + heading + '</p>' +
     '<p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">' +
       '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + forCourse.kind +
