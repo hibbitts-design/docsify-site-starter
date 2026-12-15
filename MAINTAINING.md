@@ -186,7 +186,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   then says it's published and links down to that card, as someone coming back looks there first.
 - **The update link.** For a repository published to GitHub from here (not one typed in by hand), the README's tips
   give its update link (`?replace=…`), and Save a copy says to open that link, then the saved file, to update it
-  from another browser.
+  from another browser. Right after publishing, the box pairs it with Publish another copy ("Changed something
+  above? Update this guide ..., or publish another copy"), so updating and making a second repository sit side by side.
 - **Replace** (GitHub only): with `?replace=your-name/your-repo` (or `#replace=…`) in the address, Publish replaces
   every file in that repository in one commit instead of creating one. It only works on the signed-in person's own
   repository, on `main`, with a "Publish from Docsify Site Starter" commit among its latest 100. The confirm step

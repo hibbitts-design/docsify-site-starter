@@ -378,6 +378,17 @@
   @media (prefers-color-scheme: dark) { .pv-tree { color: #e2e8f0; } }
   .pv-tree .dim { color: #64748b; }
   @media (prefers-color-scheme: dark) { .pv-tree .dim { color: #94a3b8; } }
+  /* the link to the Docsify-This Web Page Builder: a light label in the Builder's own purple, so the colour follows the click */
+  /* the update link's words wrap between words, not mid-word as long addresses can */
+  .publish-later a { word-break: normal; }
+  /* once published, the box above says how to change a page, so Making it yours leaves that step out */
+  #making-it-yours.is-published .edit-step { display: none; }
+  /* #next-steps too, as the published box's links have their own colour */
+  .builder-label, #next-steps a.builder-label { display: inline-block; margin-left: 4px; padding: 1px 10px; border: 1px solid rgba(79, 70, 229, 0.2);
+    border-radius: 8px; background-color: rgba(79, 70, 229, 0.04); color: #4f46e5; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  @media (prefers-color-scheme: dark) {
+    .builder-label, #next-steps a.builder-label { border-color: rgba(129, 140, 248, 0.3); background-color: rgba(129, 140, 248, 0.06); color: #818cf8; }
+  }
 </style>
 </head>
 <body class="docsify-this-look font-sans bg-stone-100 dark:bg-stone-900 text-stone-900 dark:text-stone-200 min-h-screen flex flex-col items-center">
@@ -419,7 +430,7 @@
         <li><strong>The Docsify Starter Kits</strong> give you your own site on GitHub or Codeberg Pages, with its own web address and style.</li>
       </ul>
       <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Your guide or course stays yours either way: plain files you can edit anywhere, and move anywhere.</p>
-      <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
+      <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Already have a Markdown file to show as one page? <a href="https://docsify-this.net" class="builder-label">Docsify-This Web Page Builder &rarr;</a></p>
     </details>
   </div>
 
@@ -915,8 +926,9 @@ Next Steps
           <p id="publish-sign-out" class="text-[15px] text-stone-500 dark:text-stone-400 mt-2"></p>
         </div>
         <div id="publish-status" class="publish-status mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed" role="status" aria-live="polite"></div>
-        <!-- after Done, in place of the name and button above: publishing again makes a second repository -->
-        <button type="button" id="publish-again" class="text-link block text-left mt-3 text-[16px]" hidden>Publish another copy</button>
+        <!-- after Done, in place of the name and button above: updating the same repository (GitHub), or publishing again,
+             which makes a second repository, side by side so the difference shows -->
+        <p id="publish-again-line" class="publish-later mt-3 text-[16px]" hidden><span id="publish-update"></span><button type="button" id="publish-again" class="text-link text-left" hidden>Publish another copy</button></p>
         <!-- the repository last published from here, one for each kind (saved with the form) -->
         <input type="hidden" id="published-guide" value="">
         <input type="hidden" id="published-course" value="">
@@ -3260,11 +3272,15 @@ function showAlreadyPublished() {
     // a Starter Kit keeps the colour and custom CSS in custom.css
     published += ' A new color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
   }
+  // once published, the box above says how to edit and change it, so only Teaching it again is left
+  if (!document.getElementById('publish-again').hidden) published = '';
   if (course.kind === 'course' && course.start) {
     // the setup is what a new term's download comes from, and a browser's copy may be gone by then
     published += ' <strong>Teaching it again next term?</strong> Save a copy of your setup now, then see "Teaching it again" in the README.';
   }
-  document.getElementById('already-published').innerHTML = published;
+  var note = document.getElementById('already-published');
+  note.innerHTML = published.trim();
+  note.hidden = !published;
 }
 
 // The note at the top of the form once this browser has published the guide or course (for the kind, tab and
@@ -3299,7 +3315,11 @@ function showDownloadDetails() {
   document.getElementById('before-publish').innerHTML = beforePublish;
   document.getElementById('before-publish').hidden = !beforePublish;
   var laterSteps = steps.later.filter(function (step) { return step !== beforePublish; });
-  document.getElementById('later-steps-list').innerHTML = asListItems(laterSteps);
+  // the last step is how to change a page: marked, as it's left out once the box above says it (after publishing)
+  var editStepText = steps.later[steps.later.length - 1];
+  document.getElementById('later-steps-list').innerHTML = laterSteps.filter(Boolean).map(function (step) {
+    return (step === editStepText ? '<li class="edit-step">' : '<li>') + step + '</li>';
+  }).join('');
   showAlreadyPublished();
   showPublishedNote();
   ['github', 'codeberg', 'other'].forEach(function (site) {
@@ -4792,18 +4812,22 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
       '<dt>Repository:</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
     '<p class="mt-3"><strong>To edit a page</strong>, ' + editWay + ', then <strong>Commit changes</strong> – it updates within a few minutes, at the same link. ' +
-    againText(forCourse) + site.doneNote + '</p>' + updateLinkNote(site, owner, name) +
+    site.doneNote + '</p>' + laterNote(forCourse, forPages, site, repoAddress) +
     replacedPicturesNote(forCourse);
 }
 
 // A link to update this site from Site Starter later (?replace=…), worth bookmarking – GitHub only, as replacing
 // works only there. Not shown while replacing, as the page is already that link.
-function updateLinkNote(site, owner, name) {
-  if (site !== githubSite || replaceRepo) return '';
-  var updateAddress = location.origin + location.pathname + '?replace=' + owner + '/' + name;
-  // "while you're still setting it up": an update replaces pages written on GitHub since, too
-  return '<p class="mt-3"><strong>To update it while you\'re still setting it up</strong>, use ' + linkHtml(updateAddress, 'this update link') +
-    ' (worth bookmarking).</p>';
+// For a Docsify-This site: where to change its page appearance (such as fonts), with the tool-switch label to the Web Page
+// Builder, its settings filled in. The page appearance lives in the site's link, not its files, so it gives a new link.
+// The Builder has no theme color or page link setting, so the README says what to add back. '' for a Starter Kit
+function laterNote(forCourse, forPages, site, repoAddress) {
+  if (forCourse.destination === 'kit') return '';
+  var builderLink = webPageBuilderLink(forCourse, forPages, homeFileAddress(repoAddress, site.name.toLowerCase()));
+  var addBack = forCourse.colours || forCourse.pageLink === 'repo' || forCourse.pageLink === 'markdown';
+  return '<p class="publish-later mt-3"><strong>Docsify-This page appearance</strong> (such as fonts): change it with the Page Appearance Options in the ' +
+    '<a href="' + escapeHtml(builderLink) + '" class="builder-label">Docsify-This Web Page Builder &rarr;</a>' +
+    ', then choose <strong>Publish as a Web Page</strong> for its new link' + (addBack ? ' – its README lists what to add back' : '') + '.</p>';
 }
 
 // After replacing: browsers can keep the old pictures (same names) for up to 10 minutes, so say how to see the new ones
@@ -4812,12 +4836,6 @@ function replacedPicturesNote(forCourse) {
   var pictures = forCourse.kind === 'course' ? 'the banners' : 'the cover';
   return '<p class="mt-3">If a picture still looks as it was, such as ' + pictures + ' in your old colour, your browser is ' +
     'showing its saved copy – reload the page with Shift held down, or look again in 10 minutes.</p>';
-}
-
-// What publishing again does: with ?replace=…, replaces the same repository's files; otherwise makes a new one
-function againText(forCourse) {
-  if (replaceRepo && publishSite === 'github') return 'Replacing again updates this same repository with your latest changes.';
-  return 'Publishing again creates a separate ' + forCourse.kind + '.';
 }
 
 // A plain message for what went wrong. repoCreated says whether a repository was already made.
@@ -5230,6 +5248,7 @@ async function publishSiteNow(useExampleTitle) {
     showPublishStatus(doneMessage(site, owner, name, live ? 'live' : 'soon', publishedCourse, publishedPages) + pagesNote, 'done');
     showPublishedState(true);
     rememberPublished(siteKey, owner, name, publishedCourse);
+    showUpdateLink();          // now that the repository is remembered
     showAlreadyPublished();   // its note now points to the update link
     showPublishedNote();      // and the note at the top says it's published
     if (replaceRepo) replacedAnswers = publishedAnswers;
@@ -5318,15 +5337,36 @@ function rememberedPublish() {
   return published;
 }
 
+// After publishing to GitHub from here: "Changed something above? Update this guide …, or publish another copy",
+// so updating the same repository and making a second one sit side by side. The update link (?replace=…) opens the
+// same setup ready to replace its files, which is why it's only for before adding your own content
+function showUpdateLink() {
+  var published = rememberedPublish();
+  var isReplacing = replaceRepo !== null && publishSite === 'github';
+  var update = '';
+  if (published && published.site === 'github' && !isReplacing) {
+    var updateAddress = location.origin + location.pathname + '?replace=' + published.owner + '/' + published.name;
+    update = '<strong>Changed something above?</strong> ' + linkHtml(updateAddress, 'Update this ' + course.kind) +
+      ' before you add your own content, or ';
+    document.getElementById('publish-again').textContent = 'publish another copy';
+  }
+  document.getElementById('publish-update').innerHTML = update;
+}
+
 // Once published, Done is the end: the name and button make way for "Publish another copy", and the link to the
 // steps by hand offers a copy of the files instead (the steps would make a second site)
 function showPublishedState(published) {
   document.getElementById('publish-start-area').hidden = published;
   if (published) document.getElementById('making-it-yours').open = true;   // its next steps matter now
   document.getElementById('publish-again').hidden = !published;
+  document.getElementById('publish-again-line').hidden = !published;
+  // once published, the box above says how to edit and publish again, so Making it yours leaves those out
+  document.getElementById('making-it-yours').classList.toggle('is-published', published);
+  showAlreadyPublished();
   // with ?replace=…, the button below replaces the same repository again
   var isReplacing = replaceRepo !== null && publishSite === 'github';
   document.getElementById('publish-again').textContent = isReplacing ? 'Replace again' : 'Publish another copy';
+  showUpdateLink();
   var link = document.getElementById('show-manual');
   link.dataset.afterPublish = published ? 'yes' : '';
   link.textContent = published ? 'Download a copy of its files as a zip' : 'Or view steps to download the zip and set it up yourself';

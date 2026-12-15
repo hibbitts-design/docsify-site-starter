@@ -493,7 +493,6 @@ document.getElementById('app').addEventListener('load', function () {
       refused.status = 422;
       var refusedText = app.errorMessage(refused, app.publishSites.github, 'me', 'my-site', false);
       if (refusedText.indexOf('changed while') === -1) differences.push('a refused replace says: ' + refusedText);
-      if (app.againText(app.course).indexOf('Replacing again') !== 0) differences.push('after replacing, it says publishing again makes a copy');
       if (app.replacedPicturesNote({ kind: 'guide' }).indexOf('the cover') === -1) differences.push('after replacing a guide, the reload note doesn\'t mention the cover');
       if (app.replacedPicturesNote({ kind: 'course' }).indexOf('the banners') === -1) differences.push('after replacing a course, the reload note doesn\'t mention the banners');
       app.showPublishBox();
@@ -507,6 +506,9 @@ document.getElementById('app').addEventListener('load', function () {
       var sameAnswers = app.answersToCompare();
       app.replacedAnswers = sameAnswers;
       app.showPublishedState(true);
+      // after replacing, its button replaces again (not Publish another copy)
+      var againButton = app.document.getElementById('publish-again').textContent;
+      if (againButton !== 'Replace again') differences.push('after replacing, the button says "' + againButton + '"');
       app.showPublishBox();
       if (!app.document.getElementById('publish-start-area').hidden) differences.push('after replacing, the button comes back with nothing changed');
       app.replacedAnswers = '{"title":"an earlier title"}';
