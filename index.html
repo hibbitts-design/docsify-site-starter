@@ -383,6 +383,8 @@
   .publish-later a { word-break: normal; }
   /* once published, the box above says how to change a page, so Making it yours leaves that step out */
   #making-it-yours.is-published .edit-step { display: none; }
+  /* and the page styling step shows only then, as it opens the published files in the Web Page Builder */
+  #making-it-yours:not(.is-published) .styling-step { display: none; }
   /* #next-steps too, as the published box's links have their own colour */
   .builder-label, #next-steps a.builder-label { display: inline-block; margin-left: 4px; padding: 1px 10px; border: 1px solid rgba(79, 70, 229, 0.2);
     border-radius: 8px; background-color: rgba(79, 70, 229, 0.04); color: #4f46e5; font-weight: 500; text-decoration: none; white-space: nowrap; }
@@ -3297,6 +3299,18 @@ function showPublishedNote() {
     ' <span aria-hidden="true">↓</span></a>';
 }
 
+// For a Docsify-This site, once published: where to change fonts and other page styling, with the tool-switch label to
+// the Web Page Builder (its settings filled in). The styling lives in the site's link, not its files, so it gives an
+// updated link; the README has the steps, and what to add back. Not in the published box, as it's an optional extra
+// whose new link works against "at the same link". '' for a Starter Kit
+function stylingStep(course, pages) {
+  if (course.destination === 'kit') return '';
+  var builderLink = webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite()));
+  return '<li class="styling-step"><strong>Fonts and other page styling:</strong> use the ' +
+    '<a href="' + escapeHtml(builderLink) + '" class="builder-label">Docsify-This Web Page Builder &rarr;</a>' +
+    ', which gives an updated link to share instead of the old one (your README has the steps).</li>';
+}
+
 function showDownloadDetails() {
   document.getElementById('math-field').hidden = course.destination !== 'kit';   // a Starter Kit setting
   document.getElementById('ai-field').hidden = course.destination !== 'kit';     // also a Starter Kit setting
@@ -3319,7 +3333,7 @@ function showDownloadDetails() {
   var editStepText = steps.later[steps.later.length - 1];
   document.getElementById('later-steps-list').innerHTML = laterSteps.filter(Boolean).map(function (step) {
     return (step === editStepText ? '<li class="edit-step">' : '<li>') + step + '</li>';
-  }).join('');
+  }).join('') + stylingStep(course, pages);
   showAlreadyPublished();
   showPublishedNote();
   ['github', 'codeberg', 'other'].forEach(function (site) {
@@ -4812,24 +4826,8 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
       '<dt>Repository:</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
     '<p class="mt-3"><strong>To edit a page</strong>, ' + editWay + ', then <strong>Commit changes</strong> – it updates within a few minutes, at the same link. ' +
-    site.doneNote + '</p>' + laterNote(forCourse, forPages, site, repoAddress) +
+    site.doneNote + '</p>' +
     replacedPicturesNote(forCourse);
-}
-
-// A link to update this site from Site Starter later (?replace=…), worth bookmarking – GitHub only, as replacing
-// works only there. Not shown while replacing, as the page is already that link.
-// For a Docsify-This site: where to change its page appearance (such as fonts), with the tool-switch label to the Web Page
-// Builder, its settings filled in. The page appearance lives in the site's link, not its files, so it gives a new link.
-// The Builder has no theme color or page link setting, so the README says what to add back. '' for a Starter Kit.
-// Its Publish as a Web Page button isn't named here: "publish" in this box means Site Starter's (the repository)
-function laterNote(forCourse, forPages, site, repoAddress) {
-  if (forCourse.destination === 'kit') return '';
-  var builderLink = webPageBuilderLink(forCourse, forPages, homeFileAddress(repoAddress, site.name.toLowerCase()));
-  var addBack = forCourse.colours || forCourse.pageLink === 'repo' || forCourse.pageLink === 'markdown';
-  return '<p class="publish-later mt-3"><strong>Docsify-This page appearance</strong> (such as fonts): change it with the Page Appearance Options in the ' +
-    '<a href="' + escapeHtml(builderLink) + '" class="builder-label">Docsify-This Web Page Builder &rarr;</a>' +
-    ', which gives your ' + forCourse.kind + ' an updated link to share instead of this one' +
-    (addBack ? ' (its README lists what to add back)' : '') + '.</p>';
 }
 
 // After replacing: browsers can keep the old pictures (same names) for up to 10 minutes, so say how to see the new ones
