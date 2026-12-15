@@ -2158,7 +2158,7 @@ function photoListLine(course) {
 function docsifyThisSettingsNote(course) {
   var settings = [];
   if (course.colours) {
-    settings.push('link-color=' + course.colours.link.slice(1), 'theme-color=' + course.colours.theme.slice(1));
+    settings.push('link-color=' + course.colours.link.slice(1));
   }
   if (course.customCSS) {
     settings.push('loadCSS=custom.css');
@@ -3449,8 +3449,9 @@ function docsifyThisLink(course, pages, basePath) {
   var keepMyPlaceSetting = course.keepMyPlace ? '&keep-my-place=true' : '';
   link += '&pagination=true' + stickyPaginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting +
     darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+  // link-color also sets Docsify-This's theme color, so it's all the link needs (as the Web Page Builder gives)
   if (course.colours) {
-    link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
+    link += '&link-color=' + course.colours.link.slice(1);
   }
   // (not on your own web server, which has no page for editing a file)
   if (hasPageLink(course) && !onOwnServer()) {
@@ -3566,11 +3567,10 @@ function pageLinkSetting(course) {
   return '&edit-link=' + rawFile + '&edit-link-text=' + encodeURIComponent('This page as Markdown (.md)') + '&edit-link-emoji=page_facing_up' + top;
 }
 
-// The README's note on settings the Web Page Builder doesn't have (the theme colour), to add back to the end of
+// The README's note on settings the Web Page Builder doesn't have (the course files or Markdown page link), to add back to the end of
 // the link it makes ('' when there are none)
 function builderMissingNote(course) {
   var missing = [];
-  if (course.colours) missing.push(['theme color', '&theme-color=' + course.colours.theme.slice(1)]);
   if (course.pageLink === 'markdown' && !onOwnServer()) missing.push(['This page as Markdown link', pageLinkSetting(course)]);
   if (course.pageLink === 'repo' && !onOwnServer()) missing.push([course.kind + ' files link', pageLinkSetting(course)]);
   if (!missing.length) return '';
@@ -3620,7 +3620,7 @@ function makeReadme(course, pages) {
     webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite())) +
     ') with these settings filled in, then choose **Publish as a Web Page** for an updated link to share in place of the old one, starting with **View it** above ' +
     '(see [Loading Web Page Builder Configurations](https://docsify-this.net/#/?id=loading-web-page-builder-configurations) for how this works).' +
-    // settings the Web Page Builder doesn't have, such as the theme colour
+    // settings the Web Page Builder doesn't have, such as the course files link
     builderMissingNote(course) +
     '\n';
   return top + readmeForOwner(course, readme);
