@@ -2909,7 +2909,7 @@ function publishSteps(course) {
   // for people without an account yet, a free sign-up link on the same site
   var signUpAddress = onGitHub ? 'https://github.com/signup' : 'https://codeberg.org/user/sign_up';
   var signUp = 'New to ' + (onGitHub ? 'GitHub' : 'Codeberg') + '? <a href="' + signUpAddress +
-    '" target="_blank" rel="noopener">Sign up free <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> first.';
+    '" target="_blank" rel="noopener">Create a free account <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> first.';
   var newRepoStep;
   if (onGitHub) {
     newRepoStep = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – a folder for your files. The link fills in its name, ' + name + '.';
@@ -2967,6 +2967,19 @@ function publishSteps(course) {
   var lmsStep = quickLinksStep(course, docsFolder, asHtml);   // null once they're the course's own
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
   var changeStep = editStep(course, asHtml, inDocsFolder + ' in your repository', publishSite);
+  // with Edit this Page (the guide default), the same way as the published box: from the page itself
+  if (course.pageLink === 'edit' && publishSite !== 'other') {
+    changeStep = 'To change a page, open it on your site, choose <strong>Edit this Page</strong> and the pencil, then <strong>Commit changes</strong> – the ' +
+      thing + ' updates within a few minutes.';
+  }
+  // with the repository link (the course default), the same way as the published box: from any page of the site
+  // (an earlier kit release has no repository link, so then it's the repository's files as above)
+  var siteHasRepoLink = course.destination !== 'kit' || kitHasRepositoryLink(currentKit().page);
+  if (course.pageLink === 'repo' && publishSite !== 'other' && siteHasRepoLink) {
+    changeStep = 'To change a page, open your ' + thing + ', choose <strong>' + repositoryLinkText(course, publishSite) + '</strong> at the ' +
+      (course.pageLinkTop ? 'top' : 'bottom') + ' of any page, its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – the ' +
+      thing + ' updates within a few minutes.';
+  }
   var weeklyStep = course.kind === 'course' ? thisWeekStep(course, docsFolder, asHtml) : null;
   // with an LMS, how to show a page inside it (the README has more, such as the LMS Schedule's address)
   var embedStep = course.kind === 'course' && course.lms.length
