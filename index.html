@@ -4828,7 +4828,7 @@ function laterNote(forCourse, forPages, site, repoAddress) {
   var addBack = forCourse.colours || forCourse.pageLink === 'repo' || forCourse.pageLink === 'markdown';
   return '<p class="publish-later mt-3"><strong>Docsify-This page appearance</strong> (such as fonts): change it with the Page Appearance Options in the ' +
     '<a href="' + escapeHtml(builderLink) + '" class="builder-label">Docsify-This Web Page Builder &rarr;</a>' +
-    ', which gives your ' + forCourse.kind + ' an updated link to share in place of this one' +
+    ', which gives your ' + forCourse.kind + ' an updated link to share instead of this one' +
     (addBack ? ' (its README lists what to add back)' : '') + '.</p>';
 }
 
