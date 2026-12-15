@@ -3582,9 +3582,9 @@ function makeReadme(course, pages) {
   readme += '\n## Change its settings in Docsify-This\n\n' +
     // named as Docsify-This's own documentation names them, which explains each one
     'The [URL parameters](https://docsify-this.net/#/?id=page-appearance-url-parameters-basic) in its Docsify-This link, one per line:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
-    'To change them, such as its fonts or colors, [open it in the Docsify-This Web Page Builder](' +
+    'To change them, such as its fonts, [open it in the Docsify-This Web Page Builder](' +
     webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite())) +
-    ') with these settings filled in, then choose **Publish as a Web Page** for its new link ' +
+    ') with these settings filled in, then choose **Publish as a Web Page** for its new link, and share that in place of the old one ' +
     '(see [Loading Web Page Builder Configurations](https://docsify-this.net/#/?id=loading-web-page-builder-configurations) for how this works).' +
     // settings the Web Page Builder doesn't have, such as the theme colour
     builderMissingNote(course) +
@@ -4791,7 +4791,7 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
       (isKit ? '<dt>Site:</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
       '<dt>Repository:</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
-    '<p class="mt-3"><strong>To edit a page</strong>, ' + editWay + ', then <strong>Commit changes</strong> – it updates within a few minutes. ' +
+    '<p class="mt-3"><strong>To edit a page</strong>, ' + editWay + ', then <strong>Commit changes</strong> – it updates within a few minutes, at the same link. ' +
     againText(forCourse) + site.doneNote + '</p>' + updateLinkNote(site, owner, name) +
     replacedPicturesNote(forCourse);
 }
