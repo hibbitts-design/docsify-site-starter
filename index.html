@@ -261,8 +261,9 @@
   }
   /* the loading message over the preview */
   .site-loading { position: absolute; inset: 1px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 0.75rem; border-radius: 0.5rem; background: #f8fafc; color: #475569; font-size: 15px; font-weight: 600; }
-  .site-loading[hidden] { display: none; }
+    gap: 0.75rem; padding: 0 1.5rem; text-align: center; border-radius: 0.5rem; background: #f8fafc; color: #475569;
+    font-size: 15px; font-weight: 600; }
+  .site-loading[hidden], .site-loading-dot[hidden] { display: none; }
   .site-loading-dot { width: 2rem; height: 2rem; border-radius: 50%; border: 3px solid #bbf7d0; border-top-color: #16a34a;
     animation: site-loading-spin 0.9s linear infinite; }
   @keyframes site-loading-spin { to { transform: rotate(360deg); } }
@@ -2631,8 +2632,10 @@ function forgetRemovedPlace() {
 }
 
 // The loading message over the preview: shown while a kit loads, hidden once the preview has loaded
-function showLoading(text) {
+// failed: the preview couldn't be made, so the spinner stops (it would look like it's still loading)
+function showLoading(text, failed) {
   document.getElementById('site-loading-text').textContent = text;
+  document.querySelector('.site-loading-dot').hidden = failed === true;
   document.getElementById('site-loading').hidden = false;
 }
 siteFrame.addEventListener('load', function () {
@@ -2724,7 +2727,7 @@ function showSite() {
         });
       })
       .catch(function () {
-        showLoading('Your ' + course.kind + ' couldn\'t be shown – check your connection and reload the page.');
+        showLoading('Your ' + course.kind + ' couldn\'t be shown – check your connection and reload the page.', true);
       });
     return;
   }
