@@ -4820,14 +4820,15 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
 // works only there. Not shown while replacing, as the page is already that link.
 // For a Docsify-This site: where to change its page appearance (such as fonts), with the tool-switch label to the Web Page
 // Builder, its settings filled in. The page appearance lives in the site's link, not its files, so it gives a new link.
-// The Builder has no theme color or page link setting, so the README says what to add back. '' for a Starter Kit
+// The Builder has no theme color or page link setting, so the README says what to add back. '' for a Starter Kit.
+// Its Publish as a Web Page button isn't named here: "publish" in this box means Site Starter's (the repository)
 function laterNote(forCourse, forPages, site, repoAddress) {
   if (forCourse.destination === 'kit') return '';
   var builderLink = webPageBuilderLink(forCourse, forPages, homeFileAddress(repoAddress, site.name.toLowerCase()));
   var addBack = forCourse.colours || forCourse.pageLink === 'repo' || forCourse.pageLink === 'markdown';
   return '<p class="publish-later mt-3"><strong>Docsify-This page appearance</strong> (such as fonts): change it with the Page Appearance Options in the ' +
     '<a href="' + escapeHtml(builderLink) + '" class="builder-label">Docsify-This Web Page Builder &rarr;</a>' +
-    ', then choose <strong>Publish as a Web Page</strong> for its new link' + (addBack ? ' – its README lists what to add back' : '') + '.</p>';
+    ' for a new link' + (addBack ? ' – its README lists what to add back' : '') + '.</p>';
 }
 
 // After replacing: browsers can keep the old pictures (same names) for up to 10 minutes, so say how to see the new ones
