@@ -3627,9 +3627,9 @@ function makeReadme(course, pages) {
     webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite())) +
     ') with these settings filled in, then choose **Publish as a Web Page** for an updated link to share in place of the old one, starting with **View it** above ' +
     '(see [Loading Web Page Builder Configurations](https://docsify-this.net/#/?id=loading-web-page-builder-configurations) for how this works).' +
-    // settings the Web Page Builder doesn't have, such as the course files link
+    // settings the Web Page Builder doesn't have, such as the This page as Markdown link
     builderMissingNote(course) +
-    '\n';
+    '\n\n' + stickyPaginationTip(course) + '\n';
   return top + readmeForOwner(course, readme);
 }
 
@@ -3817,7 +3817,8 @@ function editSection(course, folder) {
       (course.pages.indexOf('schedule') !== -1 ? ' Edited `' + folder + 'schedule.md`? Put this term\'s topics and assignments into the form first, ' +
         'so the new one can replace yours – then copy over any notes you added.' : ''));
   }
-  goodToKnow.push(stickyPaginationTip(course));
+  // on Docsify-This it goes with the link's other settings, under Change its settings in Docsify-This
+  if (course.destination === 'kit') goodToKnow.push(stickyPaginationTip(course));
   // a Docsify-This site: what search engines and AI crawlers are asked, and where the Markdown is
   if (course.destination !== 'kit') {
     var hostRules = 'GitHub\'s or Codeberg\'s';
@@ -3906,6 +3907,11 @@ function editSection(course, folder) {
     more.push('Showing the schedule inside your LMS? `' + folder + 'lms-schedule.md` is a copy of the Schedule with links to your LMS\'s modules instead of this course\'s pages, ' +
       'so students stay in the LMS. Replace each `https://lms.example.edu/...` placeholder with the address of its LMS module, then show it as above, such as ' +
       embedAddress(course).replace('module-01', 'lms-schedule') + '.');
+  }
+  // Docsify-This sites: restyling gives an updated link, so it's best done before sharing the first one
+  if (course.destination !== 'kit') {
+    beforeSharing.push('Want different fonts or other page styling? Change them now, as it gives the ' + course.kind +
+      ' an updated link – see **Change its settings in Docsify-This** below.');
   }
   // the way on to Grav, when a guide or course needs more than Docsify
   goodToKnow.push('Outgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
