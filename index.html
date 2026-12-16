@@ -2727,7 +2727,11 @@ function previewMessenger(start) {
     var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
     if (!link || event.defaultPrevented || link.target === '_blank') return;
     event.preventDefault();
-    location.hash = link.getAttribute('href');
+    var href = link.getAttribute('href');
+    location.hash = href;
+    // the new page starts at the top, as on the real site (Docsify's auto2top): Docsify doesn't do it here, as in this
+    // frame its links look like links to another site. A link to a heading (?id=) is left to Docsify
+    if (href.indexOf('?id=') === -1) window.scrollTo(0, 0);
   });
 
   // 5. a workshop's Present this session links (to Docsify-This, in large type and dark mode) can't open the pages
