@@ -3506,6 +3506,12 @@ function webPageBuilderLink(course, pages, homeFile) {
     link += '&edit-link-checkbox=true';
     if (course.pageLinkTop) link += '&edit-link-top=true';   // ticks the Builder's own top box
   }
+  // the course files link: the Builder's "whole repository" choice, with the same text (it adds the folder emoji itself)
+  if (course.pageLink === 'repo' && !onOwnServer()) {
+    var site = homeFile.indexOf('codeberg.org') !== -1 ? 'codeberg' : 'github';
+    link += '&edit-link-checkbox=true&edit-link-type=repo&edit-link-text=' + encodeURIComponent(repositoryLinkText(course, site));
+    if (course.pageLinkTop) link += '&edit-link-top=true';
+  }
   if (course.customCSS) {
     link += '&loadCSS=true';
   }
@@ -3567,12 +3573,11 @@ function pageLinkSetting(course) {
   return '&edit-link=' + rawFile + '&edit-link-text=' + encodeURIComponent('This page as Markdown (.md)') + '&edit-link-emoji=page_facing_up' + top;
 }
 
-// The README's note on settings the Web Page Builder doesn't have (the course files or Markdown page link), to add back to the end of
+// The README's note on settings the Web Page Builder doesn't have (the This page as Markdown link), to add back to the end of
 // the link it makes ('' when there are none)
 function builderMissingNote(course) {
   var missing = [];
   if (course.pageLink === 'markdown' && !onOwnServer()) missing.push(['This page as Markdown link', pageLinkSetting(course)]);
-  if (course.pageLink === 'repo' && !onOwnServer()) missing.push([course.kind + ' files link', pageLinkSetting(course)]);
   if (!missing.length) return '';
   return ' The Web Page Builder has no ' + missing.map(function (item) { return item[0] + ' setting'; }).join(' or ') +
     ', so add `' + missing.map(function (item) { return item[1]; }).join('') + '` to the end of the new link.';
