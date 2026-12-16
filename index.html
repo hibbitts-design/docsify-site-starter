@@ -3620,7 +3620,7 @@ function makeReadme(course, pages) {
   }
   readme += '\n' + editSection(course, '');
   // last, as reference: its settings, one per line, and a link to change them in the Web Page Builder
-  readme += '\n## Change its settings in Docsify-This\n\n' +
+  readme += '\n## Change its appearance in Docsify-This\n\n' +
     // named as Docsify-This's own documentation names them, which explains each one
     'The [URL parameters](https://docsify-this.net/#/?id=page-appearance-url-parameters-basic) in its Docsify-This link, one per line:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
     'To change them, such as its fonts, [open it in the Docsify-This Web Page Builder](' +
@@ -3817,7 +3817,7 @@ function editSection(course, folder) {
       (course.pages.indexOf('schedule') !== -1 ? ' Edited `' + folder + 'schedule.md`? Put this term\'s topics and assignments into the form first, ' +
         'so the new one can replace yours – then copy over any notes you added.' : ''));
   }
-  // on Docsify-This it goes with the link's other settings, under Change its settings in Docsify-This
+  // on Docsify-This it goes with the link's other settings, under Change its appearance in Docsify-This
   if (course.destination === 'kit') goodToKnow.push(stickyPaginationTip(course));
   // a Docsify-This site: what search engines and AI crawlers are asked, and where the Markdown is
   if (course.destination !== 'kit') {
@@ -3911,7 +3911,7 @@ function editSection(course, folder) {
   // Docsify-This sites: restyling gives an updated link, so it's best done before sharing the first one
   if (course.destination !== 'kit') {
     beforeSharing.push('Want different fonts or other page styling? Change them now, as it gives the ' + course.kind +
-      ' an updated link – see **Change its settings in Docsify-This** below.');
+      ' an updated link – see **Change its appearance in Docsify-This** below.');
   }
   // the way on to Grav, when a guide or course needs more than Docsify
   goodToKnow.push('Outgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
