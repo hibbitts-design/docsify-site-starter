@@ -3896,15 +3896,16 @@ function editSection(course, folder) {
   }
   // reusing a page elsewhere, with a ready-made address for the first page
   var embedPage = course.kind === 'course' ? 'module-01' : embedExamplePage(course).replace('.md', '');
-  // the same address with an "On this page" box (toc=true), right after ?embedded=true for a Starter Kit
-  var tocAddress = course.destination === 'kit'
-    ? embedAddress(course).replace('?embedded=true', '?embedded=true&toc=true')
-    : embedAddress(course) + '&toc=true';
+  // an "On this page" box (toc=true): on Docsify-This it just goes on the end; a Starter Kit gets the whole example,
+  // as it goes right after ?embedded=true there
+  var tocTip = course.destination === 'kit'
+    ? 'add `&toc=true` to the address, as in ' + embedAddress(course).replace('?embedded=true', '?embedded=true&toc=true') + '.'
+    : 'add `&toc=true` to the end of the address.';
   more.push('The same pages can be reused elsewhere, such as inside your LMS or another platform. For ' + (course.kind === 'course' ? course.unit + ' 1' : 'the first page') +
     ', use ' + embedAddress(course) + ' – change `' + embedPage + '` to another page. Many LMSs show a page from its address alone, ' +
     'such as a Canvas External URL module item or a Moodle URL resource set to Embed, or add it in an `<iframe>` as in ' +
     '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms). ' +
-    'For an "On this page" box at the top of the page, add `&toc=true` to the address, as in ' + tocAddress + '.');
+    'For an "On this page" box at the top of the page, ' + tocTip);
   // the Schedule's copy for inside the LMS: what to change, and the address to show it
   if (course.lmsSchedule && course.pages.indexOf('schedule') !== -1) {
     more.push('Showing the schedule inside your LMS? `' + folder + 'lms-schedule.md` is a copy of the Schedule with links to your LMS\'s modules instead of this course\'s pages, ' +
