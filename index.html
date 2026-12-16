@@ -1906,6 +1906,12 @@ function presentLinksHavePlaceholder() {
   return basePathOrPlaceholder().indexOf('YOUR-') !== -1;
 }
 
+// The day a session time starts with, such as "2" for "Day 2 · 9:00–10:30 am", or '' when it doesn't name one
+function dayNumber(time) {
+  var match = (time || '').match(/^day\s+(\d+)/i);
+  return match ? match[1] : '';
+}
+
 function makeWorkshopPages(course) {
   var sessions = makeSessions(course);
   var pages = {};
@@ -1965,7 +1971,16 @@ function makeWorkshopPages(course) {
       '**' + title + '**  \n' +
       ':fas fa-desktop fa-fw:' + gap + '[Present Session ' + session.number + '](' + presentLink(course, session) + ' ":target=_blank")  \n' +
       ':fas fa-keyboard fa-fw:' + gap + 'Activity: Add Its Name <span class=\'badge\'> 15 min</span>\n';
-    if (index < sessions.length - 1) agenda += '\n:fas fa-mug-hot fa-fw:' + gap + 'Break\n';
+    if (index < sessions.length - 1) {
+      // between days ("Day 1 · …" then "Day 2 · …" in the session times), the end of the day; otherwise a break
+      var day = dayNumber(session.time);
+      var nextDay = dayNumber(sessions[index + 1].time);
+      if (day && nextDay && day !== nextDay) {
+        agenda += '\n:fas fa-moon fa-fw:' + gap + 'End of Day ' + day + '\n';
+      } else {
+        agenda += '\n:fas fa-mug-hot fa-fw:' + gap + 'Break\n';
+      }
+    }
   });
   pages['agenda.md'] = agenda;
 
