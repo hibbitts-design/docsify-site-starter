@@ -251,6 +251,27 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A two-day workshop\'s agenda says End of Day 1 between the days', dayDifferences);
 
+  // 1b3. a workshop's own shared notes and feedback form: in the sidebar, and on the Welcome and Keep Going pages
+  var linkDifferences = [];
+  try {
+    var ownLinks = Object.assign({}, answers.workshop, {
+      notesLink: 'https://docs.google.com/document/d/notes', feedbackLink: 'https://forms.gle/feedback'
+    });
+    var linkPages = app.makePages(ownLinks);
+    [['_sidebar.md', 'notes'], ['_sidebar.md', 'feedback'], ['welcome.md', 'notes'], ['contact.md', 'feedback']].forEach(function (place) {
+      var address = place[1] === 'notes' ? ownLinks.notesLink : ownLinks.feedbackLink;
+      if (linkPages[place[0]].indexOf('](' + address + ')') === -1) {
+        linkDifferences.push(place[0] + ' doesn\'t link to the ' + place[1] + ' address');
+      }
+    });
+    if (app.quickLinksStep(ownLinks, '', app.asMarkdown) !== null) {
+      linkDifferences.push('the publishing steps still ask to replace the Quick Links');
+    }
+  } catch (error) {
+    linkDifferences.push(String(error));
+  }
+  report('A workshop\'s own shared notes and feedback form links go in all their places', linkDifferences);
+
   // 1c. each README's headings, in order: the line for visitors, then everything for working on it under one
   //     heading – the steps first, then the tips in their groups (a course has Each week and Teaching it again), and for
   //     Docsify-This its settings last

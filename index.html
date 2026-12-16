@@ -725,6 +725,17 @@ Next Steps
       <details id="more-options" class="more-options">
         <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
         <div class="mt-4" id="more-options-fields">
+      <!-- workshop only: its Quick Links, also linked from the Welcome and Keep Going pages. Under More options, as the
+           shared notes and feedback form are often made later, closer to the workshop -->
+      <fieldset id="workshop-links-fieldset" hidden>
+        <legend>Quick Links</legend>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="notes-link">Shared notes link</label>
+        <input type="text" id="notes-link" class="field-input" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://docs.google.com/document/…" aria-describedby="workshop-links-help">
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="feedback-link">Feedback form link</label>
+        <input type="text" id="feedback-link" class="field-input" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://forms.google.com/…" aria-describedby="workshop-links-help">
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="workshop-links-help">Shown in the sidebar and on the Welcome and Keep Going pages – until then, they open Google Docs and Google Forms.</span>
+      </fieldset>
+
       <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
            keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait.
            showFieldsFor() moves a guide's cover up into the main steps, as it's one of the most rewarding things to try -->
@@ -1182,6 +1193,21 @@ function quickLinksEmpty() {
   });
 }
 
+// A workshop's Quick Links start as Google Docs' and Google Forms' own pages, until their own are typed in
+var workshopNotesStart = 'https://docs.google.com/document/';
+var workshopFeedbackStart = 'https://forms.google.com/';
+
+// A workshop link box's address, made complete (such as https:// added), or the starting page while it's empty or
+// isn't an address (then the box is marked). No spaces, quotes, < > or ( ), which would break the Markdown link.
+function readWorkshopLink(id, startAddress) {
+  var box = document.getElementById(id);
+  var address = box.value.trim();
+  var looksRight = /^(?:https?:?\/\/|www\.|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[\/?#]|$))[^\s"'<>()]*$/i.test(address);
+  toggleInvalid(box, address !== '' && !looksRight);
+  if (address === '' || !looksRight) return startAddress;
+  return fixAddress(address);
+}
+
 // An address as typed, made complete: "https//…" (a missing colon), "www.…" or "piazza.com/…" (no https://) → "https://…"
 function fixAddress(address) {
   address = address.replace(/^(https?)\/\//i, '$1://');
@@ -1458,6 +1484,8 @@ function readForm() {
     sessionCount: readSessionCount(),   // a workshop's sessions, 3 to start
     sessionTitles: readTopics(document.getElementById('session-titles').value),   // each session's title ('' for none)
     sessionTimes: readLines(document.getElementById('session-times').value),      // each session's time, such as "1:00–1:40 pm"
+    notesLink: readWorkshopLink('notes-link', workshopNotesStart),           // the workshop's shared notes
+    feedbackLink: readWorkshopLink('feedback-link', workshopFeedbackStart),  // its feedback form
     pages: checkedValues('pages'),
     sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
     sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
@@ -1914,6 +1942,9 @@ function dayNumber(time) {
 
 function makeWorkshopPages(course) {
   var sessions = makeSessions(course);
+  // the Quick Links' addresses (Google Docs' and Forms' own pages until the workshop's own are typed in)
+  var notesLink = course.notesLink || workshopNotesStart;
+  var feedbackLink = course.feedbackLink || workshopFeedbackStart;
   var pages = {};
   var isKit = course.destination === 'kit';
   // the Present this session line names Docsify-This on a Starter Kit site, so it's clear where the projector view opens
@@ -1926,8 +1957,8 @@ function makeWorkshopPages(course) {
   });
   sidebar += '- [Keep Going](contact)\n' +
     '- **Quick Links**\n' +
-    '  - [![Notes Icon](https://api.iconify.design/fa6-solid/pencil.svg?height=16&color=%23808080)Shared Notes](https://docs.google.com/document/)\n' +
-    '  - [![Feedback Icon](https://api.iconify.design/fa6-regular/comments.svg?height=16&color=%23808080)Workshop Feedback](https://forms.google.com/)\n';
+    '  - [![Notes Icon](https://api.iconify.design/fa6-solid/pencil.svg?height=16&color=%23808080)Shared Notes](' + notesLink + ')\n' +
+    '  - [![Feedback Icon](https://api.iconify.design/fa6-regular/comments.svg?height=16&color=%23808080)Workshop Feedback](' + feedbackLink + ')\n';
   pages['_sidebar.md'] = sidebar;
   pages['_navbar.md'] = '* [Agenda](agenda.md)\n* [Resources](resources.md)\n* [Contact](contact.md)\n';
 
@@ -1955,7 +1986,7 @@ function makeWorkshopPages(course) {
     '**How it runs:** each session starts with a short introduction, then a hands-on activity.  \n' +
     '**Your pace:** the steps stay on this site, so you can finish later.  \n' +
     '**Breaks:** add when the breaks are.  \n' +
-    '**Stuck?** Ask the facilitator, or add your question to the [Shared Notes](https://docs.google.com/document/).\n\n' +
+    '**Stuck?** Ask the facilitator, or add your question to the [Shared Notes](' + notesLink + ').\n\n' +
     '[Start Session 1](session-01 \':class=button-rounded\')\n';
 
   // Agenda: each session with its time, a link to present it and its activity, with a break between sessions
@@ -2024,7 +2055,7 @@ function makeWorkshopPages(course) {
   pages['contact.md'] = '# Keep Going\n\nAdd what people can do next. Pick your next step:\n\n' +
     '- **"I want to …"** → add a next step\n- **"I want to …"** → add another\n\n' +
     '## Contact\n\n**Workshop facilitator:** Your Name · your.name@example.edu\n\n' +
-    '**Questions or ideas?** Share your [workshop feedback](https://forms.google.com/) – thank you for joining!\n';
+    '**Questions or ideas?** Share your [workshop feedback](' + feedbackLink + ') – thank you for joining!\n';
 
   if (makeFooter(course)) {
     pages['_footer.md'] = makeFooter(course);
@@ -3208,8 +3239,21 @@ function bannersStep(course, folder, format) {
 function quickLinksStep(course, folder, format) {
   // a workshop's Quick Links start as Google Docs' and Forms' own pages
   if (course.kind === 'workshop') {
-    return 'The Shared Notes and Workshop Feedback links in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome and Keep Going pages) ' +
-      'open Google Docs and Google Forms – replace them with your own document and form, or remove them.';
+    var notesToReplace = !course.notesLink || course.notesLink === workshopNotesStart;
+    var feedbackToReplace = !course.feedbackLink || course.feedbackLink === workshopFeedbackStart;
+    if (notesToReplace && feedbackToReplace) {
+      return 'The Shared Notes and Workshop Feedback links in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome and Keep Going pages) ' +
+        'open Google Docs and Google Forms – replace them with your own document and form, or remove them.';
+    }
+    if (notesToReplace) {
+      return 'The Shared Notes link in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome page) ' +
+        'opens Google Docs – replace it with your own document, or remove it.';
+    }
+    if (feedbackToReplace) {
+      return 'The Workshop Feedback link in ' + format.code(folder + '_sidebar.md') + ' (and on the Keep Going page) ' +
+        'opens Google Forms – replace it with your own form, or remove it.';
+    }
+    return null;
   }
   var hasExample = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   if (!hasExample) return null;
@@ -6285,7 +6329,7 @@ function cleanAnswers(values) {
   Object.keys(values).forEach(function (key) {
     var value = values[key];
     if (typeof value !== 'string') return;
-    if (/^lms-address-|^repo$/.test(key)) {
+    if (/^lms-address-|^repo$|^notes-link$|^feedback-link$/.test(key)) {
       if (value && !/^https?:\/\//i.test(value.trim())) values[key] = '';
     } else if (/-colour$/.test(key)) {
       if (!/^#[0-9a-f]{6}$/i.test(value)) values[key] = defaultValues[key];
@@ -6706,8 +6750,9 @@ function showFieldsFor(kind) {
     moreOptions = 'Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
   if (isWorkshop) {
-    moreOptions = 'Welcome banner, license, search box, Markdown link, custom CSS and favicon';
+    moreOptions = 'Quick Links, Welcome banner, license, search box, Markdown link, custom CSS and favicon';
   }
+  document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('author-field').hidden = !isGuide;
