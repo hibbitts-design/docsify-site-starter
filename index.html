@@ -3728,7 +3728,7 @@ function readmeUpdateLinkStep(course) {
     published.owner.toLowerCase() === repo.owner.toLowerCase() && published.name.toLowerCase() === repo.name.toLowerCase();
   if (!isPublishingNow && !wasPublishedHere) return '';
   var updateAddress = 'https://docsify-site-starter.hibbittsdesign.org/?replace=' + repo.owner + '/' + repo.name;
-  return '**Changing its setup?** While you\'re still setting it up, open [its update link](' + updateAddress + ') in the browser ' +
+  return '**Changing its setup?** While you\'re still setting it up, [reopen this ' + course.kind + '\'s setup in Site Starter](' + updateAddress + ') in the browser ' +
     'you published it from (or open your saved copy there), change what you need, such as its color, then choose **Replace on GitHub**.\n\n' +
     // a GitHub warning alert, as replacing loses edits (this step is only for sites published to GitHub)
     '> [!WARNING]\n> Replacing it from Site Starter also replaces pages you\'ve edited here. Once you\'re writing your ' + course.kind +
