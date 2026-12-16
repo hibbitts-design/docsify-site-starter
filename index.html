@@ -1994,7 +1994,7 @@ function makeWorkshopPages(course) {
     welcomeText + 'Welcome everyone – a sentence or two about what they\'ll do in the workshop.\n\n' +
     '**How it runs:** ' + (oneSession ? 'the session starts' : 'each session starts') + ' with a short introduction, then a hands-on activity.  \n' +
     '**Your pace:** the steps stay on this site, so you can finish later.  \n' +
-    '**Breaks:** add when the breaks are.  \n' +
+    (oneSession ? '' : '**Breaks:** add when the breaks are.  \n') +   // one session usually has none
     '**Stuck?** Ask the facilitator, or add your question to the [Shared Notes](' + notesLink + ').\n\n' +
     '[' + (oneSession ? 'Start the Session' : 'Start Session 1') + '](session-01 \':class=button-rounded\')\n';
 

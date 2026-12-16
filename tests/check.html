@@ -283,6 +283,7 @@ document.getElementById('app').addEventListener('load', function () {
       if (/Session 1\b/.test(onePages[file])) oneDifferences.push(file + ' says "Session 1"');
       if (/The Sessions|Present the Sessions/.test(onePages[file])) oneDifferences.push(file + ' says "Sessions"');
     });
+    if (/Breaks:/.test(onePages['welcome.md'])) oneDifferences.push('welcome.md has a Breaks line');
     if (onePages['session-01.md'].indexOf('# Writing in Markdown\n\n<small>1:00–2:30 pm</small>') === -1) {
       oneDifferences.push('session-01.md doesn\'t start with its title and time');
     }
