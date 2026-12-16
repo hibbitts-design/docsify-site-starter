@@ -532,7 +532,7 @@
             <input type="radio" name="kind" value="course" class="sr-only" aria-describedby="course-card-text course-summary">
             <span class="kind-card-check" aria-hidden="true">✓</span>
             <span class="kind-card-title">A course or a workshop</span>
-            <span class="kind-card-text" id="course-card-text">Weeks, a schedule and a syllabus for a term of teaching&nbsp;– or sessions and an agenda for a single-day&nbsp;workshop.</span>
+            <span class="kind-card-text" id="course-card-text">Weeks, a schedule and a syllabus for a term of teaching&nbsp;– or sessions and an agenda for a workshop, from an afternoon to a few&nbsp;days.</span>
             <span class="kind-card-summary" id="course-summary"></span>
           </label>
         </div>
@@ -541,14 +541,14 @@
           <a href="https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a guide <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit-workshop/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a workshop <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
-        <!-- with the course card chosen: a term-long course or a single-day workshop, kept in the hidden field below
+        <!-- with the course card chosen: a term-long course or a workshop, kept in the hidden field below
              (chosenKind() reads the two together). A workshop uses the Open Course Starter Kit, with session pages in
              place of weeks -->
         <div id="course-type-field" class="mt-3 flex items-center gap-2 flex-wrap" hidden>
           <span id="course-type-label" class="text-[16px] text-stone-600 dark:text-stone-300">Which kind:</span>
           <div class="mode-switch course-type-switch" role="group" aria-labelledby="course-type-label">
             <button type="button" id="course-type-course" class="mode-button" aria-pressed="true">A term-long course</button>
-            <button type="button" id="course-type-workshop" class="mode-button" aria-pressed="false">A single-day workshop</button>
+            <button type="button" id="course-type-workshop" class="mode-button" aria-pressed="false">A workshop</button>
           </div>
           <input type="hidden" id="course-type" value="course">   <!-- 'course' or 'workshop' (saved with the form) -->
         </div>
@@ -673,7 +673,7 @@ Activities</textarea>
         <!-- times, not dates: a workshop is often run again, so a time of day stays true -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-times">Session times <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="session-times" aria-describedby="session-times-help" rows="3" class="field-input" placeholder="1:00–1:40 pm&#10;1:45–2:35 pm&#10;2:45–3:30 pm"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-times-help">One line per session, in order – shown on the home page, the agenda and each session's page.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-times-help">One line per session, in order – add the day for a longer workshop, such as <em>Day 2 · 9:00–10:30 am</em>.</span>
         <button type="button" class="use-example" data-example-for="session-times" data-watches="session-times">Use the example</button>
       </fieldset>
       </div>
@@ -1414,7 +1414,7 @@ function readAITools() {
   return document.getElementById('ai-tools').value;
 }
 
-// What's being made: 'guide', 'course' or 'workshop'. A workshop is the course card, with A single-day workshop
+// What's being made: 'guide', 'course' or 'workshop'. A workshop is the course card, with A workshop
 // chosen under it, so the card's radio button stays checked for both (and screen readers say so)
 function chosenKind() {
   var card = document.querySelector('input[name="kind"]:checked').value;
@@ -1928,11 +1928,11 @@ function makeWorkshopPages(course) {
   // the home page: the workshop's title and description in the announcement box, with what people leave with and the
   // Start the Workshop button, then what to do first and the sessions
   var description = course.description ? '## ' + course.description + '\n' : '';
-  var todaysSessions = '';
+  var sessionList = '';
   sessions.forEach(function (session) {
     var summary = 'Add what this session covers';
     if (session.time) summary = session.time + ' – add what this session covers';
-    todaysSessions += '\n### [' + session.name + '](' + session.file.replace('.md', '') + ')\n' + summary + '\n';
+    sessionList += '\n### [' + session.name + '](' + session.file.replace('.md', '') + ')\n' + summary + '\n';
   });
   pages['home.md'] = '<blockquote class="announcement announcement-card">\n\n# ' + course.title + '\n' + description + '\n' +
     '### You\'ll Leave With\n* Add what people leave with, such as something they made\n* Add another\n\n' +
@@ -1940,12 +1940,12 @@ function makeWorkshopPages(course) {
     '</blockquote>\n\n# Before You Arrive\n' +
     '* Add what to set up first, such as a free account <span class=\'badge\'> Needed for Session 1</span>\n' +
     '* Bring a laptop\n\n' +
-    '# Today\'s Sessions' + todaysSessions;
+    '# The Sessions' + sessionList;
 
   // Welcome: how the workshop runs, then a button to the first session
   var welcomeText = course.description ? course.description + '\n\n' : '';
   pages['welcome.md'] = '![Image Description](' + workshopWelcomeImage + ' \':class=banner-image\')\n\n# Welcome 👋🏼\n\n' +
-    welcomeText + 'Welcome everyone here – a sentence or two about what they\'ll do today.\n\n' +
+    welcomeText + 'Welcome everyone here – a sentence or two about what they\'ll do in the workshop.\n\n' +
     '**How it runs:** each session starts with a short introduction, then a hands-on activity.  \n' +
     '**Your pace:** the steps stay on this site, so you can finish later.  \n' +
     '**Breaks:** add when the breaks are.  \n' +
@@ -6656,7 +6656,7 @@ function showFieldsFor(kind) {
   showEditLinkChoice(kind);
   var isGuide = kind === 'guide';
   var isWorkshop = kind === 'workshop';
-  // A term-long course | A single-day workshop, under the course card
+  // A term-long course | A workshop, under the course card
   document.getElementById('course-type-field').hidden = isGuide;
   document.getElementById('course-type-course').setAttribute('aria-pressed', isWorkshop ? 'false' : 'true');
   document.getElementById('course-type-workshop').setAttribute('aria-pressed', isWorkshop ? 'true' : 'false');
@@ -6730,7 +6730,7 @@ function showFieldsFor(kind) {
   shownKind = kind;
 }
 
-// A term-long course | A single-day workshop: keeps the choice in its hidden field, with the course card chosen, and
+// A term-long course | A workshop: keeps the choice in its hidden field, with the course card chosen, and
 // tells the form, as a card click does
 ['course', 'workshop'].forEach(function (kind) {
   document.getElementById('course-type-' + kind).addEventListener('click', function () {

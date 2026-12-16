@@ -166,7 +166,7 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 
 ### Workshops
 
-- Under the course card, **A term-long course | A single-day workshop** picks the kind (`course` or `workshop`), kept in
+- Under the course card, **A term-long course | A workshop** picks the kind (`course` or `workshop`), kept in
   the hidden `course-type` field while the card's own radio button stays checked (`chosenKind()` reads both). A workshop
   uses the Open Course Starter Kit, laid out like the Docsify-This Workshop Site Template and the kit's workshop variation:
   `home.md`, `welcome.md`, `agenda.md`, `session-01.md` and on, `resources.md` and `contact.md` (Keep Going), with Shared Notes
