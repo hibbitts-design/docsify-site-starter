@@ -1943,19 +1943,19 @@ function makeWorkshopPages(course) {
   pages['home.md'] = '<blockquote class="announcement announcement-card">\n\n# ' + course.title + '\n' + description + '\n' +
     '### You\'ll Leave With\n* Add what people leave with, such as something they made\n* Add another\n\n' +
     '[Start the Workshop](welcome \':class=button-rounded\')\n\n' +
-    '</blockquote>\n\n# Before You Arrive\n' +
+    '</blockquote>\n\n# Before You Start\n' +
     '* Add what to set up first, such as a free account <span class=\'badge\'> Needed for Session 1</span>\n' +
-    '* Bring a laptop\n\n' +
+    '* Have a laptop ready\n\n' +
     '# The Sessions' + sessionList;
 
   // Welcome: how the workshop runs, then a button to the first session
   var welcomeText = course.description ? course.description + '\n\n' : '';
   pages['welcome.md'] = '![Image Description](' + workshopWelcomeImage + ' \':class=banner-image\')\n\n# Welcome 👋🏼\n\n' +
-    welcomeText + 'Welcome everyone here – a sentence or two about what they\'ll do in the workshop.\n\n' +
+    welcomeText + 'Welcome everyone – a sentence or two about what they\'ll do in the workshop.\n\n' +
     '**How it runs:** each session starts with a short introduction, then a hands-on activity.  \n' +
     '**Your pace:** the steps stay on this site, so you can finish later.  \n' +
     '**Breaks:** add when the breaks are.  \n' +
-    '**Stuck?** Raise your hand, or ask in the [Shared Notes](https://docs.google.com/document/).\n\n' +
+    '**Stuck?** Ask the facilitator, or add your question to the [Shared Notes](https://docs.google.com/document/).\n\n' +
     '[Start Session 1](session-01 \':class=button-rounded\')\n';
 
   // Agenda: each session with its time, a link to present it and its activity, with a break between sessions
