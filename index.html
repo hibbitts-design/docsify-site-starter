@@ -3487,9 +3487,11 @@ function darkModeSetting(course) {
 // ---- the README ----
 
 // A link that opens the Docsify-This Web Page Builder with the same settings, to change them there.
+// It opens just the Page Appearance Options (show-page-options), as the site settings in the closed Advanced
+// sections are still kept when publishing.
 // $homeFile: home.md's address on GitHub or Codeberg (the builder's Markdown File URL)
 function webPageBuilderLink(course, pages, homeFile) {
-  var link = 'https://docsify-this.net/?advanced=true&url-field=' + homeFile + '&sidebar=true&loadSidebar=true';
+  var link = 'https://docsify-this.net/?show-page-options=true&url-field=' + homeFile + '&sidebar=true&loadSidebar=true';
   if (pages['_navbar.md']) {
     link += '&loadNavbar=true';
   }
