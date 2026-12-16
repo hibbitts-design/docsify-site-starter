@@ -3619,17 +3619,18 @@ function makeReadme(course, pages) {
       'and https://codeberg.org/YOUR-NAME/YOUR-REPO/src/branch/main/home.md in place of the github.com one).\n';
   }
   readme += '\n' + editSection(course, '');
-  // last, as reference: its settings, one per line, and a link to change them in the Web Page Builder
+  // last: changing its look in the Web Page Builder first, then its settings, one per line, folded away as reference
   readme += '\n## Change its appearance in Docsify-This\n\n' +
-    // named as Docsify-This's own documentation names them, which explains each one
-    'The [URL parameters](https://docsify-this.net/#/?id=page-appearance-url-parameters-basic) in its Docsify-This link, one per line:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
-    'To change them, such as its fonts, [open it in the Docsify-This Web Page Builder](' +
+    'To change its fonts, colors or other page styling, [open it in the Docsify-This Web Page Builder](' +
     webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), placeholderSite())) +
-    ') with these settings filled in, then choose **Publish as a Web Page** for an updated link to share in place of the old one, starting with **View it** above ' +
+    ') – its current settings are filled in. Then choose **Publish as a Web Page** for an updated link to share in place of the old one, starting with **View it** above ' +
     '(see [Loading Web Page Builder Configurations](https://docsify-this.net/#/?id=loading-web-page-builder-configurations) for how this works).' +
     // settings the Web Page Builder doesn't have, such as the This page as Markdown link
-    builderMissingNote(course) +
-    '\n\n' + stickyPaginationTip(course) + '\n';
+    builderMissingNote(course) + '\n\n' +
+    // named as Docsify-This's own documentation names them, which explains each one (<details> folds on GitHub and Codeberg)
+    '<details>\n<summary>Its current settings</summary>\n\n' +
+    'The [URL parameters](https://docsify-this.net/#/?id=page-appearance-url-parameters-basic) in its Docsify-This link, one per line:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
+    '</details>\n\n' + stickyPaginationTip(course) + '\n';
   return top + readmeForOwner(course, readme);
 }
 
@@ -3728,8 +3729,10 @@ function readmeUpdateLinkStep(course) {
   if (!isPublishingNow && !wasPublishedHere) return '';
   var updateAddress = 'https://docsify-site-starter.hibbittsdesign.org/?replace=' + repo.owner + '/' + repo.name;
   return '**Changing its setup?** While you\'re still setting it up, open [its update link](' + updateAddress + ') in the browser ' +
-    'you published it from (or open your saved copy there), change what you need, such as its color, then choose **Replace on GitHub**. ' +
-    'It replaces every file, including pages edited here – once you\'re writing your ' + course.kind + '\'s pages, change things here instead.';
+    'you published it from (or open your saved copy there), change what you need, such as its color, then choose **Replace on GitHub**.\n\n' +
+    // a GitHub warning alert, as replacing loses edits (this step is only for sites published to GitHub)
+    '> [!WARNING]\n> Replacing it from Site Starter also replaces pages you\'ve edited here. Once you\'re writing your ' + course.kind +
+    '\'s pages, make changes here instead.';
 }
 
 function editSection(course, folder) {
