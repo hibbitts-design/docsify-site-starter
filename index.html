@@ -1964,7 +1964,7 @@ function makeWorkshopPages(course) {
     agenda += '\n## [' + calendarIcon + gap + heading + '](' + session.file.replace('.md', '') + ')\n' +
       '**' + title + '**  \n' +
       ':fas fa-desktop fa-fw:' + gap + '[Present Session ' + session.number + '](' + presentLink(course, session) + ' ":target=_blank")  \n' +
-      ':fas fa-keyboard fa-fw:' + gap + 'Activity: Add its name <span class=\'badge\'> 15 min</span>\n';
+      ':fas fa-keyboard fa-fw:' + gap + 'Activity: Add Its Name <span class=\'badge\'> 15 min</span>\n';
     if (index < sessions.length - 1) agenda += '\n:fas fa-mug-hot fa-fw:' + gap + 'Break\n';
   });
   pages['agenda.md'] = agenda;
@@ -1985,7 +1985,9 @@ function makeWorkshopPages(course) {
     }
     pages[session.file] = '![Image Description](' + session.image + ' \':class=banner-image\')\n\n# ' + heading + '\n\n' + label +
       '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n' +
-      'Introduce the session here – a few short points before the activity.\n\n' +
+      // short bold-labelled points, which read well on the page and in large type on a projector
+      '**The idea:** add the session\'s main point in a line\n\n' +
+      '**Why it matters:** add what participants get from it\n\n' +
       '**' + presentLabel + '** [on a projector or shared screen](' + presentLink(course, session) + ' ":target=_blank") – this page in large type, in dark mode\n\n' +
       '## Activity: Add Its Name\n\n<span class=\'badge\'> 15 minutes</span>\n\n' +
       '1. **Add** the first step\n2. **Add** the next step\n\n' +
