@@ -839,10 +839,14 @@ Next Steps
         <input type="hidden" id="edit-link-workshop" value="repo">   <!-- the repository, as for courses -->
       </fieldset>
 
-      <!-- courses only (guides always have one): a search box in the sidebar, off at first, as in the Open Course Starter Kit -->
+      <!-- courses and workshops (guides always have one): a search box in the sidebar. Each keeps its own choice in a hidden
+           field: off at first for a course, as in the Open Course Starter Kit, and on for a workshop, so participants can
+           find a step again during a session. '' means not chosen yet: the box keeps a choice saved before there were two -->
       <fieldset id="search-fieldset">
         <legend>Search box</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box"> In the sidebar, below the <span id="search-box-name">course</span> name</label>
+        <input type="hidden" id="search-box-course" value="">
+        <input type="hidden" id="search-box-workshop" value="on">
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -1900,6 +1904,8 @@ function makeSessions(course) {
     var time = course.sessionTimes[n - 1] || '';
     var name = 'Session ' + n;
     if (title) name += ' · ' + title;
+    // a workshop of one session: just its title, as there's nothing to number
+    if (course.sessionCount === 1) name = title || 'The Session';
     sessions.push({
       number: n,
       title: title,
@@ -1942,6 +1948,9 @@ function dayNumber(time) {
 
 function makeWorkshopPages(course) {
   var sessions = makeSessions(course);
+  // a workshop of one session has no Agenda page (its time is on the home and session pages), no session number and
+  // singular wording
+  var oneSession = sessions.length === 1;
   // the Quick Links' addresses (Google Docs' and Forms' own pages until the workshop's own are typed in)
   var notesLink = course.notesLink || workshopNotesStart;
   var feedbackLink = course.feedbackLink || workshopFeedbackStart;
@@ -1960,7 +1969,7 @@ function makeWorkshopPages(course) {
     '  - [![Notes Icon](https://api.iconify.design/fa6-solid/pencil.svg?height=16&color=%23808080)Shared Notes](' + notesLink + ')\n' +
     '  - [![Feedback Icon](https://api.iconify.design/fa6-regular/comments.svg?height=16&color=%23808080)Workshop Feedback](' + feedbackLink + ')\n';
   pages['_sidebar.md'] = sidebar;
-  pages['_navbar.md'] = '* [Agenda](agenda.md)\n* [Resources](resources.md)\n* [Contact](contact.md)\n';
+  pages['_navbar.md'] = (oneSession ? '' : '* [Agenda](agenda.md)\n') + '* [Resources](resources.md)\n* [Contact](contact.md)\n';
 
   // the home page: the workshop's title and description in the announcement box, with what people leave with and the
   // Start the Workshop button, then what to do first and the sessions
@@ -1975,19 +1984,19 @@ function makeWorkshopPages(course) {
     '### You\'ll Leave With\n* Add what people leave with, such as something they made\n* Add another\n\n' +
     '[Start the Workshop](welcome \':class=button-rounded\')\n\n' +
     '</blockquote>\n\n# Before You Start\n' +
-    '* Add what to set up first, such as a free account <span class=\'badge\'> Needed for Session 1</span>\n' +
+    '* Add what to set up first, such as a free account <span class=\'badge\'> Needed for ' + (oneSession ? 'the session' : 'Session 1') + '</span>\n' +
     '* Have a laptop ready\n\n' +
-    '# The Sessions' + sessionList;
+    '# ' + (oneSession ? 'The Session' : 'The Sessions') + sessionList;
 
   // Welcome: how the workshop runs, then a button to the first session
   var welcomeText = course.description ? course.description + '\n\n' : '';
   pages['welcome.md'] = '![Image Description](' + workshopWelcomeImage + ' \':class=banner-image\')\n\n# Welcome 👋🏼\n\n' +
     welcomeText + 'Welcome everyone – a sentence or two about what they\'ll do in the workshop.\n\n' +
-    '**How it runs:** each session starts with a short introduction, then a hands-on activity.  \n' +
+    '**How it runs:** ' + (oneSession ? 'the session starts' : 'each session starts') + ' with a short introduction, then a hands-on activity.  \n' +
     '**Your pace:** the steps stay on this site, so you can finish later.  \n' +
     '**Breaks:** add when the breaks are.  \n' +
     '**Stuck?** Ask the facilitator, or add your question to the [Shared Notes](' + notesLink + ').\n\n' +
-    '[Start Session 1](session-01 \':class=button-rounded\')\n';
+    '[' + (oneSession ? 'Start the Session' : 'Start Session 1') + '](session-01 \':class=button-rounded\')\n';
 
   // Agenda: each session with its time, a link to present it and its activity, with a break between sessions
   // (the calendar icon as in each template)
@@ -2013,7 +2022,7 @@ function makeWorkshopPages(course) {
       }
     }
   });
-  pages['agenda.md'] = agenda;
+  if (!oneSession) pages['agenda.md'] = agenda;
 
   // each session: its banner, title and time, learning objectives, a short introduction, the Present this session line,
   // then an activity and a button to the next session (or to Keep Going after the last)
@@ -2022,8 +2031,10 @@ function makeWorkshopPages(course) {
     var label = '';
     if (session.title || session.time) {
       label = 'Session ' + session.number + (session.time ? ' · ' + session.time : '');
-      label = '<small>' + label + '</small>\n\n';
+      if (oneSession) label = session.time;   // just its time, or nothing
+      if (label) label = '<small>' + label + '</small>\n\n';
     }
+    if (oneSession) heading = session.title || 'The Session';
     var next = sessions[index + 1];
     var nextButton = '[Next: Keep Going](contact \':class=button-rounded\')';
     if (next) {
@@ -2045,8 +2056,8 @@ function makeWorkshopPages(course) {
   sessions.forEach(function (session) {
     presentList += '* [' + session.name + '](' + presentLink(course, session) + ' ":target=_blank")\n';
   });
-  pages['resources.md'] = '# Resources\n\n## Present the Sessions\n' +
-    'Each session page doubles as its slides – present it on a projector or shared screen' + (isKit ? ' with Docsify-This' : '') + ':\n' +
+  pages['resources.md'] = '# Resources\n\n## ' + (oneSession ? 'Present the Session' : 'Present the Sessions') + '\n' +
+    (oneSession ? 'The session page' : 'Each session page') + ' doubles as its slides – present it on a projector or shared screen' + (isKit ? ' with Docsify-This' : '') + ':\n' +
     presentList + '\n## Handouts\n* [Printable handout](#) – *add your link here*\n\n' +
     '## Tools\n* Add links to the tools people will use\n\n' +
     '## Learning More\n* Add links for learning more\n';
@@ -2334,7 +2345,7 @@ function addingLaterNote(course) {
     var lastSession = 'session-' + String(course.sessionCount).padStart(2, '0') + '.md';
     var nextSession = 'session-' + String(course.sessionCount + 1).padStart(2, '0') + '.md';
     return 'To add a session later, copy the last session\'s file (such as `' + lastSession + '` to `' + nextSession + '`), change its title, time ' +
-      'and Present this session link, then add its lines in `_sidebar.md`, `home.md`, `agenda.md` and `resources.md`.\n';
+      'and Present this session link, then add its lines in `_sidebar.md`, `home.md`, ' + (course.sessionCount === 1 ? '' : '`agenda.md` ') + 'and `resources.md`.\n';
   }
   var unit = course.unit.toLowerCase();
   var last = 'module-' + String(course.count).padStart(2, '0') + '.md';
@@ -3198,7 +3209,8 @@ function sampleTextStep(course, folder, format) {
   }
   if (course.kind === 'workshop') {
     return 'Replace the sample text on each page – what people leave with and what to set up in ' + file('home.md') +
-      ', each session\'s learning objectives and activity, the agenda\'s activities, and the contact details in ' + file('contact.md') + '.';
+      (course.sessionCount === 1 ? ', the session\'s learning objectives and activity, ' : ', each session\'s learning objectives and activity, the agenda\'s activities, ') +
+      'and the contact details in ' + file('contact.md') + '.';
   }
   var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page (with Attributions, for anything you adapted)' : '';
   return 'Replace the sample text on each page – the learning objectives, "Write this page here…", the first page\'s sample footnote and reference' + about + '.';
@@ -3271,14 +3283,18 @@ function thisWeekStep(course, folder, format) {
 
 // A workshop's Present this session links: what they do, and what to change in them while they have a placeholder
 function presentStep(course, folder, format) {
-  var step = 'Each session page\'s ' + format.bold('Present this session') + ' link opens it on Docsify-This in large type and dark mode, ' +
-    'with the arrow keys moving between pages – for a projector or shared screen. ' + format.code(folder + 'resources.md') + ' lists them all.';
+  var oneSession = course.sessionCount === 1;
+  var step = (oneSession ? 'The session page\'s ' : 'Each session page\'s ') + format.bold('Present this session') +
+    ' link opens it on Docsify-This in large type and dark mode, with the arrow keys moving between pages – for a projector or shared screen. ' +
+    format.code(folder + 'resources.md') + (oneSession ? ' has it too.' : ' lists them all.');
   if (!presentLinksHavePlaceholder()) return step;
+  // a workshop of one session has no agenda page, so only its own link and the resources page's
+  var inLinks = course.sessionCount === 1 ? ' In those links,' : ' In those links and ' + format.code(folder + 'agenda.md') + '\'s,';
   if (onOwnServer()) {
-    return step + ' In those links and ' + format.code(folder + 'agenda.md') + '\'s, replace https://YOUR-WEB-ADDRESS with the folder\'s web address ' +
+    return step + inLinks + ' replace https://YOUR-WEB-ADDRESS with the folder\'s web address ' +
       '(or paste it above before downloading).';
   }
-  return step + ' In those links and ' + format.code(folder + 'agenda.md') + '\'s, replace YOUR-NAME and YOUR-REPO with your user name and ' +
+  return step + inLinks + ' replace YOUR-NAME and YOUR-REPO with your user name and ' +
     'the repository\'s name (or paste its address above before downloading).';
 }
 
@@ -4341,7 +4357,7 @@ function editSection(course, folder) {
   var embedName = course.kind === 'course' ? course.unit + ' 1' : 'the first page';
   if (course.kind === 'workshop') {
     embedPage = 'session-01';
-    embedName = 'Session 1';
+    embedName = course.sessionCount === 1 ? 'the session' : 'Session 1';
   }
   // an "On this page" box (toc=true): on Docsify-This it just goes on the end; a Starter Kit gets the whole example,
   // as it goes right after ?embedded=true there
@@ -6657,6 +6673,23 @@ function showContinueChoice(kind) {
   continueKind = kind;
 }
 
+// Courses and workshops each keep their own Search box choice the same way (a guide always has a search box)
+var searchKind = null;
+function showSearchChoice(kind) {
+  if (kind === 'guide') return;
+  var box = document.getElementById('search-box');
+  var kept = document.getElementById('search-box-' + kind);
+  // this kind's choice, as the box shows it – also at first for a course not chosen yet, as the box then has the
+  // choice saved before there were two
+  var firstCourse = searchKind === null && kept.value === '';
+  if (searchKind === kind || firstCourse) {
+    kept.value = box.checked ? 'on' : 'off';
+  } else {
+    box.checked = kept.value === 'on';   // switching to this kind: its own choice (a course not chosen yet: off)
+  }
+  searchKind = kind;
+}
+
 // The page link remembers each kind's choice the same way: 'none', 'edit', 'markdown' or 'repo'
 var editLinkKind = null;
 function showEditLinkChoice(kind) {
@@ -6713,6 +6746,7 @@ function showFieldsFor(kind) {
   showPhoto();   // the photo field's words and picture for this kind
   showContinueChoice(kind);
   showEditLinkChoice(kind);
+  showSearchChoice(kind);
   var isGuide = kind === 'guide';
   var isWorkshop = kind === 'workshop';
   // A term-long course | A workshop, under the course card
@@ -6825,7 +6859,9 @@ function showSummaries(course) {
   var between = '\u00a0· ';
   var courseSummary = courseParts.join(between);
   // a workshop's pages are always the same
-  if (course.kind === 'workshop') courseSummary = ['session pages', 'agenda', 'welcome', 'resources', 'Quick\u00a0Links'].join(between);
+  if (course.kind === 'workshop') {
+    courseSummary = (course.sessionCount === 1 ? ['session page'] : ['session pages', 'agenda']).concat(['welcome', 'resources', 'Quick\u00a0Links']).join(between);
+  }
   document.getElementById('course-summary').textContent = courseSummary;
 
   var sectionWord = (course.sectionLabel || 'Section').toLowerCase() + 's';   // such as "chapters"

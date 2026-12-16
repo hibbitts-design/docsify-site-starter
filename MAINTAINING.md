@@ -172,6 +172,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   `home.md`, `welcome.md`, `agenda.md`, `session-01.md` and on, `resources.md` and `contact.md` (Keep Going), with Shared Notes
   and Workshop Feedback as Quick Links. Its settings: title, description, number of sessions, titles and times, plus the
   Quick Links' own addresses under More options (`readWorkshopLink`; Google Docs' and Forms' own pages until typed in).
+  A workshop of one session has no Agenda page or session number, and singular wording (`oneSession` in
+  `makeWorkshopPages`). Its Search box is on at first, a course's off; each keeps its own (`showSearchChoice`).
 - Each session's **Present this session** link (`presentLink`) opens it on Docsify-This in large type and dark mode. It holds
   the repository's or folder's address, so the pages are made again when that, the tab or the kind of site changes
   (`remakeWorkshopPages`). Without one, the links use YOUR-NAME and YOUR-REPO (or YOUR-WEB-ADDRESS), as the README's do.

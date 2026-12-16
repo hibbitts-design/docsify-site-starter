@@ -272,6 +272,25 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A workshop\'s own shared notes and feedback form links go in all their places', linkDifferences);
 
+  // 1b4. a workshop of one session: no Agenda page or link, no session number, and singular wording
+  var oneDifferences = [];
+  try {
+    var oneSession = Object.assign({}, answers.workshop, { sessionCount: 1, sessionTitles: ['Writing in Markdown'], sessionTimes: ['1:00–2:30 pm'] });
+    var onePages = app.makePages(oneSession);
+    if (onePages['agenda.md']) oneDifferences.push('it has an agenda.md');
+    if (/Agenda/.test(onePages['_navbar.md'])) oneDifferences.push('the navbar links to the Agenda');
+    Object.keys(onePages).forEach(function (file) {
+      if (/Session 1\b/.test(onePages[file])) oneDifferences.push(file + ' says "Session 1"');
+      if (/The Sessions|Present the Sessions/.test(onePages[file])) oneDifferences.push(file + ' says "Sessions"');
+    });
+    if (onePages['session-01.md'].indexOf('# Writing in Markdown\n\n<small>1:00–2:30 pm</small>') === -1) {
+      oneDifferences.push('session-01.md doesn\'t start with its title and time');
+    }
+  } catch (error) {
+    oneDifferences.push(String(error));
+  }
+  report('A workshop of one session has no Agenda page or session number', oneDifferences);
+
   // 1c. each README's headings, in order: the line for visitors, then everything for working on it under one
   //     heading – the steps first, then the tips in their groups (a course has Each week and Teaching it again), and for
   //     Docsify-This its settings last
@@ -611,7 +630,8 @@ document.getElementById('app').addEventListener('load', function () {
     var differences = [];
     var titleBox = app.document.getElementById('title');
     var keepTitle = titleBox.value;
-    var kind = app.course.kind;
+    // the kind chosen in the form (app.course may be another kind's, made by an earlier check)
+    var kind = app.chosenKind();
     var otherKind = kind === 'guide' ? 'course' : 'guide';
     var keepSite = app.publishSite;
     try {
