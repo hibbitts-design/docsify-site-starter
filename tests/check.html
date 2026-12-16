@@ -23,7 +23,7 @@
 <body>
 <main>
   <h1>Site Starter check</h1>
-  <p>Builds a course and a guide from fixed answers and compares them with the copies in <code>tests/expected/</code>,
+  <p>Builds a course, a guide and a workshop from fixed answers and compares them with the copies in <code>tests/expected/</code>,
     checks each README's headings, then checks that each Starter Kit still has the lines Site Starter relies on (see MAINTAINING.md). Open it from a
     web server, such as <code>python3 -m http.server 8790</code> → http://localhost:8790/tests/check.html.</p>
   <ul id="results"><li>Checking…</li></ul>
@@ -58,8 +58,20 @@ var answers = {
       'Putting It into Practice\n- An Example\n- Further Reading',
     count: 6, unit: 'Week', topics: [], start: null, sections: [], pages: [], guidePages: ['glossary', 'about'], lms: [],
     customCSS: '', colours: null, destination: 'docsify-this'
+  },
+  // a workshop: three sessions, with titles, and times for the first two only
+  workshop: {
+    kind: 'workshop', title: 'My Open Workshop', description: 'A hands-on workshop for educators', license: 'by', licenseLabel: 'CC BY 4.0',
+    outline: '', count: 6, unit: 'Week', topics: [], start: null, sections: [], pages: [], guidePages: [], lms: [],
+    sessionCount: 3, sessionTitles: ['Why Publish Openly?', 'Writing in Markdown', 'Publishing and Sharing'],
+    sessionTimes: ['1:00–1:40 pm', '1:45–2:35 pm'], pageLink: 'repo', search: false,
+    customCSS: '', colours: null, destination: 'docsify-this'
   }
 };
+
+// The workshop's Present this session links have the repository's address in them: these pages are made for a
+// GitHub repository (the Starter Kit one) or with the YOUR-NAME and YOUR-REPO placeholders (Docsify-This)
+var workshopRepos = { workshop: '', 'workshop-kit': 'https://github.com/your-name/my-open-workshop' };
 
 // assignments for the example course (which also leaves out the Syllabus page, so its Welcome page links to the LMS Syllabus): week 1 (also on the home page), two in week 2, week 5, and a line without a number
 var assignmentsTyped = '1. Course Survey\n2. Reading Reflection\nWeek 2: Quiz 1\n5) Project Proposal\nA line without a number';
@@ -72,7 +84,9 @@ var checkNames = {
   course: 'example course\'s pages',
   'course-assignments': 'example course\'s pages, with assignments, a week off and no Syllabus page,',
   guide: 'example guide\'s pages',
-  'guide-preface': 'example guide\'s pages, with a preface,'
+  'guide-preface': 'example guide\'s pages, with a preface,',
+  workshop: 'example workshop\'s pages, for Docsify-This,',
+  'workshop-kit': 'example workshop\'s pages, for a Starter Kit on GitHub,'
 };
 
 var results = document.getElementById('results');
@@ -177,9 +191,14 @@ document.getElementById('app').addEventListener('load', function () {
   answers['course-assignments'] = Object.assign({}, answers.course, weekOff, { assignments: app.readAssignments(assignmentsTyped),
     pages: answers.course.pages.filter(function (page) { return page !== 'syllabus'; }) });
   answers['guide-preface'] = Object.assign({}, answers.guide, { guidePages: ['preface'].concat(answers.guide.guidePages) });
-  var pageChecks = ['course', 'course-assignments', 'guide', 'guide-preface'].map(function (kind) {
+  answers['workshop-kit'] = Object.assign({}, answers.workshop, { destination: 'kit' });
+  var pageChecks = ['course', 'course-assignments', 'guide', 'guide-preface', 'workshop', 'workshop-kit'].map(function (kind) {
     var made;
     try {
+      if (kind in workshopRepos) {
+        app.document.getElementById('repo').value = workshopRepos[kind];
+        app.publishSite = 'github';
+      }
       made = app.makePages(answers[kind]);
       // a guide's edition line has this year in it, so it's compared as 2027, the year in the saved pages
       if (made['home.md']) {
@@ -221,7 +240,9 @@ document.getElementById('app').addEventListener('load', function () {
     'course for Docsify-This': ['## Working on this course', '### View it', '### Edit it', '### Before you share it', '### Each week', '### When you want more', '### Teaching it again', '### Good to know', '### Change its appearance in Docsify-This'],
     'guide for Docsify-This': ['## Working on this guide', '### View it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know', '### Change its appearance in Docsify-This'],
     'course for a Starter Kit': ['## Working on this course', '### Publish it', '### Edit it', '### Before you share it', '### Each week', '### When you want more', '### Teaching it again', '### Good to know'],
-    'guide for a Starter Kit': ['## Working on this guide', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know']
+    'guide for a Starter Kit': ['## Working on this guide', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know'],
+    'workshop for Docsify-This': ['## Working on this workshop', '### View it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know', '### Change its appearance in Docsify-This'],
+    'workshop for a Starter Kit': ['## Working on this workshop', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know']
   };
   var readmeDifferences = [];
   Object.keys(readmeHeadings).forEach(function (name) {
@@ -261,7 +282,11 @@ document.getElementById('app').addEventListener('load', function () {
     'course, Docsify-This, your own web server': ['course', 'docsify-this', 'other', ''],
     'course, Starter Kit, your own web server with its address': ['course', 'kit', 'other', 'https://example.edu/my-open-course/'],
     'guide, Docsify-This, your own web server with its address': ['guide', 'docsify-this', 'other', 'https://example.edu/my-open-guide/'],
-    'guide, Starter Kit, your own web server': ['guide', 'kit', 'other', '']
+    'guide, Starter Kit, your own web server': ['guide', 'kit', 'other', ''],
+    'workshop, Docsify-This, GitHub': ['workshop', 'docsify-this', 'github', ''],
+    'workshop, Docsify-This, with a repository': ['workshop', 'docsify-this', 'github', 'https://github.com/your-name/my-open-workshop'],
+    'workshop, Starter Kit, Codeberg with a repository': ['workshop', 'kit', 'codeberg', 'https://codeberg.org/your-name/my-open-workshop'],
+    'workshop, Starter Kit, your own web server': ['workshop', 'kit', 'other', '']
   };
   var madeTexts = { readmes: {}, steps: {} };
   var textErrors = [];
@@ -318,7 +343,7 @@ document.getElementById('app').addEventListener('load', function () {
     }));
   }).then(function () {
     // 3. Publish to GitHub sends exactly the zip's files: every file, text as text and images as base64
-    return ['course docsify-this', 'guide kit'].reduce(function (chain, name) {
+    return ['course docsify-this', 'guide kit', 'workshop kit'].reduce(function (chain, name) {
       return chain.then(function () {
         var parts = name.split(' ');
         var answer = Object.assign({}, answers[parts[0]], { destination: parts[1] });
@@ -519,7 +544,7 @@ document.getElementById('app').addEventListener('load', function () {
       app.replacedAnswers = sameAnswers;
       app.showPublishBox();
       if (!app.document.getElementById('publish-start-area').hidden) differences.push('after replacing, undoing a change keeps the button');
-      if (app.document.getElementById('publish-status').textContent.indexOf('Your guide is published') === -1 && app.document.getElementById('publish-status').textContent.indexOf('Your course is published') === -1) differences.push('after replacing, undoing a change doesn\'t show the done message');
+      if (!/Your (guide|course|workshop) is published/.test(app.document.getElementById('publish-status').textContent)) differences.push('after replacing, undoing a change doesn\'t show the done message');
       // a problem message stays, even when the answers match the last replace
       app.showPublishedState(false);
       app.showPublishStatus('Something went wrong', 'problem');

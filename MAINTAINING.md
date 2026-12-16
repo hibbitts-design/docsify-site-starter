@@ -42,9 +42,9 @@ its own local sign-in page (see [What it depends on outside this folder](#what-i
 Before each commit, with the folder served as above, open http://localhost:8790/tests/check.html. Every line should
 say "passed". It:
 
-- builds the example course (also with assignments and a break week) and guide (also with a Preface) from fixed
-  answers, which `tests/check.html` lists, and compares their pages with `tests/expected/course.json`,
-  `course-assignments.json`, `guide.json` and `guide-preface.json`;
+- builds the example course (also with assignments and a break week), guide (also with a Preface) and workshop (for
+  Docsify-This and a Starter Kit) from fixed answers, which `tests/check.html` lists, and compares their pages with
+  `tests/expected/course.json`, `course-assignments.json`, `guide.json`, `guide-preface.json`, `workshop.json` and `workshop-kit.json`;
 - checks that each README's headings are in order, and compares the READMEs and the download steps with
   `readmes.json` and `steps.json`;
 - checks that each kit still has the lines in [What it relies on in each kit](#what-it-relies-on-in-each-kit);
@@ -163,6 +163,19 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 
 - A guide's Preface (off by default) is `preface.md`: first in the sidebar and the first card, and Start Reading
   goes to it.
+
+### Workshops
+
+- Under the course card, **A term-long course | A single-day workshop** picks the kind (`course` or `workshop`), kept in
+  the hidden `course-type` field while the card's own radio button stays checked (`chosenKind()` reads both). A workshop
+  uses the Open Course Starter Kit, laid out like the Docsify-This Workshop Site Template and the kit's workshop variation:
+  `home.md`, `welcome.md`, `agenda.md`, `session-01.md` and on, `resources.md` and `contact.md` (Keep Going), with Shared Notes
+  and Workshop Feedback as Quick Links. Its settings: title, description, number of sessions, titles and times.
+- Each session's **Present this session** link (`presentLink`) opens it on Docsify-This in large type and dark mode. It holds
+  the repository's or folder's address, so the pages are made again when that, the tab or the kind of site changes
+  (`remakeWorkshopPages`). Without one, the links use YOUR-NAME and YOUR-REPO (or YOUR-WEB-ADDRESS), as the README's do.
+- In the preview, a Present link opens its page in a new tab, made the same way as View it in a new tab, with the
+  link's settings applied (`openPresentingTab`, `presentingCSS`), since Docsify-This can't reach unpublished pages.
 
 ### Saving, sharing and coming back
 

@@ -439,9 +439,10 @@
             <h2 class="pv-label" id="preview-title">Your guide, live</h2>
             <!-- below 1100px the cards are under the preview, so this switch does the same job (hidden from 1100px).
                  Its own name, so screen readers don't hear the form's question twice -->
-            <div class="mode-switch kind-switch" role="group" aria-label="Guide or course">
+            <div class="mode-switch kind-switch" role="group" aria-label="Guide, course or workshop">
               <button type="button" id="kind-switch-guide" class="mode-button" aria-pressed="true">Guide</button>
               <button type="button" id="kind-switch-course" class="mode-button" aria-pressed="false">Course</button>
+              <button type="button" id="kind-switch-workshop" class="mode-button" aria-pressed="false">Workshop</button>
             </div>
             <p class="preview-hint"><span id="preview-hint">Click around – this is what your readers will see.</span>
               <!-- the site in a whole tab (shown once the preview is made) -->
@@ -530,15 +531,27 @@
           <label class="kind-card">
             <input type="radio" name="kind" value="course" class="sr-only" aria-describedby="course-card-text course-summary">
             <span class="kind-card-check" aria-hidden="true">✓</span>
-            <span class="kind-card-title">A course</span>
-            <span class="kind-card-text" id="course-card-text">Weeks or modules, a schedule and a syllabus&nbsp;– for a term of teaching, on its own or alongside your&nbsp;LMS.</span>
+            <span class="kind-card-title">A course or a workshop</span>
+            <span class="kind-card-text" id="course-card-text">Weeks, a schedule and a syllabus for a term of teaching&nbsp;– or sessions and an agenda for a single-day&nbsp;workshop.</span>
             <span class="kind-card-summary" id="course-summary"></span>
           </label>
         </div>
         <!-- real sites made with the same Starter Kits and Docsify-This, to show where this leads -->
         <p class="text-[16px] text-stone-500 dark:text-stone-400 mt-3">See a full example:
           <a href="https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a guide <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
-          <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+          <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
+          <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit-workshop/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a workshop <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+        <!-- with the course card chosen: a term-long course or a single-day workshop, kept in the hidden field below
+             (chosenKind() reads the two together). A workshop uses the Open Course Starter Kit, with session pages in
+             place of weeks -->
+        <div id="course-type-field" class="mt-3 flex items-center gap-2 flex-wrap" hidden>
+          <span id="course-type-label" class="text-[16px] text-stone-600 dark:text-stone-300">Which kind:</span>
+          <div class="mode-switch course-type-switch" role="group" aria-labelledby="course-type-label">
+            <button type="button" id="course-type-course" class="mode-button" aria-pressed="true">A term-long course</button>
+            <button type="button" id="course-type-workshop" class="mode-button" aria-pressed="false">A single-day workshop</button>
+          </div>
+          <input type="hidden" id="course-type" value="course">   <!-- 'course' or 'workshop' (saved with the form) -->
+        </div>
       </fieldset>
 
       <fieldset>
@@ -552,6 +565,8 @@
         <input type="hidden" id="course-title" value="">
         <input type="hidden" id="guide-description" value="">
         <input type="hidden" id="course-description" value="">
+        <input type="hidden" id="workshop-title" value="">
+        <input type="hidden" id="workshop-description" value="">
         <!-- guides only: shown on the cover and in the license line at the bottom of each page -->
         <div id="author-field">
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="author">Author <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -645,6 +660,24 @@ Activities</textarea>
 
       </div>
 
+      <!-- workshop only: its sessions, each with a page of its own (no dates, places or schedules to keep up to date) -->
+      <div id="workshop-fields" hidden>
+      <fieldset>
+        <legend>Sessions</legend>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="session-count">How many</label>
+        <input type="number" id="session-count" class="field-input" style="width:6rem" min="1" max="12" value="3">
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-titles">Session titles <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <textarea id="session-titles" aria-describedby="session-titles-help" rows="3" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-help">One line per session, in order – each becomes that session's title.</span>
+        <button type="button" class="use-example" data-example-for="session-titles" data-watches="session-titles">Use the example</button>
+        <!-- times, not dates: a workshop is often run again, so a time of day stays true -->
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-times">Session times <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <textarea id="session-times" aria-describedby="session-times-help" rows="3" class="field-input" placeholder="1:00–1:40 pm&#10;1:45–2:35 pm&#10;2:45–3:30 pm"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-times-help">One line per session, in order – shown on the home page, the agenda and each session's page.</span>
+        <button type="button" class="use-example" data-example-for="session-times" data-watches="session-times">Use the example</button>
+      </fieldset>
+      </div>
+
       <!-- guide only -->
       <div id="guide-fields">
       <fieldset>
@@ -707,6 +740,7 @@ Next Steps
         <input type="hidden" id="photo-data-guide" value="">
         <input type="hidden" id="photo-portrait-guide" value="">
         <input type="hidden" id="photo-data-course" value="">
+        <input type="hidden" id="photo-data-workshop" value="">
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="photo-help"></span>
       </fieldset>
 
@@ -763,6 +797,7 @@ Next Steps
         <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
         <input type="hidden" id="keep-my-place-guide" value="on">
         <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
+        <input type="hidden" id="keep-my-place-workshop" value="off">   <!-- a workshop has no Continue reading link: its kit is the course kit -->
       </fieldset>
 
       <!-- a link to the Markdown: on each page, to edit its file or to see it as plain text (Docsify-This's edit-link,
@@ -790,12 +825,13 @@ Next Steps
         <input type="hidden" id="edit-link-guide" value="edit">    <!-- Edit this Page for guides at first: readers suggest corrections -->
         <!-- the repository for courses at first: instructors get to their files, without asking students to suggest edits -->
         <input type="hidden" id="edit-link-course" value="repo">
+        <input type="hidden" id="edit-link-workshop" value="repo">   <!-- the repository, as for courses -->
       </fieldset>
 
       <!-- courses only (guides always have one): a search box in the sidebar, off at first, as in the Open Course Starter Kit -->
       <fieldset id="search-fieldset">
         <legend>Search box</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box"> In the sidebar, below the course name</label>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box"> In the sidebar, below the <span id="search-box-name">course</span> name</label>
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -925,6 +961,7 @@ Next Steps
         <!-- the repository last published from here, one for each kind (saved with the form) -->
         <input type="hidden" id="published-guide" value="">
         <input type="hidden" id="published-course" value="">
+        <input type="hidden" id="published-workshop" value="">
         <button type="button" id="show-manual" class="text-link block text-left mt-3 text-[16px]">Or view steps to download the zip and set it up yourself</button>
       </div>
       <!-- Manual: the steps by hand -->
@@ -1291,9 +1328,9 @@ function fillBreakChoices(count, unit) {
 
 // The form's answers, tidied up
 
-// A line starting with its week's number, such as "3. Review" or "Week 3: Review".
+// A line starting with its week's (or a workshop's session's) number, such as "3. Review", "Week 3: Review" or "Session 3: Review".
 // The number is in group 1 or 2, the rest of the line in group 3. ("3D Printing" doesn't count: it needs punctuation.)
-var numberedLine = /^(?:(?:week|module|unit)\s+(\d+)\s*[.:)\u2013-]?|(\d+)\s*[.:)\u2013-])\s*(.*)$/i;
+var numberedLine = /^(?:(?:week|module|unit|session)\s+(\d+)\s*[.:)\u2013-]?|(\d+)\s*[.:)\u2013-])\s*(.*)$/i;
 
 // Returns { week, text } for a numbered line (week counts from 0), or null when there's no week number from 1 to 52
 function splitWeekNumber(line) {
@@ -1343,6 +1380,33 @@ function hasAnyAssignments(course) {
   return course.assignments.some(function (names) { return names && names.length; });
 }
 
+// The number of a workshop's sessions, from 1 to 12
+function readSessionCount() {
+  var count = parseInt(document.getElementById('session-count').value, 10);
+  if (!(count >= 1)) count = 1;
+  if (count > 12) count = 12;
+  return count;
+}
+
+// Each line of a box, trimmed: lines[0] is the first line ('' for a blank one, which keeps its place)
+function readLines(text) {
+  return text.split('\n').map(function (line) { return line.trim(); });
+}
+
+// The people a site is for, for the steps and README, such as "Share the link with your students"
+function audience(course) {
+  if (course.kind === 'guide') return 'readers';
+  if (course.kind === 'workshop') return 'participants';
+  return 'students';
+}
+
+// The kind of site, for the README's first line, such as "A course site made with Docsify Site Starter"
+function siteKindName(course) {
+  if (course.kind === 'guide') return 'A guide';
+  if (course.kind === 'workshop') return 'A workshop site';
+  return 'A course site';
+}
+
 // The AI tools choice: only a Starter Kit gets the files, so it's 'none' for Docsify-This
 function readAITools() {
   var destination = document.querySelector('input[name="destination"]:checked').value;
@@ -1350,8 +1414,16 @@ function readAITools() {
   return document.getElementById('ai-tools').value;
 }
 
+// What's being made: 'guide', 'course' or 'workshop'. A workshop is the course card, with A single-day workshop
+// chosen under it, so the card's radio button stays checked for both (and screen readers say so)
+function chosenKind() {
+  var card = document.querySelector('input[name="kind"]:checked').value;
+  if (card === 'course' && document.getElementById('course-type').value === 'workshop') return 'workshop';
+  return card;
+}
+
 function readForm() {
-  var kind = document.querySelector('input[name="kind"]:checked').value;
+  var kind = chosenKind();
   var startValue = document.getElementById('start').value;
   var count = parseInt(document.getElementById('count').value, 10);
   if (!(count >= 1)) count = 1;
@@ -1365,7 +1437,7 @@ function readForm() {
     };
   }
   return {
-    kind: kind,   // 'course' or 'guide'
+    kind: kind,   // 'course', 'guide' or 'workshop'
     // the example title if the box is emptied
     title: document.getElementById('title').value.trim() || exampleTitles[kind],
     description: document.getElementById('description').value.trim(),
@@ -1383,6 +1455,9 @@ function readForm() {
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
     breakAfter: Number(document.getElementById('break-after').value),   // the week before the break week, or 0 for none
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
+    sessionCount: readSessionCount(),   // a workshop's sessions, 3 to start
+    sessionTitles: readTopics(document.getElementById('session-titles').value),   // each session's title ('' for none)
+    sessionTimes: readLines(document.getElementById('session-times').value),      // each session's time, such as "1:00–1:40 pm"
     pages: checkedValues('pages'),
     sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
     sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
@@ -1565,6 +1640,9 @@ function makeModules(course) {
 function makePages(course) {
   if (course.kind === 'guide') {
     return makeGuidePages(course);
+  }
+  if (course.kind === 'workshop') {
+    return makeWorkshopPages(course);
   }
   return makeCoursePages(course);
 }
@@ -1771,6 +1849,165 @@ function makeCoursePages(course) {
     if (has(item[0])) navbar += '* [' + item[1] + '](' + item[0] + '.md)\n';
   });
   pages['_navbar.md'] = navbar;
+
+  if (makeFooter(course)) {
+    pages['_footer.md'] = makeFooter(course);
+  }
+  return pages;
+}
+
+// ---- a workshop ----
+// Laid out like the Docsify-This Workshop Site Template and the Open Course Starter Kit's workshop variation: a home
+// page, Welcome, Agenda, a page per session, Resources and Keep Going (contact.md), with Shared Notes and Workshop
+// Feedback as the sidebar's Quick Links. It uses the Open Course Starter Kit.
+
+// The Welcome page's placeholder banner, drawn like the Course Welcome page's
+var workshopWelcomeImage = 'images/welcome.jpg';
+
+// Each session's number, title, time, names and file, such as { name: 'Session 1 · Why Publish Openly?', file: 'session-01.md' }
+function makeSessions(course) {
+  var sessions = [];
+  for (var n = 1; n <= course.sessionCount; n++) {
+    var title = course.sessionTitles[n - 1] || '';
+    var time = course.sessionTimes[n - 1] || '';
+    var name = 'Session ' + n;
+    if (title) name += ' · ' + title;
+    sessions.push({
+      number: n,
+      title: title,
+      time: time,
+      name: name,   // the sidebar's and home page's name
+      file: 'session-' + (n < 10 ? '0' + n : n) + '.md',
+      image: 'images/session-' + (n < 10 ? '0' + n : n) + '.jpg'
+    });
+  }
+  return sessions;
+}
+
+// The Docsify-This settings that show a page for presenting: large type and dark mode, the sidebar closed and the
+// arrow keys moving between pages (pagination) – the same as the two workshop templates' Present this session links
+var presentSettings = '&sidebar=true&loadSidebar=_sidebar.md&close-sidebar=true&pagination=true' +
+  '&font-family=Open%20Sans,sans-serif&font-size=36px&header-weight=600&max-width=80&dark-mode=on&hide-credits=true';
+
+// A session's Present this session link. For Docsify-This, the session is the homepage; a Starter Kit's pages are in its
+// docs folder (at the top on your own web server), so Docsify-This reads them from there and opens the session's route.
+// Without the repository's or folder's address, the link has YOUR-NAME and YOUR-REPO (or YOUR-WEB-ADDRESS), as the README's do
+function presentLink(course, session) {
+  var basePath = basePathOrPlaceholder();
+  if (course.destination === 'kit') {
+    if (!onOwnServer()) basePath += '/docs';
+    return 'https://docsify-this.net/?basePath=' + basePath + '&homepage=home.md' + presentSettings + '#/' + session.file.replace('.md', '');
+  }
+  return 'https://docsify-this.net/?basePath=' + basePath + '&homepage=' + session.file + presentSettings;
+}
+
+// True when the Present this session links still have YOUR-NAME and YOUR-REPO (or YOUR-WEB-ADDRESS) in them
+function presentLinksHavePlaceholder() {
+  return basePathOrPlaceholder().indexOf('YOUR-') !== -1;
+}
+
+function makeWorkshopPages(course) {
+  var sessions = makeSessions(course);
+  var pages = {};
+  var isKit = course.destination === 'kit';
+  // the Present this session line names Docsify-This on a Starter Kit site, so it's clear where the projector view opens
+  var presentLabel = isKit ? 'Present this session with Docsify-This:' : 'Present this session:';
+
+  // the sidebar: Welcome, each session and Keep Going, then the Quick Links to replace with the workshop's own
+  var sidebar = '- [Welcome](welcome)\n';
+  sessions.forEach(function (session) {
+    sidebar += '- [' + session.name + '](' + session.file.replace('.md', '') + ')\n';
+  });
+  sidebar += '- [Keep Going](contact)\n' +
+    '- **Quick Links**\n' +
+    '  - [![Notes Icon](https://api.iconify.design/fa6-solid/pencil.svg?height=16&color=%23808080)Shared Notes](https://docs.google.com/document/)\n' +
+    '  - [![Feedback Icon](https://api.iconify.design/fa6-regular/comments.svg?height=16&color=%23808080)Workshop Feedback](https://forms.google.com/)\n';
+  pages['_sidebar.md'] = sidebar;
+  pages['_navbar.md'] = '* [Agenda](agenda.md)\n* [Resources](resources.md)\n* [Contact](contact.md)\n';
+
+  // the home page: the workshop's title and description in the announcement box, with what people leave with and the
+  // Start the Workshop button, then what to do first and the sessions
+  var description = course.description ? '## ' + course.description + '\n' : '';
+  var todaysSessions = '';
+  sessions.forEach(function (session) {
+    var summary = 'Add what this session covers';
+    if (session.time) summary = session.time + ' – add what this session covers';
+    todaysSessions += '\n### [' + session.name + '](' + session.file.replace('.md', '') + ')\n' + summary + '\n';
+  });
+  pages['home.md'] = '<blockquote class="announcement announcement-card">\n\n# ' + course.title + '\n' + description + '\n' +
+    '### You\'ll Leave With\n* Add what people leave with, such as something they made\n* Add another\n\n' +
+    '[Start the Workshop](welcome \':class=button-rounded\')\n\n' +
+    '</blockquote>\n\n# Before You Arrive\n' +
+    '* Add what to set up first, such as a free account <span class=\'badge\'> Needed for Session 1</span>\n' +
+    '* Bring a laptop\n\n' +
+    '# Today\'s Sessions' + todaysSessions;
+
+  // Welcome: how the workshop runs, then a button to the first session
+  var welcomeText = course.description ? course.description + '\n\n' : '';
+  pages['welcome.md'] = '![Image Description](' + workshopWelcomeImage + ' \':class=banner-image\')\n\n# Welcome 👋🏼\n\n' +
+    welcomeText + 'Welcome everyone here – a sentence or two about what they\'ll do today.\n\n' +
+    '**How it runs:** each session starts with a short introduction, then a hands-on activity.  \n' +
+    '**Your pace:** the steps stay on this site, so you can finish later.  \n' +
+    '**Breaks:** add when the breaks are.  \n' +
+    '**Stuck?** Raise your hand, or ask in the [Shared Notes](https://docs.google.com/document/).\n\n' +
+    '[Start Session 1](session-01 \':class=button-rounded\')\n';
+
+  // Agenda: each session with its time, a link to present it and its activity, with a break between sessions
+  // (the calendar icon as in each template)
+  var gap = isKit ? ' ' : '';
+  var calendarIcon = isKit ? ':fas fa-calendar fa-pull-left:' : ':far fa-calendar fa-fw:';
+  var agenda = '# Agenda\n';
+  sessions.forEach(function (session, index) {
+    var heading = 'Session ' + session.number;
+    if (session.time) heading += ' · ' + session.time;
+    var title = session.title || 'Add session ' + session.number + '\'s title';
+    agenda += '\n## [' + calendarIcon + gap + heading + '](' + session.file.replace('.md', '') + ')\n' +
+      '**' + title + '**  \n' +
+      ':fas fa-desktop fa-fw:' + gap + '[Present Session ' + session.number + '](' + presentLink(course, session) + ' ":target=_blank")  \n' +
+      ':fas fa-keyboard fa-fw:' + gap + 'Activity: Add its name <span class=\'badge\'> 15 min</span>\n';
+    if (index < sessions.length - 1) agenda += '\n:fas fa-mug-hot fa-fw:' + gap + 'Break\n';
+  });
+  pages['agenda.md'] = agenda;
+
+  // each session: its banner, title and time, learning objectives, a short introduction, the Present this session line,
+  // then an activity and a button to the next session (or to Keep Going after the last)
+  sessions.forEach(function (session, index) {
+    var heading = session.title || 'Session ' + session.number;
+    var label = '';
+    if (session.title || session.time) {
+      label = 'Session ' + session.number + (session.time ? ' · ' + session.time : '');
+      label = '<small>' + label + '</small>\n\n';
+    }
+    var next = sessions[index + 1];
+    var nextButton = '[Next: Keep Going](contact \':class=button-rounded\')';
+    if (next) {
+      nextButton = '[Next: ' + (next.title || 'Session ' + next.number) + '](' + next.file.replace('.md', '') + ' \':class=button-rounded\')';
+    }
+    pages[session.file] = '![Image Description](' + session.image + ' \':class=banner-image\')\n\n# ' + heading + '\n\n' + label +
+      '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n' +
+      'Introduce the session here – a few short points before the activity.\n\n' +
+      '**' + presentLabel + '** [on a projector or shared screen](' + presentLink(course, session) + ' ":target=_blank") – this page in large type, in dark mode\n\n' +
+      '## Activity: Add Its Name\n\n<span class=\'badge\'> 15 minutes</span>\n\n' +
+      '1. **Add** the first step\n2. **Add** the next step\n\n' +
+      nextButton + '\n';
+  });
+
+  // Resources: the sessions' Present links in one place, then handouts, tools and more to read
+  var presentList = '';
+  sessions.forEach(function (session) {
+    presentList += '* [' + session.name + '](' + presentLink(course, session) + ' ":target=_blank")\n';
+  });
+  pages['resources.md'] = '# Resources\n\n## Present the Sessions\n' +
+    'Each session page doubles as its slides – present it on a projector or shared screen' + (isKit ? ' with Docsify-This' : '') + ':\n' +
+    presentList + '\n## Handouts\n* [Printable handout](#) – *add your link here*\n\n' +
+    '## Tools\n* Add links to the tools people will use\n\n' +
+    '## Learning More\n* Add links for learning more\n';
+
+  // Keep Going: next steps after the workshop, then the contact details and feedback form
+  pages['contact.md'] = '# Keep Going\n\nAdd what people can do next. Pick your next step:\n\n' +
+    '- **"I want to …"** → add a next step\n- **"I want to …"** → add another\n\n' +
+    '## Contact\n\n**Workshop facilitator:** Your Name · your.name@example.edu\n\n' +
+    '**Questions or ideas?** Share your [workshop feedback](https://forms.google.com/) – thank you for joining!\n';
 
   if (makeFooter(course)) {
     pages['_footer.md'] = makeFooter(course);
@@ -2045,6 +2282,12 @@ function addingLaterNote(course) {
     return 'To add a page later, add its Markdown file to its section\'s folder, then a line for it in `_sidebar.md`. ' +
       'A new section is a new folder with its own `README.md`, a card on the cover (`home.md`) and its lines in `_sidebar.md`.\n';
   }
+  if (course.kind === 'workshop') {
+    var lastSession = 'session-' + String(course.sessionCount).padStart(2, '0') + '.md';
+    var nextSession = 'session-' + String(course.sessionCount + 1).padStart(2, '0') + '.md';
+    return 'To add a session later, copy the last session\'s file (such as `' + lastSession + '` to `' + nextSession + '`), change its title, time ' +
+      'and Present this session link, then add its lines in `_sidebar.md`, `home.md`, `agenda.md` and `resources.md`.\n';
+  }
   var unit = course.unit.toLowerCase();
   var last = 'module-' + String(course.count).padStart(2, '0') + '.md';
   var next = 'module-' + String(course.count + 1).padStart(2, '0') + '.md';
@@ -2129,6 +2372,14 @@ function makeFileList(course, pages) {
 
 // The file list's photo line: a guide's cover photo and its credit, or a course's banners
 function photoListLine(course) {
+  if (course.kind === 'workshop') {
+    var sessions = makeSessions(course);
+    var indentHere = kitPagesFolder(course) ? '  ' : '';
+    var sessionBanners = sessions[0].image;
+    if (sessions.length > 1) sessionBanners += ' … ' + sessions[sessions.length - 1].image.replace('images/', '');
+    var welcomeLine = workshopWelcomeImage + ' <span class="dim">' + (course.photo ? 'your banner for the Welcome page' : 'a placeholder banner for the Welcome page') + '</span>';
+    return welcomeLine + '\n' + indentHere + sessionBanners + ' <span class="dim">a placeholder banner for each session</span>';
+  }
   if (course.kind === 'course') {
     var modules = makeModules(course);
     // such as "images/module-01.jpg … images/module-12.jpg"
@@ -2216,6 +2467,9 @@ var kits = {
   }
 };
 
+// A workshop uses the Open Course Starter Kit too
+kits.workshop = kits.course;
+
 // The kit for what's being made
 function currentKit() {
   return kits[course.kind];
@@ -2255,6 +2509,7 @@ var cardToShow = '';      // after an outline change, the folder of the section 
 var previewPlace = { route: '', scroll: 0 };   // the page open in the preview and how far down, as it last said
 var previewStorage = {};  // the preview's saved places (Continue reading's), passed to each rebuilt preview
 var previewDatabase = ''; // the in-memory IndexedDB for the preview's search (fake-indexeddb), loaded with the first kit
+var presenting = false;  // true only while a presented page is made for its own tab (see openPresentingTab)
 var pageToShow = '';      // after a change shown only on other pages (such as a week's headings), the page to open, such as "#/module-01"
 var linkToShow = false;   // after the page link choice changes, bring the link (at the bottom of the page) into view
 var siteFrame = document.getElementById('site-frame');
@@ -2317,6 +2572,12 @@ function pagesForPreview() {
       });
       text = text.split('](' + welcomeImage).join('](' + (course.photo || welcomeBanner(bannerColour(course))));
     }
+    if (course.kind === 'workshop') {
+      makeSessions(course).forEach(function (session, index) {
+        text = text.split('](' + session.image).join('](' + moduleBanner(index, bannerColour(course)));
+      });
+      text = text.split('](' + workshopWelcomeImage).join('](' + (course.photo || welcomeBanner(bannerColour(course))));
+    }
     // YouTube won't play a video inside the preview (it runs from a blob: address), so the example video shows as
     // its picture, linked to the video
     text = text.split(exampleVideo).join('[![A video](https://i.ytimg.com/vi/lJIrF4YjHfQ/hqdefault.jpg)](https://www.youtube.com/watch?v=lJIrF4YjHfQ)');
@@ -2345,6 +2606,7 @@ function kitColourScheme(html, scheme) {
 
 // Whether the preview is dark: always with Dark, never with Light, and with Auto as this device is set
 function previewIsDark() {
+  if (presenting) return true;   // a presented page is in dark mode, as the Present links ask Docsify-This for
   if (course.scheme === 'dark') return true;
   if (course.scheme === 'light') return false;
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -2468,6 +2730,34 @@ function previewMessenger(start) {
     location.hash = link.getAttribute('href');
   });
 
+  // 5. a workshop's Present this session links (to Docsify-This, in large type and dark mode) can't open the pages
+  //    before they're published, so in the preview they tell Site Starter which page, to open it presented in a new tab
+  window.addEventListener('click', function (event) {
+    if (!start.inPreview) return;
+    var link = event.target.closest ? event.target.closest('a[href^="https://docsify-this.net/?"]') : null;
+    if (!link || link.href.indexOf('dark-mode=on') === -1 || link.href.indexOf('font-size=36px') === -1) return;
+    event.preventDefault();
+    // the page: after "#/" on a Starter Kit site, or the homepage= file on Docsify-This (such as session-02.md)
+    var route = '#/';
+    var hashAt = link.href.indexOf('#/');
+    var homepage = link.href.match(/[?&]homepage=([^&#]+)/);
+    if (hashAt !== -1) route = link.href.slice(hashAt);
+    else if (homepage && homepage[1] !== 'home.md') route = '#/' + homepage[1].replace(/\.md$/, '');
+    tell({ type: 'present', route: route });
+  });
+  if (start.presenting) {
+    // the sidebar closes on each page, as Docsify-This does with close-sidebar=true (its toggle, so it can be opened)
+    var closeSidebar = function () {
+      setTimeout(function () {
+        var sidebar = document.querySelector('.sidebar');
+        var toggle = document.querySelector('.sidebar-toggle');
+        if (sidebar && toggle && sidebar.classList.contains('show') && window.innerWidth > 640) toggle.click();
+      }, 100);
+    };
+    window.addEventListener('load', closeSidebar);
+    window.addEventListener('hashchange', closeSidebar);
+  }
+
   // 3. the changed card, the page link that was just chosen, or the same place as before
   window.addEventListener('load', function () {
     tellPlace();
@@ -2549,7 +2839,7 @@ function makeFramedPage(place) {
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
   html = html.replace(/<head>/i, '<head>\n' + answerer + '\n<script>(' + scrollInsideFrame.toString() + ')();</' + 'script>' +
-    '\n<script>(' + previewMessenger.toString() + ')(' + asScriptValue({ route: place.route, card: place.card, scroll: place.scroll, link: place.link, storage: previewStorage }) + ');</' + 'script>' +
+    '\n<script>(' + previewMessenger.toString() + ')(' + asScriptValue({ route: place.route, card: place.card, scroll: place.scroll, link: place.link, storage: previewStorage, presenting: presenting, inPreview: place.inPreview === true }) + ');</' + 'script>' +
     // Docsify's search keeps its index in IndexedDB, which a sandboxed page can't use either: an in-memory one instead.
     // Its text goes in the page, as a sandboxed page isn't allowed to load files from localhost while testing
     '\n<script>' + previewDatabase.replace(/<\/script/gi, '<\\/script') + '</' + 'script>');
@@ -2578,6 +2868,12 @@ function makeFramedPage(place) {
   if (previewView === 'embedded' && course.embeddedCSS) {
     extraCSS += course.embeddedCSS + '\n';   // embedded.css, on top of custom.css, as on a real site
   }
+  if (presenting) {
+    extraCSS += presentingCSS;
+    // Open Sans, as Docsify-This uses for presented pages (from jsDelivr, where the kits come from)
+    html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sans@5/400.css">\n' +
+      '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sans@5/600.css">\n</head>');
+  }
   if (extraCSS) {
     var style = '\n<style id="site-css">\n' + extraCSS.replace(/<\//g, '<\\/') + '</style>';
     var customLink = html.indexOf('assets/css/custom.css');
@@ -2594,6 +2890,25 @@ function makeFramedPage(place) {
   return inlineStylesheets(html, kit);
 }
 
+// A presented page's look: the settings of the Present this session links (see presentSettings), as Docsify-This
+// applies them
+var presentingCSS =
+  ':root { --font-size: 36px; --font-family: \'Open Sans\', sans-serif; --heading-font-weight: 600;\n' +
+  '  --content-max-width: 80%; --sidebar-name-font-size: 28px; }\n' +
+  '.sidebar, .app-nav { font-size: 18px !important; }\n';
+
+// Opens a workshop page (such as "#/session-02") presented, in a new tab: dark, in large type, with the sidebar closed
+function openPresentingTab(route) {
+  // presented with the sidebar and navbar, as on Docsify-This, even while the preview shows the Embedded view
+  var shownView = previewView;
+  previewView = 'desktop';
+  presenting = true;
+  var page = makeFramedPage({ route: route, card: '', scroll: 0 });
+  presenting = false;
+  previewView = shownView;
+  openFramedTab(page);
+}
+
 // ---- the preview's messages ----
 // The sandboxed preview can't be reached directly, so it says which page is open, how far down, and its saved
 // places (see previewMessenger). Its messages are checked: they come from a page that shows other people's text.
@@ -2606,6 +2921,10 @@ window.addEventListener('message', function (event) {
     var pageChanged = route !== previewPlace.route;
     previewPlace = { route: route, scroll: Number(message.scroll) || 0 };
     if (pageChanged) showMarkdown();   // the Markdown view follows the page open in the preview
+  } else if (message.type === 'present' && course.kind === 'workshop') {
+    var presentRoute = typeof message.route === 'string' && /^#\/[\w\/-]*$/.test(message.route) ? message.route : '#/';
+    if (!routeHasPage(presentRoute)) presentRoute = '#/';
+    openPresentingTab(presentRoute);
   } else if (message.type === 'storage' && typeof message.key === 'string' && message.key.indexOf('docsify-keep-my-place|') === 0) {
     if (typeof message.value === 'string' && message.value.length < 2000) previewStorage[message.key] = message.value;
     else delete previewStorage[message.key];
@@ -2759,7 +3078,7 @@ function showSite() {
   previewPlace = { route: route, scroll: 0 };
   siteFrame.classList.add('is-updating');
   // srcdoc, not a blob: address – a sandboxed page can't change its own "#/…" when its address is a blob: one
-  siteFrame.srcdoc = makeFramedPage({ route: route, card: cardToShow, scroll: previewScroll, link: linkToShow });
+  siteFrame.srcdoc = makeFramedPage({ route: route, card: cardToShow, scroll: previewScroll, link: linkToShow, inPreview: true });
   siteShown = true;
   cardToShow = '';   // passed to this preview; used once
   linkToShow = false;
@@ -2779,13 +3098,18 @@ function showSiteSoon() {
 // shows it inside a sandboxed frame too, and has no link back to this page (noopener)
 document.getElementById('open-full').addEventListener('click', function () {
   if (!siteShown) return;
+  openFramedTab(makeFramedPage({ route: currentRoute() || '#/', card: '', scroll: previewPlace.scroll }));
+});
+
+// Opens a framed page (from makeFramedPage) in a new tab
+function openFramedTab(framedPage) {
   var tab = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(course.title) + '</title>' +
     '<style>html,body,iframe{margin:0;height:100%;width:100%;border:0;display:block}</style></head><body>' +
-    '<iframe srcdoc="' + escapeHtml(makeFramedPage({ route: currentRoute() || '#/', card: '', scroll: previewPlace.scroll })) + '" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></body></html>';
+    '<iframe srcdoc="' + escapeHtml(framedPage) + '" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></body></html>';
   var tabAddress = URL.createObjectURL(new Blob([tab], { type: 'text/html' }));
   window.open(tabAddress, '_blank', 'noopener');
   setTimeout(function () { URL.revokeObjectURL(tabAddress); }, 60000);
-});
+}
 
 // ---- the download: the publishing steps ----
 
@@ -2820,6 +3144,10 @@ function sampleTextStep(course, folder, format) {
     if (!toFill.length) return 'Replace ' + samples;
     return 'Fill in ' + toFill.join(' and ') + ', and replace ' + samples;
   }
+  if (course.kind === 'workshop') {
+    return 'Replace the sample text on each page – what people leave with and what to set up in ' + file('home.md') +
+      ', each session\'s learning objectives and activity, the agenda\'s activities, and the contact details in ' + file('contact.md') + '.';
+  }
   var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page (with Attributions, for anything you adapted)' : '';
   return 'Replace the sample text on each page – the learning objectives, "Write this page here…", the first page\'s sample footnote and reference' + about + '.';
 }
@@ -2839,6 +3167,13 @@ function ownCoverStep(folder, format) {
 // A course's placeholder banners, one per week named after its page (and the Course Welcome page's, unless a photo
 // was added for it)
 function bannersStep(course, folder, format) {
+  if (course.kind === 'workshop') {
+    var workshopStep = 'Swap a session\'s banner (' + format.code(folder + 'images/session-01.jpg') +
+      ' and on, each named after its page) for your own photo of the same name, and change ' + format.code('Image Description') +
+      ' in the first line of that page to a few words describing it.';
+    if (!course.photo) workshopStep += ' The Welcome banner, ' + format.code(folder + workshopWelcomeImage) + ', works the same way.';
+    return workshopStep;
+  }
   var step = 'Swap a ' + course.unit.toLowerCase() + '\'s banner (' + format.code(folder + 'images/module-01.jpg') +
     ' and on, each named after its page) for your own photo of the same name, and change ' + format.code('Image Description') +
     ' in the first line of that page to a few words describing it.';
@@ -2850,6 +3185,11 @@ function bannersStep(course, folder, format) {
 
 // While the sidebar's Quick Links still point to the example course (example.edu): a reminder to change them, or null
 function quickLinksStep(course, folder, format) {
+  // a workshop's Quick Links start as Google Docs' and Forms' own pages
+  if (course.kind === 'workshop') {
+    return 'The Shared Notes and Workshop Feedback links in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome and Keep Going pages) ' +
+      'open Google Docs and Google Forms – replace them with your own document and form, or remove them.';
+  }
   var hasExample = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   if (!hasExample) return null;
   return 'The Quick Links in ' + format.code(folder + '_sidebar.md') +
@@ -2862,6 +3202,19 @@ function thisWeekStep(course, folder, format) {
   var unitWord = course.unit.toLowerCase();
   return 'At the start of each ' + unitWord + ', update the This Week box at the top of ' + format.code(folder + 'home.md') +
     ' – its ' + unitWord + ', reminders, reading and View ' + course.unit + ' button – and Looking Ahead below it.';
+}
+
+// A workshop's Present this session links: what they do, and what to change in them while they have a placeholder
+function presentStep(course, folder, format) {
+  var step = 'Each session page\'s ' + format.bold('Present this session') + ' link opens it on Docsify-This in large type and dark mode, ' +
+    'with the arrow keys moving between pages – for a projector or shared screen. ' + format.code(folder + 'resources.md') + ' lists them all.';
+  if (!presentLinksHavePlaceholder()) return step;
+  if (onOwnServer()) {
+    return step + ' In those links and ' + format.code(folder + 'agenda.md') + '\'s, replace https://YOUR-WEB-ADDRESS with the folder\'s web address ' +
+      '(or paste it above before downloading).';
+  }
+  return step + ' In those links and ' + format.code(folder + 'agenda.md') + '\'s, replace YOUR-NAME and YOUR-REPO with your user name and ' +
+    'the repository\'s name (or paste its address above before downloading).';
 }
 
 // A course without topics: a reminder to fill in Weekly topics, or '' when there's nothing to say.
@@ -2898,7 +3251,7 @@ function editStep(course, format, place, site) {
 // newRepo: the first step, creating the repository (above the address field), publish: the steps after the download, check: the "Not showing?" line after them,
 // later: the steps under "Making it yours" }
 function publishSteps(course) {
-  var thing = course.kind;   // "course" or "guide"
+  var thing = course.kind;   // "course", "guide" or "workshop"
   var onGitHub = publishSite === 'github';
   var repo = repoParts(document.getElementById('repo').value.trim());
   if (repo && repo.site !== publishSite) repo = null;   // a repo on the other site isn't used for these steps
@@ -2945,6 +3298,7 @@ function publishSteps(course) {
     imageCount = course.count;
     if (course.pages.indexOf('welcome') !== -1) imageCount += 1;
   }
+  if (course.kind === 'workshop') imageCount = course.sessionCount + 1;   // a banner per session, and Welcome's
   var otherFileCount = course.destination === 'kit' ? 40 : 1;
   var fileCount = Object.keys(pages).length + imageCount + otherFileCount;
   var docsFolder = kitPagesFolder(course);   // where the pages are in the download
@@ -2956,7 +3310,7 @@ function publishSteps(course) {
   }
   // the sample photos can be swapped for your own: same name, so nothing else needs changing
   var ownPhoto;
-  if (course.kind === 'course') {
+  if (course.kind === 'course' || course.kind === 'workshop') {
     ownPhoto = bannersStep(course, docsFolder, asHtml);
   } else if (course.photo) {
     ownPhoto = ownCoverStep(docsFolder, asHtml);
@@ -2994,7 +3348,8 @@ function publishSteps(course) {
     ? 'To show a page inside your LMS, such as in a Canvas External URL module item, use <code class="break-all">' +
       escapeHtml(embedAddress(course)) + '</code> – change <code>module-01</code> to another page. The README has more.'
     : null;
-  var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep(course), ownPhoto, weeklyStep, embedStep, changeStep];
+  var workshopStep = course.kind === 'workshop' ? presentStep(course, docsFolder, asHtml) : null;
+  var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep(course), workshopStep, ownPhoto, weeklyStep, embedStep, changeStep];
   if (onOwnServer()) return ownServerSteps(course, lmsStep, later);
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
@@ -3074,7 +3429,7 @@ function publishSteps(course) {
     repo ? siteLinkStep : 'In your repository, open <code>README.md</code> and select its Docsify-This link – that\'s your ' + thing + '.' + fixLinkFirst,
     lmsStep,
     // "or add it to your LMS" for a guide (often shared in one) or a course that uses an LMS
-    'Share the link with your ' + (thing === 'guide' ? 'readers' : 'students') + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.')
+    'Share the link with your ' + audience(course) + (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.')
   ], check: notShowing, later: later };
 }
 
@@ -3082,10 +3437,10 @@ function publishSteps(course) {
 // A Starter Kit is a plain website, so any web server shows it. Docsify-This also needs the web server to let it
 // read the files (CORS), which most web hosts allow with one line in an .htaccess file.
 function ownServerSteps(course, lmsStep, later) {
-  var kind = course.kind;                     // 'guide' or 'course'
+  var kind = course.kind;                     // 'guide', 'course' or 'workshop'
   var folderAddress = ownServerAddress();     // null until one is typed in
   var exampleFolder = '<code>public_html/' + slugify(course.title) + '</code>';
-  var readers = kind === 'guide' ? 'readers' : 'students';
+  var readers = audience(course);
   var shareStep = 'Share the link with your ' + readers + (kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.');
 
   // the zip's files are at its top, so Extract in a web host's file manager puts them right in the folder
@@ -3107,7 +3462,13 @@ function ownServerSteps(course, lmsStep, later) {
       openStep = 'Open the folder\'s web address, <a href="' + escapeHtml(siteAddress) + '" target="_blank" rel="noopener">' +
         escapeHtml(siteAddress) + '</a> – that\'s your ' + kind + '.';
     }
-    steps.publish = [uploadStep, openStep, lmsStep, shareStep];
+    // a workshop's Present this session links show its pages through Docsify-This, which needs to read the files
+    var presentCorsStep = null;
+    if (kind === 'workshop') {
+      presentCorsStep = 'For the <strong>Present this session</strong> links, let Docsify-This read the files: add a file named <code>.htaccess</code> ' +
+        'to the folder with the line <code>Header set Access-Control-Allow-Origin "*"</code>. That works on most web hosts – others have a CORS setting.';
+    }
+    steps.publish = [uploadStep, openStep, presentCorsStep, lmsStep, shareStep];
     steps.check = 'Not showing? Check that <code>index.html</code> is right inside the folder, not inside another folder, and that ' +
       '<code>_sidebar.md</code> and the other files starting with <code>_</code> are there too.';
     return steps;
@@ -3148,6 +3509,7 @@ var addressBySite = {};   // such as { github: 'https://github.com/…', other: 
       publishSite = site;
       saveForm();
     }
+    remakeWorkshopPages();
     showDownloadDetails();
   });
 });
@@ -3161,6 +3523,10 @@ function replaceEverywhereTip(course) {
   if (course.kind === 'course') {
     example = 'a date or "Add an assignment"';
     unitWord = course.unit;
+  }
+  if (course.kind === 'workshop') {
+    example = 'a time or "Add a learning objective"';
+    unitWord = 'Session';
   }
   var gitHub = 'press `.` on this repository\'s page to open it in github.dev, use **Search** (the magnifying glass) to replace ' +
     'them in every file, then **Commit & Push** under **Source Control**';
@@ -3189,6 +3555,14 @@ function ownServerAddress() {
   var isWebAddress = /^https?:\/\/[^\s"'<>]+$/i.test(typed);   // http(s):// with no spaces, quotes or < >
   if (!isWebAddress || repoParts(typed)) return null;          // a GitHub or Codeberg repo address doesn't count
   return typed.replace(/\/index\.html$/i, '').replace(/\/+$/, '');   // drop a trailing /index.html or /
+}
+
+// A workshop's Present this session links have the repository's or folder's address in them, which is typed in the
+// publish card, so its pages are made again (and the preview shown again) when that, the tab or the kind of site changes
+function remakeWorkshopPages() {
+  if (course.kind !== 'workshop') return;
+  pages = makePages(course);
+  showSiteSoon();
 }
 
 // The site the README is written for: 'other' for your own web server, the repo address's site, or null when it
@@ -3258,6 +3632,7 @@ function showAlreadyPublished() {
   if (course.kind === 'course') {
     published += ' The README says how to add a ' + course.unit.toLowerCase() + '.';
   }
+  if (course.kind === 'workshop') published += ' The README says how to add a session.';
   if (course.destination !== 'kit') {
     // Docsify-This keeps the colour and other settings in the link, not in the files
     published += ' A new color or setting means a new link – it\'s in the download\'s README.';
@@ -3463,9 +3838,9 @@ function hasMath(course) {
 }
 
 // Docsify-This keeps Previous/Next in a bar at the bottom of phone screens unless sticky-pagination=false. As in the
-// Starter Kits, that's on for guides (read page after page) and off for courses (students go by the week)
+// Starter Kits, that's on for guides (read page after page) and off for courses (students go by the week) and workshops
 function stickyPaginationSetting(course) {
-  return course.kind === 'course' ? '&sticky-pagination=false' : '';
+  return course.kind !== 'guide' ? '&sticky-pagination=false' : '';
 }
 
 // Docsify-This's dark-mode setting for the light and dark choice: auto follows each reader's device, on is always
@@ -3538,6 +3913,7 @@ function kitHasRepositoryLink(html) {
 function repositoryLinkText(course, site) {
   var kindName = 'Guide';
   if (course.kind === 'course') kindName = 'Course';
+  if (course.kind === 'workshop') kindName = 'Workshop';
   var siteName = 'GitHub';
   if (site === 'codeberg') siteName = 'Codeberg';
   return kindName + ' files on ' + siteName;
@@ -3584,7 +3960,7 @@ function makeReadme(course, pages) {
   // the link to the site, once its address is known (it has no YOUR-NAME or YOUR-WEB-ADDRESS left in it)
   var siteAddress = link.indexOf('YOUR-') === -1 ? link : '';
   var top = '# ' + course.title + '\n\n' + readmeVisitorLine(course, siteAddress) +
-    (course.kind === 'guide' ? 'A guide' : 'A course site') +
+    siteKindName(course) +
     ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/), shown by [Docsify-This](https://docsify-this.net).' +
     (licenses[course.license] ? ' Its pages are licensed under a ' + licenses[course.license] + ', as their footer shows.' : '') + '\n\n';
   var readme = '## View it\n\n' +
@@ -3594,7 +3970,7 @@ function makeReadme(course, pages) {
         'with the line `Header set Access-Control-Allow-Origin "*"` (on most web hosts – others have a CORS setting).\n'
       : '1. Make sure this repository is public.\n') +
     '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n' +
-    '3. Share that link with your ' + (course.kind === 'guide' ? 'readers' : 'students') +
+    '3. Share that link with your ' + audience(course) +
     (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS' : '') + '.\n\n' +
     // the usual reasons it doesn't show yet (the same check as under the steps in Site Starter)
     (onOwnServer()
@@ -3629,7 +4005,7 @@ function makeReadme(course, pages) {
 // where to see the site ('' while its address isn't known)
 function readmeVisitorLine(course, address) {
   if (!address) return '';
-  var label = course.kind === 'guide' ? '**Read the guide:** ' : '**View the course:** ';
+  var label = course.kind === 'guide' ? '**Read the guide:** ' : '**View the ' + course.kind + ':** ';
   return label + '[' + course.title + '](' + address + ')\n\n';
 }
 
@@ -3656,12 +4032,12 @@ function kitSiteAddress() {
 function stickyPaginationTip(course) {
   var bar = 'as a bar at the bottom of phone screens';
   if (course.destination === 'kit') {
-    if (course.kind === 'course') {
+    if (course.kind !== 'guide') {
       return 'To show Previous/Next ' + bar + ', add `class="sticky-pagination"` to the `<html lang="en">` tag at the top of `docs/index.html`.';
     }
     return 'To show Previous/Next at the end of each page, rather than ' + bar + ', remove `class="sticky-pagination"` from the `<html>` tag at the top of `docs/index.html`.';
   }
-  if (course.kind === 'course') {
+  if (course.kind !== 'guide') {
     return 'To show Previous/Next ' + bar + ', take `&sticky-pagination=false` out of the Docsify-This link.';
   }
   return 'To show Previous/Next at the end of each page, rather than ' + bar + ', add `&sticky-pagination=false` to the Docsify-This link.';
@@ -3679,6 +4055,7 @@ function embedExamplePage(course) {
 // for a Starter Kit, the site's own address with ?embedded=true (its sidebar and navbar hidden)
 function embedAddress(course) {
   var page = course.kind === 'course' ? 'module-01.md' : embedExamplePage(course);
+  if (course.kind === 'workshop') page = 'session-01.md';
   var repo = repoParts(document.getElementById('repo').value.trim());
   var owner = repo ? repo.owner : 'YOUR-NAME';
   var name = repo ? repo.name : 'YOUR-REPO';
@@ -3722,6 +4099,7 @@ function readmeUpdateLinkStep(course) {
   // a structural change as the example (its weeks, or its sections or chapters), as only Site Starter can make those
   // (a Docsify-This site's colors and fonts belong in the Web Page Builder, which keeps edited pages)
   var parts = (course.kind === 'course' ? course.unit : course.sectionLabel || 'Section').toLowerCase() + 's';
+  if (course.kind === 'workshop') parts = 'sessions';
   return '**Changing its setup?** While you\'re still setting it up, [reopen this ' + course.kind + '\'s setup in Site Starter](' + updateAddress + ') in the browser ' +
     'you published it from (or open your saved copy there), change what you need, such as its ' + parts + ' or pages, then choose **Replace on GitHub**.\n\n' +
     // a GitHub warning alert, as replacing loses edits (this step is only for sites published to GitHub)
@@ -3745,7 +4123,8 @@ function editSection(course, folder) {
     text += 'Each page is a Markdown file' + where + '. `home.md` is the cover, and each section has a folder with `README.md` (its overview) and a file per page. ' +
       'The sidebar is `_sidebar.md`.';
   } else {
-    text += 'Each page is a Markdown file' + where + ', such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.';
+    var examplePage = course.kind === 'workshop' ? 'session-01.md' : 'module-01.md';
+    text += 'Each page is a Markdown file' + where + ', such as `home.md` and `' + examplePage + '`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.';
   }
   edit.push(text);
   edit.push(editStep(course, asMarkdown, ' in this repository', readmeSite()));
@@ -3757,6 +4136,7 @@ function editSection(course, folder) {
   var extras = course.kind === 'course'
     ? '`\':class=banner-image\'` after a banner and `<span class=\'badge\'>` around a due date'
     : 'the `<div class="card">` lines on the cover page';
+  if (course.kind === 'workshop') extras = '`\':class=banner-image\'` after a banner and `<span class=\'badge\'>` around an activity\'s time';
   edit.push('A few bits of a page style how it looks, such as ' + extras + ' – leave them as they are when you edit the text around them.');
   if (course.kind === 'course') eachWeek.push(thisWeekStep(course, folder, asMarkdown));
   // a quick start for people new to Markdown, and a page to look things up while editing
@@ -3850,7 +4230,10 @@ function editSection(course, folder) {
   // the sample text on the pages, easy to share by mistake
   beforeSharing.push(sampleTextStep(course, folder, asMarkdown));
   var photo = coverImage;
-  if (course.kind === 'course') {
+  if (course.kind === 'workshop') {
+    beforeSharing.push(presentStep(course, folder, asMarkdown));
+    beforeSharing.push(bannersStep(course, folder, asMarkdown));
+  } else if (course.kind === 'course') {
     beforeSharing.push(bannersStep(course, folder, asMarkdown));
     // a preview card (Embedly) of a reading or video, as the Open Course Starter Kit shows on its home page
     goodToKnow.push('To show a preview card of an article or video under next week, such as a required reading, add a line like this to `' + folder +
@@ -3890,12 +4273,17 @@ function editSection(course, folder) {
   }
   // reusing a page elsewhere, with a ready-made address for the first page
   var embedPage = course.kind === 'course' ? 'module-01' : embedExamplePage(course).replace('.md', '');
+  var embedName = course.kind === 'course' ? course.unit + ' 1' : 'the first page';
+  if (course.kind === 'workshop') {
+    embedPage = 'session-01';
+    embedName = 'Session 1';
+  }
   // an "On this page" box (toc=true): on Docsify-This it just goes on the end; a Starter Kit gets the whole example,
   // as it goes right after ?embedded=true there
   var tocTip = course.destination === 'kit'
     ? 'add `&toc=true` to the address, as in ' + embedAddress(course).replace('?embedded=true', '?embedded=true&toc=true') + '.'
     : 'add `&toc=true` to the end of the address.';
-  more.push('The same pages can be reused elsewhere, such as inside your LMS or another platform. For ' + (course.kind === 'course' ? course.unit + ' 1' : 'the first page') +
+  more.push('The same pages can be reused elsewhere, such as inside your LMS or another platform. For ' + embedName +
     ', use ' + embedAddress(course) + ' – change `' + embedPage + '` to another page. Many LMSs show a page from its address alone, ' +
     'such as a Canvas External URL module item or a Moodle URL resource set to Embed, or add it in an `<iframe>` as in ' +
     '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms). ' +
@@ -3912,8 +4300,11 @@ function editSection(course, folder) {
       ' an updated link – see **Change its appearance in Docsify-This** below.');
   }
   // the way on to Grav, when a guide or course needs more than Docsify
-  goodToKnow.push('Outgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
-    ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.');
+  // (not a workshop: the Bridge moves a course's weeks, and a workshop's sessions aren't weeks)
+  if (course.kind !== 'workshop') {
+    goodToKnow.push('Outgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
+      ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.');
+  }
   // each group under its heading, its paragraphs a blank line apart
   var weekly = course.kind === 'course' ? 'Each ' + course.unit.toLowerCase() : '';   // such as "Each week" (a guide has none)
   // the things most people do first, then teaching it again (courses), then the rarer tips
@@ -3942,7 +4333,7 @@ function kitReadmeTop(course) {
     (readmeSite() === 'codeberg' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the Codeberg ones are above.\n' : '') +
     (onOwnServer() ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '');
   return '# ' + course.title + '\n\n' + readmeVisitorLine(course, kitSiteAddress()) +
-    (course.kind === 'guide' ? 'A guide' : 'A course site') + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
+    siteKindName(course) + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
     'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' + kitLicenseNote(course) + '\n\n' +
     readmeForOwner(course, forOwner) +
     '\n---\n\n';
@@ -3977,7 +4368,12 @@ function kitPublishSteps(course) {
     var address = ownServerAddress();
     return '1. Upload the zip to a folder on your web server and choose **Extract** in your web host\'s file manager. Or unzip it and upload ' +
       'everything inside, including the files whose names start with `_`, such as `_sidebar.md`. This README and `LICENSE` can stay or go.\n' +
-      '2. Open that folder\'s web address' + (address ? ', ' + address + '/' : '') + ' – that\'s your ' + course.kind + '.\n';
+      '2. Open that folder\'s web address' + (address ? ', ' + address + '/' : '') + ' – that\'s your ' + course.kind + '.\n' +
+      // a workshop's Present this session links show its pages through Docsify-This, which needs to read the files
+      (course.kind === 'workshop'
+        ? '3. For the **Present this session** links, let Docsify-This read the files: add a file named `.htaccess` to the folder with the line ' +
+          '`Header set Access-Control-Allow-Origin "*"` (on most web hosts – others have a CORS setting).\n'
+        : '');
   }
   var repo = repoParts(document.getElementById('repo').value.trim());
   // docs/.nojekyll first: uploads leave it out (its name starts with a dot), and without it GitHub Pages hides _sidebar.md and the others
@@ -4045,6 +4441,13 @@ function addFavicon(zip, path) {
 
 // Adds the drawn images to the zip, in the given folder ('' or 'docs/'): a course's week banners or a guide's cover
 function addPhotos(zip, folder) {
+  if (course.kind === 'workshop') {
+    makeSessions(course).forEach(function (session, index) {
+      zip.file(folder + session.image, moduleBanner(index, bannerColour(course)).split(',')[1], { base64: true });
+    });
+    zip.file(folder + workshopWelcomeImage, (course.photo || welcomeBanner(bannerColour(course))).split(',')[1], { base64: true });
+    return Promise.resolve();
+  }
   if (course.kind === 'course') {
     makeModules(course).forEach(function (module, index) {
       zip.file(folder + moduleImage(module), moduleBanner(index, bannerColour(course)).split(',')[1], { base64: true });
@@ -4161,7 +4564,7 @@ function kitSearch(html, course) {
 function kitKeepMyPlace(html, course) {
   // courses: the plugin line stays in, commented out, as the course kits ship it from v2.3.4 (Open Courses v1.2.3),
   // so turning it on later is one small edit (earlier kit releases have it on, so it's commented out here)
-  if (course.kind === 'course') {
+  if (course.kind !== 'guide') {
     return html.replace(/(<!-- Keep My Place Plugin: [^\n]*?) \(remove this line to turn it off\) -->/, '$1 (uncomment the line below to turn it on) -->')
                .replace(/^([ \t]*)(<script src="[^"]*docsify-keep-my-place\.js"><\/script>)/m, '$1<!-- $2 -->');
   }
@@ -4341,7 +4744,7 @@ document.getElementById('download').addEventListener('click', function () {
       link.click();
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
       status.textContent = 'Your ' + course.kind + ' is ready! Here\'s how to share it with your ' +
-        (course.kind === 'guide' ? 'readers' : 'students') + '.';
+        audience(course) + '.';
       // the steps light up briefly (removing the class first lets it play again on the next download)
       var steps = document.getElementById('next-steps-list');
       steps.classList.remove('steps-arrive');
@@ -4844,7 +5247,7 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
 // After replacing: browsers can keep the old pictures (same names) for up to 10 minutes, so say how to see the new ones
 function replacedPicturesNote(forCourse) {
   if (!replaceRepo || publishSite !== 'github') return '';
-  var pictures = forCourse.kind === 'course' ? 'the banners' : 'the cover';
+  var pictures = forCourse.kind === 'guide' ? 'the cover' : 'the banners';
   return '<p class="mt-3">If a picture still looks as it was, such as ' + pictures + ' in your old colour, your browser is ' +
     'showing its saved copy – reload the page with Shift held down, or look again in 10 minutes.</p>';
 }
@@ -5018,7 +5421,7 @@ async function isDocsifyThisRepo(token, owner, name) {
   }
 }
 
-// Which kind the repository holds now: 'course' (it has module-01.md), 'guide' (home.md without it), or null when
+// Which kind the repository holds now: 'course' (it has module-01.md), 'workshop' (session-01.md), 'guide' (home.md without them), or null when
 // it can't tell. A Starter Kit's pages are in its docs folder; Docsify-This pages are at the top.
 async function kindInRepo(token, owner, name) {
   try {
@@ -5028,6 +5431,7 @@ async function kindInRepo(token, owner, name) {
       names = (await askGitHub(token, 'GET', path + 'docs')).map(function (file) { return file.name; });
     }
     if (names.indexOf('module-01.md') !== -1) return 'course';
+    if (names.indexOf('session-01.md') !== -1) return 'workshop';
     if (names.indexOf('home.md') !== -1) return 'guide';
   } catch (error) { /* can't tell: the confirmation just doesn't mention it */ }
   return null;
@@ -5036,7 +5440,7 @@ async function kindInRepo(token, owner, name) {
 // True when this browser published owner/name (it remembers one guide and one course), so its setup is likely the
 // one the site was made from
 function publishedHere(owner, name) {
-  return ['guide', 'course'].some(function (kind) {
+  return ['guide', 'course', 'workshop'].some(function (kind) {
     var saved = document.getElementById('published-' + kind).value;
     if (!saved) return false;
     try {
@@ -5287,7 +5691,8 @@ async function publishSiteNow(useExampleTitle) {
       // nothing published for the new choice: say it worked and how to see it again
       if (document.getElementById('publish-status').textContent === '') {
         var chooseAgain = [];
-        if (course.kind !== publishedCourse.kind) chooseAgain.push(publishedCourse.kind === 'guide' ? 'Guide' : 'Course');
+        var kindNames = { guide: 'Guide', course: 'Course', workshop: 'Workshop' };
+        if (course.kind !== publishedCourse.kind) chooseAgain.push(kindNames[publishedCourse.kind]);
         if (course.destination !== publishedCourse.destination) {
           chooseAgain.push(publishedCourse.destination === 'kit' ? 'Starter Kit' : 'Docsify-This');
         }
@@ -5720,10 +6125,15 @@ function applyValues(values) {
       document.getElementById('lms-address-' + row).value = link ? link[1] : '';
     });
   }
+  // a setup saved while the workshop had a radio button of its own ("kind:workshop") → the course card, as a workshop
+  if (values['kind:workshop'] === true) {
+    document.querySelector('input[name="kind"][value="course"]').checked = true;
+    document.getElementById('course-type').value = 'workshop';
+  }
   // a setup saved while the box showed the example as a placeholder: the box gets the example title
   var titleBox = document.getElementById('title');
   if (titleBox.value.trim() === '') {
-    var savedKind = document.querySelector('input[name="kind"]:checked').value;
+    var savedKind = chosenKind();
     titleBox.value = exampleTitles[savedKind];
   }
   // a download choice that's no longer offered (such as the course folder, removed since it was saved) → Docsify-This
@@ -5759,10 +6169,11 @@ document.getElementById('start-over').addEventListener('click', function () {
     localStorage.removeItem(moreOptionsKey);
   } catch (error) { /* saving isn't allowed here */ }
   // everything is cleared except what's being made, so a course starts over as a course
-  var kind = document.querySelector('input[name="kind"]:checked').value;
+  var kind = chosenKind();
   var kept = {};
   kept['kind:guide'] = kind === 'guide';
-  kept['kind:course'] = kind === 'course';
+  kept['kind:course'] = kind !== 'guide';   // the course card, for a course or a workshop
+  kept['course-type'] = kind === 'workshop' ? 'workshop' : 'course';
   try {
     localStorage.setItem(savedFormKey, JSON.stringify(kept));
   } catch (error) { /* saving isn't allowed here */ }
@@ -6109,7 +6520,7 @@ function makePhoto(file, kind) {
 
 // The words and picture for the current kind: its photo with Change and Remove, or the file picker when there's none
 function showPhoto() {
-  var kind = document.querySelector('input[name="kind"]:checked').value;
+  var kind = chosenKind();
   var data = document.getElementById('photo-data-' + kind).value;
   var preview = document.getElementById('photo-preview');
   if (kind === 'guide') {
@@ -6117,9 +6528,10 @@ function showPhoto() {
     document.getElementById('photo-label').textContent = 'Your own cover, in place of the drawn one';
     document.getElementById('photo-help').textContent = 'A landscape photo works best; a portrait one, such as a book cover, is shown whole.';
   } else {
-    document.getElementById('photo-legend').textContent = 'Course Welcome banner';
+    var welcomeName = kind === 'workshop' ? 'Welcome' : 'Course Welcome';
+    document.getElementById('photo-legend').textContent = welcomeName + ' banner';
     document.getElementById('photo-label').textContent = 'Your own photo, in place of the drawn banner';
-    document.getElementById('photo-help').textContent = 'Shown at the top of the Course Welcome page, cropped to a wide strip from its middle.';
+    document.getElementById('photo-help').textContent = 'Shown at the top of the ' + welcomeName + ' page, cropped to a wide strip from its middle.';
   }
   document.getElementById('photo-file').hidden = !!data;
   preview.hidden = !data;
@@ -6134,7 +6546,7 @@ document.getElementById('photo-change').addEventListener('click', function () {
 
 document.getElementById('photo-file').addEventListener('change', function () {
   var input = this;
-  var kind = document.querySelector('input[name="kind"]:checked').value;
+  var kind = chosenKind();
   if (!input.files[0]) return;
   makePhoto(input.files[0], kind).then(function (photo) {
     document.getElementById('photo-data-' + kind).value = photo.data;
@@ -6150,7 +6562,7 @@ document.getElementById('photo-file').addEventListener('change', function () {
 });
 
 document.getElementById('photo-remove').addEventListener('click', function () {
-  var kind = document.querySelector('input[name="kind"]:checked').value;
+  var kind = chosenKind();
   document.getElementById('photo-data-' + kind).value = '';
   if (kind === 'guide') document.getElementById('photo-portrait-guide').value = '';
   showPhoto();
@@ -6160,8 +6572,8 @@ document.getElementById('photo-remove').addEventListener('click', function () {
 
 // ---- any change to the form ----
 
-// The example titles, in the title box until one is typed (Guide or Course swaps them)
-var exampleTitles = { course: 'My Open Course', guide: 'My Open Guide' };
+// The example titles, in the title box until one is typed (Guide, Course or Workshop swaps them)
+var exampleTitles = { course: 'My Open Course', guide: 'My Open Guide', workshop: 'My Open Workshop' };
 
 // The kind whose Continue reading choice the fields show (null before the first update)
 var continueKind = null;
@@ -6202,7 +6614,7 @@ function showEditLinkHelp(kind) {
   var help = 'No link to the Markdown.';
   if (choice === 'repo') {
     help = 'One link on every page to all the ' + kind + '\'s files – handy for you, without asking ' +
-      (kind === 'course' ? 'students' : 'readers') + ' to suggest edits.';
+      (kind === 'guide' ? 'readers' : audience({ kind: kind })) + ' to suggest edits.';
   }
   if (choice === 'edit') help = 'A link to each page\'s file, so readers can suggest a change.';
   if (choice === 'markdown') help = 'A link to each page as plain text, to read or copy.';
@@ -6237,13 +6649,20 @@ function showFieldsFor(kind) {
   showContinueChoice(kind);
   showEditLinkChoice(kind);
   var isGuide = kind === 'guide';
-  document.getElementById('course-fields').hidden = isGuide;
+  var isWorkshop = kind === 'workshop';
+  // A term-long course | A single-day workshop, under the course card
+  document.getElementById('course-type-field').hidden = isGuide;
+  document.getElementById('course-type-course').setAttribute('aria-pressed', isWorkshop ? 'false' : 'true');
+  document.getElementById('course-type-workshop').setAttribute('aria-pressed', isWorkshop ? 'true' : 'false');
+  document.getElementById('course-fields').hidden = kind !== 'course';
+  document.getElementById('workshop-fields').hidden = !isWorkshop;
   // options inside More options for one or the other
   ['guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
   document.getElementById('search-fieldset').hidden = isGuide;
-  document.getElementById('other-pages-fieldset').hidden = isGuide;
+  document.getElementById('other-pages-fieldset').hidden = kind !== 'course';   // a workshop's pages are always the same
+  document.getElementById('search-box-name').textContent = kind;
   // for guides, the cover photo and the license are main steps (an open textbook is defined by its license);
   // for courses, the Welcome banner and the license are in More options
   var photoFieldset = document.getElementById('photo-fieldset');
@@ -6258,38 +6677,44 @@ function showFieldsFor(kind) {
     var continueFieldset = document.getElementById('continue-fieldset');
     continueFieldset.parentNode.insertBefore(licenseFieldset, continueFieldset);
   }
-  // a course's banner is for its Course Welcome page, so it's hidden without one
-  var hasWelcome = document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
+  // a course's banner is for its Course Welcome page, so it's hidden without one (a workshop always has its Welcome page)
+  var hasWelcome = isWorkshop || document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = !isGuide && !hasWelcome;
   var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, Markdown link, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
+  if (isWorkshop) {
+    moreOptions = 'Welcome banner, license, search box, Markdown link, custom CSS and favicon';
+  }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('author-field').hidden = !isGuide;
-  document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
+  var titleLabels = { guide: 'Guide title', course: 'Course name', workshop: 'Workshop title' };
+  document.getElementById('title-label').textContent = titleLabels[kind];
   document.getElementById('description-label').textContent = 'Short ' + kind + ' description';
   document.getElementById('edit-link-legend').textContent = 'Link to the ' + kind + '\'s Markdown';
   document.getElementById('edit-link-label').textContent = 'Link to the ' + kind + '\'s Markdown';
   var descriptionHint = isGuide ? 'Shown below the cover' : 'Shown on the Welcome page';
+  if (isWorkshop) descriptionHint = 'Shown on the home and Welcome pages';
   document.getElementById('description').placeholder = descriptionHint;
-  document.getElementById('preview-title').textContent = isGuide ? 'Your guide, live' : 'Your course, live';
-  document.getElementById('kind-switch-guide').setAttribute('aria-pressed', isGuide ? 'true' : 'false');
-  document.getElementById('kind-switch-course').setAttribute('aria-pressed', isGuide ? 'false' : 'true');
+  document.getElementById('preview-title').textContent = 'Your ' + kind + ', live';
+  ['guide', 'course', 'workshop'].forEach(function (eachKind) {
+    document.getElementById('kind-switch-' + eachKind).setAttribute('aria-pressed', eachKind === kind ? 'true' : 'false');
+  });
   document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
-  document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + (isGuide ? 'readers' : 'students') + ' will see.';
+  document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + audience({ kind: kind }) + ' will see.';
   document.getElementById('open-full-text').textContent = 'View your ' + kind + ' in a new tab';
   var titleBox = document.getElementById('title');
   var descriptionBox = document.getElementById('description');
   titleBox.placeholder = exampleTitles[kind];
   if (shownKind === null) {
     // first time: an example title from the page follows the kind
-    if (titleBox.value === exampleTitles.course || titleBox.value === exampleTitles.guide) {
+    if (titleBox.value === exampleTitles.course || titleBox.value === exampleTitles.guide || titleBox.value === exampleTitles.workshop) {
       titleBox.value = exampleTitles[kind];
     }
   } else if (shownKind !== kind) {
-    // on switching Guide or Course: keep the title and description for the kind being left,
+    // on switching Guide, Course or Workshop: keep the title and description for the kind being left,
     // then show the other kind's (or its example title)
     document.getElementById(shownKind + '-title').value = titleBox.value;
     document.getElementById(shownKind + '-description').value = descriptionBox.value;
@@ -6299,9 +6724,24 @@ function showFieldsFor(kind) {
   shownKind = kind;
 }
 
-// Guide | Course above the preview (narrower screens): the same as choosing that card in the form
-['guide', 'course'].forEach(function (kind) {
+// A term-long course | A single-day workshop: keeps the choice in its hidden field, with the course card chosen, and
+// tells the form, as a card click does
+['course', 'workshop'].forEach(function (kind) {
+  document.getElementById('course-type-' + kind).addEventListener('click', function () {
+    if (chosenKind() === kind) return;
+    document.getElementById('course-type').value = kind;
+    document.querySelector('input[name="kind"][value="course"]').checked = true;
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+});
+
+// Guide | Course | Workshop above the preview (narrower screens): the same as choosing that card in the form
+['guide', 'course', 'workshop'].forEach(function (kind) {
   document.getElementById('kind-switch-' + kind).addEventListener('click', function () {
+    if (kind !== 'guide') {
+      document.getElementById('course-type-' + kind).click();   // a term-long course or a workshop, as under the course card
+      return;
+    }
     var card = document.querySelector('input[name="kind"][value="' + kind + '"]');
     if (!card.checked) card.click();   // the form hears it as usual, so everything follows
   });
@@ -6317,7 +6757,10 @@ function showSummaries(course) {
   if (readLmsLinks().length) courseParts.push('Quick\u00a0Links');   // kept on one line
   // a non-breaking space before each dot, so a line never starts with one
   var between = '\u00a0· ';
-  document.getElementById('course-summary').textContent = courseParts.join(between);
+  var courseSummary = courseParts.join(between);
+  // a workshop's pages are always the same
+  if (course.kind === 'workshop') courseSummary = ['session pages', 'agenda', 'welcome', 'resources', 'Quick\u00a0Links'].join(between);
+  document.getElementById('course-summary').textContent = courseSummary;
 
   var sectionWord = (course.sectionLabel || 'Section').toLowerCase() + 's';   // such as "chapters"
   // then each other page ticked in the form, by a short name (the preface goes after the cover)
@@ -6331,7 +6774,7 @@ function showSummaries(course) {
 }
 
 function update() {
-  showFieldsFor(document.querySelector('input[name="kind"]:checked').value);
+  showFieldsFor(chosenKind());
   course = readForm();
   pages = makePages(course);
   saveForm();
@@ -6522,6 +6965,7 @@ document.getElementById('course-form').addEventListener('change', update);
 document.getElementById('repo').addEventListener('input', function () {
   var repo = repoParts(this.value.trim());
   if (repo) publishSite = repo.site;
+  remakeWorkshopPages();
   showDownloadDetails();
   saveForm();
 });
@@ -6530,6 +6974,7 @@ document.getElementById('download-card').addEventListener('change', function () 
   document.getElementById('download-status').textContent = '';
   var hadMath = hasMath(course);
   course = readForm();
+  remakeWorkshopPages();
   showDownloadDetails();
   // math on or off in the preview too
   if (hasMath(course) !== hadMath) {
