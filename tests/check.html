@@ -386,7 +386,7 @@ document.getElementById('app').addEventListener('load', function () {
     if (app.cardIcon('Documentation') !== 'book' || app.cardIcon('Contributing') !== 'handshake' || app.cardIcon('Changelog') !== 'clock-rotate-left') cardDifferences.push('a card title gets the wrong icon');
     if (app.cardIcon('Roadmap') !== 'file-lines') cardDifferences.push('a title with no match doesn\'t get file-lines');
     // each card's starting line: picked by its title, with a line asking for one when no title matches
-    if (iconCards.indexOf('Set it up and take your first steps.') === -1) cardDifferences.push('the Getting Started card doesn\'t get its line');
+    if (iconCards.indexOf('Take your first steps with the project.') === -1) cardDifferences.push('the Getting Started card doesn\'t get its line');
     if (app.cardLine('Roadmap') !== 'Describe this part here.') cardDifferences.push('a title with no match doesn\'t ask for a line');
     if (!app.document.getElementById('project-card-icons').defaultChecked) cardDifferences.push('icons aren\'t on to start');
     // the README's "add a page later" note: a card with the cards on, and how to change an icon with the icons on
