@@ -380,7 +380,7 @@ document.getElementById('app').addEventListener('load', function () {
     if (plainCards.indexOf('<div class="card-list card-titles-plain">') === -1) cardDifferences.push('the cards aren\'t in a card-titles-plain list');
     // icons: a Font Awesome icon matched to each card's title, in Docsify's short form, before the title's link
     var iconCards = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardIcons: true }))['home.md'];
-    var rocket = '## :fas fa-rocket: [Getting Started](';
+    var rocket = '## [:fas fa-rocket: Getting Started](';
     if (iconCards.indexOf(rocket) === -1) cardDifferences.push('Getting Started has no rocket icon:\n' + iconCards);
     if (app.cardIcon('Documentation') !== 'book' || app.cardIcon('Contributing') !== 'handshake' || app.cardIcon('Changelog') !== 'clock-rotate-left') cardDifferences.push('a card title gets the wrong icon');
     if (app.cardIcon('Roadmap') !== 'file-lines') cardDifferences.push('a title with no match doesn\'t get file-lines');

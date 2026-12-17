@@ -2595,13 +2595,13 @@ function projectCards(sections, withButtons, withIcons) {
     var link = section.folder + '.md';   // a page of its own, such as Contributing
     if (section.pages.length) link = section.folder + '/' + section.pages[0].file;   // a group's first page
     var icon = '';
-    // Docsify's Font Awesome short form, such as :fas fa-rocket:, outside the link so it isn't underlined. The card
-    // CSS puts it on its own line above the title, a little larger, in the theme colour
+    // Docsify's Font Awesome short form, such as :fas fa-rocket:, at the start of the title's link, so each card is one
+    // link. The card CSS puts it on its own line above the title, a little larger, in the theme colour
     if (withIcons) {
       icon = ':fas fa-' + cardIcon(section.title) + ': ';
     }
     cards += '<div class="card">\n\n' +
-      '## ' + icon + '[' + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
+      '## [' + icon + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
       cardLine(section.title) + '\n\n';
     if (withButtons) cards += '[Read more](' + link + ' ":class=button :class=secondary")\n\n';
     cards += '</div>\n';
@@ -2700,7 +2700,7 @@ function addingLaterNote(course) {
     if (course.homeCards) {
       note += ' A new group or page of its own also gets a card in `home.md`.';
       if (course.cardIcons) {
-        note += ' Each card\'s icon is named before its title, such as `fa-rocket` – swap in any free ' +
+        note += ' Each card\'s icon is named at the start of its title, such as `fa-rocket` – swap in any free ' +
           '[Font Awesome](https://fontawesome.com/search?ic=free) icon name.';
       }
     }
