@@ -857,7 +857,18 @@ Changelog</textarea>
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="pages">
           <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
-          <label><input type="checkbox" value="modules" aria-describedby="modules-page-help"> <span id="modules-page-name">Modules</span></label>
+          <!-- the Modules page, and where it's linked: the sidebar (above the modules) or the navbar (after the Syllabus,
+               where the Schedule usually is). The choice shows while the page is ticked -->
+          <div class="flex flex-wrap items-center">
+            <!-- name="pages" keeps its saving name "pages:modules", as it's a level deeper than the other boxes -->
+            <label><input type="checkbox" name="pages" value="modules"> <span id="modules-page-name">Modules</span></label>
+            <span id="modules-place">, listed in the
+              <select id="modules-place-choice" class="field-input" aria-label="Where the Modules page is listed" style="width:auto;padding:0.1rem 1.9rem 0.1rem 0.5rem;font-size:15px;background-position:right 0.6rem center">
+                <option value="sidebar">sidebar</option>
+                <option value="navbar">navbar</option>
+              </select>
+            </span>
+          </div>
           <!-- "yes" once the Modules box is ticked or unticked by hand, so changing the unit no longer changes it -->
           <input type="hidden" id="modules-page-chosen" value="">
           <label><input type="checkbox" value="syllabus" aria-describedby="syllabus-help" checked> Syllabus</label>
@@ -867,7 +878,6 @@ Changelog</textarea>
         </div>
         <!-- the Syllabus page: on by default, with or without an LMS; unchecked, the Welcome page links to the LMS syllabus
              (a Quick Links line named Syllabus or Outline) instead -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="modules-page-help"><span id="modules-page-help-name">Modules</span> – every <span id="modules-page-help-unit">week</span> on a card, with its full title.</span>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus link in Quick Links instead.</span>
       </fieldset>
 
@@ -1610,6 +1620,7 @@ function readForm() {
     sessionTimes: readLines(document.getElementById('session-times').value),      // each session's time, such as "1:00–1:40 pm"
     workshopLinks: kind === 'workshop' ? readLmsLinks('workshop') : [],   // a workshop's Quick Links
     pages: checkedValues('pages'),
+    modulesInNavbar: document.getElementById('modules-place-choice').value === 'navbar',   // the Modules page's link
     sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
     sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
@@ -1863,7 +1874,7 @@ function makeCoursePages(course) {
   // the sidebar: welcome, each week, then the LMS links
   var sidebar = '';
   if (has('welcome')) sidebar += '- [Course Welcome](course-welcome)\n';
-  if (has('modules')) sidebar += '- [' + modulesPageTitle(course) + '](modules)\n';
+  if (has('modules') && !course.modulesInNavbar) sidebar += '- [' + modulesPageTitle(course) + '](modules)\n';
   modules.forEach(function (module) {
     sidebar += '- [' + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n';
   });
@@ -2044,9 +2055,13 @@ function makeCoursePages(course) {
       '## Teaching Assistants\nAdd each TA\'s name, email and office hours\n';
   }
 
-  // the navbar: the other pages chosen, the Syllabus first (where students expect it, as in most LMSs)
+  // the navbar: the other pages chosen, the Syllabus first (where students expect it, as in most LMSs), then the
+  // Modules page when it's linked here (where the Schedule usually is)
   var navbar = '';
-  [['syllabus', 'Syllabus'], ['schedule', 'Schedule'], ['resources', 'Resources'], ['contact', 'Contact']].forEach(function (item) {
+  var navbarPages = [['syllabus', 'Syllabus']];
+  if (course.modulesInNavbar) navbarPages.push(['modules', modulesPageTitle(course)]);
+  navbarPages = navbarPages.concat([['schedule', 'Schedule'], ['resources', 'Resources'], ['contact', 'Contact']]);
+  navbarPages.forEach(function (item) {
     if (has(item[0])) navbar += '* [' + item[1] + '](' + item[0] + '.md)\n';
   });
   pages['_navbar.md'] = navbar;
@@ -7523,8 +7538,7 @@ function update() {
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
   document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
   document.getElementById('modules-page-name').textContent = modulesPageTitle(course);
-  document.getElementById('modules-page-help-name').textContent = modulesPageTitle(course);
-  document.getElementById('modules-page-help-unit').textContent = unitName;
+  document.getElementById('modules-place').hidden = course.pages.indexOf('modules') === -1;
   document.getElementById('week-sections-help').textContent = 'One per line, in order – every ' + unitName + ' starts with these.';
   // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';

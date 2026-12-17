@@ -161,7 +161,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 - The Modules page (Other pages, off at first; ticked when the unit is changed to Modules or Units, unticked for
   Weeks; Units for a course of units, `modulesPageTitle`) puts every week on a card (`makeModulesPage`): its full
   title, a line to describe it, then its name and dates in small type at the bottom. The cards use `card-titles-plain`
-  and the `cubes` icon, and the page follows Course Welcome in the sidebar.
+  and the `cubes` icon, and the page follows Course Welcome in the sidebar, or with "listed in the
+  navbar" chosen on its line (`modulesInNavbar`) comes after the Syllabus in the navbar, where the Schedule usually is.
 - The home page's This Week box and "Looking Ahead" use the full name, "Week 1: Introduction (Jan 4 – 10)".
 - The schedule is a list, as in the Open Course Starter Kit (a table overflowed on phones): each week is an h2
   linking to its page with the sidebar's name, then the bold topic and an assignment line with a "Due …" badge.

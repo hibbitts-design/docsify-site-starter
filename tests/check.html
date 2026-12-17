@@ -449,6 +449,10 @@ document.getElementById('app').addEventListener('load', function () {
     modulesBox.dispatchEvent(new Event('change', { bubbles: true }));
     modulesChosen.value = chosenBefore;
     modulesChosen.dispatchEvent(new Event('change', { bubbles: true }));
+    // linked in the navbar instead: after the Syllabus, and not in the sidebar
+    var inNavbar = app.makePages(Object.assign({}, withTopics, { pages: ['welcome', 'modules', 'syllabus', 'schedule'], modulesInNavbar: true }));
+    if (inNavbar['_navbar.md'] !== '* [Syllabus](syllabus.md)\n* [Modules](modules.md)\n* [Schedule](schedule.md)\n') modulesDifferences.push('the navbar doesn\'t list Syllabus, Modules, then Schedule');
+    if (inNavbar['_sidebar.md'].indexOf('(modules)') !== -1) modulesDifferences.push('the Modules page is in the sidebar too when it\'s in the navbar');
   } catch (error) {
     modulesDifferences.push(String(error));
   }
