@@ -724,7 +724,7 @@ Changelog</textarea>
           <div class="checks checks-stacked mt-4">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cards" aria-describedby="project-cards-help" checked> Cards on the home page</label>
           </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cards-help">A card for each group and page in the sidebar, in place of a Get started button.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cards-help">A card for each group and page in the sidebar, other than a Changelog, in place of a Get started button.</span>
           <!-- sub-choices of the cards, indented under them: an icon before each card's title (cardIcon), and a Read
                more button at the bottom of each card (the card's title is a link either way). 20px lines their tick boxes
                up with the words "Cards on the home page" -->
@@ -2592,6 +2592,9 @@ function projectCards(sections, withButtons, withIcons) {
   // card-titles-plain shows each linked title in the heading colour, without an underline (the whole card is still one link)
   var cards = '<div class="card-list card-titles-plain">\n';
   sections.forEach(function (section) {
+    // a Changelog page of its own stays in the sidebar only: it's rarely where people start, and the example's other
+    // four cards then make an even two rows of two
+    if (!section.pages.length && /changelog/i.test(section.title)) return;
     var link = section.folder + '.md';   // a page of its own, such as Contributing
     if (section.pages.length) link = section.folder + '/' + section.pages[0].file;   // a group's first page
     var icon = '';

@@ -371,7 +371,8 @@ document.getElementById('app').addEventListener('load', function () {
   try {
     var cardsHome = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardButtons: true }))['home.md'];
     var cardCount = cardsHome.split('<div class="card">').length - 1;
-    if (cardCount !== 4) cardDifferences.push('there are ' + cardCount + ' cards, not 4 (two groups and two pages)');
+    if (cardCount !== 3) cardDifferences.push('there are ' + cardCount + ' cards, not 3 (two groups and Contributing)');
+    if (cardsHome.indexOf('changelog.md') !== -1) cardDifferences.push('the Changelog has a card, but it stays in the sidebar only');
     if (cardsHome.indexOf('## [Getting Started](getting-started/installation.md) <!-- {docsify-ignore} -->') === -1) cardDifferences.push('a group\'s card doesn\'t go to its first page');
     if (cardsHome.indexOf('[Read more](contributing.md ":class=button :class=secondary")') === -1) cardDifferences.push('a page of its own has no card');
     if (cardsHome.indexOf('Get started') !== -1) cardDifferences.push('the home page still has Get started');
