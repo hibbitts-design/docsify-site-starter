@@ -144,7 +144,7 @@
   @media (min-width: 768px) { .jumpstart-preview { scroll-margin-top: calc(var(--header-height) + 1rem); } }
   /* anything hidden stays hidden, even with a layout class such as flex (such as an option for courses only) */
   [hidden] { display: none !important; }
-  /* the course / guide cards: the chosen one gets a green border and a check mark */
+  /* the kind cards (and the publish cards): the chosen one gets a green border and a check mark */
   .kind-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
   @media (max-width: 480px) { .kind-cards { grid-template-columns: 1fr; } }   /* one card per row on phones, so the text has room */
   .kind-card { position: relative; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0.85rem 0.85rem;
@@ -520,49 +520,44 @@
     <form id="course-form">
       <fieldset>
         <legend>What would you like to start?</legend>
-        <!-- two cards; each is a radio button underneath (hidden visually), so keyboards and screen readers work as usual -->
+        <!-- four cards, one per kind of site; each is a radio button underneath (hidden visually), so keyboards and
+             screen readers work as usual -->
         <div class="kind-cards">
           <label class="kind-card">
             <input type="radio" name="kind" value="guide" class="sr-only" aria-describedby="guide-card-text guide-summary" checked>
             <span class="kind-card-check" aria-hidden="true">✓</span>
-            <span class="kind-card-title">A guide or documentation site</span>
-            <span class="kind-card-text" id="guide-card-text">A textbook, handbook or toolkit with a cover and sections&nbsp;– or documentation for a software project, open-source tool or other&nbsp;initiative.</span>
+            <span class="kind-card-title">A guide or textbook</span>
+            <span class="kind-card-text" id="guide-card-text">A cover, sections and pages for a textbook, handbook or&nbsp;toolkit.</span>
             <span class="kind-card-summary" id="guide-summary"></span>
+          </label>
+          <label class="kind-card">
+            <input type="radio" name="kind" value="project" class="sr-only" aria-describedby="project-card-text project-summary">
+            <span class="kind-card-check" aria-hidden="true">✓</span>
+            <span class="kind-card-title">Project documentation</span>
+            <span class="kind-card-text" id="project-card-text">Documentation for a software project, open-source tool or&nbsp;initiative.</span>
+            <span class="kind-card-summary" id="project-summary"></span>
           </label>
           <label class="kind-card">
             <input type="radio" name="kind" value="course" class="sr-only" aria-describedby="course-card-text course-summary">
             <span class="kind-card-check" aria-hidden="true">✓</span>
-            <span class="kind-card-title">A course or workshop</span>
-            <span class="kind-card-text" id="course-card-text">Weeks, a schedule and a syllabus for a term of teaching&nbsp;– or sessions and an agenda for a workshop, from an afternoon to a few&nbsp;days.</span>
+            <span class="kind-card-title">A course</span>
+            <span class="kind-card-text" id="course-card-text">Weeks or modules, a schedule and a syllabus for a term of&nbsp;teaching.</span>
             <span class="kind-card-summary" id="course-summary"></span>
+          </label>
+          <label class="kind-card">
+            <input type="radio" name="kind" value="workshop" class="sr-only" aria-describedby="workshop-card-text workshop-summary">
+            <span class="kind-card-check" aria-hidden="true">✓</span>
+            <span class="kind-card-title">A workshop</span>
+            <span class="kind-card-text" id="workshop-card-text">Sessions and an agenda for a workshop, from an afternoon to a few&nbsp;days.</span>
+            <span class="kind-card-summary" id="workshop-summary"></span>
           </label>
         </div>
         <!-- real sites made with the same Starter Kits and Docsify-This, to show where this leads -->
         <p class="text-[16px] text-stone-500 dark:text-stone-400 mt-3">See a full example:
           <a href="https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a guide <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
+          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-project-docs/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;searchbox=true&amp;dark-mode=auto&amp;name=Docsify%20Site%20Starter%20Docs&amp;hide-credits=true" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">documentation <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit-workshop/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a workshop <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
-        <!-- with the guide card chosen: a guide or project documentation, kept in the hidden field below (chosenKind()
-             reads the two together). Project documentation uses the Open Publishing Starter Kit, with a plain home page -->
-        <div id="guide-type-field" class="mt-3 flex items-center gap-2 flex-wrap">
-          <span id="guide-type-label" class="text-[16px] text-stone-600 dark:text-stone-300">Which kind:</span>
-          <div class="mode-switch course-type-switch" role="group" aria-labelledby="guide-type-label">
-            <button type="button" id="guide-type-guide" class="mode-button" aria-pressed="true">A guide or textbook</button>
-            <button type="button" id="guide-type-project" class="mode-button" aria-pressed="false">Project documentation</button>
-          </div>
-          <input type="hidden" id="guide-type" value="guide">   <!-- 'guide' or 'project' (saved with the form) -->
-        </div>
-        <!-- with the course card chosen: a term-long course or a workshop, kept in the hidden field below
-             (chosenKind() reads the two together). A workshop uses the Open Course Starter Kit, with session pages in
-             place of weeks -->
-        <div id="course-type-field" class="mt-3 flex items-center gap-2 flex-wrap" hidden>
-          <span id="course-type-label" class="text-[16px] text-stone-600 dark:text-stone-300">Which kind:</span>
-          <div class="mode-switch course-type-switch" role="group" aria-labelledby="course-type-label">
-            <button type="button" id="course-type-course" class="mode-button" aria-pressed="true">A term-long course</button>
-            <button type="button" id="course-type-workshop" class="mode-button" aria-pressed="false">A workshop</button>
-          </div>
-          <input type="hidden" id="course-type" value="course">   <!-- 'course' or 'workshop' (saved with the form) -->
-        </div>
       </fieldset>
 
       <fieldset>
@@ -1527,14 +1522,9 @@ function readAITools() {
   return document.getElementById('ai-tools').value;
 }
 
-// What's being made: 'guide', 'project', 'course' or 'workshop'. Project documentation is the guide card with
-// Project documentation chosen under it, and a workshop the course card with A workshop chosen, so each card's radio
-// button stays checked for both of its kinds (and screen readers say so)
+// What's being made: 'guide', 'project', 'course' or 'workshop' – the chosen card
 function chosenKind() {
-  var card = document.querySelector('input[name="kind"]:checked').value;
-  if (card === 'course' && document.getElementById('course-type').value === 'workshop') return 'workshop';
-  if (card === 'guide' && document.getElementById('guide-type').value === 'project') return 'project';
-  return card;
+  return document.querySelector('input[name="kind"]:checked').value;
 }
 
 // The cover's two buttons, as typed: each a name and an address ('' when left empty)
@@ -6610,10 +6600,12 @@ function applyValues(values) {
     if (values['notes-link']) document.getElementById('workshop-address-1').value = values['notes-link'];
     if (values['feedback-link']) document.getElementById('workshop-address-2').value = values['feedback-link'];
   }
-  // a setup saved while the workshop had a radio button of its own ("kind:workshop") → the course card, as a workshop
-  if (values['kind:workshop'] === true) {
-    document.querySelector('input[name="kind"][value="course"]').checked = true;
-    document.getElementById('course-type').value = 'workshop';
+  // a setup saved while there were two cards, with Project documentation or A workshop chosen under one of them
+  if (values['kind:guide'] === true && values['guide-type'] === 'project') {
+    document.querySelector('input[name="kind"][value="project"]').checked = true;
+  }
+  if (values['kind:course'] === true && values['course-type'] === 'workshop') {
+    document.querySelector('input[name="kind"][value="workshop"]').checked = true;
   }
   // a setup saved while the box showed the example as a placeholder: the box gets the example title
   var titleBox = document.getElementById('title');
@@ -6656,10 +6648,9 @@ document.getElementById('start-over').addEventListener('click', function () {
   // everything is cleared except what's being made, so a course starts over as a course
   var kind = chosenKind();
   var kept = {};
-  kept['kind:guide'] = usesOutline(kind);    // the guide card, for a guide or project documentation
-  kept['kind:course'] = !usesOutline(kind);  // the course card, for a course or a workshop
-  kept['guide-type'] = kind === 'project' ? 'project' : 'guide';
-  kept['course-type'] = kind === 'workshop' ? 'workshop' : 'course';
+  ['guide', 'project', 'course', 'workshop'].forEach(function (eachKind) {
+    kept['kind:' + eachKind] = eachKind === kind;
+  });
   try {
     localStorage.setItem(savedFormKey, JSON.stringify(kept));
   } catch (error) { /* saving isn't allowed here */ }
@@ -6713,6 +6704,17 @@ function valuesFromLink() {
       values[key] = value === '1';
     } else {
       values[key] = value;
+    }
+  });
+  // a link from while there were two cards, with Project documentation or A workshop chosen under one of them
+  var oldTypes = { 'guide-type': ['guide', 'project'], 'course-type': ['course', 'workshop'] };
+  Object.keys(oldTypes).forEach(function (key) {
+    var oldCard = oldTypes[key][0];
+    var kind = oldTypes[key][1];
+    if (params.get(key) === kind && values['kind:' + oldCard]) {
+      values['kind:' + oldCard] = false;
+      values['kind:' + kind] = true;
+      found = true;
     }
   });
   // a course link without a first day is from before it had a sample date, when leaving it out meant empty
@@ -7155,15 +7157,7 @@ function showFieldsFor(kind) {
   var isGuide = kind === 'guide';
   var isProject = kind === 'project';
   var isWorkshop = kind === 'workshop';
-  var hasOutline = isGuide || isProject;   // the guide card: a guide or project documentation
-  // A guide or textbook | Project documentation, under the guide card
-  document.getElementById('guide-type-field').hidden = !hasOutline;
-  document.getElementById('guide-type-guide').setAttribute('aria-pressed', isProject ? 'false' : 'true');
-  document.getElementById('guide-type-project').setAttribute('aria-pressed', isProject ? 'true' : 'false');
-  // A term-long course | A workshop, under the course card
-  document.getElementById('course-type-field').hidden = hasOutline;
-  document.getElementById('course-type-course').setAttribute('aria-pressed', isWorkshop ? 'false' : 'true');
-  document.getElementById('course-type-workshop').setAttribute('aria-pressed', isWorkshop ? 'true' : 'false');
+  var hasOutline = isGuide || isProject;   // a guide or project documentation: sections or groups of pages
   // a project has its own outline box, and none of a guide's cover and card choices
   document.getElementById('outline').hidden = isProject;
   document.getElementById('project-outline').hidden = !isProject;
@@ -7266,35 +7260,13 @@ function updateCoverTitlePlaceholder() {
 }
 document.getElementById('title').addEventListener('input', updateCoverTitlePlaceholder);
 
-// A term-long course | A workshop: keeps the choice in its hidden field, with the course card chosen, and
-// tells the form, as a card click does
-['course', 'workshop'].forEach(function (kind) {
-  document.getElementById('course-type-' + kind).addEventListener('click', function () {
-    if (chosenKind() === kind) return;
-    document.getElementById('course-type').value = kind;
-    document.querySelector('input[name="kind"][value="course"]').checked = true;
-    this.dispatchEvent(new Event('change', { bubbles: true }));
-  });
-});
-
-// A guide or textbook | Project documentation: the same way, with the guide card chosen
-['guide', 'project'].forEach(function (kind) {
-  document.getElementById('guide-type-' + kind).addEventListener('click', function () {
-    if (chosenKind() === kind) return;
-    document.getElementById('guide-type').value = kind;
-    document.querySelector('input[name="kind"][value="guide"]').checked = true;
-    this.dispatchEvent(new Event('change', { bubbles: true }));
-  });
-});
-
-// Guide | Docs | Course | Workshop above the preview (narrower screens): the same as choosing it under its card
+// Guide | Docs | Course | Workshop above the preview (narrower screens): the same as choosing its card
 ['guide', 'project', 'course', 'workshop'].forEach(function (kind) {
   document.getElementById('kind-switch-' + kind).addEventListener('click', function () {
-    if (usesOutline(kind)) {
-      document.getElementById('guide-type-' + kind).click();
-    } else {
-      document.getElementById('course-type-' + kind).click();
-    }
+    var card = document.querySelector('input[name="kind"][value="' + kind + '"]');
+    if (card.checked) return;
+    card.checked = true;
+    card.dispatchEvent(new Event('change', { bubbles: true }));
   });
 });
 
@@ -7309,11 +7281,10 @@ function showSummaries(course) {
   // a non-breaking space before each dot, so a line never starts with one
   var between = '\u00a0· ';
   var courseSummary = courseParts.join(between);
-  // a workshop's pages are always the same
-  if (course.kind === 'workshop') {
-    courseSummary = (course.sessionCount === 1 ? ['session page'] : ['session pages', 'agenda']).concat(['welcome', 'resources', 'Quick\u00a0Links']).join(between);
-  }
   document.getElementById('course-summary').textContent = courseSummary;
+  // a workshop's pages are always the same
+  var workshopSummary = (course.sessionCount === 1 ? ['session page'] : ['session pages', 'agenda']).concat(['welcome', 'resources', 'Quick\u00a0Links']).join(between);
+  document.getElementById('workshop-summary').textContent = workshopSummary;
 
   var sectionWord = (course.sectionLabel || 'Section').toLowerCase() + 's';   // such as "chapters"
   // then each other page ticked in the form, by a short name (the preface goes after the cover)
@@ -7323,11 +7294,9 @@ function showSummaries(course) {
     if (guidePageWords[page]) guideParts.push(guidePageWords[page]);
   });
   if (course.guidePages.indexOf('preface') !== -1) guideParts.splice(1, 0, 'preface');
-  var guideSummary = guideParts.join(between);
-  if (course.kind === 'project') {
-    guideSummary = (course.cover ? ['cover', 'pages', 'sidebar', 'search'] : ['home', 'pages', 'sidebar', 'search']).join(between);
-  }
-  document.getElementById('guide-summary').textContent = guideSummary;
+  document.getElementById('guide-summary').textContent = guideParts.join(between);
+  var projectParts = document.getElementById('project-cover').checked ? ['cover', 'pages', 'sidebar', 'search'] : ['home', 'pages', 'sidebar', 'search'];
+  document.getElementById('project-summary').textContent = projectParts.join(between);
 }
 
 function update() {

@@ -175,8 +175,7 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 
 ### Project documentation
 
-- Under the guide card, **A guide or textbook | Project documentation** picks the kind (`guide` or `project`), kept in
-  the hidden `guide-type` field, the same way as a workshop under the course card. It uses the Open Publishing Starter
+- The Project documentation card (kind `project`) uses the Open Publishing Starter
   Kit and its own outline box (`project-outline`), read by the same `readOutline`: a section with pages is a group in the
   sidebar (a folder, with no overview page), and a section with none is a page of its own, such as `contributing.md`
   (`makeProjectPages`). `home.md` is a plain page with the sidebar showing, not a cover.
@@ -192,9 +191,7 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 
 ### Workshops
 
-- Under the course card, **A term-long course | A workshop** picks the kind (`course` or `workshop`), kept in
-  the hidden `course-type` field while the card's own radio button stays checked (`chosenKind()` reads both). A workshop
-  uses the Open Course Starter Kit, laid out like the Docsify-This Workshop Site Template and the kit's workshop variation:
+- The workshop card (kind `workshop`) uses the Open Course Starter Kit, laid out like the Docsify-This Workshop Site Template and the kit's workshop variation:
   `home.md`, `welcome.md`, `agenda.md`, `session-01.md` and on, `resources.md` and `contact.md` (Keep Going), with Shared Notes
   and Workshop Feedback as Quick Links. Its settings: title, description, number of sessions, titles and times, plus the
   Quick Links under More options: four rows like a course's (`readLmsLinks('workshop')`), starting with Shared Notes and
