@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Answer a few questions to start your guide, textbook, course, workshop or project documentation website, then publish it to GitHub or Codeberg as a Docsify-This site or your own site, with Markdown pages ready for your content.">
+<meta name="description" content="Answer a few questions to start your guide, textbook, course, workshop or project documentation website, then publish it to GitHub or Codeberg as a Docsify-This site or your own site. Write and edit its Markdown pages wherever you keep them.">
 <!-- the preview shown when a link to the Site Starter is shared (Mastodon, LinkedIn, Bluesky and others);
      after changing og-image.png, raise ?v= so services that stored the old image fetch the new one -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docsify-site-starter.hibbittsdesign.org/">
 <meta property="og:title" content="Docsify Site Starter">
-<meta property="og:description" content="Answer a few questions to start your guide, textbook, course, workshop or project documentation website, then publish it to GitHub or Codeberg as a Docsify-This site or your own site, with Markdown pages ready for your content.">
+<meta property="og:description" content="Answer a few questions to start your guide, textbook, course, workshop or project documentation website, then publish it to GitHub or Codeberg as a Docsify-This site or your own site. Write and edit its Markdown pages wherever you keep them.">
 <meta property="og:image" content="https://docsify-site-starter.hibbittsdesign.org/assets/og-image.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Docsify Site Starter: its form on the left, and a live preview of a guide called Open Education Essentials, with its blue cover, on the right">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Docsify Site Starter">
-<meta name="twitter:description" content="Answer a few questions to start your guide, textbook, course, workshop or project documentation website, then publish it to GitHub or Codeberg as a Docsify-This site or your own site, with Markdown pages ready for your content.">
+<meta name="twitter:description" content="Answer a few questions to start your guide, textbook, course, workshop or project documentation website, then publish it to GitHub or Codeberg as a Docsify-This site or your own site. Write and edit its Markdown pages wherever you keep them.">
 <meta name="twitter:image" content="https://docsify-site-starter.hibbittsdesign.org/assets/og-image.png?v=5">
 <title>Docsify Site Starter | Set Up a Guide, Documentation, Course or Workshop Site in Your Browser</title>
 <!-- the Docsify and Grav Site Tools mark, the same on every tool (each page keeps its own icon by its title) -->
@@ -408,7 +408,7 @@
         <svg aria-hidden="true" class="shrink-0 mt-0.5" style="height:44px; width:auto;" viewBox="3.4 2.8 17.6 19.4" stroke="#0e1320" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15C7.6 15 4.2 12.2 4.2 7.6C8.6 7.6 12 10.4 12 15Z" fill="#2ece53"/><path d="M12 12.6C12 7.4 15.2 3.6 20.2 3.6C20.2 8.8 17 12.6 12 12.6Z" fill="#2ece53"/><rect x="10.9" y="11.4" width="2.2" height="10" rx="1.1" fill="#2ece53"/><path d="M15.3 7.5C16.1 6.5 17.1 5.8 18.3 5.5" fill="none" stroke="#fff" stroke-width="0.9"/><circle cx="14.5" cy="8.8" r="0.45" fill="#fff" stroke="none"/></svg>
         <div>
           <h1 class="text-2xl font-bold tracking-tight"><span class="title-docsify">Docsify</span> <span class="title-name">Site Starter</span> <span class="version-tag">v0.9.0 Beta</span></h1>
-          <div class="header-description text-[17px] text-stone-600 dark:text-stone-300 mt-0.5">Answer a few questions to start your guide, textbook, course, workshop or project documentation website, then publish it to GitHub or Codeberg as a Docsify-This site or your own site, with Markdown pages ready for your content.</div>
+          <div class="header-description text-[17px] text-stone-600 dark:text-stone-300 mt-0.5">Answer a few questions to start your guide, textbook, course, workshop or project documentation website, then publish it to GitHub or Codeberg as a Docsify-This site or your own site. Write and edit its Markdown pages wherever you keep them.</div>
         </div>
       </div>
     </div>
@@ -3755,7 +3755,12 @@ function editStep(course, format, place, site) {
   var editButton = { github: 'the pencil (' + format.bold('Edit') + ')', codeberg: format.bold('Edit') }[site] ||
     format.bold('Edit') + ' (the pencil on GitHub)';
   return 'To change a page, open its ' + format.code('.md') + ' file' + place + ', choose ' + editButton + ', then ' +
-    format.bold('Commit changes') + ' – the ' + course.kind + ' updates within a few minutes.';
+    format.bold('Commit changes') + ' – the ' + course.kind + ' updates within a few minutes.' + otherEditorsNote();
+}
+
+// The pages are plain Markdown files, so any editor works, not just the repository's own
+function otherEditorsNote() {
+  return ' Or use any Markdown or text editor you prefer, and upload the changed file to the same place.';
 }
 
 // The steps to publish the download, for each choice: { account: the sign-up line above them,
@@ -3845,7 +3850,7 @@ function publishSteps(course) {
   // with Edit this Page (the guide default), the same way as the published box: from the page itself
   if (course.pageLink === 'edit' && publishSite !== 'other') {
     changeStep = 'To change a page, open it on your site, choose <strong>Edit this Page</strong> and the pencil, then <strong>Commit changes</strong> – the ' +
-      thing + ' updates within a few minutes.';
+      thing + ' updates within a few minutes.' + otherEditorsNote();
   }
   // with the repository link (the course default), the same way as the published box: from any page of the site
   // (an earlier kit release has no repository link, so then it's the repository's files as above)
@@ -3853,7 +3858,7 @@ function publishSteps(course) {
   if (course.pageLink === 'repo' && publishSite !== 'other' && siteHasRepoLink) {
     changeStep = 'To change a page, open your ' + thing + ', choose <strong>' + repositoryLinkText(course, publishSite) + '</strong> at the ' +
       (course.pageLinkTop ? 'top' : 'bottom') + ' of any page, its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – the ' +
-      thing + ' updates within a few minutes.';
+      thing + ' updates within a few minutes.' + otherEditorsNote();
   }
   var weeklyStep = course.kind === 'course' ? thisWeekStep(course, docsFolder, asHtml) : null;
   // with an LMS, how to show a page inside it (the README has more, such as the LMS Schedule's address)
@@ -5810,7 +5815,7 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
       (isKit ? '<dt>Site:</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
       '<dt>Repository:</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
-    '<p class="mt-3"><strong>To edit a page</strong>, ' + editWay + ', then <strong>Commit changes</strong> – it updates within a few minutes, at the same link. ' +
+    '<p class="mt-3"><strong>To edit a page</strong>, ' + editWay + ', then <strong>Commit changes</strong> – it updates within a few minutes, at the same link.' + otherEditorsNote() + ' ' +
     site.doneNote + '</p>' +
     replacedPicturesNote(forCourse);
 }
