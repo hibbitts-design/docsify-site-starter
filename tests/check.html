@@ -454,6 +454,28 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A course\'s Modules page has a card for each week', modulesDifferences);
 
+  // 1b9. Add dates: unticked, the course has no dates and the First day stays in its box (ticked again, it's back)
+  var datesDifferences = [];
+  try {
+    var datesBox = app.document.getElementById('use-dates');
+    var firstDay = app.document.getElementById('start');
+    var datesBefore = datesBox.checked;
+    var dayBefore = firstDay.value;
+    firstDay.value = '2027-01-04';
+    datesBox.checked = false;
+    if (app.readForm().start !== null) datesDifferences.push('the course still has dates with Add dates unticked');
+    if (firstDay.value !== '2027-01-04') datesDifferences.push('unticking Add dates cleared the First day');
+    datesBox.checked = true;
+    if (!app.readForm().start) datesDifferences.push('ticking Add dates again doesn\'t bring the dates back');
+    // put back as it was, with change events so the form's saved copy is updated too
+    firstDay.value = dayBefore;
+    datesBox.checked = datesBefore;
+    datesBox.dispatchEvent(new Event('change', { bubbles: true }));
+  } catch (error) {
+    datesDifferences.push(String(error));
+  }
+  report('Add dates unticked leaves the dates out and keeps the First day', datesDifferences);
+
   // 1c. each README's headings, in order: the line for visitors, then everything for working on it under one
   //     heading – the steps first, then the tips in their groups (a course has Each week and Teaching it again), and for
   //     Docsify-This its settings last

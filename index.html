@@ -601,16 +601,22 @@
             <option value="Unit">Units</option>
           </select>
         </div>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="start">First day <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">A sample date to start – change it to your first day, or clear it for a course you'll reuse.</span>
-        <!-- a break in the term, such as a holiday or reading week: shown once there's a first day -->
-        <div id="break-field" hidden>
-          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="break-after">Break week <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-          <select id="break-after" aria-describedby="break-help" class="field-input" style="width:auto">
-            <option value="">No break</option>
-          </select>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="break-help">A week off, such as a reading week – the weeks after it move on by a week.</span>
+        <!-- dates are optional: unticked, the First day is kept (and comes back when ticked again) but not used -->
+        <div class="checks mt-4">
+          <label><input type="checkbox" id="use-dates" checked> <span id="use-dates-name">Add dates to each week</span></label>
+        </div>
+        <div id="dates-fields" class="ml-[20px]">
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-2 mb-1" for="start">First day</label>
+          <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">A sample date to start – change it to your first day.</span>
+          <!-- a break in the term, such as a holiday or reading week: shown once there's a first day -->
+          <div id="break-field" hidden>
+            <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="break-after">Break week <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+            <select id="break-after" aria-describedby="break-help" class="field-input" style="width:auto">
+              <option value="">No break</option>
+            </select>
+            <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="break-help">A week off, such as a reading week – the weeks after it move on by a week.</span>
+          </div>
         </div>
       </fieldset>
 
@@ -1565,7 +1571,8 @@ function usesOutline(kind) {
 
 function readForm() {
   var kind = chosenKind();
-  var startValue = document.getElementById('start').value;
+  // no dates while Add dates is unticked (the First day stays in its box)
+  var startValue = document.getElementById('use-dates').checked ? document.getElementById('start').value : '';
   var count = parseInt(document.getElementById('count').value, 10);
   if (!(count >= 1)) count = 1;
   if (count > 52) count = 52;
@@ -6528,9 +6535,6 @@ function showPublishBox() {
   nameField.dataset.suggested = suggested;
 }
 
-// The first day starts empty: a course without dates is right as it is (and can be taught again term after term),
-// while a made-up date would end up on many pages if it were left unchanged
-
 // ---- colour swatches on the preview ----
 // The first is the kits' own blue (no colours of your own); each has readable contrast on a light page
 var swatchColours = [
@@ -6775,6 +6779,8 @@ function applyValues(values) {
   if (values['kind:course'] === true && values['course-type'] === 'workshop') {
     document.querySelector('input[name="kind"][value="workshop"]').checked = true;
   }
+  // a setup saved before Add dates: an empty First day meant no dates
+  if (!('use-dates' in values) && values.start === '') document.getElementById('use-dates').checked = false;
   // a setup saved while the box showed the example as a placeholder: the box gets the example title
   var titleBox = document.getElementById('title');
   if (titleBox.value.trim() === '') {
@@ -6887,6 +6893,8 @@ function valuesFromLink() {
   });
   // a course link without a first day is from before it had a sample date, when leaving it out meant empty
   if (values['kind:course'] && !params.has('start')) values.start = '';
+  // a link from before Add dates: an empty First day meant no dates
+  if (!params.has('use-dates') && values.start === '') values['use-dates'] = false;
   return found ? values : null;
 }
 
@@ -7487,16 +7495,18 @@ function update() {
   });
   // the First day hint uses the real first week, such as "Week 1 (Nov 30 – Dec 6)"
   var unitName = course.unit.toLowerCase();
-  // without dates, a course can be taught again with nothing to change each term
-  var startHelp = 'Adds each ' + unitName + '\'s dates to its name – leave it empty for a course you\'ll reuse.';
+  var useDates = document.getElementById('use-dates').checked;
+  document.getElementById('use-dates-name').textContent = 'Add dates to each ' + unitName;
+  document.getElementById('dates-fields').hidden = !useDates;
+  var startHelp = 'Choose the first day to add each ' + unitName + '\'s dates to its name.';
   if (course.start) {
     startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')".';
   }
   // the dates give each module or unit one week, so longer ones are better left without dates
   if (course.unit !== 'Week' && course.start) {
-    startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')" – a week each, so clear it if yours are longer.';
+    startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')" – a week each, so untick Add dates if yours are longer.';
   } else if (course.unit !== 'Week') {
-    startHelp = 'Adds each ' + unitName + '\'s dates to its name, a week each – leave it empty if yours are longer, or for a course you\'ll reuse.';
+    startHelp = 'Choose the first day to add each ' + unitName + '\'s dates to its name, a week each.';
   }
   document.getElementById('start-help').textContent = startHelp;
   document.getElementById('break-field').hidden = !course.start;
