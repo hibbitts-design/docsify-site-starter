@@ -2765,6 +2765,7 @@ function inlineStylesheets(html, kit) {
 //     where the reader was.
 //  4. links within the site: the page is given to the frame as srcdoc, whose links would point at Site Starter's own
 //     address, so a click on a "#/…" link changes the page's "#/…" instead (as on the real site).
+//  6. the sidebar's current page: a "#/…" link's address is the frame's own, so Docsify can find it (see below).
 function previewMessenger(start) {
   // the page to open, such as "#/module-03" (a srcdoc page has no address to add it to). replaceState, not
   // location.hash, so it isn't an extra step for the browser's Back button
@@ -2774,6 +2775,22 @@ function previewMessenger(start) {
     message.source = 'site-starter-preview';
     parent.postMessage(message, '*');   // only the open page and saved places – nothing private
   }
+
+  // 6. Docsify (from 5.1) finds the sidebar's current page by comparing full addresses: a link's own (its href) with one
+  //    made from the frame's location (about:srcdoc#/…). A srcdoc page's links resolve against Site Starter's address
+  //    instead, so none matched – no page was marked as current, and its headings didn't show below it. A "#/…" link
+  //    here gives the frame's own address, as it would on the real site
+  var linkAddress = Object.getOwnPropertyDescriptor(HTMLAnchorElement.prototype, 'href');
+  Object.defineProperty(HTMLAnchorElement.prototype, 'href', {
+    get: function () {
+      var written = this.getAttribute('href');
+      if (written && written.charAt(0) === '#') return location.href.split('#')[0] + written;
+      return linkAddress.get.call(this);
+    },
+    set: linkAddress.set,
+    configurable: true,
+    enumerable: true
+  });
 
   // 1. storage
   function steadyKey(key) {
@@ -2823,8 +2840,24 @@ function previewMessenger(start) {
     var href = link.getAttribute('href');
     location.hash = href;
     // the new page starts at the top, as on the real site (Docsify's auto2top): Docsify doesn't do it here, as in this
-    // frame its links look like links to another site. A link to a heading (?id=) is left to Docsify
-    if (href.indexOf('?id=') === -1) window.scrollTo(0, 0);
+    // frame its links look like links to another site
+    if (href.indexOf('?id=') === -1) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // a link to a heading (?id=, such as a heading below the sidebar's current page, or a glossary entry): Docsify
+    // doesn't scroll to it here either, so it's scrolled into view once its page is drawn (tried for up to 2 seconds)
+    var id = decodeURIComponent(href.split('?id=')[1].split('&')[0]);
+    var tries = 0;
+    var scrollToHeading = function () {
+      var heading = document.getElementById(id);
+      if (heading) heading.scrollIntoView();
+      else if (tries < 20) {
+        tries++;
+        setTimeout(scrollToHeading, 100);
+      }
+    };
+    setTimeout(scrollToHeading, 100);
   });
 
   // 5. a workshop's Present this session links (to Docsify-This, in large type and dark mode) can't open the pages

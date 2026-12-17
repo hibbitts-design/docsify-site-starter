@@ -37,6 +37,12 @@ python3 -m http.server 8790
 Then open http://localhost:8790/. Keep to that port: on `http://localhost:8790`, Publish to GitHub signs in through
 its own local sign-in page (see [What it depends on outside this folder](#what-it-depends-on-outside-this-folder)).
 
+The frame's page is a `srcdoc` page, so its links resolve against Site Starter's own address while its location is
+`about:srcdoc`. `previewMessenger` makes up for that: in-site links change the page's `#/…` and start at the top or
+scroll to their heading, and a `#/…` link's `href` gives the frame's own address, so Docsify (5.1 and on) marks the
+sidebar's current page and shows its headings below it. A preview that differs from a published site is worth
+checking there first.
+
 ## Checking it
 
 Before each commit, with the folder served as above, open http://localhost:8790/tests/check.html. Every line should
