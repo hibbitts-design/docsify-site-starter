@@ -387,6 +387,13 @@ document.getElementById('app').addEventListener('load', function () {
     if (iconCards.indexOf(rocket) === -1) cardDifferences.push('Getting Started has no rocket icon:\n' + iconCards);
     if (app.cardIcon('Documentation') !== 'fa6-solid/book' || app.cardIcon('Contributing') !== 'fa6-solid/handshake' || app.cardIcon('Changelog') !== 'fa6-solid/clock-rotate-left') cardDifferences.push('a card title gets the wrong icon');
     if (app.cardIcon('Roadmap') !== 'fa6-solid/file-lines') cardDifferences.push('a title with no match doesn\'t get file-lines');
+    // the README's "add a page later" note: a card with the cards on, and how to change an icon with the icons on
+    var noteNoCards = app.addingLaterNote(Object.assign({}, answers.project, { homeCards: false }));
+    var noteCards = app.addingLaterNote(Object.assign({}, answers.project, { homeCards: true, cardIcons: false }));
+    var noteIcons = app.addingLaterNote(Object.assign({}, answers.project, { homeCards: true, cardIcons: true }));
+    if (noteNoCards.indexOf('card') !== -1) cardDifferences.push('the README mentions cards without them');
+    if (noteCards.indexOf('also gets a card in `home.md`') === -1 || noteCards.indexOf('Iconify') !== -1) cardDifferences.push('the README\'s card line is wrong:\n' + noteCards);
+    if (noteIcons.indexOf('such as `rocket`') === -1) cardDifferences.push('the README doesn\'t say how to change an icon:\n' + noteIcons);
     if (plainCards.indexOf('iconify') !== -1) cardDifferences.push('the cards have icons without the tick box');
     if (plainCards.indexOf('Read more') !== -1 || plainCards.indexOf('## [Contributing](contributing.md)') === -1) cardDifferences.push('cards without buttons aren\'t right:\n' + plainCards);
   } catch (error) {

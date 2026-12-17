@@ -555,7 +555,7 @@
         <!-- real sites made with the same Starter Kits and Docsify-This, to show where this leads -->
         <p class="text-[16px] text-stone-500 dark:text-stone-400 mt-3">See a full example:
           <a href="https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a guide <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
-          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-project-docs/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;searchbox=true&amp;dark-mode=auto&amp;name=Docsify%20Site%20Starter%20Docs&amp;hide-credits=true" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">documentation <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
+          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-project-docs/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;searchbox=true&amp;dark-mode=auto&amp;name=Docsify%20Site%20Starter%20Docs&amp;hide-credits=true" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">documentation <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit-workshop/" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">a workshop <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
       </fieldset>
@@ -2681,7 +2681,16 @@ function lmsModuleAddress(course, number) {
 // module or unit)
 function addingLaterNote(course) {
   if (course.kind === 'project') {
-    return 'To add a page later, add its Markdown file (to a group\'s folder, or at the top for a page of its own), then a line for it in `_sidebar.md`.\n';
+    var note = 'To add a page later, add its Markdown file (to a group\'s folder, or at the top for a page of its own), then a line for it in `_sidebar.md`.';
+    // with cards on the home page, a new group or page of its own needs a card too (and with icons, how to change one)
+    if (course.homeCards) {
+      note += ' A new group or page of its own also gets a card in `home.md`.';
+      if (course.cardIcons) {
+        note += ' Each card\'s icon is named in its address, such as `rocket` – swap in any Font Awesome name from ' +
+          '[Iconify](https://icon-sets.iconify.design/fa6-solid/).';
+      }
+    }
+    return note + '\n';
   }
   if (course.kind === 'guide') {
     return 'To add a page later, add its Markdown file to its section\'s folder, then a line for it in `_sidebar.md`. ' +
