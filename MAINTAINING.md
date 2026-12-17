@@ -186,8 +186,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 - The Cards on the home page tick box (on at first) puts a card for each group (to its first page) or page of its own on
   `home.md`, in Docsify-This's `card-list` layout, in place of Get started (`projectCards`). Read more buttons on the cards
   (outlined) and Icons on the cards (a Font Awesome icon before each title, matched to its words by `cardIcon`,
-  file-lines when none match; in Docsify's short form, such as `:fas fa-rocket fa-fw:`, so it takes the heading colour
-  and switches with dark mode, and `fa-fw` keeps every icon the same width) are sub-choices shown with the cards: icons on at first, Read more
+  file-lines when none match; in Docsify's short form, such as `:fas fa-rocket:`, which the card CSS shows on its own
+  line above the title, a little larger, in the theme colour) are sub-choices shown with the cards: icons on at first, Read more
   off. Each card starts with a line matched to its title the same way (`cardLine`), or "Describe this part here."
   The list's `card-titles-plain` class (in `docsify-v5-core.css`) shows the linked titles in the heading colour; while a
   card is hovered or focused, its title is underlined and its border takes the theme colour. `<!-- {docsify-ignore} -->` keeps the card titles out of the sidebar.

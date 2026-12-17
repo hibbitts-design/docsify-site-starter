@@ -2595,10 +2595,10 @@ function projectCards(sections, withButtons, withIcons) {
     var link = section.folder + '.md';   // a page of its own, such as Contributing
     if (section.pages.length) link = section.folder + '/' + section.pages[0].file;   // a group's first page
     var icon = '';
-    // Docsify's Font Awesome short form, such as :fas fa-rocket fa-fw:, outside the link so it isn't underlined. It
-    // takes the heading colour (light in dark mode), and fa-fw makes every icon the same width, so the titles line up
+    // Docsify's Font Awesome short form, such as :fas fa-rocket:, outside the link so it isn't underlined. The card
+    // CSS puts it on its own line above the title, a little larger, in the theme colour
     if (withIcons) {
-      icon = ':fas fa-' + cardIcon(section.title) + ' fa-fw: ';
+      icon = ':fas fa-' + cardIcon(section.title) + ': ';
     }
     cards += '<div class="card">\n\n' +
       '## ' + icon + '[' + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
@@ -2702,11 +2702,6 @@ function addingLaterNote(course) {
       if (course.cardIcons) {
         note += ' Each card\'s icon is named before its title, such as `fa-rocket` – swap in any free ' +
           '[Font Awesome](https://fontawesome.com/search?ic=free) icon name.';
-        // the theme-coloured version: an image from Iconify, sized by its style (cards stretch images to full width)
-        // and skipped by screen readers (alt=""); the colour's # is written %23 in an address
-        note += ' For an icon in your theme colour, put an image in its place:\n\n' +
-          '```html\n<img src="https://api.iconify.design/fa6-solid/rocket.svg?color=' + bannerColour(course).replace('#', '%23') +
-          '" alt="" data-no-zoom style="width:22px;height:22px">\n```';
       }
     }
     return note + '\n';
