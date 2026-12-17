@@ -2549,22 +2549,22 @@ function logoPlaceholder(course) {
   return bannerCache[key];
 }
 
-// A card's icon, from words in its title, such as rocket for Getting Started (file-lines when none match): Font
-// Awesome icons from Iconify, like the course's Quick Links in the sidebar
+// A card's icon, from words in its title, such as rocket for Getting Started (file-lines when none match): the name
+// of a free Font Awesome icon, which the kits and Docsify-This already load
 var cardIcons = [
-  [/start|install|quick/i, 'fa6-solid/rocket'],
-  [/guide|documentation|usage/i, 'fa6-solid/book'],
-  [/reference|config|setting|option/i, 'fa6-solid/sliders'],
-  [/faq|question/i, 'fa6-solid/circle-question'],
-  [/troubleshoot|help|support/i, 'fa6-solid/screwdriver-wrench'],
-  [/contribut/i, 'fa6-solid/handshake'],
-  [/changelog|release|news|version/i, 'fa6-solid/clock-rotate-left']
+  [/start|install|quick/i, 'rocket'],
+  [/guide|documentation|usage/i, 'book'],
+  [/reference|config|setting|option/i, 'sliders'],
+  [/faq|question/i, 'circle-question'],
+  [/troubleshoot|help|support/i, 'screwdriver-wrench'],
+  [/contribut/i, 'handshake'],
+  [/changelog|release|news|version/i, 'clock-rotate-left']
 ];
 function cardIcon(title) {
   for (var i = 0; i < cardIcons.length; i++) {
     if (cardIcons[i][0].test(title)) return cardIcons[i][1];
   }
-  return 'fa6-solid/file-lines';
+  return 'file-lines';
 }
 
 // A starting line for each card, picked the same way as its icon: the first pattern that matches the title. Other
@@ -2587,22 +2587,18 @@ function cardLine(title) {
 
 // The home page's cards: one for each group (linking to its first page) or page of its own in the sidebar, in
 // Docsify-This's card-list layout, with an icon before each title when withIcons is true and a Read more button on
-// each when withButtons is. The icons are in iconColour, the site's theme colour, such as #0374b5. {docsify-ignore}
-// keeps the card titles out of the sidebar.
-function projectCards(sections, withButtons, withIcons, iconColour) {
+// each when withButtons is. {docsify-ignore} keeps the card titles out of the sidebar.
+function projectCards(sections, withButtons, withIcons) {
   // card-titles-plain shows each linked title in the heading colour, without an underline (the whole card is still one link)
   var cards = '<div class="card-list card-titles-plain">\n';
   sections.forEach(function (section) {
     var link = section.folder + '.md';   // a page of its own, such as Contributing
     if (section.pages.length) link = section.folder + '/' + section.pages[0].file;   // a group's first page
     var icon = '';
-    // an image the size of the title, outside the link so it isn't underlined. alt="" lets screen readers skip it
-    // (the title names the card), data-no-zoom keeps it from zooming, and its style keeps it small, as cards stretch
-    // their images to full width (an HTML image, since Markdown can't set a size). Every icon is 22px wide, so the
-    // titles line up; the colour's # is written %23 in an address
+    // Docsify's Font Awesome short form, such as :fas fa-rocket fa-fw:, outside the link so it isn't underlined. It
+    // takes the heading colour (light in dark mode), and fa-fw makes every icon the same width, so the titles line up
     if (withIcons) {
-      icon = '<img src="https://api.iconify.design/' + cardIcon(section.title) + '.svg?height=22&color=' +
-        iconColour.replace('#', '%23') + '" alt="" data-no-zoom style="width:22px;height:22px;object-fit:contain;margin:0 4px 0 0;vertical-align:-3px"> ';
+      icon = ':fas fa-' + cardIcon(section.title) + ' fa-fw: ';
     }
     cards += '<div class="card">\n\n' +
       '## ' + icon + '[' + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
@@ -2633,7 +2629,7 @@ function makeProjectPages(course) {
   // the home page: cards for the groups and pages in the sidebar, or a Get started button
   var home = '# ' + course.title + '\n\n' + description + '\n\n';
   if (course.homeCards) {
-    home += projectCards(sections, course.cardButtons, course.cardIcons, bannerColour(course));
+    home += projectCards(sections, course.cardButtons, course.cardIcons);
   } else {
     home += '[Get started →](' + firstPage + ' ":class=button :class=primary")\n\n';
   }
@@ -2704,8 +2700,8 @@ function addingLaterNote(course) {
     if (course.homeCards) {
       note += ' A new group or page of its own also gets a card in `home.md`.';
       if (course.cardIcons) {
-        note += ' Each card\'s icon is named in its address, such as `rocket` – swap in any Font Awesome name from ' +
-          '[Iconify](https://icon-sets.iconify.design/fa6-solid/).';
+        note += ' Each card\'s icon is named before its title, such as `fa-rocket` – swap in any free ' +
+          '[Font Awesome](https://fontawesome.com/search?ic=free) icon name.';
       }
     }
     return note + '\n';

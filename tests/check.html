@@ -378,15 +378,12 @@ document.getElementById('app').addEventListener('load', function () {
     // without Read more buttons (as at first), the card titles are the links
     var plainCards = app.makePages(Object.assign({}, answers.project, { homeCards: true }))['home.md'];
     if (plainCards.indexOf('<div class="card-list card-titles-plain">') === -1) cardDifferences.push('the cards aren\'t in a card-titles-plain list');
-    // icons (off at first): an Iconify icon matched to each card's title, with no alt text (screen readers skip it)
+    // icons: a Font Awesome icon matched to each card's title, in Docsify's short form, before the title's link
     var iconCards = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardIcons: true }))['home.md'];
-    var rocket = '## <img src="https://api.iconify.design/fa6-solid/rocket.svg?height=22&color=%230374b5" alt="" ';
-    // in the chosen theme colour, when there is one
-    var colouredCards = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardIcons: true, colours: { theme: '#8c1d40', link: '#8c1d40' } }))['home.md'];
-    if (colouredCards.indexOf('rocket.svg?height=22&color=%238c1d40"') === -1) cardDifferences.push('the icons aren\'t in the chosen theme colour');
+    var rocket = '## :fas fa-rocket fa-fw: [Getting Started](';
     if (iconCards.indexOf(rocket) === -1) cardDifferences.push('Getting Started has no rocket icon:\n' + iconCards);
-    if (app.cardIcon('Documentation') !== 'fa6-solid/book' || app.cardIcon('Contributing') !== 'fa6-solid/handshake' || app.cardIcon('Changelog') !== 'fa6-solid/clock-rotate-left') cardDifferences.push('a card title gets the wrong icon');
-    if (app.cardIcon('Roadmap') !== 'fa6-solid/file-lines') cardDifferences.push('a title with no match doesn\'t get file-lines');
+    if (app.cardIcon('Documentation') !== 'book' || app.cardIcon('Contributing') !== 'handshake' || app.cardIcon('Changelog') !== 'clock-rotate-left') cardDifferences.push('a card title gets the wrong icon');
+    if (app.cardIcon('Roadmap') !== 'file-lines') cardDifferences.push('a title with no match doesn\'t get file-lines');
     // each card's starting line: picked by its title, with a line asking for one when no title matches
     if (iconCards.indexOf('Set it up and take your first steps.') === -1) cardDifferences.push('the Getting Started card doesn\'t get its line');
     if (app.cardLine('Roadmap') !== 'Describe this part here.') cardDifferences.push('a title with no match doesn\'t ask for a line');
@@ -396,9 +393,9 @@ document.getElementById('app').addEventListener('load', function () {
     var noteCards = app.addingLaterNote(Object.assign({}, answers.project, { homeCards: true, cardIcons: false }));
     var noteIcons = app.addingLaterNote(Object.assign({}, answers.project, { homeCards: true, cardIcons: true }));
     if (noteNoCards.indexOf('card') !== -1) cardDifferences.push('the README mentions cards without them');
-    if (noteCards.indexOf('also gets a card in `home.md`') === -1 || noteCards.indexOf('Iconify') !== -1) cardDifferences.push('the README\'s card line is wrong:\n' + noteCards);
-    if (noteIcons.indexOf('such as `rocket`') === -1) cardDifferences.push('the README doesn\'t say how to change an icon:\n' + noteIcons);
-    if (plainCards.indexOf('iconify') !== -1) cardDifferences.push('the cards have icons without the tick box');
+    if (noteCards.indexOf('also gets a card in `home.md`') === -1 || noteCards.indexOf('Font Awesome') !== -1) cardDifferences.push('the README\'s card line is wrong:\n' + noteCards);
+    if (noteIcons.indexOf('such as `fa-rocket`') === -1) cardDifferences.push('the README doesn\'t say how to change an icon:\n' + noteIcons);
+    if (plainCards.indexOf(':fas') !== -1) cardDifferences.push('the cards have icons without the tick box');
     if (plainCards.indexOf('Read more') !== -1 || plainCards.indexOf('## [Contributing](contributing.md)') === -1) cardDifferences.push('cards without buttons aren\'t right:\n' + plainCards);
   } catch (error) {
     cardDifferences.push(String(error));
