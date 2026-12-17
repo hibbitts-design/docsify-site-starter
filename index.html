@@ -851,6 +851,7 @@ Changelog</textarea>
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="pages">
           <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
+          <label><input type="checkbox" value="modules" aria-describedby="modules-page-help"> <span id="modules-page-name">Modules</span></label>
           <label><input type="checkbox" value="syllabus" aria-describedby="syllabus-help" checked> Syllabus</label>
           <label><input type="checkbox" value="schedule" checked> Schedule</label>
           <label><input type="checkbox" value="resources"> Resources</label>
@@ -858,6 +859,7 @@ Changelog</textarea>
         </div>
         <!-- the Syllabus page: on by default, with or without an LMS; unchecked, the Welcome page links to the LMS syllabus
              (a Quick Links line named Syllabus or Outline) instead -->
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="modules-page-help"><span id="modules-page-help-name">Modules</span> – every <span id="modules-page-help-unit">week</span> on a card, with its full title.</span>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus link in Quick Links instead.</span>
       </fieldset>
 
@@ -1804,6 +1806,43 @@ function makeFooter(course) {
     course.license + '/4.0/).\n';
 }
 
+// The Modules page's name: Units for a course of units, otherwise Modules (a week is a module too)
+function modulesPageTitle(course) {
+  if (course.unit === 'Unit') return 'Units';
+  return 'Modules';
+}
+
+// The Modules page: every week (or module or unit) on a card, with its full title, a line to describe it and, at the
+// bottom, its name and dates. Each card's title is its link, so the whole card opens the week's page.
+// {docsify-ignore} keeps the card titles out of the sidebar
+function makeModulesPage(course, modules) {
+  var unit = course.unit.toLowerCase();
+  var text = '# ' + modulesPageTitle(course) + '\n\nEvery ' + unit + ' at a glance.';
+  if (course.pages.indexOf('schedule') !== -1) {
+    text += ' The [Schedule](schedule.md) lists each ' + unit + '\'s readings and due dates.';
+  }
+  // card-titles-plain shows the titles in the heading colour, underlined only on hover
+  text += '\n\n<div class="card-list card-titles-plain">\n';
+  modules.forEach(function (module, index) {
+    var number = index + 1;
+    var name = course.unit + ' ' + number;
+    // the title is the topic, or the week's name when there's no topic
+    var title = module.topic || name;
+    // the small line at the bottom: the week's name and dates, such as "Week 1 · Jan 4 – 10"
+    var label = module.topic ? name : '';
+    if (course.start) {
+      var dates = dateRange(course.start, calendarWeek(course, number));
+      label = label ? label + ' · ' + dates : dates;
+    }
+    text += '\n<div class="card">\n\n' +
+      '## [:fas fa-cubes: ' + title + '](' + module.file.replace('.md', '') + ') {docsify-ignore}\n\n' +
+      'Add a one-line description of ' + unit + ' ' + number + '.\n';
+    if (label) text += '\n<small>' + label + '</small>\n';
+    text += '\n</div>\n';
+  });
+  return text + '\n</div>\n';
+}
+
 // A course: a page per week or module, laid out like the Open Course Starter Kit
 function makeCoursePages(course) {
   var modules = makeModules(course);
@@ -1813,6 +1852,7 @@ function makeCoursePages(course) {
   // the sidebar: welcome, each week, then the LMS links
   var sidebar = '';
   if (has('welcome')) sidebar += '- [Course Welcome](course-welcome)\n';
+  if (has('modules')) sidebar += '- [' + modulesPageTitle(course) + '](modules)\n';
   modules.forEach(function (module) {
     sidebar += '- [' + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n';
   });
@@ -1925,6 +1965,9 @@ function makeCoursePages(course) {
     pages[module.file] = text;
   });
 
+  if (has('modules')) {
+    pages['modules.md'] = makeModulesPage(course, modules);
+  }
   if (has('schedule')) {
     // the whole term, a week at a time, as in the Open Course Starter Kit: each week's heading links to its page,
     // then its topic and assignments (or placeholders). A list reads well on phones
@@ -2591,7 +2634,10 @@ function cardLine(title) {
 // each when withButtons is. {docsify-ignore} keeps the card titles out of the sidebar.
 function projectCards(sections, withButtons, withIcons) {
   // card-titles-plain shows each linked title in the heading colour, without an underline (the whole card is still one link)
-  var cards = '<div class="card-list card-titles-plain">\n';
+  var listClasses = 'card-list card-titles-plain';
+  // card-icons-above puts each icon on its own line above the title, a little larger (otherwise it sits beside the title)
+  if (withIcons) listClasses += ' card-icons-above';
+  var cards = '<div class="' + listClasses + '">\n';
   sections.forEach(function (section) {
     // a Changelog page of its own stays in the sidebar only: it's rarely where people start, and the example's other
     // four cards then make an even two rows of two
@@ -2600,7 +2646,7 @@ function projectCards(sections, withButtons, withIcons) {
     if (section.pages.length) link = section.folder + '/' + section.pages[0].file;   // a group's first page
     var icon = '';
     // Docsify's Font Awesome short form, such as :fas fa-rocket:, at the start of the title's link, so each card is one
-    // link. The card CSS puts it on its own line above the title, a little larger, in the theme colour
+    // link. The list's card-icons-above class puts it on its own line above the title, in the theme colour
     if (withIcons) {
       icon = ':fas fa-' + cardIcon(section.title) + ': ';
     }
@@ -2729,6 +2775,7 @@ function addingLaterNote(course) {
   }
   return 'To add a ' + unit + ' later, copy the last ' + unit + '\'s file (such as `' + last + '` to `' + next + '`), change its heading and dates, ' +
     'then add a line for it in `_sidebar.md`' + scheduleToo + '. ' +
+    (course.pages.indexOf('modules') !== -1 ? 'Add a card for it in `modules.md` too. ' : '') +
     'Once the ' + unit + 's are written, an A–Z Topics page can link each concept to the ' + unit + ' it\'s in: add `topics.md` and a line for it in `_navbar.md`, ' +
     'as in the [Open Course Starter Kit demo](https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/#/topics).\n';
 }
@@ -4688,6 +4735,11 @@ function editSection(course, folder) {
     ? '`\':class=banner-image\'` after a banner and `<span class=\'badge\'>` around a due date'
     : 'the `<div class="card">` lines on the cover page';
   if (course.kind === 'workshop') extras = '`\':class=banner-image\'` after a banner and `<span class=\'badge\'>` around an activity\'s time';
+  // with a Modules page, its cards too
+  if (course.kind === 'course' && course.pages.indexOf('modules') !== -1) {
+    extras = '`\':class=banner-image\'` after a banner, `<span class=\'badge\'>` around a due date and the `<div class="card">` lines on the ' +
+      modulesPageTitle(course) + ' page';
+  }
   // (project pages are all plain Markdown)
   if (course.kind !== 'project') {
     edit.push('A few bits of a page style how it looks, such as ' + extras + ' – leave them as they are when you edit the text around them.');
@@ -4718,12 +4770,15 @@ function editSection(course, folder) {
     if (course.pages.indexOf('schedule') !== -1) {
       topicPlaces += ', and in `schedule.md` in place of its placeholder, such as **Add ' + course.unit.toLowerCase() + ' 2\'s topic**';
     }
-    more.push('To show a ' + course.unit.toLowerCase() + '\'s topic, ' + topicPlaces + '.');
+    var cardTitleToo = '';
+    if (course.pages.indexOf('modules') !== -1) cardTitleToo = ' Make it its card\'s title in `modules.md` too.';
+    more.push('To show a ' + course.unit.toLowerCase() + '\'s topic, ' + topicPlaces + '.' + cardTitleToo);
   }
   // with dates: where they are, for teaching the course again next term (a week's heading has them only without a topic)
   if (course.kind === 'course' && course.start) {
     var dateFiles = ['`' + folder + '_sidebar.md`', '`' + folder + 'home.md`'];
     if (course.pages.indexOf('schedule') !== -1) dateFiles.push('`' + folder + 'schedule.md`');
+    if (course.pages.indexOf('modules') !== -1) dateFiles.push('`' + folder + 'modules.md`');
     if (course.sections.indexOf('Activities') !== -1 || hasAnyAssignments(course)) {
       dateFiles.push('the due-date badges in each ' + course.unit.toLowerCase() + '\'s file');
     }
@@ -7451,6 +7506,9 @@ function update() {
   document.getElementById('break-help').textContent = breakHelp;
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
   document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
+  document.getElementById('modules-page-name').textContent = modulesPageTitle(course);
+  document.getElementById('modules-page-help-name').textContent = modulesPageTitle(course);
+  document.getElementById('modules-page-help-unit').textContent = unitName;
   document.getElementById('week-sections-help').textContent = 'One per line, in order – every ' + unitName + ' starts with these.';
   // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';

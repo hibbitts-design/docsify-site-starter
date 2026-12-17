@@ -158,6 +158,9 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 
 - A week's page is headed by just its topic, as in the Open Course Starter Kit; without one, "Week 1 (Jan 4 – 10)".
 - The sidebar keeps "Week 1 (Jan 4 – 10)" with no topic, as topics are often long for the narrow sidebar.
+- The Modules page (Other pages, off at first; Units for a course of units, `modulesPageTitle`) puts every week on a
+  card (`makeModulesPage`): its full title, a line to describe it, then its name and dates in small type at the bottom.
+  The cards use `card-titles-plain` and the `cubes` icon, and the page follows Course Welcome in the sidebar.
 - The home page's This Week box and "Looking Ahead" use the full name, "Week 1: Introduction (Jan 4 – 10)".
 - The schedule is a list, as in the Open Course Starter Kit (a table overflowed on phones): each week is an h2
   linking to its page with the sidebar's name, then the bold topic and an assignment line with a "Due …" badge.
@@ -187,8 +190,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   `home.md`, in Docsify-This's `card-list` layout, in place of Get started (`projectCards`). A Changelog page stays in the
   sidebar only: it's rarely where people start, and the example's other four cards make two even rows on a wide screen. Read more buttons on the cards
   (outlined) and Icons on the cards (a Font Awesome icon before each title, matched to its words by `cardIcon`,
-  file-lines when none match; in Docsify's short form at the start of the title's link, such as `[:fas fa-rocket: Getting Started](...)`, which the card CSS shows on its own
-  line above the title, a little larger, in the theme colour) are sub-choices shown with the cards: icons on at first, Read more
+  file-lines when none match; in Docsify's short form at the start of the title's link, such as `[:fas fa-rocket: Getting Started](...)`, which the list's `card-icons-above`
+  class shows on its own line above the title, a little larger, in the theme colour) are sub-choices shown with the cards: icons on at first, Read more
   off. Each card starts with a line matched to its title the same way (`cardLine`), or "Describe this part here."
   The list's `card-titles-plain` class (in `docsify-v5-core.css`) shows the linked titles in the heading colour; while a
   card is hovered or focused, its title is underlined and its border takes the theme colour. `<!-- {docsify-ignore} -->` keeps the card titles out of the sidebar.

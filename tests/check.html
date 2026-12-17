@@ -383,6 +383,7 @@ document.getElementById('app').addEventListener('load', function () {
     var iconCards = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardIcons: true }))['home.md'];
     var rocket = '## [:fas fa-rocket: Getting Started](';
     if (iconCards.indexOf(rocket) === -1) cardDifferences.push('Getting Started has no rocket icon:\n' + iconCards);
+    if (iconCards.indexOf('<div class="card-list card-titles-plain card-icons-above">') === -1) cardDifferences.push('the icons aren\'t set to sit above the titles (card-icons-above)');
     if (app.cardIcon('Documentation') !== 'book' || app.cardIcon('Contributing') !== 'handshake' || app.cardIcon('Changelog') !== 'clock-rotate-left') cardDifferences.push('a card title gets the wrong icon');
     if (app.cardIcon('Roadmap') !== 'file-lines') cardDifferences.push('a title with no match doesn\'t get file-lines');
     // each card's starting line: picked by its title, with a line asking for one when no title matches
@@ -402,6 +403,26 @@ document.getElementById('app').addEventListener('load', function () {
     cardDifferences.push(String(error));
   }
   report('A project\'s home page cards go to each group and page', cardDifferences);
+
+  // 1b8. a course's Modules page: a card per week with its title, a line to describe it and its name and dates
+  var modulesDifferences = [];
+  try {
+    var withTopics = Object.assign({}, answers.course, { pages: ['welcome', 'modules', 'schedule'], topics: ['Introduction'] });
+    var modulesPages = app.makePages(withTopics);
+    var modulesPage = modulesPages['modules.md'] || '';
+    var firstCard = '## [:fas fa-cubes: Introduction](module-01) {docsify-ignore}\n\nAdd a one-line description of week 1.\n\n<small>Week 1 · Jan 4 – 10</small>';
+    if (modulesPage.indexOf(firstCard) === -1) modulesDifferences.push('week 1\'s card is wrong:\n' + modulesPage);
+    if (modulesPage.indexOf('## [:fas fa-cubes: Week 2](module-02) {docsify-ignore}\n\nAdd a one-line description of week 2.\n\n<small>Jan 11 – 17</small>') === -1) modulesDifferences.push('a week without a topic doesn\'t get its name as the title');
+    if (modulesPage.indexOf('<div class="card-list card-titles-plain">') === -1) modulesDifferences.push('the cards aren\'t in a card-titles-plain list');
+    if ((modulesPage.match(/<div class="card">/g) || []).length !== 6) modulesDifferences.push('there isn\'t a card for each of the 6 weeks');
+    if (modulesPages['_sidebar.md'].indexOf('- [Course Welcome](course-welcome)\n- [Modules](modules)\n') !== 0) modulesDifferences.push('the sidebar doesn\'t list Modules after Course Welcome');
+    if (app.makePages(answers.course)['modules.md']) modulesDifferences.push('the page is made without the tick box');
+    var unitsPage = app.makePages(Object.assign({}, withTopics, { unit: 'Unit', start: null }))['modules.md'];
+    if (unitsPage.indexOf('# Units\n') !== 0 || unitsPage.indexOf('<small>Unit 1</small>') === -1) modulesDifferences.push('a course of units doesn\'t get a Units page:\n' + unitsPage);
+  } catch (error) {
+    modulesDifferences.push(String(error));
+  }
+  report('A course\'s Modules page has a card for each week', modulesDifferences);
 
   // 1c. each README's headings, in order: the line for visitors, then everything for working on it under one
   //     heading – the steps first, then the tips in their groups (a course has Each week and Teaching it again), and for
