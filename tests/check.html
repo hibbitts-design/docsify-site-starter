@@ -387,6 +387,10 @@ document.getElementById('app').addEventListener('load', function () {
     if (iconCards.indexOf(rocket) === -1) cardDifferences.push('Getting Started has no rocket icon:\n' + iconCards);
     if (app.cardIcon('Documentation') !== 'fa6-solid/book' || app.cardIcon('Contributing') !== 'fa6-solid/handshake' || app.cardIcon('Changelog') !== 'fa6-solid/clock-rotate-left') cardDifferences.push('a card title gets the wrong icon');
     if (app.cardIcon('Roadmap') !== 'fa6-solid/file-lines') cardDifferences.push('a title with no match doesn\'t get file-lines');
+    // each card's starting line: picked by its title, with a line asking for one when no title matches
+    if (iconCards.indexOf('Install it and take your first steps.') === -1) cardDifferences.push('the Getting Started card doesn\'t get its line');
+    if (app.cardLine('Roadmap') !== 'Describe this part here.') cardDifferences.push('a title with no match doesn\'t ask for a line');
+    if (!app.document.getElementById('project-card-icons').defaultChecked) cardDifferences.push('icons aren\'t on to start');
     // the README's "add a page later" note: a card with the cards on, and how to change an icon with the icons on
     var noteNoCards = app.addingLaterNote(Object.assign({}, answers.project, { homeCards: false }));
     var noteCards = app.addingLaterNote(Object.assign({}, answers.project, { homeCards: true, cardIcons: false }));

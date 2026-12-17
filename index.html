@@ -729,7 +729,7 @@ Changelog</textarea>
                more button at the bottom of each card (the card's title is a link either way). 20px lines their tick boxes
                up with the words "Cards on the home page" -->
           <div id="project-card-options-field" class="checks checks-stacked mt-2 ml-[20px]">
-            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons"> Icons on the cards</label>
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons" checked> Icons on the cards</label>
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-buttons"> Read more buttons on the cards</label>
           </div>
           <div class="checks checks-stacked mt-4">
@@ -2567,6 +2567,24 @@ function cardIcon(title) {
   return 'fa6-solid/file-lines';
 }
 
+// A starting line for each card, picked the same way as its icon: the first pattern that matches the title. Other
+// titles get a line asking for one
+var cardLines = [
+  [/start|install|quick/i, 'Install it and take your first steps.'],
+  [/guide|documentation|usage/i, 'Step-by-step help with common tasks.'],
+  [/reference|config|setting|option/i, 'Settings, options and answers to common questions.'],
+  [/faq|question/i, 'Answers to common questions.'],
+  [/troubleshoot|help|support/i, 'Common problems, each with its fix.'],
+  [/contribut/i, 'Report a problem or suggest a change.'],
+  [/changelog|release|news|version/i, 'What\'s new, newest first.']
+];
+function cardLine(title) {
+  for (var i = 0; i < cardLines.length; i++) {
+    if (cardLines[i][0].test(title)) return cardLines[i][1];
+  }
+  return 'Describe this part here.';
+}
+
 // The home page's cards: one for each group (linking to its first page) or page of its own in the sidebar, in
 // Docsify-This's card-list layout, with an icon before each title when withIcons is true and a Read more button on
 // each when withButtons is. The icons are in iconColour, the site's theme colour, such as #0374b5. {docsify-ignore}
@@ -2588,7 +2606,7 @@ function projectCards(sections, withButtons, withIcons, iconColour) {
     }
     cards += '<div class="card">\n\n' +
       '## ' + icon + '[' + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
-      'Describe this part here.\n\n';
+      cardLine(section.title) + '\n\n';
     if (withButtons) cards += '[Read more](' + link + ' ":class=button :class=secondary")\n\n';
     cards += '</div>\n';
   });

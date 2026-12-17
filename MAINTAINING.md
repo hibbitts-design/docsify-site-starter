@@ -187,7 +187,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   `home.md`, in Docsify-This's `card-list` layout, in place of Get started (`projectCards`). Read more buttons on the cards
   (outlined) and Icons on the cards (a Font Awesome icon from Iconify before each title, matched to its words by
   `cardIcon` like the Quick Links' icons, file-lines when none match; in the theme colour from `bannerColour`, all 22px
-  wide, with no alt text so screen readers skip it) are sub-choices, off at first and shown with the cards.
+  wide, with no alt text so screen readers skip it) are sub-choices shown with the cards: icons on at first, Read more
+  off. Each card starts with a line matched to its title the same way (`cardLine`), or "Describe this part here."
   The list's `card-titles-plain` class (in `docsify-v5-core.css`) shows the linked titles in the heading colour; while a
   card is hovered or focused, its title is underlined and its border takes the theme colour. `<!-- {docsify-ignore} -->` keeps the card titles out of the sidebar.
 - The Cover page tick box (off at first) adds Docsify's own `_coverpage.md`, laid out like docsify.js.org's: a drawn
