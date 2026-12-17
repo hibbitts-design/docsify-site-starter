@@ -715,8 +715,13 @@ Documentation
 - FAQ
 Contributing
 Changelog</textarea>
-        <!-- project documentation: a Docsify cover page (_coverpage.md) before the home page, as on docsify.js.org -->
+        <!-- project documentation: cards on the home page, and a Docsify cover page (_coverpage.md) before the home
+             page, as on docsify.js.org -->
         <div id="project-cover-field" hidden>
+          <div class="checks checks-stacked mt-4">
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cards" aria-describedby="project-cards-help" checked> Cards on the home page</label>
+          </div>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cards-help">A card for each group and page in the sidebar, in place of a Get started button.</span>
           <div class="checks checks-stacked mt-4">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cover" aria-describedby="project-cover-help"> Cover page</label>
           </div>
@@ -1600,6 +1605,7 @@ function readForm() {
     // the Continue reading link on the home page: guides only, as students go by the week (the course kits start it off too)
     keepMyPlace: kind === 'guide' && document.getElementById('keep-my-place').checked,
     cover: kind === 'project' && document.getElementById('project-cover').checked,   // a project's cover page
+    homeCards: kind === 'project' && document.getElementById('project-cards').checked,   // cards on a project's home page
     coverTitle: document.getElementById('cover-title').value.trim(),   // the cover's own title ('' to follow the site name)
     coverButtons: readCoverButtons(),   // its two buttons' names and addresses ('' for the defaults)
     search: usesOutline(kind) || document.getElementById('search-box').checked,   // a search box in the sidebar (guides and projects always)
@@ -2527,6 +2533,22 @@ function logoPlaceholder(course) {
 // Project documentation: a plain home page, then groups of pages in the sidebar. It uses the same outline as a
 // guide, but a section with pages is just a heading in the sidebar (no overview page), and a section with no pages
 // is a page of its own, such as Contributing.
+// The home page's cards: one for each group (linking to its first page) or page of its own in the sidebar, in
+// Docsify-This's card-list layout. {docsify-ignore} keeps the card titles out of the sidebar.
+function projectCards(sections) {
+  var cards = '<div class="card-list">\n';
+  sections.forEach(function (section) {
+    var link = section.folder + '.md';   // a page of its own, such as Contributing
+    if (section.pages.length) link = section.folder + '/' + section.pages[0].file;   // a group's first page
+    cards += '<div class="card">\n\n' +
+      '## [' + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
+      'Describe this part here.\n\n' +
+      '[Read more](' + link + ' ":class=button :class=secondary")\n\n' +
+      '</div>\n';
+  });
+  return cards + '</div>\n\n';
+}
+
 function makeProjectPages(course) {
   var sections = readOutline(course.outline);
   var pages = {};
@@ -2541,9 +2563,13 @@ function makeProjectPages(course) {
 
   var description = course.description || 'A brief description of your project and what it enables people to do.';
 
-  // the home page
+  // the home page: cards for the groups and pages in the sidebar, or a Get started button
   var home = '# ' + course.title + '\n\n' + description + '\n\n';
-  home += '[Get started →](' + firstPage + ' ":class=button :class=primary")\n\n';
+  if (course.homeCards) {
+    home += projectCards(sections);
+  } else {
+    home += '[Get started →](' + firstPage + ' ":class=button :class=primary")\n\n';
+  }
   home += '## About this project\n\nIntroduce your project, its purpose and its key features.\n';
   pages['home.md'] = home;
 

@@ -179,6 +179,9 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   Kit and its own outline box (`project-outline`), read by the same `readOutline`: a section with pages is a group in the
   sidebar (a folder, with no overview page), and a section with none is a page of its own, such as `contributing.md`
   (`makeProjectPages`). `home.md` is a plain page with the sidebar showing, not a cover.
+- The Cards on the home page tick box (on at first) puts a card for each group (to its first page) or page of its own on
+  `home.md`, in Docsify-This's `card-list` layout with outlined buttons, in place of Get started (`projectCards`).
+  `<!-- {docsify-ignore} -->` keeps the card titles out of the sidebar.
 - The Cover page tick box (off at first) adds Docsify's own `_coverpage.md`, laid out like docsify.js.org's: a drawn
   placeholder logo (`images/logo.png`, `logoPlaceholder`), its Cover title (left empty, it's the site name without a "Docs" at the end, `defaultCoverTitle`, such as My Project for the starting My Project Docs; its `:id=` is the home page heading's, as on docsify.js.org, so a click on it goes down to the home page), the description as a
   tagline, three sample features and two buttons, with the home page below it unchanged. The buttons' names and

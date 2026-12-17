@@ -361,6 +361,20 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A project\'s cover page has its buttons and is switched on', coverDifferences);
 
+  // 1b7. a project's home page cards: one per group (to its first page) or page of its own, in place of Get started
+  var cardDifferences = [];
+  try {
+    var cardsHome = app.makePages(Object.assign({}, answers.project, { homeCards: true }))['home.md'];
+    var cardCount = cardsHome.split('<div class="card">').length - 1;
+    if (cardCount !== 4) cardDifferences.push('there are ' + cardCount + ' cards, not 4 (two groups and two pages)');
+    if (cardsHome.indexOf('## [Getting Started](getting-started/installation.md) <!-- {docsify-ignore} -->') === -1) cardDifferences.push('a group\'s card doesn\'t go to its first page');
+    if (cardsHome.indexOf('[Read more](contributing.md ":class=button :class=secondary")') === -1) cardDifferences.push('a page of its own has no card');
+    if (cardsHome.indexOf('Get started') !== -1) cardDifferences.push('the home page still has Get started');
+  } catch (error) {
+    cardDifferences.push(String(error));
+  }
+  report('A project\'s home page cards go to each group and page', cardDifferences);
+
   // 1c. each README's headings, in order: the line for visitors, then everything for working on it under one
   //     heading – the steps first, then the tips in their groups (a course has Each week and Teaching it again), and for
   //     Docsify-This its settings last
