@@ -1747,7 +1747,7 @@ function guideCover(colour) {
   return bannerCache[key];
 }
 
-// The banners' colour: the chosen theme colour, or the course kit's blue
+// The banners' colour (and project cards' icons): the chosen theme colour, or the kits' blue
 function bannerColour(course) {
   return course.colours ? course.colours.theme : '#0374b5';
 }
@@ -2569,20 +2569,22 @@ function cardIcon(title) {
 
 // The home page's cards: one for each group (linking to its first page) or page of its own in the sidebar, in
 // Docsify-This's card-list layout, with an icon before each title when withIcons is true and a Read more button on
-// each when withButtons is. {docsify-ignore} keeps the card titles out of the sidebar.
-function projectCards(sections, withButtons, withIcons) {
-  // card-titles-plain shows each title in the heading colour, not as a link (the whole card is still one link)
+// each when withButtons is. The icons are in iconColour, the site's theme colour, such as #0374b5. {docsify-ignore}
+// keeps the card titles out of the sidebar.
+function projectCards(sections, withButtons, withIcons, iconColour) {
+  // card-titles-plain shows each linked title in the heading colour, without an underline (the whole card is still one link)
   var cards = '<div class="card-list card-titles-plain">\n';
   sections.forEach(function (section) {
     var link = section.folder + '.md';   // a page of its own, such as Contributing
     if (section.pages.length) link = section.folder + '/' + section.pages[0].file;   // a group's first page
     var icon = '';
-    // a grey image the size of the title, outside the link so it isn't underlined. alt="" lets screen readers skip it
+    // an image the size of the title, outside the link so it isn't underlined. alt="" lets screen readers skip it
     // (the title names the card), data-no-zoom keeps it from zooming, and its style keeps it small, as cards stretch
-    // their images to full width (an HTML image, since Markdown can't set a size)
+    // their images to full width (an HTML image, since Markdown can't set a size). Every icon is 22px wide, so the
+    // titles line up; the colour's # is written %23 in an address
     if (withIcons) {
-      icon = '<img src="https://api.iconify.design/' + cardIcon(section.title) + '.svg?height=22&color=%23808080" alt="" ' +
-        'data-no-zoom style="width:auto;height:22px;margin:0;vertical-align:-3px"> ';
+      icon = '<img src="https://api.iconify.design/' + cardIcon(section.title) + '.svg?height=22&color=' +
+        iconColour.replace('#', '%23') + '" alt="" data-no-zoom style="width:22px;height:22px;object-fit:contain;margin:0 4px 0 0;vertical-align:-3px"> ';
     }
     cards += '<div class="card">\n\n' +
       '## ' + icon + '[' + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
@@ -2613,7 +2615,7 @@ function makeProjectPages(course) {
   // the home page: cards for the groups and pages in the sidebar, or a Get started button
   var home = '# ' + course.title + '\n\n' + description + '\n\n';
   if (course.homeCards) {
-    home += projectCards(sections, course.cardButtons, course.cardIcons);
+    home += projectCards(sections, course.cardButtons, course.cardIcons, bannerColour(course));
   } else {
     home += '[Get started →](' + firstPage + ' ":class=button :class=primary")\n\n';
   }

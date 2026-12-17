@@ -185,10 +185,11 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   top right (`projectRepoLink`, shared with the cover's second button); before that it's empty, so there's no navbar.
 - The Cards on the home page tick box (on at first) puts a card for each group (to its first page) or page of its own on
   `home.md`, in Docsify-This's `card-list` layout, in place of Get started (`projectCards`). Read more buttons on the cards
-  (outlined) and Icons on the cards (a grey Font Awesome icon from Iconify before each title, matched to its words by
-  `cardIcon` like the Quick Links' icons, file-lines when none match, with no alt text so screen readers skip it) are sub-choices, off at first and shown with the cards.
-  The list's `card-titles-plain` class (in `docsify-v5-core.css`) shows the linked titles in the heading colour,
-  underlined only while a card is hovered. `<!-- {docsify-ignore} -->` keeps the card titles out of the sidebar.
+  (outlined) and Icons on the cards (a Font Awesome icon from Iconify before each title, matched to its words by
+  `cardIcon` like the Quick Links' icons, file-lines when none match; in the theme colour from `bannerColour`, all 22px
+  wide, with no alt text so screen readers skip it) are sub-choices, off at first and shown with the cards.
+  The list's `card-titles-plain` class (in `docsify-v5-core.css`) shows the linked titles in the heading colour; while a
+  card is hovered or focused, its title is underlined and its border takes the theme colour. `<!-- {docsify-ignore} -->` keeps the card titles out of the sidebar.
 - The Cover page tick box (off at first) adds Docsify's own `_coverpage.md`, laid out like docsify.js.org's: a drawn
   placeholder logo (`images/logo.png`, `logoPlaceholder`), its Cover title (left empty, it's the site name without a "Docs" at the end, `defaultCoverTitle`, such as My Project for the starting My Project Docs; its `:id=` is the home page heading's, as on docsify.js.org, so a click on it goes down to the home page), the description as a
   tagline, three sample features and two buttons, with the home page below it unchanged. The buttons' names and
