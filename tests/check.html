@@ -416,37 +416,40 @@ document.getElementById('app').addEventListener('load', function () {
     if (modulesPage.indexOf('<div class="card-list card-titles-plain">') === -1) modulesDifferences.push('the cards aren\'t in a card-titles-plain list');
     if ((modulesPage.match(/<div class="card">/g) || []).length !== 6) modulesDifferences.push('there isn\'t a card for each of the 6 weeks');
     if (modulesPages['_sidebar.md'].indexOf('- [Course Welcome](course-welcome)\n- [Modules](modules)\n') !== 0) modulesDifferences.push('the sidebar doesn\'t list Modules after Course Welcome');
-    if (app.makePages(answers.course)['modules.md']) modulesDifferences.push('the page is made without the tick box');
+    if (app.makePages(answers.course)['modules.md']) modulesDifferences.push('the page is made with None chosen');
     var unitsPage = app.makePages(Object.assign({}, withTopics, { unit: 'Unit', start: null }))['modules.md'];
     if (unitsPage.indexOf('# Units\n') !== 0 || unitsPage.indexOf('<small>Unit 1</small>') === -1) modulesDifferences.push('a course of units doesn\'t get a Units page:\n' + unitsPage);
-    // the box follows the unit when it's changed: on for modules or units, off for weeks
+    // the Modules page follows the unit when it's changed: in the sidebar for modules or units, none for weeks
     var unitChoice = app.document.getElementById('unit');
-    var modulesBox = app.document.querySelector('#pages input[value="modules"]');
+    var modulesChoice = app.document.getElementById('modules-page');
     var modulesChosen = app.document.getElementById('modules-page-chosen');
     var unitBefore = unitChoice.value;
-    var boxBefore = modulesBox.checked;
+    var choiceBefore = modulesChoice.value;
     var chosenBefore = modulesChosen.value;
     modulesChosen.value = '';
     unitChoice.value = 'Module';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    if (!modulesBox.checked) modulesDifferences.push('the Modules page isn\'t ticked for a course of modules');
+    if (modulesChoice.value !== 'sidebar') modulesDifferences.push('a course of modules doesn\'t get a Modules page in the sidebar');
+    if (app.readForm().pages.indexOf('modules') !== 1) modulesDifferences.push('the Modules page isn\'t after the Welcome page in the course\'s pages');
+    if (app.document.getElementById('course-summary').textContent.indexOf('modules\u00a0list') === -1) modulesDifferences.push('the course summary doesn\'t say modules list');
     unitChoice.value = 'Week';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    if (modulesBox.checked) modulesDifferences.push('the Modules page stays ticked for a course of weeks');
-    // ticked by hand for a course of weeks, it stays ticked when the unit changes
-    modulesBox.checked = true;
-    modulesBox.dispatchEvent(new Event('change', { bubbles: true }));
+    if (modulesChoice.value !== 'none') modulesDifferences.push('a course of weeks keeps its Modules page');
+    // chosen by hand for a course of weeks, it stays when the unit changes
+    modulesChoice.value = 'navbar';
+    modulesChoice.dispatchEvent(new Event('change', { bubbles: true }));
     unitChoice.value = 'Module';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
     unitChoice.value = 'Week';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    if (!modulesBox.checked) modulesDifferences.push('a Modules page ticked by hand is unticked when the unit changes');
-    if (app.document.getElementById('course-summary').textContent.indexOf('overview') === -1) modulesDifferences.push('the course summary doesn\'t say overview');
+    if (modulesChoice.value !== 'navbar') modulesDifferences.push('a Modules page chosen by hand changes with the unit');
+    // a setup saved while the Modules page was a box in Other pages keeps its choice
+    if (app.oldModulesPage(true, 'navbar') !== 'navbar' || app.oldModulesPage(true, undefined) !== 'sidebar' || app.oldModulesPage(false, 'navbar') !== 'none') modulesDifferences.push('an older setup\'s Modules box doesn\'t carry over');
     // back as it was, with change events so the form's saved copy is updated too
     unitChoice.value = unitBefore;
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    modulesBox.checked = boxBefore;
-    modulesBox.dispatchEvent(new Event('change', { bubbles: true }));
+    modulesChoice.value = choiceBefore;
+    modulesChoice.dispatchEvent(new Event('change', { bubbles: true }));
     modulesChosen.value = chosenBefore;
     modulesChosen.dispatchEvent(new Event('change', { bubbles: true }));
     // linked in the navbar instead: after the Syllabus, and not in the sidebar
@@ -476,8 +479,8 @@ document.getElementById('app').addEventListener('load', function () {
     var breakChoice = app.document.getElementById('break-after');
     var unitBefore = unitChoice.value;
     var breakBefore = breakChoice.value;
-    var modulesPageBox = app.document.querySelector('#pages input[value="modules"]');
-    var modulesPageBefore = modulesPageBox.checked;   // changing the unit ticks or unticks it
+    var modulesPageChoice = app.document.getElementById('modules-page');
+    var modulesPageBefore = modulesPageChoice.value;   // changing the unit changes it
     unitChoice.value = 'Week';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
     breakChoice.value = '6';
@@ -490,7 +493,7 @@ document.getElementById('app').addEventListener('load', function () {
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
     breakChoice.value = breakBefore;
     breakChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    modulesPageBox.checked = modulesPageBefore;
+    modulesPageChoice.value = modulesPageBefore;
     // put back as it was, with change events so the form's saved copy is updated too
     firstDay.value = dayBefore;
     datesBox.checked = datesBefore;

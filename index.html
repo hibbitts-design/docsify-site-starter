@@ -601,6 +601,16 @@
             <option value="Unit">Units</option>
           </select>
         </div>
+        <!-- the Modules page (every week, module or unit on a card): none, or listed in the sidebar (above the modules) or
+             the navbar (after the Syllabus, where the Schedule usually is). It follows the unit until it's chosen by hand -->
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="modules-page"><span id="modules-page-name">Modules</span> list page</label>
+        <select id="modules-page" class="field-input" style="width:auto">
+          <option value="none">None</option>
+          <option value="sidebar">In the sidebar</option>
+          <option value="navbar">In the navbar</option>
+        </select>
+        <!-- "yes" once the Modules page is chosen by hand, so changing the unit no longer changes it -->
+        <input type="hidden" id="modules-page-chosen" value="">
         <!-- dates are optional: unticked, the First day is kept (and comes back when ticked again) but not used -->
         <div class="checks mt-4">
           <label><input type="checkbox" id="use-dates" checked> <span id="use-dates-name">Add dates to each week</span></label>
@@ -857,20 +867,6 @@ Changelog</textarea>
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="pages">
           <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
-          <!-- the Modules page, and where it's linked: the sidebar (above the modules) or the navbar (after the Syllabus,
-               where the Schedule usually is). The choice shows while the page is ticked -->
-          <div class="flex flex-wrap items-center">
-            <!-- name="pages" keeps its saving name "pages:modules", as it's a level deeper than the other boxes -->
-            <label><input type="checkbox" name="pages" value="modules"> <span id="modules-page-name">Modules</span></label>
-            <span id="modules-place">, listed in the
-              <select id="modules-place-choice" class="field-input" aria-label="Where the Modules page is listed" style="width:auto;padding:0.1rem 1.9rem 0.1rem 0.5rem;font-size:15px;background-position:right 0.6rem center">
-                <option value="sidebar">sidebar</option>
-                <option value="navbar">navbar</option>
-              </select>
-            </span>
-          </div>
-          <!-- "yes" once the Modules box is ticked or unticked by hand, so changing the unit no longer changes it -->
-          <input type="hidden" id="modules-page-chosen" value="">
           <label><input type="checkbox" value="syllabus" aria-describedby="syllabus-help" checked> Syllabus</label>
           <label><input type="checkbox" value="schedule" checked> Schedule</label>
           <label><input type="checkbox" value="resources"> Resources</label>
@@ -1579,6 +1575,15 @@ function usesOutline(kind) {
   return kind === 'guide' || kind === 'project';
 }
 
+// A course's other pages: the ones ticked, and the Modules page (chosen with the unit) after the Welcome page
+function coursePages() {
+  var pages = checkedValues('pages');
+  if (document.getElementById('modules-page').value !== 'none') {
+    pages.splice(pages.indexOf('welcome') + 1, 0, 'modules');   // first, when there's no Welcome page
+  }
+  return pages;
+}
+
 function readForm() {
   var kind = chosenKind();
   // no dates while Add dates is unticked (the First day stays in its box)
@@ -1619,8 +1624,8 @@ function readForm() {
     sessionTitles: readTopics(document.getElementById('session-titles').value),   // each session's title ('' for none)
     sessionTimes: readLines(document.getElementById('session-times').value),      // each session's time, such as "1:00–1:40 pm"
     workshopLinks: kind === 'workshop' ? readLmsLinks('workshop') : [],   // a workshop's Quick Links
-    pages: checkedValues('pages'),
-    modulesInNavbar: document.getElementById('modules-place-choice').value === 'navbar',   // the Modules page's link
+    pages: coursePages(),
+    modulesInNavbar: document.getElementById('modules-page').value === 'navbar',   // the Modules page's link
     sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
     sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
@@ -6754,6 +6759,13 @@ function savedValues() {
   }
 }
 
+// The Modules page choice for answers saved while it was a box in Other pages: none when unticked, otherwise where
+// it was listed
+function oldModulesPage(ticked, place) {
+  if (!ticked) return 'none';
+  return place === 'navbar' ? 'navbar' : 'sidebar';
+}
+
 // Fills the form in with a set of answers (from this browser or from a link)
 function applyValues(values) {
   savedFields().forEach(function (item) {
@@ -6795,6 +6807,10 @@ function applyValues(values) {
   }
   if (values['kind:course'] === true && values['course-type'] === 'workshop') {
     document.querySelector('input[name="kind"][value="workshop"]').checked = true;
+  }
+  // a setup saved while the Modules page was a box in Other pages, with its sidebar or navbar choice
+  if ('pages:modules' in values && !('modules-page' in values)) {
+    document.getElementById('modules-page').value = oldModulesPage(values['pages:modules'], values['modules-place-choice']);
   }
   // a setup saved before Add dates: an empty First day meant no dates
   if (!('use-dates' in values) && values.start === '') document.getElementById('use-dates').checked = false;
@@ -6910,6 +6926,11 @@ function valuesFromLink() {
   });
   // a course link without a first day is from before it had a sample date, when leaving it out meant empty
   if (values['kind:course'] && !params.has('start')) values.start = '';
+  // a link from while the Modules page was a box in Other pages ("pages:modules=1"), with its sidebar or navbar choice
+  if (params.has('pages:modules') && !params.has('modules-page')) {
+    values['modules-page'] = oldModulesPage(params.get('pages:modules') === '1', params.get('modules-place-choice'));
+    found = true;
+  }
   // a link from before Add dates: an empty First day meant no dates
   if (!params.has('use-dates') && values.start === '') values['use-dates'] = false;
   return found ? values : null;
@@ -7469,8 +7490,9 @@ document.getElementById('title').addEventListener('input', updateCoverTitlePlace
 function showSummaries(course) {
   var unitWords = { Week: 'weekly pages', Module: 'module pages', Unit: 'unit pages' };
   // then each page ticked in the form, by its name (welcome, syllabus, schedule, resources, contact)
-  // the Modules page is "overview" here, as "module pages · modules" would say modules twice
-  var pageWords = course.pages.map(function (page) { return page === 'modules' ? 'overview' : page; });
+  // the Modules page is "modules list" here (or "units list"), as in its choice, kept on one line
+  var listWords = modulesPageTitle(course).toLowerCase() + '\u00a0list';
+  var pageWords = course.pages.map(function (page) { return page === 'modules' ? listWords : page; });
   var courseParts = [unitWords[course.unit]].concat(pageWords);
   // read from the rows themselves, as this card also shows while a guide is chosen (a guide has no Quick Links)
   if (readLmsLinks().length) courseParts.push('Quick\u00a0Links');   // kept on one line
@@ -7538,7 +7560,6 @@ function update() {
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
   document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
   document.getElementById('modules-page-name').textContent = modulesPageTitle(course);
-  document.getElementById('modules-place').hidden = course.pages.indexOf('modules') === -1;
   document.getElementById('week-sections-help').textContent = 'One per line, in order – every ' + unitName + ' starts with these.';
   // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
@@ -7688,17 +7709,17 @@ seePreview.addEventListener('click', function () {
   heading.setAttribute('tabindex', '-1');
   heading.focus({ preventScroll: true });
 });
-// The Modules page box follows the unit when it's changed: on for modules or units (often worked through at each
-// student's own pace, so an overview of them all helps), off for weeks. Once the box is ticked or unticked by hand,
-// it's left as chosen. Saved answers keep their own choice too (filling them in doesn't count as a change)
-var modulesBox = document.querySelector('#pages input[value="modules"]');
+// The Modules page follows the unit when it's changed: in the sidebar for modules or units (often worked through at
+// each student's own pace, so an overview of them all helps), none for weeks. Once it's chosen by hand, it's left as
+// chosen. Saved answers keep their own choice too (filling them in doesn't count as a change)
+var modulesChoice = document.getElementById('modules-page');
 var modulesChosen = document.getElementById('modules-page-chosen');
-modulesBox.addEventListener('change', function () {
+modulesChoice.addEventListener('change', function () {
   modulesChosen.value = 'yes';
 });
 document.getElementById('unit').addEventListener('change', function () {
   if (modulesChosen.value === 'yes') return;
-  modulesBox.checked = this.value !== 'Week';
+  modulesChoice.value = this.value === 'Week' ? 'none' : 'sidebar';
 });
 document.getElementById('course-form').addEventListener('change', offerPreview);
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
