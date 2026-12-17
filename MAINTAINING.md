@@ -171,7 +171,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   uses the Open Course Starter Kit, laid out like the Docsify-This Workshop Site Template and the kit's workshop variation:
   `home.md`, `welcome.md`, `agenda.md`, `session-01.md` and on, `resources.md` and `contact.md` (Keep Going), with Shared Notes
   and Workshop Feedback as Quick Links. Its settings: title, description, number of sessions, titles and times, plus the
-  Quick Links' own addresses under More options (`readWorkshopLink`; Google Docs' and Forms' own pages until typed in).
+  Quick Links under More options: four rows like a course's (`readLmsLinks('workshop')`), starting with Shared Notes and
+  Workshop Feedback, which the Welcome and Keep Going pages link to while rows with those names are there (`findQuickLink`).
   A workshop of one session has no Agenda page or session number, and singular wording (`oneSession` in
   `makeWorkshopPages`). Its Search box is on at first, a course's off; each keeps its own (`showSearchChoice`).
 - Each session's **Present this session** link (`presentLink`) opens it on Docsify-This in large type and dark mode. It holds

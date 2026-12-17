@@ -725,15 +725,26 @@ Next Steps
       <details id="more-options" class="more-options">
         <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
         <div class="mt-4" id="more-options-fields">
-      <!-- workshop only: its Quick Links, also linked from the Welcome and Keep Going pages. Under More options, as the
-           shared notes and feedback form are often made later, closer to the workshop -->
+      <!-- workshop only: its Quick Links, laid out like a course's (a name and an address on each row, blank rows left
+           out), starting with Shared Notes and Workshop Feedback, which the Welcome and Keep Going pages also link to. Under
+           More options, as these are often made later, closer to the workshop -->
       <fieldset id="workshop-links-fieldset" hidden>
         <legend>Quick Links</legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="notes-link">Shared notes link</label>
-        <input type="text" id="notes-link" class="field-input" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://docs.google.com/document/…" aria-describedby="workshop-links-help">
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="feedback-link">Feedback form link</label>
-        <input type="text" id="feedback-link" class="field-input" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://forms.google.com/…" aria-describedby="workshop-links-help">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="workshop-links-help">Shown in the sidebar and on the Welcome and Keep Going pages – until then, they open Google Docs and Google Forms.</span>
+        <div class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2" id="workshop-rows">
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Name</span>
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
+          <input type="text" id="workshop-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="workshop-links-help" value="Shared Notes" data-example="Shared Notes">
+          <input type="text" id="workshop-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" data-example="https://docs.google.com/document/" value="https://docs.google.com/document/">
+          <input type="text" id="workshop-name-2" class="field-input" aria-label="Link 2 name" value="Workshop Feedback" data-example="Workshop Feedback">
+          <input type="text" id="workshop-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" data-example="https://forms.google.com/" value="https://forms.google.com/">
+          <input type="text" id="workshop-name-3" class="field-input" aria-label="Link 3 name" value="">
+          <input type="text" id="workshop-address-3" class="field-input" aria-label="Link 3 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+          <input type="text" id="workshop-name-4" class="field-input" aria-label="Link 4 name" value="">
+          <input type="text" id="workshop-address-4" class="field-input" aria-label="Link 4 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+        </div>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="workshop-links-help"></span>
+        <span id="workshop-links-status" class="sr-only" role="status"></span>
+        <button type="button" class="use-example" id="workshop-example">Use the example</button>
       </fieldset>
 
       <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
@@ -1139,8 +1150,9 @@ var licenses = {
   'by-nc-sa': 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License'
 };
 
-// The Quick Links rows (name and address boxes, numbered from 1)
-var quickLinkRows = [1, 2, 3, 4, 5, 6];
+// The Quick Links rows (name and address boxes, numbered from 1): six for a course (lms-name-1 …), four for a workshop
+// (workshop-name-1 …)
+var quickLinkRows = { lms: [1, 2, 3, 4, 5, 6], workshop: [1, 2, 3, 4] };
 
 // A whole link on one line, as [name, address] (null if it isn't one): "Office Hours – https://…" (a comma, dash or colon
 // before the address is left out), or a Markdown link such as "[Calendar](https://…)" or a line copied from a sidebar
@@ -1155,13 +1167,15 @@ function readLinkLine(line) {
 }
 
 // The Quick Links in the sidebar, as [name, icon, address], from the rows: a row needs a name and an address, such as
-// https://…, www.… or piazza.com/… (a blank row is left out). People paste in their own addresses, so this works the same for any LMS
-function readLmsLinks() {
+// https://…, www.… or piazza.com/… (a blank row is left out). People paste in their own addresses, so this works the same for any LMS.
+// rows is 'lms' (a course's, the default) or 'workshop'
+function readLmsLinks(rows) {
+  rows = rows || 'lms';
   var links = [];
   var unread = [];   // the rows that couldn't be used, to say so under them
-  quickLinkRows.forEach(function (row) {
-    var nameBox = document.getElementById('lms-name-' + row);
-    var addressBox = document.getElementById('lms-address-' + row);
+  quickLinkRows[rows].forEach(function (row) {
+    var nameBox = document.getElementById(rows + '-name-' + row);
+    var addressBox = document.getElementById(rows + '-address-' + row);
     var name = nameBox.value.trim();
     var address = addressBox.value.trim();
     if (name && !address && readLinkLine(name)) {   // a whole link pasted into the name box
@@ -1180,7 +1194,7 @@ function readLmsLinks() {
     }
     links.push([name, lmsLinkIcon(name), fixAddress(address)]);
   });
-  showLmsLinksHelp(unread);
+  showLmsLinksHelp(unread, rows);
   return links;
 }
 
@@ -1190,26 +1204,34 @@ function toggleInvalid(box, isInvalid) {
   else box.removeAttribute('aria-invalid');
 }
 
-// True when every Quick Links row is empty (then "Use the example" shows)
-function quickLinksEmpty() {
-  return quickLinkRows.every(function (row) {
-    return !document.getElementById('lms-name-' + row).value.trim() && !document.getElementById('lms-address-' + row).value.trim();
+// True when every Quick Links row is empty (then "Use the example" shows); rows is 'lms' (the default) or 'workshop'
+function quickLinksEmpty(rows) {
+  rows = rows || 'lms';
+  return quickLinkRows[rows].every(function (row) {
+    return !document.getElementById(rows + '-name-' + row).value.trim() && !document.getElementById(rows + '-address-' + row).value.trim();
   });
 }
 
-// A workshop's Quick Links start as Google Docs' and Google Forms' own pages, until their own are typed in
+// A workshop's example Quick Links open Google Docs' and Google Forms' own pages, until its own are typed in
 var workshopNotesStart = 'https://docs.google.com/document/';
 var workshopFeedbackStart = 'https://forms.google.com/';
 
-// A workshop link box's address, made complete (such as https:// added), or the starting page while it's empty or
-// isn't an address (then the box is marked). No spaces, quotes, < > or ( ), which would break the Markdown link.
-function readWorkshopLink(id, startAddress) {
-  var box = document.getElementById(id);
-  var address = box.value.trim();
-  var looksRight = /^(?:https?:?\/\/|www\.|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[\/?#]|$))[^\s"'<>()]*$/i.test(address);
-  toggleInvalid(box, address !== '' && !looksRight);
-  if (address === '' || !looksRight) return startAddress;
-  return fixAddress(address);
+// The workshop's shared notes and feedback links, which the Welcome and Keep Going pages link to too: the first
+// Quick Link whose name says so, or null when there's none
+function findQuickLink(links, pattern) {
+  return links.filter(function (link) { return pattern.test(link[0]); })[0] || null;
+}
+var notesLinkName = /notes/i;
+var feedbackLinkName = /feedback|survey|form/i;
+
+// A workshop's Quick Links: the rows read from the form, or the two examples when there are none to read (such as in
+// the checks)
+function workshopQuickLinks(course) {
+  if (course.workshopLinks) return course.workshopLinks;
+  return [
+    ['Shared Notes', lmsLinkIcon('Shared Notes'), workshopNotesStart],
+    ['Workshop Feedback', lmsLinkIcon('Workshop Feedback'), workshopFeedbackStart]
+  ];
 }
 
 // An address as typed, made complete: "https//…" (a missing colon), "www.…" or "piazza.com/…" (no https://) → "https://…"
@@ -1260,17 +1282,22 @@ function announceLater(id, text) {
 }
 
 // The help under the Quick Links: what to put in them, or which rows still need a name or an address
-function showLmsLinksHelp(unread) {
+function showLmsLinksHelp(unread, rows) {
+  rows = rows || 'lms';
   var help = 'Optional – replace the examples with your own: your LMS\'s pages, a discussion forum, a textbook. Blank rows are left out.';
+  if (rows === 'workshop') {
+    help = 'Optional – replace the examples with your own, and add others such as a video call or slides. Blank rows are left out.';
+  }
   if (unread.length === 1) {
     help = 'Link ' + unread[0] + ' needs a name and an address such as https://…';
   } else if (unread.length > 1) {
     // such as "Links 2 and 3" or "Links 2, 4 and 5"
     help = 'Links ' + unread.slice(0, -1).join(', ') + ' and ' + unread[unread.length - 1] + ' need a name and an address such as https://…';
   }
-  document.getElementById('lms-links-help').textContent = help;
-  document.getElementById('lms-links-help').classList.toggle('help-warning', unread.length > 0);
-  announceLater('lms-links-status', unread.length ? help : '');
+  var helpId = rows === 'workshop' ? 'workshop-links-help' : 'lms-links-help';
+  document.getElementById(helpId).textContent = help;
+  document.getElementById(helpId).classList.toggle('help-warning', unread.length > 0);
+  announceLater(rows === 'workshop' ? 'workshop-links-status' : 'lms-links-status', unread.length ? help : '');
 }
 
 // An icon for each link, from words in its name (a general link icon otherwise) – the usual LMS pages first, with the
@@ -1278,6 +1305,7 @@ function showLmsLinksHelp(unread) {
 var lmsLinkIcons = [
   [/calendar/i, 'fa6-solid/calendar'],
   [/assignment|submi/i, 'fa6-solid/pencil'],   // "Submissions", as CourSys has
+  [/notes/i, 'fa6-solid/pencil'],              // a workshop's Shared Notes, as in the workshop templates
   [/quiz/i, 'fa6-solid/circle-check'],
   [/discussion|forum|piazza/i, 'fa6-regular/comments'],   // Moodle calls them forums; Piazza is a class Q&A forum
   [/syllabus|outline/i, 'fa6-solid/list'],   // "Course Outline", as many Canadian institutions call it, too
@@ -1287,7 +1315,8 @@ var lmsLinkIcons = [
   [/library|reading|book/i, 'fa6-solid/book'],
   [/email|mail|contact/i, 'fa6-solid/envelope'],
   [/chat|discord|slack/i, 'fa6-regular/comments'],
-  [/survey|form|feedback/i, 'fa6-solid/clipboard-list']
+  [/feedback/i, 'fa6-regular/comments'],   // as in the workshop templates
+  [/survey|form/i, 'fa6-solid/clipboard-list']
 ];
 function lmsLinkIcon(name) {
   for (var i = 0; i < lmsLinkIcons.length; i++) {
@@ -1488,8 +1517,7 @@ function readForm() {
     sessionCount: readSessionCount(),   // a workshop's sessions, 3 to start
     sessionTitles: readTopics(document.getElementById('session-titles').value),   // each session's title ('' for none)
     sessionTimes: readLines(document.getElementById('session-times').value),      // each session's time, such as "1:00–1:40 pm"
-    notesLink: readWorkshopLink('notes-link', workshopNotesStart),           // the workshop's shared notes
-    feedbackLink: readWorkshopLink('feedback-link', workshopFeedbackStart),  // its feedback form
+    workshopLinks: kind === 'workshop' ? readLmsLinks('workshop') : [],   // a workshop's Quick Links
     pages: checkedValues('pages'),
     sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
     sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
@@ -1950,23 +1978,27 @@ function makeWorkshopPages(course) {
   // a workshop of one session has no Agenda page (its time is on the home and session pages), no session number and
   // singular wording
   var oneSession = sessions.length === 1;
-  // the Quick Links' addresses (Google Docs' and Forms' own pages until the workshop's own are typed in)
-  var notesLink = course.notesLink || workshopNotesStart;
-  var feedbackLink = course.feedbackLink || workshopFeedbackStart;
+  // the Quick Links, and the shared notes and feedback links among them, which the Welcome and Keep Going pages link to too
+  var quickLinks = workshopQuickLinks(course);
+  var notesLink = findQuickLink(quickLinks, notesLinkName);
+  var feedbackLink = findQuickLink(quickLinks, feedbackLinkName);
   var pages = {};
   var isKit = course.destination === 'kit';
   // the Present this session line names Docsify-This on a Starter Kit site, so it's clear where the projector view opens
   var presentLabel = isKit ? 'Present this session with Docsify-This:' : 'Present this session:';
 
-  // the sidebar: Welcome, each session and Keep Going, then the Quick Links to replace with the workshop's own
+  // the sidebar: Welcome, each session and Keep Going, then the Quick Links
   var sidebar = '- [Welcome](welcome)\n';
   sessions.forEach(function (session) {
     sidebar += '- [' + session.name + '](' + session.file.replace('.md', '') + ')\n';
   });
-  sidebar += '- [Keep Going](contact)\n' +
-    '- **Quick Links**\n' +
-    '  - [![Notes Icon](https://api.iconify.design/fa6-solid/pencil.svg?height=16&color=%23808080)Shared Notes](' + notesLink + ')\n' +
-    '  - [![Feedback Icon](https://api.iconify.design/fa6-regular/comments.svg?height=16&color=%23808080)Workshop Feedback](' + feedbackLink + ')\n';
+  sidebar += '- [Keep Going](contact)\n';
+  if (quickLinks.length) {
+    sidebar += '- **Quick Links**\n';
+    quickLinks.forEach(function (link) {
+      sidebar += '  - [![' + link[0] + ' Icon](https://api.iconify.design/' + link[1] + '.svg?height=16&color=%23808080)' + link[0] + '](' + link[2] + ')\n';
+    });
+  }
   pages['_sidebar.md'] = sidebar;
   pages['_navbar.md'] = (oneSession ? '' : '* [Agenda](agenda.md)\n') + '* [Resources](resources.md)\n* [Contact](contact.md)\n';
 
@@ -1994,7 +2026,9 @@ function makeWorkshopPages(course) {
     '**How it runs:** ' + (oneSession ? 'the session starts' : 'each session starts') + ' with a short introduction, then a hands-on activity.  \n' +
     '**Your pace:** the steps stay on this site, so you can finish later.  \n' +
     (oneSession ? '' : '**Breaks:** add when the breaks are.  \n') +   // one session usually has none
-    '**Stuck?** Ask the facilitator, or add your question to the [Shared Notes](' + notesLink + ').\n\n' +
+    // with a shared notes link, questions can go there too
+    (notesLink ? '**Stuck?** Ask the facilitator, or add your question to the [' + notesLink[0] + '](' + notesLink[2] + ').\n\n'
+      : '**Stuck?** Ask the facilitator.\n\n') +
     '[' + (oneSession ? 'Start the Session' : 'Start Session 1') + '](session-01 \':class=button-rounded\')\n';
 
   // Agenda: each session with its time, a link to present it and its activity, with a break between sessions
@@ -2065,7 +2099,8 @@ function makeWorkshopPages(course) {
   pages['contact.md'] = '# Keep Going\n\nAdd what people can do next. Pick your next step:\n\n' +
     '- **"I want to …"** → add a next step\n- **"I want to …"** → add another\n\n' +
     '## Contact\n\n**Workshop facilitator:** Your Name · your.name@example.edu\n\n' +
-    '**Questions or ideas?** Share your [workshop feedback](' + feedbackLink + ') – thank you for joining!\n';
+    (feedbackLink ? '**Questions or ideas?** Share your [workshop feedback](' + feedbackLink[2] + ') – thank you for joining!\n'
+      : '**Questions or ideas?** Get in touch – thank you for joining!\n');
 
   if (makeFooter(course)) {
     pages['_footer.md'] = makeFooter(course);
@@ -3250,18 +3285,21 @@ function bannersStep(course, folder, format) {
 function quickLinksStep(course, folder, format) {
   // a workshop's Quick Links start as Google Docs' and Forms' own pages
   if (course.kind === 'workshop') {
-    var notesToReplace = !course.notesLink || course.notesLink === workshopNotesStart;
-    var feedbackToReplace = !course.feedbackLink || course.feedbackLink === workshopFeedbackStart;
+    var links = workshopQuickLinks(course);
+    var notesLink = findQuickLink(links, notesLinkName);
+    var feedbackLink = findQuickLink(links, feedbackLinkName);
+    var notesToReplace = !!notesLink && notesLink[2] === workshopNotesStart;
+    var feedbackToReplace = !!feedbackLink && feedbackLink[2] === workshopFeedbackStart;
     if (notesToReplace && feedbackToReplace) {
-      return 'The Shared Notes and Workshop Feedback links in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome and Keep Going pages) ' +
+      return 'The ' + notesLink[0] + ' and ' + feedbackLink[0] + ' links in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome and Keep Going pages) ' +
         'open Google Docs and Google Forms – replace them with your own document and form, or remove them.';
     }
     if (notesToReplace) {
-      return 'The Shared Notes link in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome page) ' +
+      return 'The ' + notesLink[0] + ' link in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome page) ' +
         'opens Google Docs – replace it with your own document, or remove it.';
     }
     if (feedbackToReplace) {
-      return 'The Workshop Feedback link in ' + format.code(folder + '_sidebar.md') + ' (and on the Keep Going page) ' +
+      return 'The ' + feedbackLink[0] + ' link in ' + format.code(folder + '_sidebar.md') + ' (and on the Keep Going page) ' +
         'opens Google Forms – replace it with your own form, or remove it.';
     }
     return null;
@@ -6199,11 +6237,17 @@ function applyValues(values) {
   // checkbox unticked didn't use its links (the examples), so its rows are emptied
   if ('lms-links' in values && !('lms-name-1' in values)) {
     var savedLines = values['uses-lms'] === false ? [] : values['lms-links'].split('\n').filter(function (line) { return line.trim(); });
-    quickLinkRows.forEach(function (row, index) {
+    quickLinkRows.lms.forEach(function (row, index) {
       var link = savedLines[index] ? readLinkLine(savedLines[index]) : null;
       document.getElementById('lms-name-' + row).value = link ? link[0] : (savedLines[index] || '').trim();
       document.getElementById('lms-address-' + row).value = link ? link[1] : '';
     });
+  }
+  // a setup saved while a workshop had two link boxes (shared notes and feedback form): their addresses go in the
+  // first two rows
+  if (!('workshop-name-1' in values)) {
+    if (values['notes-link']) document.getElementById('workshop-address-1').value = values['notes-link'];
+    if (values['feedback-link']) document.getElementById('workshop-address-2').value = values['feedback-link'];
   }
   // a setup saved while the workshop had a radio button of its own ("kind:workshop") → the course card, as a workshop
   if (values['kind:workshop'] === true) {
@@ -6344,7 +6388,7 @@ function cleanAnswers(values) {
   Object.keys(values).forEach(function (key) {
     var value = values[key];
     if (typeof value !== 'string') return;
-    if (/^lms-address-|^repo$|^notes-link$|^feedback-link$/.test(key)) {
+    if (/^lms-address-|^workshop-address-|^repo$|^notes-link$|^feedback-link$/.test(key)) {   // the last two: older workshop setups
       if (value && !/^https?:\/\//i.test(value.trim())) values[key] = '';
     } else if (/-colour$/.test(key)) {
       if (!/^#[0-9a-f]{6}$/i.test(value)) values[key] = defaultValues[key];
@@ -6972,19 +7016,23 @@ cssTabs.forEach(function (item) {
   });
 });
 
-// Quick Links' "Use the example": fills the rows that have an example (data-example), then moves into the first
-document.getElementById('lms-example').addEventListener('click', function () {
-  if (!quickLinksEmpty()) return;   // only into empty rows, so nothing typed is lost
-  document.querySelectorAll('#lms-rows input[data-example]').forEach(function (box) {
-    box.value = box.getAttribute('data-example');
+// Quick Links' "Use the example" (a course's and a workshop's): fills the rows that have an example (data-example), then
+// moves into the first
+['lms', 'workshop'].forEach(function (rows) {
+  document.getElementById(rows + '-example').addEventListener('click', function () {
+    if (!quickLinksEmpty(rows)) return;   // only into empty rows, so nothing typed is lost
+    document.querySelectorAll('#' + rows + '-rows input[data-example]').forEach(function (box) {
+      box.value = box.getAttribute('data-example');
+    });
+    document.getElementById(rows + '-name-1').dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById(rows + '-name-1').focus();
   });
-  document.getElementById('lms-name-1').dispatchEvent(new Event('input', { bubbles: true }));
-  document.getElementById('lms-name-1').focus();
 });
 
 // Each "Use the example" link shows only while its field (data-watches) is empty, so it can't replace what's there
 function showExampleLinks() {
   document.getElementById('lms-example').hidden = !quickLinksEmpty();
+  document.getElementById('workshop-example').hidden = !quickLinksEmpty('workshop');
   document.querySelectorAll('.use-example[data-watches]').forEach(function (button) {
     button.hidden = document.getElementById(button.getAttribute('data-watches')).value.trim() !== '';
   });

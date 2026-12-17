@@ -251,26 +251,33 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A two-day workshop\'s agenda says End of Day 1 between the days', dayDifferences);
 
-  // 1b3. a workshop's own shared notes and feedback form: in the sidebar, and on the Welcome and Keep Going pages
+  // 1b3. a workshop's own Quick Links: all in the sidebar, the shared notes and feedback ones on the Welcome and Keep
+  // Going pages too; without them, those pages' lines have no link
   var linkDifferences = [];
   try {
-    var ownLinks = Object.assign({}, answers.workshop, {
-      notesLink: 'https://docs.google.com/document/d/notes', feedbackLink: 'https://forms.gle/feedback'
-    });
+    var ownLinks = Object.assign({}, answers.workshop, { workshopLinks: [
+      ['Shared Notes', 'fa6-solid/pencil', 'https://docs.google.com/document/d/notes'],
+      ['Workshop Feedback', 'fa6-regular/comments', 'https://forms.gle/feedback'],
+      ['Video Call', 'fa6-solid/video', 'https://zoom.us/j/123']
+    ] });
     var linkPages = app.makePages(ownLinks);
-    [['_sidebar.md', 'notes'], ['_sidebar.md', 'feedback'], ['welcome.md', 'notes'], ['contact.md', 'feedback']].forEach(function (place) {
-      var address = place[1] === 'notes' ? ownLinks.notesLink : ownLinks.feedbackLink;
-      if (linkPages[place[0]].indexOf('](' + address + ')') === -1) {
-        linkDifferences.push(place[0] + ' doesn\'t link to the ' + place[1] + ' address');
+    [['_sidebar.md', 0], ['_sidebar.md', 1], ['_sidebar.md', 2], ['welcome.md', 0], ['contact.md', 1]].forEach(function (place) {
+      var link = ownLinks.workshopLinks[place[1]];
+      if (linkPages[place[0]].indexOf('](' + link[2] + ')') === -1) {
+        linkDifferences.push(place[0] + ' doesn\'t link to ' + link[0]);
       }
     });
     if (app.quickLinksStep(ownLinks, '', app.asMarkdown) !== null) {
       linkDifferences.push('the publishing steps still ask to replace the Quick Links');
     }
+    var noLinks = app.makePages(Object.assign({}, answers.workshop, { workshopLinks: [] }));
+    if (/Quick Links/.test(noLinks['_sidebar.md'])) linkDifferences.push('the sidebar has Quick Links without any');
+    if (/\]\(/.test(noLinks['welcome.md'].split('**Stuck?**')[1].split('\n')[0])) linkDifferences.push('the Stuck? line links without a notes link');
+    if (/feedback\]/.test(noLinks['contact.md'])) linkDifferences.push('Keep Going links to feedback without a feedback link');
   } catch (error) {
     linkDifferences.push(String(error));
   }
-  report('A workshop\'s own shared notes and feedback form links go in all their places', linkDifferences);
+  report('A workshop\'s Quick Links go in the sidebar, and its shared notes and feedback links on the Welcome and Keep Going pages', linkDifferences);
 
   // 1b4. a workshop of one session: no Agenda page or link, no session number, and singular wording
   var oneDifferences = [];
