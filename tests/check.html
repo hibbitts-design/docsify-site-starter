@@ -212,6 +212,8 @@ document.getElementById('app').addEventListener('load', function () {
         app.document.getElementById('repo').value = workshopRepos[kind];
         app.publishSite = 'github';
       }
+      // the project's pages are made before a repository is known, so there's no navbar link (checked on its own below)
+      if (kind === 'project') app.document.getElementById('repo').value = '';
       made = app.makePages(answers[kind]);
       // a guide's edition line has this year in it, so it's compared as 2027, the year in the saved pages
       if (made['home.md']) {
@@ -335,6 +337,7 @@ document.getElementById('app').addEventListener('load', function () {
     app.document.getElementById('repo').value = '';
     var coverPages = app.makePages(withCover);
     if (!coverPages['_coverpage.md']) coverDifferences.push('there\'s no _coverpage.md');
+    if (coverPages['_navbar.md'] !== '') coverDifferences.push('the navbar isn\'t empty before the repository is known');
     else if (coverPages['_coverpage.md'].indexOf('[GitHub]') !== -1) coverDifferences.push('the cover has a GitHub button without an address');
     if (coverPages['_coverpage.md'].indexOf('![logo](images/logo.png') !== 0) coverDifferences.push('the cover doesn\'t start with its logo');
     if (coverPages['_coverpage.md'].indexOf('[Get started](#my-project)') === -1) coverDifferences.push('Get started doesn\'t go down to the home page\'s heading (#my-project)');
@@ -345,6 +348,8 @@ document.getElementById('app').addEventListener('load', function () {
     var codebergCover = app.makePages(withCover)['_coverpage.md'];
     if (codebergCover.indexOf('[Codeberg](https://codeberg.org/your-name/my-project)') === -1) coverDifferences.push('the cover has no Codeberg button:\n' + codebergCover);
     if (app.makePages(answers.project)['_coverpage.md']) coverDifferences.push('a project without a cover has _coverpage.md');
+    // the navbar links to the repository once its address is known (Codeberg here), and is empty before
+    if (app.makePages(answers.project)['_navbar.md'] !== '* [Codeberg](https://codeberg.org/your-name/my-project)\n') coverDifferences.push('the navbar doesn\'t link to the repository:\n' + app.makePages(answers.project)['_navbar.md']);
     // a cover title of its own, in place of the project name (the home page keeps the name)
     // an empty cover title follows the site name, without "Docs" at the end
     if (app.makePages(Object.assign({}, withCover, { title: 'Acme Docs', coverTitle: '' }))['_coverpage.md'].indexOf('# Acme :id=acme-docs\n') === -1) coverDifferences.push('an empty cover title doesn\'t follow the site name');
@@ -364,12 +369,23 @@ document.getElementById('app').addEventListener('load', function () {
   // 1b7. a project's home page cards: one per group (to its first page) or page of its own, in place of Get started
   var cardDifferences = [];
   try {
-    var cardsHome = app.makePages(Object.assign({}, answers.project, { homeCards: true }))['home.md'];
+    var cardsHome = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardButtons: true }))['home.md'];
     var cardCount = cardsHome.split('<div class="card">').length - 1;
     if (cardCount !== 4) cardDifferences.push('there are ' + cardCount + ' cards, not 4 (two groups and two pages)');
     if (cardsHome.indexOf('## [Getting Started](getting-started/installation.md) <!-- {docsify-ignore} -->') === -1) cardDifferences.push('a group\'s card doesn\'t go to its first page');
     if (cardsHome.indexOf('[Read more](contributing.md ":class=button :class=secondary")') === -1) cardDifferences.push('a page of its own has no card');
     if (cardsHome.indexOf('Get started') !== -1) cardDifferences.push('the home page still has Get started');
+    // without Read more buttons (as at first), the card titles are the links
+    var plainCards = app.makePages(Object.assign({}, answers.project, { homeCards: true }))['home.md'];
+    if (plainCards.indexOf('<div class="card-list card-titles-plain">') === -1) cardDifferences.push('the cards aren\'t in a card-titles-plain list');
+    // icons (off at first): an Iconify icon matched to each card's title, with no alt text (screen readers skip it)
+    var iconCards = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardIcons: true }))['home.md'];
+    var rocket = '## <img src="https://api.iconify.design/fa6-solid/rocket.svg?height=22&color=%23808080" alt="" ';
+    if (iconCards.indexOf(rocket) === -1) cardDifferences.push('Getting Started has no rocket icon:\n' + iconCards);
+    if (app.cardIcon('Documentation') !== 'fa6-solid/book' || app.cardIcon('Contributing') !== 'fa6-solid/handshake' || app.cardIcon('Changelog') !== 'fa6-solid/clock-rotate-left') cardDifferences.push('a card title gets the wrong icon');
+    if (app.cardIcon('Roadmap') !== 'fa6-solid/file-lines') cardDifferences.push('a title with no match doesn\'t get file-lines');
+    if (plainCards.indexOf('iconify') !== -1) cardDifferences.push('the cards have icons without the tick box');
+    if (plainCards.indexOf('Read more') !== -1 || plainCards.indexOf('## [Contributing](contributing.md)') === -1) cardDifferences.push('cards without buttons aren\'t right:\n' + plainCards);
   } catch (error) {
     cardDifferences.push(String(error));
   }

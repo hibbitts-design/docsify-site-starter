@@ -1,6 +1,6 @@
 {
   "home.md": "# My Project\n\nA brief description of your project and what it enables people to do.\n\n[Get started →](getting-started/installation.md \":class=button :class=primary\")\n\n## About this project\n\nIntroduce your project, its purpose and its key features.\n",
-  "getting-started/installation.md": "# Installation\n\nWhat people need before they start, and how to install your project.\n\n```bash\n# Replace this with your project's install command\nnpm install my-project\n```\n",
+  "getting-started/installation.md": "# Installation\n\nWhat people need before they start, and how to install or access your project.\n\n```bash\n# Replace this with your project's install command, or remove it if there's nothing to install\nnpm install my-project\n```\n",
   "getting-started/quick-start.md": "# Quick Start\n\nThe shortest path to something working – a few steps people can follow in a minute or two.\n\n1. Do the first thing\n2. Do the next thing\n3. See the result\n",
   "documentation/usage.md": "# Usage\n\nHow to use your project day to day, with an example for each common task.\n",
   "documentation/configuration.md": "# Configuration\n\nThe settings people can change, what each one does and its default.\n\n| Setting | What it does | Default |\n| --- | --- | --- |\n| `example` | Describe the setting | `true` |\n",

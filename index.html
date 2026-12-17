@@ -705,12 +705,15 @@ Putting It into Practice
 - Try It Yourself
 Next Steps
 - Where to Go from Here</textarea>
-        <!-- project documentation: its own outline -->
-        <textarea id="project-outline" aria-describedby="outline-help" rows="9" class="field-input font-mono !text-[15px]" spellcheck="false" hidden>Getting Started
-- Installation
+        <!-- project documentation: its own outline, grouped like most documentation sites (and the Project
+             Documentation templates): Getting Started, Guides (how to do things) and Reference (what to look up) -->
+        <textarea id="project-outline" aria-describedby="outline-help" rows="10" class="field-input font-mono !text-[15px]" spellcheck="false" hidden>Getting Started
 - Quick Start
-Documentation
+- Installation
+Guides
 - Usage
+- Troubleshooting
+Reference
 - Configuration
 - FAQ
 Contributing
@@ -722,6 +725,13 @@ Changelog</textarea>
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cards" aria-describedby="project-cards-help" checked> Cards on the home page</label>
           </div>
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cards-help">A card for each group and page in the sidebar, in place of a Get started button.</span>
+          <!-- sub-choices of the cards, indented under them: an icon before each card's title (cardIcon), and a Read
+               more button at the bottom of each card (the card's title is a link either way). 20px lines their tick boxes
+               up with the words "Cards on the home page" -->
+          <div id="project-card-options-field" class="checks checks-stacked mt-2 ml-[20px]">
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons"> Icons on the cards</label>
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-buttons"> Read more buttons on the cards</label>
+          </div>
           <div class="checks checks-stacked mt-4">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cover" aria-describedby="project-cover-help"> Cover page</label>
           </div>
@@ -1606,6 +1616,8 @@ function readForm() {
     keepMyPlace: kind === 'guide' && document.getElementById('keep-my-place').checked,
     cover: kind === 'project' && document.getElementById('project-cover').checked,   // a project's cover page
     homeCards: kind === 'project' && document.getElementById('project-cards').checked,   // cards on a project's home page
+    cardButtons: document.getElementById('project-card-buttons').checked,   // a Read more button on each card
+    cardIcons: document.getElementById('project-card-icons').checked,   // an icon before each card's title
     coverTitle: document.getElementById('cover-title').value.trim(),   // the cover's own title ('' to follow the site name)
     coverButtons: readCoverButtons(),   // its two buttons' names and addresses ('' for the defaults)
     search: usesOutline(kind) || document.getElementById('search-box').checked,   // a search box in the sidebar (guides and projects always)
@@ -2441,14 +2453,15 @@ function makeGuidePages(course) {
 
 // Sample text for documentation pages with common names (any other page gets a plain "Write this page here")
 var projectSamplePages = {
-  'installation': 'What people need before they start, and how to install your project.\n\n' +
-    '```bash\n# Replace this with your project\'s install command\nnpm install my-project\n```\n',
+  'installation': 'What people need before they start, and how to install or access your project.\n\n' +
+    '```bash\n# Replace this with your project\'s install command, or remove it if there\'s nothing to install\nnpm install my-project\n```\n',
   'quick-start': 'The shortest path to something working – a few steps people can follow in a minute or two.\n\n' +
     '1. Do the first thing\n2. Do the next thing\n3. See the result\n',
   'usage': 'How to use your project day to day, with an example for each common task.\n',
   'configuration': 'The settings people can change, what each one does and its default.\n\n' +
     '| Setting | What it does | Default |\n| --- | --- | --- |\n| `example` | Describe the setting | `true` |\n',
   'faq': 'Answers to questions people often ask.\n\n### A common question?\n\nIts answer.\n',
+  'troubleshooting': 'Common problems, each with its fix.\n\n## A common problem\n\nWhat people see, why it happens and how to fix it.\n',
   'contributing': 'How people can help – reporting a problem, suggesting a change or adding to the documentation.\n',
   'changelog': 'Changes in each release, newest first.\n\n## 1.0.0 – Add the date\n\n- First release\n'
 };
@@ -2471,17 +2484,23 @@ function coverButtons(course) {
 
   var secondaryName = buttons.secondaryName;
   var secondaryAddress = buttons.secondaryAddress;
-  var repo = repoParts(document.getElementById('repo').value.trim());
-  if (!secondaryAddress && repo) {
-    secondaryAddress = repoPage(repo, '').replace(/\/$/, '');   // such as https://github.com/your-name/my-project
-  }
-  if (!secondaryName && repo) {
-    secondaryName = repo.site === 'codeberg' ? 'Codeberg' : 'GitHub';
-  }
+  var repoLink = projectRepoLink();
+  if (!secondaryAddress && repoLink) secondaryAddress = repoLink.address;
+  if (!secondaryName && repoLink) secondaryName = repoLink.name;
   if (secondaryAddress) {
     lines += '[' + (secondaryName || 'Learn more') + '](' + secondaryAddress + ')\n';
   }
   return lines;
+}
+
+// The project's repository as a link, from the repo address field: { name: 'GitHub' or 'Codeberg', address: such as
+// https://github.com/your-name/my-project }, or null before the address is known
+function projectRepoLink() {
+  var repo = repoParts(document.getElementById('repo').value.trim());
+  if (!repo) return null;
+  var name = 'GitHub';
+  if (repo.site === 'codeberg') name = 'Codeberg';
+  return { name: name, address: repoPage(repo, '').replace(/\/$/, '') };
 }
 
 // The cover's title when its box is empty: the site name without a "Docs" or "Documentation" at the end,
@@ -2530,25 +2549,53 @@ function logoPlaceholder(course) {
   return bannerCache[key];
 }
 
-// Project documentation: a plain home page, then groups of pages in the sidebar. It uses the same outline as a
-// guide, but a section with pages is just a heading in the sidebar (no overview page), and a section with no pages
-// is a page of its own, such as Contributing.
+// A card's icon, from words in its title, such as rocket for Getting Started (file-lines when none match): Font
+// Awesome icons from Iconify, like the course's Quick Links in the sidebar
+var cardIcons = [
+  [/start|install|quick/i, 'fa6-solid/rocket'],
+  [/guide|documentation|usage/i, 'fa6-solid/book'],
+  [/reference|config|setting|option/i, 'fa6-solid/sliders'],
+  [/faq|question/i, 'fa6-solid/circle-question'],
+  [/troubleshoot|help|support/i, 'fa6-solid/screwdriver-wrench'],
+  [/contribut/i, 'fa6-solid/handshake'],
+  [/changelog|release|news|version/i, 'fa6-solid/clock-rotate-left']
+];
+function cardIcon(title) {
+  for (var i = 0; i < cardIcons.length; i++) {
+    if (cardIcons[i][0].test(title)) return cardIcons[i][1];
+  }
+  return 'fa6-solid/file-lines';
+}
+
 // The home page's cards: one for each group (linking to its first page) or page of its own in the sidebar, in
-// Docsify-This's card-list layout. {docsify-ignore} keeps the card titles out of the sidebar.
-function projectCards(sections) {
-  var cards = '<div class="card-list">\n';
+// Docsify-This's card-list layout, with an icon before each title when withIcons is true and a Read more button on
+// each when withButtons is. {docsify-ignore} keeps the card titles out of the sidebar.
+function projectCards(sections, withButtons, withIcons) {
+  // card-titles-plain shows each title in the heading colour, not as a link (the whole card is still one link)
+  var cards = '<div class="card-list card-titles-plain">\n';
   sections.forEach(function (section) {
     var link = section.folder + '.md';   // a page of its own, such as Contributing
     if (section.pages.length) link = section.folder + '/' + section.pages[0].file;   // a group's first page
+    var icon = '';
+    // a grey image the size of the title, outside the link so it isn't underlined. alt="" lets screen readers skip it
+    // (the title names the card), data-no-zoom keeps it from zooming, and its style keeps it small, as cards stretch
+    // their images to full width (an HTML image, since Markdown can't set a size)
+    if (withIcons) {
+      icon = '<img src="https://api.iconify.design/' + cardIcon(section.title) + '.svg?height=22&color=%23808080" alt="" ' +
+        'data-no-zoom style="width:auto;height:22px;margin:0;vertical-align:-3px"> ';
+    }
     cards += '<div class="card">\n\n' +
-      '## [' + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
-      'Describe this part here.\n\n' +
-      '[Read more](' + link + ' ":class=button :class=secondary")\n\n' +
-      '</div>\n';
+      '## ' + icon + '[' + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
+      'Describe this part here.\n\n';
+    if (withButtons) cards += '[Read more](' + link + ' ":class=button :class=secondary")\n\n';
+    cards += '</div>\n';
   });
   return cards + '</div>\n\n';
 }
 
+// Project documentation: a plain home page, then groups of pages in the sidebar. It uses the same outline as a
+// guide, but a section with pages is just a heading in the sidebar (no overview page), and a section with no pages
+// is a page of its own, such as Contributing.
 function makeProjectPages(course) {
   var sections = readOutline(course.outline);
   var pages = {};
@@ -2566,7 +2613,7 @@ function makeProjectPages(course) {
   // the home page: cards for the groups and pages in the sidebar, or a Get started button
   var home = '# ' + course.title + '\n\n' + description + '\n\n';
   if (course.homeCards) {
-    home += projectCards(sections);
+    home += projectCards(sections, course.cardButtons, course.cardIcons);
   } else {
     home += '[Get started →](' + firstPage + ' ":class=button :class=primary")\n\n';
   }
@@ -2605,7 +2652,11 @@ function makeProjectPages(course) {
     });
   });
   pages['_sidebar.md'] = sidebar;
-  pages['_navbar.md'] = '';   // empty, so there's no navbar
+  // the navbar: a link to the project's repository at the top right, as on most documentation sites (empty, so there's
+  // no navbar, until the repository's address is known)
+  var repoLink = projectRepoLink();
+  pages['_navbar.md'] = '';
+  if (repoLink) pages['_navbar.md'] = '* [' + repoLink.name + '](' + repoLink.address + ')\n';
 
   // the license at the bottom of each page. Docsify looks for _footer.md in the page's own folder, so each group's
   // folder gets a copy too.
@@ -3995,11 +4046,11 @@ function ownServerAddress() {
   return typed.replace(/\/index\.html$/i, '').replace(/\/+$/, '');   // drop a trailing /index.html or /
 }
 
-// A workshop's Present this session links (and a project cover's GitHub or Codeberg button) have the repository's or
+// A workshop's Present this session links (and a project's navbar link and cover button) have the repository's or
 // folder's address in them, which is typed in the publish card, so its pages are made again (and the preview shown again) when that, the tab or the kind of site changes
 function remakeWorkshopPages() {
-  var hasCoverButton = course.kind === 'project' && course.cover;   // a project cover's GitHub or Codeberg button
-  if (course.kind !== 'workshop' && !hasCoverButton) return;
+  // a project's navbar link and cover button go to its repository
+  if (course.kind !== 'workshop' && course.kind !== 'project') return;
   pages = makePages(course);
   showSiteSoon();
 }
@@ -7188,6 +7239,7 @@ function showFieldsFor(kind) {
   document.getElementById('outline').hidden = isProject;
   document.getElementById('project-outline').hidden = !isProject;
   document.getElementById('project-cover-field').hidden = !isProject;
+  document.getElementById('project-card-options-field').hidden = !document.getElementById('project-cards').checked;
   var coverOn = document.getElementById('project-cover').checked;
   document.getElementById('cover-title-field').hidden = !coverOn;
   document.getElementById('cover-buttons').hidden = !coverOn;
