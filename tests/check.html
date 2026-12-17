@@ -394,6 +394,7 @@ document.getElementById('app').addEventListener('load', function () {
     var noteIcons = app.addingLaterNote(Object.assign({}, answers.project, { homeCards: true, cardIcons: true }));
     if (noteNoCards.indexOf('card') !== -1) cardDifferences.push('the README mentions cards without them');
     if (noteCards.indexOf('also gets a card in `home.md`') === -1 || noteCards.indexOf('Font Awesome') !== -1) cardDifferences.push('the README\'s card line is wrong:\n' + noteCards);
+    if (noteIcons.indexOf('rocket.svg?color=%230374b5" alt="" data-no-zoom') === -1) cardDifferences.push('the README has no theme-coloured icon example:\n' + noteIcons);
     if (noteIcons.indexOf('such as `fa-rocket`') === -1) cardDifferences.push('the README doesn\'t say how to change an icon:\n' + noteIcons);
     if (plainCards.indexOf(':fas') !== -1) cardDifferences.push('the cards have icons without the tick box');
     if (plainCards.indexOf('Read more') !== -1 || plainCards.indexOf('## [Contributing](contributing.md)') === -1) cardDifferences.push('cards without buttons aren\'t right:\n' + plainCards);
