@@ -1923,16 +1923,15 @@ function makeSessions(course) {
 var presentSettings = '&sidebar=true&loadSidebar=_sidebar.md&close-sidebar=true&pagination=true' +
   '&font-family=Open%20Sans,sans-serif&font-size=36px&header-weight=600&max-width=80&dark-mode=on&hide-credits=true';
 
-// A session's Present this session link. For Docsify-This, the session is the homepage; a Starter Kit's pages are in its
-// docs folder (at the top on your own web server), so Docsify-This reads them from there and opens the session's route.
-// Without the repository's or folder's address, the link has YOUR-NAME and YOUR-REPO (or YOUR-WEB-ADDRESS), as the README's do
+// A session's Present this session link: the site's home page, then the session's route (#/session-01), so the
+// session has its place in the sidebar and the arrow keys move to the pages before and after it (as the sidebar's
+// links have no .md, homepage=session-01.md would leave it without one). A Starter Kit's pages are in its docs folder
+// (at the top on your own web server). Without the repository's or folder's address, the link has YOUR-NAME and
+// YOUR-REPO (or YOUR-WEB-ADDRESS), as the README's do
 function presentLink(course, session) {
   var basePath = basePathOrPlaceholder();
-  if (course.destination === 'kit') {
-    if (!onOwnServer()) basePath += '/docs';
-    return 'https://docsify-this.net/?basePath=' + basePath + '&homepage=home.md' + presentSettings + '#/' + session.file.replace('.md', '');
-  }
-  return 'https://docsify-this.net/?basePath=' + basePath + '&homepage=' + session.file + presentSettings;
+  if (course.destination === 'kit' && !onOwnServer()) basePath += '/docs';
+  return 'https://docsify-this.net/?basePath=' + basePath + '&homepage=home.md' + presentSettings + '#/' + session.file.replace('.md', '');
 }
 
 // True when the Present this session links still have YOUR-NAME and YOUR-REPO (or YOUR-WEB-ADDRESS) in them
@@ -2800,7 +2799,7 @@ function previewMessenger(start) {
     var link = event.target.closest ? event.target.closest('a[href^="https://docsify-this.net/?"]') : null;
     if (!link || link.href.indexOf('dark-mode=on') === -1 || link.href.indexOf('font-size=36px') === -1) return;
     event.preventDefault();
-    // the page: after "#/" on a Starter Kit site, or the homepage= file on Docsify-This (such as session-02.md)
+    // the page: after "#/", or the homepage= file in a link made before the links had one (such as session-02.md)
     var route = '#/';
     var hashAt = link.href.indexOf('#/');
     var homepage = link.href.match(/[?&]homepage=([^&#]+)/);
