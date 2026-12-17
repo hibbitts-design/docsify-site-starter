@@ -158,8 +158,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 
 - A week's page is headed by just its topic, as in the Open Course Starter Kit; without one, "Week 1 (Jan 4 – 10)".
 - The sidebar keeps "Week 1 (Jan 4 – 10)" with no topic, as topics are often long for the narrow sidebar.
-- The Modules page is a dropdown in Weeks, modules or units (`modules-page`): None, In the sidebar (after Course
-  Welcome) or In the navbar (after the Syllabus, where the Schedule usually is, `modulesInNavbar`). It's None at first,
+- The Modules page is a dropdown in Weeks, modules or units (`modules-page`): None, In the navbar (after the
+  Syllabus, where the Schedule usually is, `modulesInNavbar`) or In the sidebar (after Course Welcome). It's None at first,
   In the navbar once the unit is changed to Modules or Units and None for Weeks, until it's chosen by hand.
   `coursePages()` adds it to the course's pages after the Welcome page; setups and links from when it was a box in
   Other pages carry over (`oldModulesPage`). Units for a course of units (`modulesPageTitle`). It puts every week on
