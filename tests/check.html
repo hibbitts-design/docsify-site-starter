@@ -419,7 +419,7 @@ document.getElementById('app').addEventListener('load', function () {
     if (app.makePages(answers.course)['modules.md']) modulesDifferences.push('the page is made with None chosen');
     var unitsPage = app.makePages(Object.assign({}, withTopics, { unit: 'Unit', start: null }))['modules.md'];
     if (unitsPage.indexOf('# Units\n') !== 0 || unitsPage.indexOf('<small>Unit 1</small>') === -1) modulesDifferences.push('a course of units doesn\'t get a Units page:\n' + unitsPage);
-    // the Modules page follows the unit when it's changed: in the sidebar for modules or units, none for weeks
+    // the Modules page follows the unit when it's changed: in the navbar for modules or units, none for weeks
     var unitChoice = app.document.getElementById('unit');
     var modulesChoice = app.document.getElementById('modules-page');
     var modulesChosen = app.document.getElementById('modules-page-chosen');
@@ -429,20 +429,20 @@ document.getElementById('app').addEventListener('load', function () {
     modulesChosen.value = '';
     unitChoice.value = 'Module';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    if (modulesChoice.value !== 'sidebar') modulesDifferences.push('a course of modules doesn\'t get a Modules page in the sidebar');
+    if (modulesChoice.value !== 'navbar') modulesDifferences.push('a course of modules doesn\'t get a Modules page in the navbar');
     if (app.readForm().pages.indexOf('modules') !== 1) modulesDifferences.push('the Modules page isn\'t after the Welcome page in the course\'s pages');
     if (app.document.getElementById('course-summary').textContent.indexOf('modules\u00a0list') === -1) modulesDifferences.push('the course summary doesn\'t say modules list');
     unitChoice.value = 'Week';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
     if (modulesChoice.value !== 'none') modulesDifferences.push('a course of weeks keeps its Modules page');
     // chosen by hand for a course of weeks, it stays when the unit changes
-    modulesChoice.value = 'navbar';
+    modulesChoice.value = 'sidebar';
     modulesChoice.dispatchEvent(new Event('change', { bubbles: true }));
     unitChoice.value = 'Module';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
     unitChoice.value = 'Week';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    if (modulesChoice.value !== 'navbar') modulesDifferences.push('a Modules page chosen by hand changes with the unit');
+    if (modulesChoice.value !== 'sidebar') modulesDifferences.push('a Modules page chosen by hand changes with the unit');
     // a setup saved while the Modules page was a box in Other pages keeps its choice
     if (app.oldModulesPage(true, 'navbar') !== 'navbar' || app.oldModulesPage(true, undefined) !== 'sidebar' || app.oldModulesPage(false, 'navbar') !== 'none') modulesDifferences.push('an older setup\'s Modules box doesn\'t carry over');
     // back as it was, with change events so the form's saved copy is updated too
