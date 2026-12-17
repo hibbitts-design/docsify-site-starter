@@ -23,7 +23,7 @@
 <body>
 <main>
   <h1>Site Starter check</h1>
-  <p>Builds a course, a guide and a workshop from fixed answers and compares them with the copies in <code>tests/expected/</code>,
+  <p>Builds a course, a guide, a workshop and project documentation from fixed answers and compares them with the copies in <code>tests/expected/</code>,
     checks each README's headings, then checks that each Starter Kit still has the lines Site Starter relies on (see MAINTAINING.md). Open it from a
     web server, such as <code>python3 -m http.server 8790</code> → http://localhost:8790/tests/check.html.</p>
   <ul id="results"><li>Checking…</li></ul>
@@ -66,6 +66,13 @@ var answers = {
     sessionCount: 3, sessionTitles: ['Why Publish Openly?', 'Writing in Markdown', 'Publishing and Sharing'],
     sessionTimes: ['1:00–1:40 pm', '1:45–2:35 pm'], pageLink: 'repo', search: false,
     customCSS: '', colours: null, destination: 'docsify-this'
+  },
+  // project documentation: the example outline, with Edit this Page
+  project: {
+    kind: 'project', title: 'My Project', description: '', license: 'none', licenseLabel: 'Choose later',
+    outline: 'Getting Started\n- Installation\n- Quick Start\nDocumentation\n- Usage\n- Configuration\n- FAQ\nContributing\nChangelog',
+    count: 6, unit: 'Week', topics: [], start: null, sections: [], pages: [], guidePages: [], lms: [],
+    pageLink: 'edit', search: true, customCSS: '', colours: null, destination: 'docsify-this'
   }
 };
 
@@ -86,7 +93,8 @@ var checkNames = {
   guide: 'example guide\'s pages',
   'guide-preface': 'example guide\'s pages, with a preface,',
   workshop: 'example workshop\'s pages, for Docsify-This,',
-  'workshop-kit': 'example workshop\'s pages, for a Starter Kit on GitHub,'
+  'workshop-kit': 'example workshop\'s pages, for a Starter Kit on GitHub,',
+  project: 'example project documentation\'s pages'
 };
 
 var results = document.getElementById('results');
@@ -141,6 +149,7 @@ function kitDifferences(kit, html) {
   var needed = [
     [kit.nameLine, 'the site name line ' + kit.nameLine],
     ['var footer = false;', 'var footer = false;'],
+    ["homepage: 'home.md',", "homepage: 'home.md', (a project's cover page setting goes after it)"],
     ['docsify@5/dist/docsify.min.js', 'the docsify@5/dist/docsify.min.js script'],
     ['<link rel="stylesheet" href="assets/css/custom.css">', 'the assets/css/custom.css link, as <link rel="stylesheet" href="assets/css/custom.css">'],
     ['assets/favicon/favicon.png', 'the assets/favicon/favicon.png link'],
@@ -177,6 +186,10 @@ function kitDifferences(kit, html) {
   if (!/<script src="[^"]*docsify-keep-my-place\.js"><\/script>/.test(html)) {
     differences.push('no longer has the Keep My Place script line');
   }
+  // Previous/Next: the pagination script line, commented out for project documentation
+  if (!/^\s*<script src="[^"]*docsify-pagination\.min\.js"><\/script>/m.test(html)) {
+    differences.push('no longer has the pagination script line (assets/js/docsify-pagination.min.js)');
+  }
   if (!/<!-- Keep My Place Plugin[^\n]*-->/.test(html)) {
     differences.push('no longer has the Keep My Place Plugin comment');
   }
@@ -192,7 +205,7 @@ document.getElementById('app').addEventListener('load', function () {
     pages: answers.course.pages.filter(function (page) { return page !== 'syllabus'; }) });
   answers['guide-preface'] = Object.assign({}, answers.guide, { guidePages: ['preface'].concat(answers.guide.guidePages) });
   answers['workshop-kit'] = Object.assign({}, answers.workshop, { destination: 'kit' });
-  var pageChecks = ['course', 'course-assignments', 'guide', 'guide-preface', 'workshop', 'workshop-kit'].map(function (kind) {
+  var pageChecks = ['course', 'course-assignments', 'guide', 'guide-preface', 'workshop', 'workshop-kit', 'project'].map(function (kind) {
     var made;
     try {
       if (kind in workshopRepos) {
@@ -299,6 +312,55 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A workshop of one session has no Agenda page or session number', oneDifferences);
 
+  // 1b5. project documentation: no Previous/Next, in Docsify-This or in the Starter Kit
+  var projectDifferences = [];
+  try {
+    var projectLink = app.docsifyThisLink(answers.project, app.makePages(answers.project), 'https://example.org');
+    if (projectLink.indexOf('pagination') !== -1) projectDifferences.push('the Docsify-This link has Previous/Next: ' + projectLink);
+    var kitPage = '<html lang="en" class="sticky-pagination">\n  <script src="assets/js/docsify-pagination.min.js"><\/script>\n';
+    var projectPage = app.kitPagination(kitPage, answers.project);
+    if (/^\s*<script src="[^"]*docsify-pagination/m.test(projectPage)) projectDifferences.push('the Starter Kit still loads the pagination plugin');
+    if (projectPage.indexOf('sticky-pagination') !== -1) projectDifferences.push('the Starter Kit\'s <html> tag still has sticky-pagination');
+    if (app.kitPagination(kitPage, answers.guide) !== kitPage) projectDifferences.push('a guide\'s Previous/Next changed too');
+  } catch (error) {
+    projectDifferences.push(String(error));
+  }
+  report('Project documentation has no Previous/Next', projectDifferences);
+
+  // 1b6. a project's cover page, laid out like docsify.js.org's: _coverpage.md with a logo, Get started down to the home
+  //      page's heading and a button for the repository once its address is known, switched on in Docsify-This and the Starter Kit
+  var coverDifferences = [];
+  try {
+    var withCover = Object.assign({}, answers.project, { cover: true });
+    app.document.getElementById('repo').value = '';
+    var coverPages = app.makePages(withCover);
+    if (!coverPages['_coverpage.md']) coverDifferences.push('there\'s no _coverpage.md');
+    else if (coverPages['_coverpage.md'].indexOf('[GitHub]') !== -1) coverDifferences.push('the cover has a GitHub button without an address');
+    if (coverPages['_coverpage.md'].indexOf('![logo](images/logo.png') !== 0) coverDifferences.push('the cover doesn\'t start with its logo');
+    if (coverPages['_coverpage.md'].indexOf('[Get started](#my-project)') === -1) coverDifferences.push('Get started doesn\'t go down to the home page\'s heading (#my-project)');
+    if (app.docsifyHeadingId('C++ & Rust: 2 Tools') !== 'c-rust-2-tools' || app.docsifyHeadingId('3D Kit') !== '_3d-kit') coverDifferences.push('docsifyHeadingId doesn\'t match Docsify\'s ids');
+    if (app.docsifyThisLink(withCover, coverPages, 'https://example.org').indexOf('&coverpage=_coverpage.md') === -1) coverDifferences.push('the Docsify-This link has no coverpage');
+    if (app.kitCoverPage("homepage: 'home.md',", withCover).indexOf("coverpage: '_coverpage.md'") === -1) coverDifferences.push('the Starter Kit has no coverpage setting');
+    app.document.getElementById('repo').value = 'https://codeberg.org/your-name/my-project';
+    var codebergCover = app.makePages(withCover)['_coverpage.md'];
+    if (codebergCover.indexOf('[Codeberg](https://codeberg.org/your-name/my-project)') === -1) coverDifferences.push('the cover has no Codeberg button:\n' + codebergCover);
+    if (app.makePages(answers.project)['_coverpage.md']) coverDifferences.push('a project without a cover has _coverpage.md');
+    // a cover title of its own, in place of the project name (the home page keeps the name)
+    // an empty cover title follows the site name, without "Docs" at the end
+    if (app.makePages(Object.assign({}, withCover, { title: 'Acme Docs', coverTitle: '' }))['_coverpage.md'].indexOf('# Acme :id=acme-docs\n') === -1) coverDifferences.push('an empty cover title doesn\'t follow the site name');
+    var titled = app.makePages(Object.assign({}, withCover, { coverTitle: 'MyProject.js' }));
+    if (titled['_coverpage.md'].indexOf('# MyProject.js :id=my-project\n') === -1 || titled['home.md'].indexOf('# My Project\n') !== 0) coverDifferences.push('the cover title isn\'t used on the cover only');
+    // buttons of your own, in place of Get started and the repository
+    var ownButtons = Object.assign({}, withCover, { coverButtons: { primaryName: 'Quick Start', primaryAddress: 'getting-started/quick-start.md',
+      secondaryName: 'Blog', secondaryAddress: 'https://example.org/blog' } });
+    var ownCover = app.makePages(ownButtons)['_coverpage.md'];
+    if (!/\[Quick Start\]\(getting-started\/quick-start\.md\)\n\[Blog\]\(https:\/\/example\.org\/blog\)\n$/.test(ownCover)) coverDifferences.push('the cover doesn\'t end with your own buttons:\n' + ownCover);
+    app.document.getElementById('repo').value = '';
+  } catch (error) {
+    coverDifferences.push(String(error));
+  }
+  report('A project\'s cover page has its buttons and is switched on', coverDifferences);
+
   // 1c. each README's headings, in order: the line for visitors, then everything for working on it under one
   //     heading – the steps first, then the tips in their groups (a course has Each week and Teaching it again), and for
   //     Docsify-This its settings last
@@ -308,7 +370,9 @@ document.getElementById('app').addEventListener('load', function () {
     'course for a Starter Kit': ['## Working on this course', '### Publish it', '### Edit it', '### Before you share it', '### Each week', '### When you want more', '### Teaching it again', '### Good to know'],
     'guide for a Starter Kit': ['## Working on this guide', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know'],
     'workshop for Docsify-This': ['## Working on this workshop', '### View it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know', '### Change its appearance in Docsify-This'],
-    'workshop for a Starter Kit': ['## Working on this workshop', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know']
+    'workshop for a Starter Kit': ['## Working on this workshop', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know'],
+    'project for Docsify-This': ['## Working on this project', '### View it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know', '### Change its appearance in Docsify-This'],
+    'project for a Starter Kit': ['## Working on this project', '### Publish it', '### Edit it', '### Before you share it', '### When you want more', '### Good to know']
   };
   var readmeDifferences = [];
   Object.keys(readmeHeadings).forEach(function (name) {
@@ -352,7 +416,9 @@ document.getElementById('app').addEventListener('load', function () {
     'workshop, Docsify-This, GitHub': ['workshop', 'docsify-this', 'github', ''],
     'workshop, Docsify-This, with a repository': ['workshop', 'docsify-this', 'github', 'https://github.com/your-name/my-open-workshop'],
     'workshop, Starter Kit, Codeberg with a repository': ['workshop', 'kit', 'codeberg', 'https://codeberg.org/your-name/my-open-workshop'],
-    'workshop, Starter Kit, your own web server': ['workshop', 'kit', 'other', '']
+    'workshop, Starter Kit, your own web server': ['workshop', 'kit', 'other', ''],
+    'project, Docsify-This, GitHub': ['project', 'docsify-this', 'github', ''],
+    'project, Starter Kit, GitHub with a repository': ['project', 'kit', 'github', 'https://github.com/your-name/my-project']
   };
   var madeTexts = { readmes: {}, steps: {} };
   var textErrors = [];
@@ -409,7 +475,7 @@ document.getElementById('app').addEventListener('load', function () {
     }));
   }).then(function () {
     // 3. Publish to GitHub sends exactly the zip's files: every file, text as text and images as base64
-    return ['course docsify-this', 'guide kit', 'workshop kit'].reduce(function (chain, name) {
+    return ['course docsify-this', 'guide kit', 'workshop kit', 'project kit'].reduce(function (chain, name) {
       return chain.then(function () {
         var parts = name.split(' ');
         var answer = Object.assign({}, answers[parts[0]], { destination: parts[1] });
@@ -610,7 +676,7 @@ document.getElementById('app').addEventListener('load', function () {
       app.replacedAnswers = sameAnswers;
       app.showPublishBox();
       if (!app.document.getElementById('publish-start-area').hidden) differences.push('after replacing, undoing a change keeps the button');
-      if (!/Your (guide|course|workshop) is published/.test(app.document.getElementById('publish-status').textContent)) differences.push('after replacing, undoing a change doesn\'t show the done message');
+      if (!/Your (guide|project|course|workshop) is published/.test(app.document.getElementById('publish-status').textContent)) differences.push('after replacing, undoing a change doesn\'t show the done message');
       // a problem message stays, even when the answers match the last replace
       app.showPublishedState(false);
       app.showPublishStatus('Something went wrong', 'problem');

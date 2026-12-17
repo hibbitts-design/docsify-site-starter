@@ -48,9 +48,10 @@ checking there first.
 Before each commit, with the folder served as above, open http://localhost:8790/tests/check.html. Every line should
 say "passed". It:
 
-- builds the example course (also with assignments and a break week), guide (also with a Preface) and workshop (for
-  Docsify-This and a Starter Kit) from fixed answers, which `tests/check.html` lists, and compares their pages with
-  `tests/expected/course.json`, `course-assignments.json`, `guide.json`, `guide-preface.json`, `workshop.json` and `workshop-kit.json`;
+- builds the example course (also with assignments and a break week), guide (also with a Preface), workshop (for
+  Docsify-This and a Starter Kit) and project documentation from fixed answers, which `tests/check.html` lists, and compares
+  their pages with `tests/expected/course.json`, `course-assignments.json`, `guide.json`, `guide-preface.json`,
+  `workshop.json`, `workshop-kit.json` and `project.json`;
 - checks that each README's headings are in order, and compares the READMEs and the download steps with
   `readmes.json` and `steps.json`;
 - checks that each kit still has the lines in [What it relies on in each kit](#what-it-relies-on-in-each-kit);
@@ -114,6 +115,8 @@ too. Otherwise Site Starter carries on without an error, but courses or guides l
 | `getURLParameterByName('toc')` | ✓ | ✓ | The README says to add `&toc=true` after `?embedded=true` for an "On this page" box (Docsify-This has the same `toc=true`) |
 | `var mermaidDiagrams = ` (`true` from course kit v2.3.12 and publishing kit v2.3.8, `false` before) and the two commented math lines (`<!-- <script src="…mathjax…"></script> -->`, `…docsify-latex…`) | ✓ | ✓ | Diagrams are always on: an older release's `false` is switched to `true`, in the download and the preview. The LaTeX math option (under the Starter Kit card, kits only) uncomments the two math lines; Docsify-This always has both |
 | `<script src="assets/js/search.min.js"></script>`, commented out or not | ✓ (commented out) | ✓ (on) | Switched on in the download and the preview when the Search box option (courses, More options, off at first as in the kit) is ticked – the same choice adds `searchbox=true` to the Docsify-This links; guides always have search. `insertBefore: '.sidebar-nav'` is added after `search: {` when missing (the course kit), so the box goes below the site name |
+| `homepage: 'home.md',` in `docs/index.html` | ✓ | ✓ | A project's cover page adds `coverpage: '_coverpage.md',` after it |
+| `<script src="assets/js/docsify-pagination.min.js"></script>` and `<html lang="en" class="sticky-pagination">` | ✓ | ✓ | Project documentation: the script line is commented out and the class taken off, so there's no Previous/Next (`kitPagination`). Docsify-This leaves out `pagination=true` (`paginationSetting`) |
 | `announcement-card` rules in `assets/css/docsify-v5-core.css` (the course home's This Week box: `###` labels bold at text size) | ✓ | – | Course homes use `class="announcement announcement-card"`; with a kit release that lacks the rules, the box simply keeps the classic announcement look |
 | `guide-cover-portrait` rules in `assets/css/docsify-v5-core.css` (a portrait cover shown whole) | – | ✓ | A guide's own cover photo that's portrait gets `class="guide-cover guide-cover-portrait"` in `home.md`; without the rules, the cover is simply cropped like a landscape one |
 | The heading **Editing Your Docsify Site Pages on GitHub** in the kit's `README.md` | ✓ | ✓ | The README's Edit it, for GitHub, says the kit's README below shows the same steps with pictures under that heading |
@@ -169,6 +172,23 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 
 - A guide's Preface (off by default) is `preface.md`: first in the sidebar and the first card, and Start Reading
   goes to it.
+
+### Project documentation
+
+- Under the guide card, **A guide or textbook | Project documentation** picks the kind (`guide` or `project`), kept in
+  the hidden `guide-type` field, the same way as a workshop under the course card. It uses the Open Publishing Starter
+  Kit and its own outline box (`project-outline`), read by the same `readOutline`: a section with pages is a group in the
+  sidebar (a folder, with no overview page), and a section with none is a page of its own, such as `contributing.md`
+  (`makeProjectPages`). `home.md` is a plain page with the sidebar showing, not a cover.
+- The Cover page tick box (off at first) adds Docsify's own `_coverpage.md`, laid out like docsify.js.org's: a drawn
+  placeholder logo (`images/logo.png`, `logoPlaceholder`), its Cover title (left empty, it's the site name without a "Docs" at the end, `defaultCoverTitle`, such as My Project for the starting My Project Docs; its `:id=` is the home page heading's, as on docsify.js.org, so a click on it goes down to the home page), the description as a
+  tagline, three sample features and two buttons, with the home page below it unchanged. The buttons' names and
+  addresses are optional fields (`readCoverButtons`, `coverButtons`): empty, they're Get started (down to the home
+  page's heading, its Docsify id from `docsifyHeadingId`) and GitHub or Codeberg once the repository's address is
+  known, so the pages are made again when it changes (`remakeWorkshopPages`).
+  Docsify-This gets `coverpage=_coverpage.md`; the kit gets `coverpage: '_coverpage.md',` after its homepage line (`kitCoverPage`).
+- Search is always on, Previous/Next and Continue reading are off, the page link starts as Edit this Page, and the
+  license starts as Choose later. There are no pictures, and no move to Grav in the README (Open Publishing Space is for guides).
 
 ### Workshops
 
