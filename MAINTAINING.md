@@ -171,7 +171,7 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   whatever day the course starts on.
 - Add dates (ticked at first) shows First day and Break week; unticked, `readForm` gives no start, and the First day
   stays in its box for when it's ticked again. Setups and links from before it with an empty First day open unticked.
-- Break week (shown once there's a first day): "After Week N" moves every later week's dates (sidebar, schedule,
+- Break week (weeks only, shown once there's a first day): "After Week N" moves every later week's dates (sidebar, schedule,
   due badges) on by a week, and the schedule gets "## Break (Feb 1 – 7)" before the first week it moves.
 
 ### Guides

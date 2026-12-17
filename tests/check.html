@@ -467,6 +467,26 @@ document.getElementById('app').addEventListener('load', function () {
     if (firstDay.value !== '2027-01-04') datesDifferences.push('unticking Add dates cleared the First day');
     datesBox.checked = true;
     if (!app.readForm().start) datesDifferences.push('ticking Add dates again doesn\'t bring the dates back');
+    // a break week is for weeks only: a course of modules leaves it out
+    var unitChoice = app.document.getElementById('unit');
+    var breakChoice = app.document.getElementById('break-after');
+    var unitBefore = unitChoice.value;
+    var breakBefore = breakChoice.value;
+    var modulesPageBox = app.document.querySelector('#pages input[value="modules"]');
+    var modulesPageBefore = modulesPageBox.checked;   // changing the unit ticks or unticks it
+    unitChoice.value = 'Week';
+    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
+    breakChoice.value = '6';
+    if (app.readForm().breakAfter !== 6) datesDifferences.push('a course of weeks doesn\'t keep its break week');
+    unitChoice.value = 'Module';
+    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
+    if (app.readForm().breakAfter !== 0) datesDifferences.push('a course of modules still has a break week');
+    if (!app.document.getElementById('break-field').hidden) datesDifferences.push('Break week shows for a course of modules');
+    unitChoice.value = unitBefore;
+    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
+    breakChoice.value = breakBefore;
+    breakChoice.dispatchEvent(new Event('change', { bubbles: true }));
+    modulesPageBox.checked = modulesPageBefore;
     // put back as it was, with change events so the form's saved copy is updated too
     firstDay.value = dayBefore;
     datesBox.checked = datesBefore;

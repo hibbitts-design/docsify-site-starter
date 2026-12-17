@@ -609,7 +609,7 @@
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-2 mb-1" for="start">First day</label>
           <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">A sample date to start – change it to your first day.</span>
-          <!-- a break in the term, such as a holiday or reading week: shown once there's a first day -->
+          <!-- a break in the term, such as a holiday or reading week: shown for weeks, once there's a first day -->
           <div id="break-field" hidden>
             <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="break-after">Break week <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
             <select id="break-after" aria-describedby="break-help" class="field-input" style="width:auto">
@@ -1601,7 +1601,9 @@ function readForm() {
     pageLink: document.getElementById('edit-link').value,   // 'none', 'edit', 'markdown' or 'repo': a link on each page
     pageLinkTop: document.getElementById('link-place-value').value === 'top',   // that link at the top of each page
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
-    breakAfter: Number(document.getElementById('break-after').value),   // the week before the break week, or 0 for none
+    // the week before the break week, or 0 for none. Only weeks have a break: modules and units are less tied to a
+    // term's calendar (a saved break is kept in its box, unused)
+    breakAfter: document.getElementById('unit').value === 'Week' ? Number(document.getElementById('break-after').value) : 0,
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     sessionCount: readSessionCount(),   // a workshop's sessions, 3 to start
     sessionTitles: readTopics(document.getElementById('session-titles').value),   // each session's title ('' for none)
@@ -7509,7 +7511,7 @@ function update() {
     startHelp = 'Choose the first day to add each ' + unitName + '\'s dates to its name, a week each.';
   }
   document.getElementById('start-help').textContent = startHelp;
-  document.getElementById('break-field').hidden = !course.start;
+  document.getElementById('break-field').hidden = !course.start || course.unit !== 'Week';
   fillBreakChoices(course.count, course.unit);
   var breakHelp = 'A week off, such as a reading week – the ' + unitName + 's after it move on by a week.';
   var courseBreak = readBreak(course);
