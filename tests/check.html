@@ -419,6 +419,36 @@ document.getElementById('app').addEventListener('load', function () {
     if (app.makePages(answers.course)['modules.md']) modulesDifferences.push('the page is made without the tick box');
     var unitsPage = app.makePages(Object.assign({}, withTopics, { unit: 'Unit', start: null }))['modules.md'];
     if (unitsPage.indexOf('# Units\n') !== 0 || unitsPage.indexOf('<small>Unit 1</small>') === -1) modulesDifferences.push('a course of units doesn\'t get a Units page:\n' + unitsPage);
+    // the box follows the unit when it's changed: on for modules or units, off for weeks
+    var unitChoice = app.document.getElementById('unit');
+    var modulesBox = app.document.querySelector('#pages input[value="modules"]');
+    var modulesChosen = app.document.getElementById('modules-page-chosen');
+    var unitBefore = unitChoice.value;
+    var boxBefore = modulesBox.checked;
+    var chosenBefore = modulesChosen.value;
+    modulesChosen.value = '';
+    unitChoice.value = 'Module';
+    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!modulesBox.checked) modulesDifferences.push('the Modules page isn\'t ticked for a course of modules');
+    unitChoice.value = 'Week';
+    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
+    if (modulesBox.checked) modulesDifferences.push('the Modules page stays ticked for a course of weeks');
+    // ticked by hand for a course of weeks, it stays ticked when the unit changes
+    modulesBox.checked = true;
+    modulesBox.dispatchEvent(new Event('change', { bubbles: true }));
+    unitChoice.value = 'Module';
+    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
+    unitChoice.value = 'Week';
+    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!modulesBox.checked) modulesDifferences.push('a Modules page ticked by hand is unticked when the unit changes');
+    if (app.document.getElementById('course-summary').textContent.indexOf('overview') === -1) modulesDifferences.push('the course summary doesn\'t say overview');
+    // back as it was, with change events so the form's saved copy is updated too
+    unitChoice.value = unitBefore;
+    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
+    modulesBox.checked = boxBefore;
+    modulesBox.dispatchEvent(new Event('change', { bubbles: true }));
+    modulesChosen.value = chosenBefore;
+    modulesChosen.dispatchEvent(new Event('change', { bubbles: true }));
   } catch (error) {
     modulesDifferences.push(String(error));
   }

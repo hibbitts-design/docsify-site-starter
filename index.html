@@ -852,6 +852,8 @@ Changelog</textarea>
         <div class="checks checks-stacked" id="pages">
           <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
           <label><input type="checkbox" value="modules" aria-describedby="modules-page-help"> <span id="modules-page-name">Modules</span></label>
+          <!-- "yes" once the Modules box is ticked or unticked by hand, so changing the unit no longer changes it -->
+          <input type="hidden" id="modules-page-chosen" value="">
           <label><input type="checkbox" value="syllabus" aria-describedby="syllabus-help" checked> Syllabus</label>
           <label><input type="checkbox" value="schedule" checked> Schedule</label>
           <label><input type="checkbox" value="resources"> Resources</label>
@@ -7442,7 +7444,9 @@ document.getElementById('title').addEventListener('input', updateCoverTitlePlace
 function showSummaries(course) {
   var unitWords = { Week: 'weekly pages', Module: 'module pages', Unit: 'unit pages' };
   // then each page ticked in the form, by its name (welcome, syllabus, schedule, resources, contact)
-  var courseParts = [unitWords[course.unit]].concat(course.pages);
+  // the Modules page is "overview" here, as "module pages · modules" would say modules twice
+  var pageWords = course.pages.map(function (page) { return page === 'modules' ? 'overview' : page; });
+  var courseParts = [unitWords[course.unit]].concat(pageWords);
   // read from the rows themselves, as this card also shows while a guide is chosen (a guide has no Quick Links)
   if (readLmsLinks().length) courseParts.push('Quick\u00a0Links');   // kept on one line
   // a non-breaking space before each dot, so a line never starts with one
@@ -7657,6 +7661,18 @@ seePreview.addEventListener('click', function () {
   var heading = document.getElementById('preview-title');
   heading.setAttribute('tabindex', '-1');
   heading.focus({ preventScroll: true });
+});
+// The Modules page box follows the unit when it's changed: on for modules or units (often worked through at each
+// student's own pace, so an overview of them all helps), off for weeks. Once the box is ticked or unticked by hand,
+// it's left as chosen. Saved answers keep their own choice too (filling them in doesn't count as a change)
+var modulesBox = document.querySelector('#pages input[value="modules"]');
+var modulesChosen = document.getElementById('modules-page-chosen');
+modulesBox.addEventListener('change', function () {
+  modulesChosen.value = 'yes';
+});
+document.getElementById('unit').addEventListener('change', function () {
+  if (modulesChosen.value === 'yes') return;
+  modulesBox.checked = this.value !== 'Week';
 });
 document.getElementById('course-form').addEventListener('change', offerPreview);
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
