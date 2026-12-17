@@ -7321,7 +7321,7 @@ function showFieldsFor(kind) {
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !hasOutline;
   document.getElementById('author-field').hidden = !isGuide;
-  var titleLabels = { guide: 'Guide title', project: 'Project site name', course: 'Course name', workshop: 'Workshop title' };
+  var titleLabels = { guide: 'Guide title', project: 'Documentation title', course: 'Course title', workshop: 'Workshop title' };
   document.getElementById('title-label').textContent = titleLabels[kind];
   document.getElementById('description-label').textContent = 'Short ' + kind + ' description';
   document.getElementById('edit-link-legend').textContent = 'Link to the ' + kind + '\'s Markdown';
