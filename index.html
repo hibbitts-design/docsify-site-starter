@@ -1222,7 +1222,7 @@ function findQuickLink(links, pattern) {
   return links.filter(function (link) { return pattern.test(link[0]); })[0] || null;
 }
 var notesLinkName = /notes/i;
-var feedbackLinkName = /feedback|survey|form/i;
+var feedbackLinkName = /feedback|survey|\bforms?\b/i;   // "form" as a word, not in "Information" or "Platform"
 
 // A workshop's Quick Links: the rows read from the form, or the two examples when there are none to read (such as in
 // the checks)
