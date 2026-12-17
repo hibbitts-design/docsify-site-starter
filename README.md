@@ -7,7 +7,7 @@
 ## What You Get
 
 - **A guide or textbook** – a cover, sections and pages, read from start to finish, with an optional Preface and a Glossary, built on the [Docsify Open Publishing Starter Kit](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit)
-- **Project documentation** – for a software project, student project, open-source tool or initiative: a home page, groups of pages in the sidebar and search, in the style of [docsify.js.org](https://docsify.js.org), with an optional cover page, also built on the Docsify Open Publishing Starter Kit
+- **Project documentation** – for a software project, open-source tool, initiative or any other project: a home page, groups of pages in the sidebar and search, in the style of [docsify.js.org](https://docsify.js.org), with an optional cover page, also built on the Docsify Open Publishing Starter Kit
 - **A course** – weekly pages or modules, a schedule and a syllabus, built on the [Docsify Open Course Starter Kit](https://github.com/hibbitts-design/docsify-open-course-starter-kit)
 - **Course dates and assignments** – each week's dates, a break week, and assignments with due dates on their week's page and in the schedule
 - **A workshop** – session pages, an agenda, a welcome page and resources for a workshop from an afternoon to a few days, also built on the Docsify Open Course Starter Kit
