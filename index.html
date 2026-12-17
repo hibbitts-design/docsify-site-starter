@@ -1835,7 +1835,7 @@ function makeModulesPage(course, modules) {
       label = label ? label + ' · ' + dates : dates;
     }
     text += '\n<div class="card">\n\n' +
-      '## [:fas fa-cubes: ' + title + '](' + module.file.replace('.md', '') + ') {docsify-ignore}\n\n' +
+      '## [:fas fa-cubes: ' + title + '](' + module.file.replace('.md', '') + ') <!-- {docsify-ignore} -->\n\n' +
       'Add a one-line description of ' + unit + ' ' + number + '.\n';
     if (label) text += '\n<small>' + label + '</small>\n';
     text += '\n</div>\n';
