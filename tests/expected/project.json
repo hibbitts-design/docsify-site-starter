@@ -1,12 +1,12 @@
 {
   "home.md": "# My Project\n\nA brief description of your project and what it enables people to do.\n\n[Get started →](getting-started/installation.md \":class=button :class=primary\")\n\n## About this project\n\nIntroduce your project, its purpose and its key features.\n",
-  "getting-started/installation.md": "# Installation\n\nWhat people need before they start, and how to install or access your project.\n\n```bash\n# Replace this with your project's install command, or remove it if there's nothing to install\nnpm install my-project\n```\n",
+  "getting-started/installation.md": "# Installation\n\nWhat people need before they start, and how to install or access your project, such as a download, a sign-up or a web address.\n\n1. Get it or go to it\n2. Set it up or sign in\n3. Check that it works\n",
   "getting-started/quick-start.md": "# Quick Start\n\nThe shortest path to something working – a few steps people can follow in a minute or two.\n\n1. Do the first thing\n2. Do the next thing\n3. See the result\n",
   "documentation/usage.md": "# Usage\n\nHow to use your project day to day, with an example for each common task.\n",
   "documentation/configuration.md": "# Configuration\n\nThe settings people can change, what each one does and its default.\n\n| Setting | What it does | Default |\n| --- | --- | --- |\n| `example` | Describe the setting | `true` |\n",
   "documentation/faq.md": "# FAQ\n\nAnswers to questions people often ask.\n\n### A common question?\n\nIts answer.\n",
   "contributing.md": "# Contributing\n\nHow people can help – reporting a problem, suggesting a change or adding to the documentation.\n",
-  "changelog.md": "# Changelog\n\nChanges in each release, newest first.\n\n## 1.0.0 – Add the date\n\n- First release\n",
+  "changelog.md": "# Changelog\n\nWhat's new, newest first – releases, milestones or other updates.\n\n## Add the date or version\n\n- What changed\n",
   "_sidebar.md": "- [Overview](/)\n- Getting Started\n  - [Installation](getting-started/installation.md)\n  - [Quick Start](getting-started/quick-start.md)\n- Documentation\n  - [Usage](documentation/usage.md)\n  - [Configuration](documentation/configuration.md)\n  - [FAQ](documentation/faq.md)\n- [Contributing](contributing.md)\n- [Changelog](changelog.md)\n",
   "_navbar.md": ""
 }
