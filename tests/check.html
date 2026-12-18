@@ -445,7 +445,6 @@ document.getElementById('app').addEventListener('load', function () {
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
     if (modulesChoice.value !== 'navbar') modulesDifferences.push('a course of modules doesn\'t get a Modules page in the navbar');
     if (app.readForm().pages.indexOf('modules') !== 1) modulesDifferences.push('the Modules page isn\'t after the Welcome page in the course\'s pages');
-    if (app.document.getElementById('course-summary').textContent.indexOf('modules\u00a0list') === -1) modulesDifferences.push('the course summary doesn\'t say modules list');
     unitChoice.value = 'Week';
     unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
     if (modulesChoice.value !== 'none') modulesDifferences.push('a course of weeks keeps its Modules page');

@@ -152,7 +152,6 @@
   .kind-card:hover { border-color: #86efac; }
   .kind-card-title { font-size: 16px; font-weight: 600; padding-right: 2rem; }   /* room for the check mark */
   .kind-card-text { font-size: 15px; line-height: 1.4; color: #64748b; text-wrap: pretty; }   /* pretty: no single word left on the last line */
-  .kind-card-summary { font-size: 14px; color: #15843e; font-weight: 600; margin-top: 0.15rem; }
   .kind-card-check { position: absolute; top: 0.65rem; right: 0.65rem; width: 1.5rem; height: 1.5rem; border-radius: 50%;
     display: none; align-items: center; justify-content: center; background: #16a34a; color: #fff; font-size: 14px; font-weight: 700; }
   .kind-card:has(input:checked) { border-color: #16a34a; background: #f0fdf4; }
@@ -163,7 +162,6 @@
     .kind-card { border-color: #334155; background: #1e293b; }
     .kind-card:hover { border-color: #16a34a; }
     .kind-card-text { color: #94a3b8; }
-    .kind-card-summary { color: #4ade80; }
     .kind-card:has(input:checked) { border-color: #4ade80; background: #052e16; }
   }
   #next-steps a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
@@ -525,32 +523,28 @@
              readers don't read the description twice -->
         <div class="kind-cards">
           <label class="kind-card">
-            <input type="radio" name="kind" value="guide" class="sr-only" aria-labelledby="guide-card-title" aria-describedby="guide-card-text guide-summary" checked>
+            <input type="radio" name="kind" value="guide" class="sr-only" aria-labelledby="guide-card-title" aria-describedby="guide-card-text" checked>
             <span class="kind-card-check" aria-hidden="true">✓</span>
             <span class="kind-card-title" id="guide-card-title">Guide or textbook</span>
             <span class="kind-card-text" id="guide-card-text">A cover, sections and pages for a guide, textbook, handbook or&nbsp;toolkit.</span>
-            <span class="kind-card-summary" id="guide-summary"></span>
           </label>
           <label class="kind-card">
-            <input type="radio" name="kind" value="project" class="sr-only" aria-labelledby="project-card-title" aria-describedby="project-card-text project-summary">
+            <input type="radio" name="kind" value="project" class="sr-only" aria-labelledby="project-card-title" aria-describedby="project-card-text">
             <span class="kind-card-check" aria-hidden="true">✓</span>
             <span class="kind-card-title" id="project-card-title">Project docs</span>
             <span class="kind-card-text" id="project-card-text">Help people get started with, use and contribute to any project, tool or&nbsp;initiative.</span>
-            <span class="kind-card-summary" id="project-summary"></span>
           </label>
           <label class="kind-card">
-            <input type="radio" name="kind" value="course" class="sr-only" aria-labelledby="course-card-title" aria-describedby="course-card-text course-summary">
+            <input type="radio" name="kind" value="course" class="sr-only" aria-labelledby="course-card-title" aria-describedby="course-card-text">
             <span class="kind-card-check" aria-hidden="true">✓</span>
             <span class="kind-card-title" id="course-card-title">Course</span>
             <span class="kind-card-text" id="course-card-text">Weeks or modules, a schedule and a syllabus for a term of&nbsp;teaching.</span>
-            <span class="kind-card-summary" id="course-summary"></span>
           </label>
           <label class="kind-card">
-            <input type="radio" name="kind" value="workshop" class="sr-only" aria-labelledby="workshop-card-title" aria-describedby="workshop-card-text workshop-summary">
+            <input type="radio" name="kind" value="workshop" class="sr-only" aria-labelledby="workshop-card-title" aria-describedby="workshop-card-text">
             <span class="kind-card-check" aria-hidden="true">✓</span>
             <span class="kind-card-title" id="workshop-card-title">Workshop</span>
             <span class="kind-card-text" id="workshop-card-text">Sessions and an agenda for a workshop, from an afternoon to a few&nbsp;days.</span>
-            <span class="kind-card-summary" id="workshop-summary"></span>
           </label>
         </div>
         <!-- real sites made with the same Starter Kits and Docsify-This, to show where this leads -->
@@ -7504,44 +7498,11 @@ document.getElementById('title').addEventListener('input', updateCoverTitlePlace
   });
 });
 
-// "What you'll get", under each card, such as "weekly pages · syllabus · schedule · contact · Quick Links" or
-// "cover · sections · pages · glossary · about" – the words follow the form, without counts (they change as you go)
-function showSummaries(course) {
-  var unitWords = { Week: 'weekly pages', Module: 'module pages', Unit: 'unit pages' };
-  // then each page ticked in the form, by its name (welcome, syllabus, schedule, resources, contact)
-  // the Modules page is "modules list" here (or "units list"), as in its choice, kept on one line
-  var listWords = modulesPageTitle(course).toLowerCase() + '\u00a0list';
-  var pageWords = course.pages.map(function (page) { return page === 'modules' ? listWords : page; });
-  var courseParts = [unitWords[course.unit]].concat(pageWords);
-  // read from the rows themselves, as this card also shows while a guide is chosen (a guide has no Quick Links)
-  if (readLmsLinks().length) courseParts.push('Quick\u00a0Links');   // kept on one line
-  // a non-breaking space before each dot, so a line never starts with one
-  var between = '\u00a0· ';
-  var courseSummary = courseParts.join(between);
-  document.getElementById('course-summary').textContent = courseSummary;
-  // a workshop's pages are always the same
-  var workshopSummary = (course.sessionCount === 1 ? ['session page'] : ['session pages', 'agenda']).concat(['welcome', 'resources', 'Quick\u00a0Links']).join(between);
-  document.getElementById('workshop-summary').textContent = workshopSummary;
-
-  var sectionWord = (course.sectionLabel || 'Section').toLowerCase() + 's';   // such as "chapters"
-  // then each other page ticked in the form, by a short name (the preface goes after the cover)
-  var guidePageWords = { glossary: 'glossary', about: 'about', accessibility: 'accessibility', versions: 'version history' };
-  var guideParts = ['cover', sectionWord, 'pages'];
-  course.guidePages.forEach(function (page) {
-    if (guidePageWords[page]) guideParts.push(guidePageWords[page]);
-  });
-  if (course.guidePages.indexOf('preface') !== -1) guideParts.splice(1, 0, 'preface');
-  document.getElementById('guide-summary').textContent = guideParts.join(between);
-  var projectParts = document.getElementById('project-cover').checked ? ['cover', 'pages', 'sidebar', 'search'] : ['home', 'pages', 'sidebar', 'search'];
-  document.getElementById('project-summary').textContent = projectParts.join(between);
-}
-
 function update() {
   showFieldsFor(chosenKind());
   course = readForm();
   pages = makePages(course);
   saveForm();
-  showSummaries(course);
   showSwatchState();
   // the Bottom | Top switch shows the chosen place, while there's a link to place
   document.getElementById('link-place').hidden = !hasPageLink(course);
