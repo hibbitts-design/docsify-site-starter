@@ -360,10 +360,25 @@ document.getElementById('app').addEventListener('load', function () {
     if (!withOthers['about.md']) projectPageDifferences.push('with About ticked, it has no about.md');
     var withoutOthers = app.makePages(answers.project);
     if (withoutOthers['glossary.md'] || withoutOthers['about.md']) projectPageDifferences.push('with neither ticked, it has a glossary.md or about.md');
+    // navbar links: after the other pages and before the repository link, with a link that isn't filled in left out
+    app.document.getElementById('repo').value = 'https://github.com/your-name/my-project';
+    var withLinks = app.makePages(Object.assign({}, answers.project, { projectPages: ['about'],
+      projectLinks: [['Website', 'fa6-solid/link', 'https://example.org'], ['Demo', 'fa6-solid/link', 'https://example.org/demo']] }));
+    var linksNavbar = '* [About](about.md)\n* [Website](https://example.org)\n* [Demo](https://example.org/demo)\n* [GitHub](https://github.com/your-name/my-project)\n';
+    if (withLinks['_navbar.md'] !== linksNavbar) projectPageDifferences.push('with navbar links, the navbar is: ' + withLinks['_navbar.md']);
+    app.document.getElementById('project-name-1').value = 'Website';
+    app.document.getElementById('project-address-1').value = 'example.org';
+    app.document.getElementById('project-name-2').value = 'Demo';   // no address, so left out (and flagged)
+    var readLinks = app.readLmsLinks('project');
+    if (JSON.stringify(readLinks.map(function (link) { return [link[0], link[2]]; })) !== '[["Website","https://example.org"]]') projectPageDifferences.push('the navbar link rows read as: ' + JSON.stringify(readLinks));
+    if (app.document.getElementById('project-links-help').textContent.indexOf('Link 2 needs') !== 0) projectPageDifferences.push('a link without an address isn\'t flagged under the rows');
+    ['project-name-1', 'project-address-1', 'project-name-2'].forEach(function (id) { app.document.getElementById(id).value = ''; });
+    app.readLmsLinks('project');
+    app.document.getElementById('repo').value = '';
   } catch (error) {
     projectPageDifferences.push(String(error));
   }
-  report('Project documentation\'s Glossary and About pages are made and in the navbar only when ticked', projectPageDifferences);
+  report('Project documentation\'s Glossary and About pages are made and in the navbar only when ticked, and its navbar links go before the repository link', projectPageDifferences);
 
   // 1b5. project documentation: no Previous/Next, in Docsify-This or in the Starter Kit
   var projectDifferences = [];

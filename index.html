@@ -802,12 +802,12 @@ Changelog</textarea>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">other pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">additional pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose -->
       <fieldset id="workshop-pages-fieldset" hidden>
-        <legend>Other pages</legend>
+        <legend>Additional pages</legend>
         <div class="checks checks-stacked" id="workshop-pages">
           <label><input type="checkbox" value="setup"> Setup</label>
           <label id="workshop-agenda-choice"><input type="checkbox" value="agenda" checked> Agenda</label>
@@ -879,7 +879,7 @@ Changelog</textarea>
            later. Resources is off by default: course materials are in the syllabus and readings on each week's page, and the syllabus
            has the Getting Help links -->
       <fieldset id="other-pages-fieldset">
-        <legend>Other pages</legend>
+        <legend>Additional pages</legend>
         <div class="checks checks-stacked" id="pages">
           <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
           <label><input type="checkbox" value="syllabus" aria-describedby="syllabus-help" checked> Syllabus</label>
@@ -894,7 +894,7 @@ Changelog</textarea>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
       <fieldset id="guide-pages-fieldset">
-        <legend>Other pages</legend>
+        <legend>Additional pages</legend>
         <div class="checks checks-stacked" id="guide-pages">
           <label><input type="checkbox" value="preface"> Preface</label>
           <label><input type="checkbox" value="glossary" checked> Glossary</label>
@@ -907,11 +907,27 @@ Changelog</textarea>
       <!-- project documentation only: pages outside the outline, each linked in the navbar before the repository link
            (any other page goes in the outline) -->
       <fieldset id="project-pages-fieldset" hidden>
-        <legend>Other pages</legend>
+        <legend>Additional pages</legend>
         <div class="checks checks-stacked" id="project-pages">
           <label><input type="checkbox" value="glossary"> Glossary</label>
           <label><input type="checkbox" value="about"> About</label>
         </div>
+      </fieldset>
+
+      <!-- project documentation only: links to other sites in the navbar, such as a website or a demo, before the
+           repository link (a name and an address on each row, blank rows left out) -->
+      <fieldset id="project-links-fieldset" hidden>
+        <legend>Navbar links</legend>
+        <div class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2" id="project-rows">
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Name</span>
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
+          <input type="text" id="project-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="project-links-help" placeholder="Website" value="">
+          <input type="text" id="project-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+          <input type="text" id="project-name-2" class="field-input" aria-label="Link 2 name" placeholder="Demo" value="">
+          <input type="text" id="project-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+        </div>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-links-help"></span>
+        <span id="project-links-status" class="sr-only" role="status"></span>
       </fieldset>
 
       <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
@@ -1256,8 +1272,8 @@ var licenses = {
 };
 
 // The Quick Links rows (name and address boxes, numbered from 1): six for a course (lms-name-1 …), four for a workshop
-// (workshop-name-1 …)
-var quickLinkRows = { lms: [1, 2, 3, 4, 5, 6], workshop: [1, 2, 3, 4] };
+// (workshop-name-1 …), and two navbar links for project documentation (project-name-1 …)
+var quickLinkRows = { lms: [1, 2, 3, 4, 5, 6], workshop: [1, 2, 3, 4], project: [1, 2] };
 
 // A whole link on one line, as [name, address] (null if it isn't one): "Office Hours – https://…" (a comma, dash or colon
 // before the address is left out), or a Markdown link such as "[Calendar](https://…)" or a line copied from a sidebar
@@ -1273,7 +1289,7 @@ function readLinkLine(line) {
 
 // The Quick Links in the sidebar, as [name, icon, address], from the rows: a row needs a name and an address, such as
 // https://…, www.… or piazza.com/… (a blank row is left out). People paste in their own addresses, so this works the same for any LMS.
-// rows is 'lms' (a course's, the default) or 'workshop'
+// rows is 'lms' (a course's, the default), 'workshop' or 'project'
 function readLmsLinks(rows) {
   rows = rows || 'lms';
   var links = [];
@@ -1393,16 +1409,19 @@ function showLmsLinksHelp(unread, rows) {
   if (rows === 'workshop') {
     help = 'Optional – replace the examples with your own, and add others such as a video call or slides. Blank rows are left out.';
   }
+  if (rows === 'project') {
+    help = 'Optional – links to other sites, such as your project\'s website or a demo, before the repository link.';
+  }
   if (unread.length === 1) {
     help = 'Link ' + unread[0] + ' needs a name and an address such as https://…';
   } else if (unread.length > 1) {
     // such as "Links 2 and 3" or "Links 2, 4 and 5"
     help = 'Links ' + unread.slice(0, -1).join(', ') + ' and ' + unread[unread.length - 1] + ' need a name and an address such as https://…';
   }
-  var helpId = rows === 'workshop' ? 'workshop-links-help' : 'lms-links-help';
+  var helpId = rows + '-links-help';   // lms-links-help, workshop-links-help or project-links-help
   document.getElementById(helpId).textContent = help;
   document.getElementById(helpId).classList.toggle('help-warning', unread.length > 0);
-  announceLater(rows === 'workshop' ? 'workshop-links-status' : 'lms-links-status', unread.length ? help : '');
+  announceLater(rows + '-links-status', unread.length ? help : '');
 }
 
 // An icon for each link, from words in its name (a general link icon otherwise) – the usual LMS pages first, with the
@@ -1657,7 +1676,8 @@ function readForm() {
     sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
     sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
     guidePages: checkedValues('guide-pages'),
-    projectPages: kind === 'project' ? checkedValues('project-pages') : [],   // project documentation's other pages: 'glossary', 'about'   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
+    projectPages: kind === 'project' ? checkedValues('project-pages') : [],   // project documentation's other pages: 'glossary', 'about'
+    projectLinks: kind === 'project' ? readLmsLinks('project') : [],   // project documentation's navbar links, as [name, icon, address]
     // a course's Quick Links (none while every row is empty, and none for a guide)
     lms: kind === 'course' ? readLmsLinks() : [],
     // lms-schedule.md, a copy of the Schedule for inside an LMS: always made for a course with a Schedule (not in its
@@ -2860,6 +2880,10 @@ function makeProjectPages(course) {
       '## How to Cite\nAdd how to cite the project, such as its name, authors, version and web address.\n';
     pages['_navbar.md'] += '* [About](about.md)\n';
   }
+  // the navbar links typed in, then the repository link last, at the far right
+  (course.projectLinks || []).forEach(function (link) {
+    pages['_navbar.md'] += '* [' + link[0] + '](' + link[2] + ')\n';
+  });
   if (repoLink) pages['_navbar.md'] += '* [' + repoLink.name + '](' + repoLink.address + ')\n';
 
   // the license at the bottom of each page. Docsify looks for _footer.md in the page's own folder, so each group's
@@ -7533,16 +7557,17 @@ function showFieldsFor(kind) {
   // a course's banner is for its Course Welcome page, so it's hidden without one (a workshop always has its Welcome page)
   var hasWelcome = isWorkshop || document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = isProject || (!isGuide && !hasWelcome);
-  var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, Markdown link, search box, custom CSS and favicon';
+  var moreOptions = 'additional pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, Markdown link, search box, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'other pages, Continue reading link, Markdown link, custom CSS and favicon';
+    moreOptions = 'additional pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
   if (isWorkshop) {
-    moreOptions = 'other pages, Quick Links, Welcome banner, license, Markdown link, search box, custom CSS and favicon';
+    moreOptions = 'additional pages, Quick Links, Welcome banner, license, Markdown link, search box, custom CSS and favicon';
   }
   if (isProject) {
-    moreOptions = 'other pages, license, Markdown link, custom CSS and favicon';
+    moreOptions = 'additional pages, navbar links, license, Markdown link, custom CSS and favicon';
   }
+  document.getElementById('project-links-fieldset').hidden = !isProject;
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !hasOutline;
