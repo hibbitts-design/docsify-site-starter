@@ -770,9 +770,9 @@ Changelog</textarea>
             <input type="text" id="cover-primary-name" class="field-input" aria-label="Main button name" aria-describedby="cover-buttons-help" placeholder="Get started">
             <input type="text" id="cover-primary-address" class="field-input" aria-label="Main button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Down to the home page">
             <input type="text" id="cover-secondary-name" class="field-input" aria-label="Second button name" aria-describedby="cover-buttons-help" placeholder="GitHub">
-            <input type="text" id="cover-secondary-address" class="field-input" aria-label="Second button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Your repository">
+            <input type="text" id="cover-secondary-address" class="field-input" aria-label="Second button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project">
           </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-buttons-help" hidden>The first is the main one. Empty boxes use Get started (down to the home page) and your repository.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-buttons-help" hidden>The first is the main one – empty, it's Get started, down to the home page. The second shows once it has an address.</span>
         </div>
         <div id="guide-only-fields">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-label">Sections are called</label>
@@ -904,27 +904,30 @@ Changelog</textarea>
         </div>
       </fieldset>
 
-      <!-- project documentation only: pages outside the outline, each linked in the navbar before the repository link
+      <!-- project documentation only: pages outside the outline, each linked in the navbar before the navbar links
            (any other page goes in the outline) -->
       <fieldset id="project-pages-fieldset" hidden>
         <legend>Additional pages</legend>
         <div class="checks checks-stacked" id="project-pages">
           <label><input type="checkbox" value="glossary"> Glossary</label>
           <label><input type="checkbox" value="about"> About</label>
+          <label><input type="checkbox" value="contact"> Contact</label>
         </div>
       </fieldset>
 
-      <!-- project documentation only: links to other sites in the navbar, such as a website or a demo, before the
-           repository link (a name and an address on each row, blank rows left out) -->
+      <!-- project documentation only: links to other sites in the navbar, such as the project's GitHub repository or
+           its website (a name and an address on each row, blank rows left out) -->
       <fieldset id="project-links-fieldset" hidden>
         <legend>Navbar links</legend>
         <div class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2" id="project-rows">
           <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Name</span>
           <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
-          <input type="text" id="project-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="project-links-help" placeholder="Website" value="">
-          <input type="text" id="project-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
-          <input type="text" id="project-name-2" class="field-input" aria-label="Link 2 name" placeholder="Demo" value="">
+          <input type="text" id="project-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="project-links-help" placeholder="GitHub" value="">
+          <input type="text" id="project-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project" value="">
+          <input type="text" id="project-name-2" class="field-input" aria-label="Link 2 name" placeholder="Website" value="">
           <input type="text" id="project-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+          <input type="text" id="project-name-3" class="field-input" aria-label="Link 3 name" placeholder="Demo" value="">
+          <input type="text" id="project-address-3" class="field-input" aria-label="Link 3 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
         </div>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-links-help"></span>
         <span id="project-links-status" class="sr-only" role="status"></span>
@@ -1272,8 +1275,8 @@ var licenses = {
 };
 
 // The Quick Links rows (name and address boxes, numbered from 1): six for a course (lms-name-1 …), four for a workshop
-// (workshop-name-1 …), and two navbar links for project documentation (project-name-1 …)
-var quickLinkRows = { lms: [1, 2, 3, 4, 5, 6], workshop: [1, 2, 3, 4], project: [1, 2] };
+// (workshop-name-1 …), and three navbar links for project documentation (project-name-1 …)
+var quickLinkRows = { lms: [1, 2, 3, 4, 5, 6], workshop: [1, 2, 3, 4], project: [1, 2, 3] };
 
 // A whole link on one line, as [name, address] (null if it isn't one): "Office Hours – https://…" (a comma, dash or colon
 // before the address is left out), or a Markdown link such as "[Calendar](https://…)" or a line copied from a sidebar
@@ -1410,7 +1413,7 @@ function showLmsLinksHelp(unread, rows) {
     help = 'Optional – replace the examples with your own, and add others such as a video call or slides. Blank rows are left out.';
   }
   if (rows === 'project') {
-    help = 'Optional – links at the top of each page to other sites, such as your project\'s website or a demo.';
+    help = 'Optional – links at the top of each page to other sites, such as your project\'s repository or website.';
   }
   if (unread.length === 1) {
     help = 'Link ' + unread[0] + ' needs a name and an address such as https://…';
@@ -1676,7 +1679,7 @@ function readForm() {
     sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
     sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
     guidePages: checkedValues('guide-pages'),
-    projectPages: kind === 'project' ? checkedValues('project-pages') : [],   // project documentation's other pages: 'glossary', 'about'
+    projectPages: kind === 'project' ? checkedValues('project-pages') : [],   // project documentation's other pages: 'glossary', 'about', 'contact'
     projectLinks: kind === 'project' ? readLmsLinks('project') : [],   // project documentation's navbar links, as [name, icon, address]
     // a course's Quick Links (none while every row is empty, and none for a guide)
     lms: kind === 'course' ? readLmsLinks() : [],
@@ -2658,9 +2661,9 @@ function projectPage(page) {
   return '# ' + page.title + '\n\n' + sample;
 }
 
-// The cover's buttons, as its last lines (Docsify makes the first the main one). Empty fields use the defaults, as on
-// docsify.js.org: Get started, down to the home page's heading, then the repository on GitHub or Codeberg once its
-// address is known.
+// The cover's buttons, as its last lines (Docsify makes the first the main one). An empty main button is Get started,
+// down to the home page's heading, as on docsify.js.org. The second shows once it has an address, such as the project's
+// own repository (never the documentation's repository, where Site Starter publishes it).
 function coverButtons(course) {
   var buttons = course.coverButtons || {};
   var primaryName = buttons.primaryName || 'Get started';
@@ -2669,23 +2672,10 @@ function coverButtons(course) {
 
   var secondaryName = buttons.secondaryName;
   var secondaryAddress = buttons.secondaryAddress;
-  var repoLink = projectRepoLink();
-  if (!secondaryAddress && repoLink) secondaryAddress = repoLink.address;
-  if (!secondaryName && repoLink) secondaryName = repoLink.name;
   if (secondaryAddress) {
     lines += '[' + (secondaryName || 'Learn more') + '](' + secondaryAddress + ')\n';
   }
   return lines;
-}
-
-// The project's repository as a link, from the repo address field: { name: 'GitHub' or 'Codeberg', address: such as
-// https://github.com/your-name/my-project }, or null before the address is known
-function projectRepoLink() {
-  var repo = repoParts(document.getElementById('repo').value.trim());
-  if (!repo) return null;
-  var name = 'GitHub';
-  if (repo.site === 'codeberg') name = 'Codeberg';
-  return { name: name, address: repoPage(repo, '').replace(/\/$/, '') };
 }
 
 // The cover's title when its box is empty: the site name without a "Docs" or "Documentation" at the end,
@@ -2859,9 +2849,7 @@ function makeProjectPages(course) {
     });
   });
   pages['_sidebar.md'] = sidebar;
-  // the navbar: a link to the project's repository at the top right, as on most documentation sites (empty, so there's
-  // no navbar, until the repository's address is known)
-  var repoLink = projectRepoLink();
+  // the navbar: the additional pages chosen, then the navbar links typed in (empty, so there's no navbar, with neither)
   var projectPages = course.projectPages || [];
   pages['_navbar.md'] = '';
   // the other pages chosen: the glossary, with two samples (each entry an anchor for links), and About
@@ -2880,11 +2868,19 @@ function makeProjectPages(course) {
       '## How to Cite\nAdd how to cite the project, such as its name, authors, version and web address.\n';
     pages['_navbar.md'] += '* [About](about.md)\n';
   }
-  // the navbar links typed in, then the repository link last, at the far right
+  // Contact: where to ask a question or report a problem, and a way to get in touch (pointing to the Contributing
+  // page, when the outline still has it, for suggesting a change)
+  if (projectPages.indexOf('contact') !== -1) {
+    pages['contact.md'] = '# Contact\n\n## Questions\nWhere people can ask a question, such as a forum, a mailing list or an email address\n\n' +
+      '## Report a Problem\nHow to let you know about a mistake or something that doesn\'t work, such as a form or an issues page' +
+      (pages['contributing.md'] ? '. To suggest a change, see [Contributing](contributing.md).' : '') + '\n\n' +
+      '## Get in Touch\nYour name or team  \nyour.email@example.org\n';
+    pages['_navbar.md'] += '* [Contact](contact.md)\n';
+  }
+  // the navbar links typed in, such as the project's GitHub repository
   (course.projectLinks || []).forEach(function (link) {
     pages['_navbar.md'] += '* [' + link[0] + '](' + link[2] + ')\n';
   });
-  if (repoLink) pages['_navbar.md'] += '* [' + repoLink.name + '](' + repoLink.address + ')\n';
 
   // the license at the bottom of each page. Docsify looks for _footer.md in the page's own folder, so each group's
   // folder gets a copy too.
@@ -4294,11 +4290,10 @@ function ownServerAddress() {
   return typed.replace(/\/index\.html$/i, '').replace(/\/+$/, '');   // drop a trailing /index.html or /
 }
 
-// A workshop's Present this session links (and a project's navbar link and cover button) have the repository's or
-// folder's address in them, which is typed in the publish card, so its pages are made again (and the preview shown again) when that, the tab or the kind of site changes
+// A workshop's Present this session links have the repository's or folder's address in them, which is typed in the
+// publish card, so its pages are made again (and the preview shown again) when that, the tab or the kind of site changes
 function remakeWorkshopPages() {
-  // a project's navbar link and cover button go to its repository
-  if (course.kind !== 'workshop' && course.kind !== 'project') return;
+  if (course.kind !== 'workshop') return;
   pages = makePages(course);
   showSiteSoon();
 }

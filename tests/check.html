@@ -212,7 +212,7 @@ document.getElementById('app').addEventListener('load', function () {
         app.document.getElementById('repo').value = workshopRepos[kind];
         app.publishSite = 'github';
       }
-      // the project's pages are made before a repository is known, so there's no navbar link (checked on its own below)
+      // the project's pages are made before a repository is known (its cover button is checked on its own below)
       if (kind === 'project') app.document.getElementById('repo').value = '';
       made = app.makePages(answers[kind]);
       // a guide's edition line has this year in it, so it's compared as 2027, the year in the saved pages
@@ -359,12 +359,17 @@ document.getElementById('app').addEventListener('load', function () {
     if (withOthers['glossary.md'].indexOf('<a id="glossary-repository"></a>') === -1) projectPageDifferences.push('glossary.md has no Repository entry to link to');
     if (!withOthers['about.md']) projectPageDifferences.push('with About ticked, it has no about.md');
     var withoutOthers = app.makePages(answers.project);
-    if (withoutOthers['glossary.md'] || withoutOthers['about.md']) projectPageDifferences.push('with neither ticked, it has a glossary.md or about.md');
-    // navbar links: after the other pages and before the repository link, with a link that isn't filled in left out
-    app.document.getElementById('repo').value = 'https://github.com/your-name/my-project';
+    if (withoutOthers['glossary.md'] || withoutOthers['about.md'] || withoutOthers['contact.md']) projectPageDifferences.push('with none ticked, it has a glossary.md, about.md or contact.md');
+    // Contact: in the navbar after About, pointing to Contributing while the outline has it
+    var withContact = app.makePages(Object.assign({}, answers.project, { projectPages: ['about', 'contact'] }));
+    if (!withContact['contact.md'] || withContact['_navbar.md'] !== '* [About](about.md)\n* [Contact](contact.md)\n') projectPageDifferences.push('with Contact ticked, the navbar is: ' + withContact['_navbar.md']);
+    else if (withContact['contributing.md'] && withContact['contact.md'].indexOf('[Contributing](contributing.md)') === -1) projectPageDifferences.push('the Contact page doesn\'t point to Contributing');
+    // navbar links: after the other pages, with a link that isn't filled in left out. The documentation's own
+    // repository (where it's published) is never added: a project's GitHub link is the project's own, typed in a row
+    app.document.getElementById('repo').value = 'https://github.com/your-name/my-project-docs';
     var withLinks = app.makePages(Object.assign({}, answers.project, { projectPages: ['about'],
-      projectLinks: [['Website', 'fa6-solid/link', 'https://example.org'], ['Demo', 'fa6-solid/link', 'https://example.org/demo']] }));
-    var linksNavbar = '* [About](about.md)\n* [Website](https://example.org)\n* [Demo](https://example.org/demo)\n* [GitHub](https://github.com/your-name/my-project)\n';
+      projectLinks: [['GitHub', 'fa6-solid/link', 'https://github.com/your-name/my-project'], ['Website', 'fa6-solid/link', 'https://example.org']] }));
+    var linksNavbar = '* [About](about.md)\n* [GitHub](https://github.com/your-name/my-project)\n* [Website](https://example.org)\n';
     if (withLinks['_navbar.md'] !== linksNavbar) projectPageDifferences.push('with navbar links, the navbar is: ' + withLinks['_navbar.md']);
     app.document.getElementById('project-name-1').value = 'Website';
     app.document.getElementById('project-address-1').value = 'example.org';
@@ -378,7 +383,7 @@ document.getElementById('app').addEventListener('load', function () {
   } catch (error) {
     projectPageDifferences.push(String(error));
   }
-  report('Project documentation\'s Glossary and About pages are made and in the navbar only when ticked, and its navbar links go before the repository link', projectPageDifferences);
+  report('Project documentation\'s Glossary, About and Contact pages are made and in the navbar only when ticked, then its navbar links, and never the documentation\'s own repository', projectPageDifferences);
 
   // 1b5. project documentation: no Previous/Next, in Docsify-This or in the Starter Kit
   var projectDifferences = [];
@@ -403,19 +408,21 @@ document.getElementById('app').addEventListener('load', function () {
     app.document.getElementById('repo').value = '';
     var coverPages = app.makePages(withCover);
     if (!coverPages['_coverpage.md']) coverDifferences.push('there\'s no _coverpage.md');
-    if (coverPages['_navbar.md'] !== '') coverDifferences.push('the navbar isn\'t empty before the repository is known');
-    else if (coverPages['_coverpage.md'].indexOf('[GitHub]') !== -1) coverDifferences.push('the cover has a GitHub button without an address');
+    if (coverPages['_coverpage.md'].indexOf('[GitHub]') !== -1) coverDifferences.push('the cover has a GitHub button without an address');
     if (coverPages['_coverpage.md'].indexOf('![logo](images/logo.png') !== 0) coverDifferences.push('the cover doesn\'t start with its logo');
     if (coverPages['_coverpage.md'].indexOf('[Get started](#my-project)') === -1) coverDifferences.push('Get started doesn\'t go down to the home page\'s heading (#my-project)');
     if (app.docsifyHeadingId('C++ & Rust: 2 Tools') !== 'c-rust-2-tools' || app.docsifyHeadingId('3D Kit') !== '_3d-kit') coverDifferences.push('docsifyHeadingId doesn\'t match Docsify\'s ids');
     if (app.docsifyThisLink(withCover, coverPages, 'https://example.org').indexOf('&coverpage=_coverpage.md') === -1) coverDifferences.push('the Docsify-This link has no coverpage');
     if (app.kitCoverPage("homepage: 'home.md',", withCover).indexOf("coverpage: '_coverpage.md'") === -1) coverDifferences.push('the Starter Kit has no coverpage setting');
-    app.document.getElementById('repo').value = 'https://codeberg.org/your-name/my-project';
-    var codebergCover = app.makePages(withCover)['_coverpage.md'];
-    if (codebergCover.indexOf('[Codeberg](https://codeberg.org/your-name/my-project)') === -1) coverDifferences.push('the cover has no Codeberg button:\n' + codebergCover);
+    // the second button is only the one typed in – never the documentation's own repository
+    app.document.getElementById('repo').value = 'https://codeberg.org/your-name/my-project-docs';
+    var docsRepoCover = app.makePages(withCover)['_coverpage.md'];
+    if (docsRepoCover.indexOf('my-project-docs') !== -1) coverDifferences.push('the cover links to the documentation\'s own repository:\n' + docsRepoCover);
+    var ownButton = app.makePages(Object.assign({}, withCover, { coverButtons: { secondaryName: 'GitHub', secondaryAddress: 'https://github.com/your-name/my-project' } }))['_coverpage.md'];
+    if (ownButton.indexOf('[GitHub](https://github.com/your-name/my-project)') === -1) coverDifferences.push('the cover has no second button when one is typed in:\n' + ownButton);
     if (app.makePages(answers.project)['_coverpage.md']) coverDifferences.push('a project without a cover has _coverpage.md');
-    // the navbar links to the repository once its address is known (Codeberg here), and is empty before
-    if (app.makePages(answers.project)['_navbar.md'] !== '* [Codeberg](https://codeberg.org/your-name/my-project)\n') coverDifferences.push('the navbar doesn\'t link to the repository:\n' + app.makePages(answers.project)['_navbar.md']);
+    // the navbar doesn't add the documentation's own repository, even once its address is known
+    if (app.makePages(answers.project)['_navbar.md'] !== '') coverDifferences.push('the navbar isn\'t empty without navbar links:\n' + app.makePages(answers.project)['_navbar.md']);
     // a cover title of its own, in place of the project name (the home page keeps the name)
     // an empty cover title follows the site name, without "Docs" at the end
     if (app.makePages(Object.assign({}, withCover, { title: 'Acme Docs', coverTitle: '' }))['_coverpage.md'].indexOf('# Acme :id=acme-docs\n') === -1) coverDifferences.push('an empty cover title doesn\'t follow the site name');
