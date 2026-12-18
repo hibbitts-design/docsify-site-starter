@@ -290,7 +290,7 @@ document.getElementById('app').addEventListener('load', function () {
       ['Video Call', 'fa6-solid/video', 'https://zoom.us/j/123']
     ] });
     var linkPages = app.makePages(ownLinks);
-    [['_sidebar.md', 0], ['_sidebar.md', 1], ['_sidebar.md', 2], ['welcome.md', 0], ['contact.md', 1]].forEach(function (place) {
+    [['_sidebar.md', 0], ['_sidebar.md', 1], ['_sidebar.md', 2], ['welcome.md', 0], ['keep-going.md', 1]].forEach(function (place) {
       var link = ownLinks.workshopLinks[place[1]];
       if (linkPages[place[0]].indexOf('](' + link[2] + ')') === -1) {
         linkDifferences.push(place[0] + ' doesn\'t link to ' + link[0]);
@@ -302,7 +302,7 @@ document.getElementById('app').addEventListener('load', function () {
     var noLinks = app.makePages(Object.assign({}, answers.workshop, { workshopLinks: [] }));
     if (/Quick Links/.test(noLinks['_sidebar.md'])) linkDifferences.push('the sidebar has Quick Links without any');
     if (/\]\(/.test(noLinks['welcome.md'].split('**Stuck?**')[1].split('\n')[0])) linkDifferences.push('the Stuck? line links without a notes link');
-    if (/feedback\]/.test(noLinks['contact.md'])) linkDifferences.push('Keep Going links to feedback without a feedback link');
+    if (/feedback\]/.test(noLinks['keep-going.md'])) linkDifferences.push('Keep Going links to feedback without a feedback link');
   } catch (error) {
     linkDifferences.push(String(error));
   }
@@ -327,6 +327,28 @@ document.getElementById('app').addEventListener('load', function () {
     oneDifferences.push(String(error));
   }
   report('A workshop of one session has no Agenda page or session number', oneDifferences);
+
+  // 1b5. a workshop's other pages: each one ticked is made and in the navbar; with none, the navbar is empty (hidden)
+  var choiceDifferences = [];
+  try {
+    var resourcesOnly = app.makePages(Object.assign({}, answers.workshop, { workshopPages: ['resources'] }));
+    if (resourcesOnly['agenda.md']) choiceDifferences.push('with Agenda unticked, it has an agenda.md');
+    if (/agenda/.test(resourcesOnly['home.md'])) choiceDifferences.push('with Agenda unticked, home.md links to the agenda');
+    if (resourcesOnly['_navbar.md'] !== '* [Resources](resources.md)\n') choiceDifferences.push('with Resources only, the navbar is: ' + resourcesOnly['_navbar.md']);
+    var noOthers = app.makePages(Object.assign({}, answers.workshop, { workshopPages: [] }));
+    if (noOthers['resources.md']) choiceDifferences.push('with Resources unticked, it has a resources.md');
+    if (noOthers['_navbar.md'] !== '') choiceDifferences.push('with neither ticked, the navbar isn\'t empty');
+    if (noOthers['setup.md']) choiceDifferences.push('with Setup unticked, it has a setup.md');
+    if (noOthers['contact.md']) choiceDifferences.push('with Contact unticked, it has a contact.md');
+    if (noOthers['keep-going.md'].indexOf('## Contact') === -1) choiceDifferences.push('with Contact unticked, Keep Going has no contact details');
+    var withSetup = app.makePages(Object.assign({}, answers.workshop, { workshopPages: ['agenda', 'resources', 'setup'] }));
+    if (!withSetup['setup.md']) choiceDifferences.push('with Setup ticked, it has no setup.md');
+    if (withSetup['_navbar.md'].indexOf('* [Setup](setup.md)\n') !== 0) choiceDifferences.push('with Setup ticked, the navbar doesn\'t start with Setup');
+    if (withSetup['home.md'].indexOf('](setup)') === -1) choiceDifferences.push('with Setup ticked, home.md doesn\'t link to it');
+  } catch (error) {
+    choiceDifferences.push(String(error));
+  }
+  report('A workshop\'s Agenda, Resources, Setup and Contact pages are made and in the navbar only when ticked', choiceDifferences);
 
   // 1b5. project documentation: no Previous/Next, in Docsify-This or in the Starter Kit
   var projectDifferences = [];

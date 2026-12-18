@@ -804,6 +804,18 @@ Changelog</textarea>
       <details id="more-options" class="more-options">
         <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
         <div class="mt-4" id="more-options-fields">
+      <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
+           Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose -->
+      <fieldset id="workshop-pages-fieldset" hidden>
+        <legend>Other pages</legend>
+        <div class="checks checks-stacked" id="workshop-pages">
+          <label id="workshop-agenda-choice"><input type="checkbox" value="agenda" checked> Agenda</label>
+          <label><input type="checkbox" value="resources" checked> Resources</label>
+          <label><input type="checkbox" value="setup"> Setup</label>
+          <label><input type="checkbox" value="contact" checked> Contact</label>
+        </div>
+      </fieldset>
+
       <!-- workshop only: its Quick Links, laid out like a course's (a name and an address on each row, blank rows left
            out), starting with Shared Notes and Workshop Feedback, which the Welcome and Keep Going pages also link to. Under
            More options, as these are often made later, closer to the workshop -->
@@ -863,7 +875,7 @@ Changelog</textarea>
       </fieldset>
 
       <!-- courses only: the course's other pages, which with the weeks make up its navbar. In More options, like a
-           guide's, as the four checked suit almost every course (the course card above lists them) and one is easy to delete
+           guide's, as the four checked suit almost every course and one is easy to delete
            later. Resources is off by default: course materials are in the syllabus and readings on each week's page, and the syllabus
            has the Getting Help links -->
       <fieldset id="other-pages-fieldset">
@@ -1629,6 +1641,7 @@ function readForm() {
     // what people leave with, one line each (blank lines left out)
     leaveWith: readLines(document.getElementById('leave-with').value).filter(function (line) { return line !== ''; }),
     workshopLinks: kind === 'workshop' ? readLmsLinks('workshop') : [],   // a workshop's Quick Links
+    workshopPages: kind === 'workshop' ? checkedValues('workshop-pages') : [],   // a workshop's other pages: 'agenda', 'resources', 'setup', 'contact'
     pages: coursePages(),
     modulesInNavbar: document.getElementById('modules-page').value === 'navbar',   // the Modules page's link
     sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
@@ -2084,8 +2097,9 @@ function makeCoursePages(course) {
 
 // ---- a workshop ----
 // Laid out like the Docsify-This Workshop Site Template and the Open Course Starter Kit's workshop variation: a home
-// page, Welcome, Agenda, a page per session, Resources and Keep Going (contact.md), with Shared Notes and Workshop
-// Feedback as the sidebar's Quick Links. It uses the Open Course Starter Kit.
+// page, Welcome, Agenda, a page per session, Resources, Keep Going and Contact, with Shared Notes and Workshop
+// Feedback as the sidebar's Quick Links. Agenda, Resources and Contact can be left out, and a Setup page added. It uses the
+// Open Course Starter Kit.
 
 // The Welcome page's placeholder banner, drawn like the Course Welcome page's
 var workshopWelcomeImage = 'images/welcome.jpg';
@@ -2139,11 +2153,32 @@ function dayNumber(time) {
   return match ? match[1] : '';
 }
 
+// A workshop's Agenda, Resources, Setup and Contact pages: made when ticked (Agenda, Resources and Contact, for answers
+// saved before they could be chosen).
+// A workshop of one session never has an Agenda
+function workshopHasPage(course, page) {
+  var chosen = course.workshopPages || ['agenda', 'resources', 'contact'];
+  if (page === 'agenda' && course.sessionCount === 1) return false;
+  return chosen.indexOf(page) !== -1;
+}
+
+// The files that list each session, such as "`_sidebar.md`, `home.md`, `agenda.md` and `resources.md`"
+function workshopSessionFiles(course) {
+  var files = ['`_sidebar.md`', '`home.md`'];
+  if (workshopHasPage(course, 'agenda')) files.push('`agenda.md`');
+  if (workshopHasPage(course, 'resources')) files.push('`resources.md`');
+  return files.slice(0, -1).join(', ') + ' and ' + files[files.length - 1];
+}
+
 function makeWorkshopPages(course) {
   var sessions = makeSessions(course);
   // a workshop of one session has no Agenda page (its time is on the home and session pages), no session number and
   // singular wording
   var oneSession = sessions.length === 1;
+  var hasAgenda = workshopHasPage(course, 'agenda');
+  var hasResources = workshopHasPage(course, 'resources');
+  var hasSetup = workshopHasPage(course, 'setup');
+  var hasContact = workshopHasPage(course, 'contact');
   // the Quick Links, and the shared notes and feedback links among them, which the Welcome and Keep Going pages link to too
   var quickLinks = workshopQuickLinks(course);
   var notesLink = findQuickLink(quickLinks, notesLinkName);
@@ -2158,7 +2193,7 @@ function makeWorkshopPages(course) {
   sessions.forEach(function (session) {
     sidebar += '- [' + session.name + '](' + session.file.replace('.md', '') + ')\n';
   });
-  sidebar += '- [Keep Going](contact)\n';
+  sidebar += '- [Keep Going](keep-going)\n';
   if (quickLinks.length) {
     sidebar += '- **Quick Links**\n';
     quickLinks.forEach(function (link) {
@@ -2166,7 +2201,9 @@ function makeWorkshopPages(course) {
     });
   }
   pages['_sidebar.md'] = sidebar;
-  pages['_navbar.md'] = (oneSession ? '' : '* [Agenda](agenda.md)\n') + '* [Resources](resources.md)\n* [Contact](contact.md)\n';
+  // the navbar: the other pages chosen. With none, an empty _navbar.md hides the navbar
+  pages['_navbar.md'] = (hasSetup ? '* [Setup](setup.md)\n' : '') + (hasAgenda ? '* [Agenda](agenda.md)\n' : '') +
+    (hasResources ? '* [Resources](resources.md)\n' : '') + (hasContact ? '* [Contact](contact.md)\n' : '');
 
   // the home page, like an event's: a workshop icon in the theme colour, the title and description, what people
   // leave with (each with a check icon) and the Start the Workshop button, a line, then the sessions at a glance and
@@ -2183,15 +2220,29 @@ function makeWorkshopPages(course) {
     if (session.time) line += ' – ' + session.time;
     sessionList += line + '\n';
   });
-  // a workshop of one session has no Agenda page to link to
-  var agendaLink = oneSession ? '' : '\n[View the full agenda →](agenda)\n';
+  // a link to the Agenda page, when there is one
+  var agendaLink = hasAgenda ? '\n[View the full agenda →](agenda)\n' : '';
   pages['home.md'] = '<span style="color: var(--theme-color)">:fas fa-chalkboard-user fa-2x:</span>\n\n# ' + course.title + '\n\n' + description + '\n\n' +
     '### You\'ll Leave With\n' + leaveWithLines + '\n\n' +
     '[Start the Workshop »](welcome \':class=button-rounded\')\n\n---\n\n' +
     '## ' + (oneSession ? 'The Session' : 'The Sessions') + '\n' + sessionList + agendaLink + '\n' +
     '## Before You Start\n' +
     '* Add what to set up first, such as a free account <span class=\'badge\'> Needed for ' + (oneSession ? 'the session' : 'Session 1') + '</span>\n' +
-    '* Have a laptop ready\n';
+    '* Have a laptop ready\n' +
+    (hasSetup ? '\n[See the setup steps →](setup)\n' : '');
+
+  // Setup: what to do before the workshop, step by step, so everyone can start together
+  if (hasSetup) {
+    var needed = oneSession ? 'the session' : 'Session 1';
+    pages['setup.md'] = '# Setup\n\nDo these before the workshop, so everyone can start together.\n\n' +
+      '## Make an Account\n\n<span class=\'badge\'> Needed for ' + needed + '</span>\n\n' +
+      '1. **Go to** add the site\'s address\n2. **Sign up** with your email\n3. **Check** that you can sign in\n\n' +
+      '## Install What You\'ll Need\n\n' +
+      '1. **Download** add the app and its link\n2. **Open** it once, to check it runs\n\n' +
+      '## Stuck?\n\n' +
+      (notesLink ? 'Add your question to the [' + notesLink[0] + '](' + notesLink[2] + '), or get in touch' : 'Get in touch') +
+      ' – the facilitator\'s details are on ' + (hasContact ? '[Contact](contact)' : '[Keep Going](keep-going)') + '.\n';
+  }
 
   // Welcome: how the workshop runs, then a button to the first session
   var welcomeText = course.description ? course.description + '\n\n' : '';
@@ -2229,7 +2280,7 @@ function makeWorkshopPages(course) {
       }
     }
   });
-  if (!oneSession) pages['agenda.md'] = agenda;
+  if (hasAgenda) pages['agenda.md'] = agenda;
 
   // each session: its banner, title and time, learning objectives, a short introduction, the Present this session line,
   // then an activity and a button to the next session (or to Keep Going after the last)
@@ -2243,7 +2294,7 @@ function makeWorkshopPages(course) {
     }
     if (oneSession) heading = session.title || 'The Session';
     var next = sessions[index + 1];
-    var nextButton = '[Next: Keep Going](contact \':class=button-rounded\')';
+    var nextButton = '[Next: Keep Going](keep-going \':class=button-rounded\')';
     if (next) {
       nextButton = '[Next: ' + (next.title || 'Session ' + next.number) + '](' + next.file.replace('.md', '') + ' \':class=button-rounded\')';
     }
@@ -2263,18 +2314,25 @@ function makeWorkshopPages(course) {
   sessions.forEach(function (session) {
     presentList += '* [' + session.name + '](' + presentLink(course, session) + ' ":target=_blank")\n';
   });
-  pages['resources.md'] = '# Resources\n\n## ' + (oneSession ? 'Present the Session' : 'Present the Sessions') + '\n' +
+  if (hasResources) pages['resources.md'] = '# Resources\n\n## ' + (oneSession ? 'Present the Session' : 'Present the Sessions') + '\n' +
     (oneSession ? 'The session page' : 'Each session page') + ' doubles as its slides – present it on a projector or shared screen' + (isKit ? ' with Docsify-This' : '') + ':\n' +
     presentList + '\n## Handouts\n* [Printable handout](#) – *add your link here*\n\n' +
     '## Tools\n* Add links to the tools people will use\n\n' +
     '## Learning More\n* Add links for learning more\n';
 
-  // Keep Going: next steps after the workshop, then the contact details and feedback form
-  pages['contact.md'] = '# Keep Going\n\nAdd what people can do next. Pick your next step:\n\n' +
+  // the facilitator's details: on the Contact page, laid out like a course's, or at the end of Keep Going without one
+  var facilitator = '**Workshop facilitator:** Your Name · your.name@example.edu\n';
+  if (hasContact) {
+    pages['contact.md'] = '# Contact\n\n## Workshop Facilitator\nYour name  \nyour.email@example.edu\n\n' +
+      '## Co-facilitators\nAdd each co-facilitator\'s name and email\n';
+  }
+
+  // Keep Going: next steps after the workshop, the contact details (without a Contact page) and the feedback form
+  pages['keep-going.md'] = '# Keep Going\n\nAdd what people can do next. Pick your next step:\n\n' +
     '- **"I want to …"** → add a next step\n- **"I want to …"** → add another\n\n' +
-    '## Contact\n\n**Workshop facilitator:** Your Name · your.name@example.edu\n\n' +
+    (hasContact ? '' : '## Contact\n\n' + facilitator + '\n') +
     (feedbackLink ? '**Questions or ideas?** Share your [workshop feedback](' + feedbackLink[2] + ') – thank you for joining!\n'
-      : '**Questions or ideas?** Get in touch – thank you for joining!\n');
+      : '**Questions or ideas?** ' + (hasContact ? '[Get in touch](contact)' : 'Get in touch') + ' – thank you for joining!\n');
 
   if (makeFooter(course)) {
     pages['_footer.md'] = makeFooter(course);
@@ -2808,7 +2866,7 @@ function addingLaterNote(course) {
     var lastSession = 'session-' + String(course.sessionCount).padStart(2, '0') + '.md';
     var nextSession = 'session-' + String(course.sessionCount + 1).padStart(2, '0') + '.md';
     return 'To add a session later, copy the last session\'s file (such as `' + lastSession + '` to `' + nextSession + '`), change its title, time ' +
-      'and Present this session link, then add its lines in `_sidebar.md`, `home.md`, ' + (course.sessionCount === 1 ? '' : '`agenda.md` ') + 'and `resources.md`.\n';
+      'and Present this session link, then add its lines in ' + workshopSessionFiles(course) + '.\n';
   }
   var unit = course.unit.toLowerCase();
   var last = 'module-' + String(course.count).padStart(2, '0') + '.md';
@@ -3722,8 +3780,10 @@ function sampleTextStep(course, folder, format) {
   }
   if (course.kind === 'workshop') {
     return 'Replace the sample text on each page – what people leave with and what to set up in ' + file('home.md') +
-      (course.sessionCount === 1 ? ', the session\'s learning objectives and activity, ' : ', each session\'s learning objectives and activity, the agenda\'s activities, ') +
-      'and the contact details in ' + file('contact.md') + '.';
+      (course.sessionCount === 1 ? ', the session\'s learning objectives and activity, ' : ', each session\'s learning objectives and activity, ') +
+      (workshopHasPage(course, 'agenda') ? 'the agenda\'s activities, ' : '') +
+      (workshopHasPage(course, 'setup') ? 'the steps in ' + file('setup.md') + ', ' : '') +
+      'and the contact details in ' + file(workshopHasPage(course, 'contact') ? 'contact.md' : 'keep-going.md') + '.';
   }
   if (course.kind === 'project') {
     if (course.cover) {
@@ -3807,11 +3867,11 @@ function thisWeekStep(course, folder, format) {
 function presentStep(course, folder, format) {
   var oneSession = course.sessionCount === 1;
   var step = (oneSession ? 'The session page\'s ' : 'Each session page\'s ') + format.bold('Present this session') +
-    ' link opens it on Docsify-This in large type and dark mode, with the arrow keys moving between pages – for a projector or shared screen. ' +
-    format.code(folder + 'resources.md') + (oneSession ? ' has it too.' : ' lists them all.');
+    ' link opens it on Docsify-This in large type and dark mode, with the arrow keys moving between pages – for a projector or shared screen.' +
+    (workshopHasPage(course, 'resources') ? ' ' + format.code(folder + 'resources.md') + (oneSession ? ' has it too.' : ' lists them all.') : '');
   if (!presentLinksHavePlaceholder()) return step;
-  // a workshop of one session has no agenda page, so only its own link and the resources page's
-  var inLinks = course.sessionCount === 1 ? ' In those links,' : ' In those links and ' + format.code(folder + 'agenda.md') + '\'s,';
+  // the session pages' links, and the agenda's when there is one
+  var inLinks = workshopHasPage(course, 'agenda') ? ' In those links and ' + format.code(folder + 'agenda.md') + '\'s,' : ' In those links,';
   if (onOwnServer()) {
     return step + inLinks + ' replace https://YOUR-WEB-ADDRESS with the folder\'s web address ' +
       '(or paste it above before downloading).';
@@ -7409,7 +7469,10 @@ function showFieldsFor(kind) {
     document.getElementById(id).hidden = !isGuide;
   });
   document.getElementById('search-fieldset').hidden = hasOutline;
-  document.getElementById('other-pages-fieldset').hidden = kind !== 'course';   // a workshop's pages are always the same
+  document.getElementById('other-pages-fieldset').hidden = kind !== 'course';
+  document.getElementById('workshop-pages-fieldset').hidden = !isWorkshop;
+  // a workshop of one session has no Agenda to choose
+  document.getElementById('workshop-agenda-choice').hidden = readSessionCount() === 1;
   document.getElementById('search-box-name').textContent = kind;
   // for guides, the cover photo and the license are main steps (an open textbook is defined by its license);
   // for courses, the Welcome banner and the license are in More options
@@ -7434,7 +7497,7 @@ function showFieldsFor(kind) {
     moreOptions = 'Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
   if (isWorkshop) {
-    moreOptions = 'Quick Links, Welcome banner, license, search box, Markdown link, custom CSS and favicon';
+    moreOptions = 'other pages, Quick Links, Welcome banner, license, search box, Markdown link, custom CSS and favicon';
   }
   if (isProject) {
     moreOptions = 'license, Markdown link, custom CSS and favicon';
