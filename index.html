@@ -2164,22 +2164,27 @@ function makeWorkshopPages(course) {
   pages['_sidebar.md'] = sidebar;
   pages['_navbar.md'] = (oneSession ? '' : '* [Agenda](agenda.md)\n') + '* [Resources](resources.md)\n* [Contact](contact.md)\n';
 
-  // the home page: the workshop's title and description in the announcement box, with what people leave with and the
-  // Start the Workshop button, then what to do first and the sessions
-  var description = course.description ? '## ' + course.description + '\n' : '';
+  // the home page, like an event's: a workshop icon in the theme colour, the title and description, what people
+  // leave with (each with a check icon) and the Start the Workshop button, a line, then the sessions at a glance and
+  // what to do first. No announcement box: that's the course's This Week box, so the two homes look different
+  var check = ':far fa-circle-check fa-fw: ';
+  var description = course.description || 'Add a sentence about the workshop and who it\'s for.';
   var sessionList = '';
   sessions.forEach(function (session) {
-    var summary = 'Add what this session covers';
-    if (session.time) summary = session.time + ' – add what this session covers';
-    sessionList += '\n### [' + session.name + '](' + session.file.replace('.md', '') + ')\n' + summary + '\n';
+    // one line each: the session's name, with its time when there is one
+    var line = '* [' + session.name + '](' + session.file.replace('.md', '') + ')';
+    if (session.time) line += ' – ' + session.time;
+    sessionList += line + '\n';
   });
-  pages['home.md'] = '<blockquote class="announcement announcement-card">\n\n# ' + course.title + '\n' + description + '\n' +
-    '### You\'ll Leave With\n* Add what people leave with, such as something they made\n* Add another\n\n' +
-    '[Start the Workshop](welcome \':class=button-rounded\')\n\n' +
-    '</blockquote>\n\n# Before You Start\n' +
+  // a workshop of one session has no Agenda page to link to
+  var agendaLink = oneSession ? '' : '\n[View the full agenda →](agenda)\n';
+  pages['home.md'] = '<span style="color: var(--theme-color)">:fas fa-chalkboard-user fa-2x:</span>\n\n# ' + course.title + '\n\n' + description + '\n\n' +
+    '### You\'ll Leave With\n' + check + 'Add what people leave with, such as something they made\n\n' + check + 'Add another\n\n' +
+    '[Start the Workshop »](welcome \':class=button-rounded\')\n\n---\n\n' +
+    '## ' + (oneSession ? 'The Session' : 'The Sessions') + '\n' + sessionList + agendaLink + '\n' +
+    '## Before You Start\n' +
     '* Add what to set up first, such as a free account <span class=\'badge\'> Needed for ' + (oneSession ? 'the session' : 'Session 1') + '</span>\n' +
-    '* Have a laptop ready\n\n' +
-    '# ' + (oneSession ? 'The Session' : 'The Sessions') + sessionList;
+    '* Have a laptop ready\n';
 
   // Welcome: how the workshop runs, then a button to the first session
   var welcomeText = course.description ? course.description + '\n\n' : '';
