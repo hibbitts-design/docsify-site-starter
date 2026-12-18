@@ -686,8 +686,16 @@ Activities</textarea>
 
       </div>
 
-      <!-- workshop only: its sessions, each with a page of its own (no dates, places or schedules to keep up to date) -->
+      <!-- workshop only: what people leave with, then its sessions, each with a page of its own (no dates, places or
+           schedules to keep up to date) -->
       <div id="workshop-fields" hidden>
+      <!-- what people leave with: shown on the home page, each line with a check -->
+      <fieldset>
+        <legend id="leave-with-legend">What people leave with</legend>
+        <textarea id="leave-with" aria-labelledby="leave-with-legend" aria-describedby="leave-with-help" rows="3" class="field-input" placeholder="A page of your own, published at a link you can share&#10;A Creative Commons licence chosen for your work&#10;Next steps for growing that page into a guide or course"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="leave-with-help">Optional – one line each, shown with a check on the home page.</span>
+        <button type="button" class="use-example" data-example-for="leave-with" data-watches="leave-with">Use the example</button>
+      </fieldset>
       <fieldset>
         <legend>Sessions</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="session-count">How many</label>
@@ -1624,6 +1632,8 @@ function readForm() {
     sessionCount: readSessionCount(),   // a workshop's sessions, 3 to start
     sessionTitles: readTopics(document.getElementById('session-titles').value),   // each session's title ('' for none)
     sessionTimes: readLines(document.getElementById('session-times').value),      // each session's time, such as "1:00–1:40 pm"
+    // what people leave with, one line each (blank lines left out)
+    leaveWith: readLines(document.getElementById('leave-with').value).filter(function (line) { return line !== ''; }),
     workshopLinks: kind === 'workshop' ? readLmsLinks('workshop') : [],   // a workshop's Quick Links
     pages: coursePages(),
     modulesInNavbar: document.getElementById('modules-page').value === 'navbar',   // the Modules page's link
@@ -2168,6 +2178,9 @@ function makeWorkshopPages(course) {
   // leave with (each with a check icon) and the Start the Workshop button, a line, then the sessions at a glance and
   // what to do first. No announcement box: that's the course's This Week box, so the two homes look different
   var check = ':far fa-circle-check fa-fw: ';
+  var leaveWith = course.leaveWith || [];
+  if (leaveWith.length === 0) leaveWith = ['Add what people leave with, such as something they made', 'Add another'];
+  var leaveWithLines = leaveWith.map(function (item) { return check + item; }).join('\n\n');
   var description = course.description || 'Add a sentence about the workshop and who it\'s for.';
   var sessionList = '';
   sessions.forEach(function (session) {
@@ -2179,7 +2192,7 @@ function makeWorkshopPages(course) {
   // a workshop of one session has no Agenda page to link to
   var agendaLink = oneSession ? '' : '\n[View the full agenda →](agenda)\n';
   pages['home.md'] = '<span style="color: var(--theme-color)">:fas fa-chalkboard-user fa-2x:</span>\n\n# ' + course.title + '\n\n' + description + '\n\n' +
-    '### You\'ll Leave With\n' + check + 'Add what people leave with, such as something they made\n\n' + check + 'Add another\n\n' +
+    '### You\'ll Leave With\n' + leaveWithLines + '\n\n' +
     '[Start the Workshop »](welcome \':class=button-rounded\')\n\n---\n\n' +
     '## ' + (oneSession ? 'The Session' : 'The Sessions') + '\n' + sessionList + agendaLink + '\n' +
     '## Before You Start\n' +

@@ -266,6 +266,20 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A two-day workshop\'s agenda says End of Day 1 between the days', dayDifferences);
 
+  // 1b2b. what people leave with: each line typed is on the home page with a check, in place of the placeholders
+  var leaveDifferences = [];
+  try {
+    var leaveHome = app.makePages(Object.assign({}, answers.workshop, {
+      leaveWith: ['A page of your own', 'A licence for your work']
+    }))['home.md'];
+    var leaveLines = ':far fa-circle-check fa-fw: A page of your own\n\n:far fa-circle-check fa-fw: A licence for your work';
+    if (leaveHome.indexOf(leaveLines) === -1) leaveDifferences.push('the two lines with their checks are missing');
+    if (leaveHome.indexOf('Add another') !== -1) leaveDifferences.push('the placeholders are still there');
+  } catch (error) {
+    leaveDifferences.push(String(error));
+  }
+  report('A workshop\'s home page lists what people leave with', leaveDifferences);
+
   // 1b3. a workshop's own Quick Links: all in the sidebar, the shared notes and feedback ones on the Welcome and Keep
   // Going pages too; without them, those pages' lines have no link
   var linkDifferences = [];
