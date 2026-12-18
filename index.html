@@ -7163,6 +7163,27 @@ function loadAnswers() {
   }
 }
 
+// A link from an example site's "Create a site like this", such as #kind=workshop&site=kit: chooses that kind and
+// kind of site, as if their cards were clicked. Unlike a site setup link, everything already filled in stays as it is
+// ("kind" and "site" aren't answers, so loadAnswers leaves them alone)
+function chooseFromExampleLink() {
+  var params = new URLSearchParams(location.hash.slice(1));
+  var kind = params.get('kind');
+  var site = params.get('site');
+  if (['guide', 'project', 'course', 'workshop'].indexOf(kind) === -1) return;
+  // first show the saved kind's fields, so its title and description are kept for it when switching
+  if (shownKind === null) showFieldsFor(chosenKind());
+  document.getElementById('kind-switch-' + kind).click();
+  if (site === 'kit' || site === 'docsify-this') {
+    var siteCard = document.querySelector('input[name="destination"][value="' + site + '"]');
+    if (!siteCard.checked) {
+      siteCard.checked = true;
+      siteCard.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  history.replaceState(null, '', location.pathname);   // back to the plain page, as after a setup link
+}
+
 // a site setup link opened in a tab that already shows Site Starter only changes the part after the #, which doesn't
 // reload the page – so it reloads here, and loadAnswers fills in the link's answers as usual. Answers always have an
 // "=", unlike the page's own jump links (such as #course-form), which just scroll as usual
@@ -7884,6 +7905,7 @@ fillBreakChoices(52, document.getElementById('unit').value);   // every choice, 
 // the first day starts as the next term's (before the page's own answers are read), so the preview shows real dates
 document.getElementById('start').value = nextTermStart(new Date());
 loadAnswers();
+chooseFromExampleLink();
 showExampleLinks();
 showFavicon();
 showPhoto();

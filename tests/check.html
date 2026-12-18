@@ -608,6 +608,37 @@ document.getElementById('app').addEventListener('load', function () {
   });
   report('Each README has its headings in order', readmeDifferences);
 
+  // an example site's "Create a site like this" link (#kind=…&site=…): chooses the kind and kind of site, keeps each
+  // kind's own title, and isn't read as a site setup link (so it never replaces the setup or sets the First day)
+  var exampleLinkDifferences = [];
+  var keptKind = app.course.kind;
+  var keptDestination = app.course.destination;
+  try {
+    app.history.replaceState(null, '', '#kind=workshop&site=kit');
+    if (app.valuesFromLink() !== null) exampleLinkDifferences.push('the link is read as a site setup link');
+    var guideTitle = app.course.kind === 'guide' ? app.course.title : null;
+    app.chooseFromExampleLink();
+    app.update();
+    if (app.course.kind !== 'workshop' || app.course.destination !== 'kit') {
+      exampleLinkDifferences.push('it chose ' + app.course.kind + ' and ' + app.course.destination + ', not workshop and kit');
+    }
+    if (app.location.hash) exampleLinkDifferences.push('the address still has ' + app.location.hash);
+    if (guideTitle !== null) {
+      app.document.getElementById('kind-switch-guide').click();
+      if (app.course.title !== guideTitle) exampleLinkDifferences.push('the guide\'s title changed to ' + app.course.title);
+    }
+  } catch (error) {
+    exampleLinkDifferences.push(String(error));
+  } finally {
+    // back as it was (the app shares this browser's saved answers)
+    app.history.replaceState(null, '', app.location.pathname);
+    app.document.getElementById('kind-switch-' + keptKind).click();
+    var keptCard = app.document.querySelector('input[name="destination"][value="' + keptDestination + '"]');
+    keptCard.checked = true;
+    keptCard.dispatchEvent(new app.Event('change', { bubbles: true }));
+  }
+  report('A "Create a site like this" link chooses the kind and kind of site, and keeps what was filled in', exampleLinkDifferences);
+
   // the example under the publish cards: for either kind of site, the kind being made on Docsify-This and on its own site
   var kitExampleDifferences = [];
   var savedCourse = app.course;
