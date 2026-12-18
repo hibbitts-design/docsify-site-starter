@@ -10,7 +10,7 @@
 - **Project documentation** – for a software project, open-source tool, initiative or any other project: a home page, groups of pages in the sidebar and search, in the style of [docsify.js.org](https://docsify.js.org), with an optional cover page, also built on the Docsify Open Publishing Starter Kit
 - **A course** – weekly pages or modules, a schedule and a syllabus, built on the [Docsify Open Course Starter Kit](https://github.com/hibbitts-design/docsify-open-course-starter-kit)
 - **Course dates and assignments** – each week's dates, a break week, and assignments with due dates on their week's page and in the schedule
-- **A workshop** – session pages, an agenda, a welcome page and resources for a workshop from half a day to a few days, also built on the Docsify Open Course Starter Kit
+- **A workshop** – session pages, an agenda, a welcome page and resources for a workshop from one session to a few days, also built on the Docsify Open Course Starter Kit
 - **Two ways to publish** – as plain Markdown files shown with [Docsify-This](https://docsify-this.net), the simplest to look after, or as a complete Starter Kit site on GitHub Pages or Codeberg Pages, with its own web address and style. Pages can move from one to the other later
 - **Ready for your LMS** – links in the sidebar, an optional Schedule whose links go to your LMS's modules, and extra styles for embedded pages, such as a different font, size and colour inside Canvas or Moodle
 - **Math and diagrams** – Mermaid diagrams everywhere, and LaTeX math always available in Docsify-This and ready to enable in a Starter Kit
