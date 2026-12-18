@@ -1171,7 +1171,7 @@ Changelog</textarea>
     <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/paulhibbitts/docsify-open-course-space-anim8-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;pagination=true&amp;searchbox=true&amp;collapsibleSidebarGroups=true&amp;dark-mode=auto&amp;name=Digital%20Animation&amp;zoom-images=true" target="_blank" rel="noopener" class="underline underline-offset-2 whitespace-nowrap">a digital animation course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
   </div>
   <div class="text-[16px] text-stone-500 dark:text-stone-400 text-center mt-2 mb-4 max-w-[60ch] mx-auto">
-    Outgrowing Docsify? The <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="underline underline-offset-2">Grav Docsify Bridge</a> moves a guide or course to the Grav&nbsp;CMS.
+    Outgrowing Docsify? The <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="underline underline-offset-2">Grav Docsify Bridge</a> moves a guide, course, workshop or project documentation to the Grav&nbsp;CMS.
   </div>
   <!-- while in beta: an easy way to say what was unclear (the contact page needs no account) -->
   <p class="text-[16px] text-stone-600 dark:text-stone-300 text-center mt-2 mb-4 max-w-[60ch] mx-auto">
@@ -5095,9 +5095,9 @@ function editSection(course, folder) {
     beforeSharing.push('Want different fonts or other page styling? Change them now, as it gives the ' + course.kind +
       ' an updated link – see **Change its appearance in Docsify-This** below.');
   }
-  // the way on to Grav, when a guide or course needs more than Docsify
-  // (not a workshop: the Bridge moves a course's weeks, and a workshop's sessions aren't weeks; nor project documentation)
-  if (course.kind === 'guide' || course.kind === 'course') {
+  // the way on to Grav, when a guide, course or workshop needs more than Docsify
+  // (the Bridge makes a workshop's sessions a course; not project documentation, as Open Publishing Space is for guides)
+  if (course.kind === 'guide' || course.kind === 'course' || course.kind === 'workshop') {
     goodToKnow.push('Outgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
       ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.');
   }

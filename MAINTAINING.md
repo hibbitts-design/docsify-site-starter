@@ -225,6 +225,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   (`remakeWorkshopPages`). Without one, the links use YOUR-NAME and YOUR-REPO (or YOUR-WEB-ADDRESS), as the README's do.
 - In the preview, a Present link opens its page in a new tab, made the same way as View it in a new tab, with the
   link's settings applied (`openPresentingTab`, `presentingCSS`), since Docsify-This can't reach unpublished pages.
+- The README's Good to know says the Grav Docsify Bridge moves a workshop to Grav as an Open Course Space site, as it
+  does for a course: the Bridge makes a workshop's sessions a course.
 
 ### Saving, sharing and coming back
 
