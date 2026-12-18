@@ -904,6 +904,16 @@ Changelog</textarea>
         </div>
       </fieldset>
 
+      <!-- project documentation only: pages outside the outline, each linked in the navbar before the repository link
+           (any other page goes in the outline) -->
+      <fieldset id="project-pages-fieldset" hidden>
+        <legend>Other pages</legend>
+        <div class="checks checks-stacked" id="project-pages">
+          <label><input type="checkbox" value="glossary"> Glossary</label>
+          <label><input type="checkbox" value="about"> About</label>
+        </div>
+      </fieldset>
+
       <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
       <fieldset id="continue-fieldset">
         <legend>Continue reading link</legend>
@@ -1646,7 +1656,8 @@ function readForm() {
     modulesInNavbar: document.getElementById('modules-page').value === 'navbar',   // the Modules page's link
     sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
     sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
-    guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
+    guidePages: checkedValues('guide-pages'),
+    projectPages: kind === 'project' ? checkedValues('project-pages') : [],   // project documentation's other pages: 'glossary', 'about'   // a guide's other pages: 'preface', 'glossary', 'about', 'accessibility', 'versions'
     // a course's Quick Links (none while every row is empty, and none for a guide)
     lms: kind === 'course' ? readLmsLinks() : [],
     // lms-schedule.md, a copy of the Schedule for inside an LMS: always made for a course with a Schedule (not in its
@@ -2408,6 +2419,14 @@ var sampleGlossaryTerms = [
     definition: 'A license, such as a Creative Commons license, that lets anyone reuse, adapt and share a work on the conditions it sets.' }
 ];
 
+// The glossary's two sample entries in project documentation
+var sampleProjectGlossaryTerms = [
+  { term: 'Markdown', id: 'glossary-markdown',
+    definition: 'A plain-text way to write formatted text, such as **bold** and headings, used for every page of this site.' },
+  { term: 'Repository', id: 'glossary-repository',
+    definition: 'Where a project\'s files and their history are kept, such as on GitHub or Codeberg.' }
+];
+
 // A guide: a cover, then a folder per section with an overview and its pages,
 // laid out like the Open Publishing Starter Kit
 function makeGuidePages(course) {
@@ -2823,8 +2842,25 @@ function makeProjectPages(course) {
   // the navbar: a link to the project's repository at the top right, as on most documentation sites (empty, so there's
   // no navbar, until the repository's address is known)
   var repoLink = projectRepoLink();
+  var projectPages = course.projectPages || [];
   pages['_navbar.md'] = '';
-  if (repoLink) pages['_navbar.md'] = '* [' + repoLink.name + '](' + repoLink.address + ')\n';
+  // the other pages chosen: the glossary, with two samples (each entry an anchor for links), and About
+  if (projectPages.indexOf('glossary') !== -1) {
+    pages['glossary.md'] = '# Glossary\n\nTerms used in this documentation. A term with a dotted underline links to its entry here.\n\n' +
+      sampleProjectGlossaryTerms.map(function (entry) {
+        return '<a id="' + entry.id + '"></a>**' + entry.term + '**<br>\n' + entry.definition + '\n\n';
+      }).join('') +
+      '<!-- Add more terms like the ones above, in A–Z order: an <a id="glossary-…"></a> line, the term in bold, then its definition. -->\n';
+    pages['_navbar.md'] += '* [Glossary](glossary.md)\n';
+  }
+  if (projectPages.indexOf('about') !== -1) {
+    pages['about.md'] = '# About\n\nSay who this project is for, who\'s behind it and how it started.\n\n' +
+      '## The Team\nA sentence or two about the people behind it.\n\n' +
+      '## Acknowledgements\nThank the people and projects that helped.\n\n' +
+      '## How to Cite\nAdd how to cite the project, such as its name, authors, version and web address.\n';
+    pages['_navbar.md'] += '* [About](about.md)\n';
+  }
+  if (repoLink) pages['_navbar.md'] += '* [' + repoLink.name + '](' + repoLink.address + ')\n';
 
   // the license at the bottom of each page. Docsify looks for _footer.md in the page's own folder, so each group's
   // folder gets a copy too.
@@ -3786,10 +3822,13 @@ function sampleTextStep(course, folder, format) {
       'and the contact details in ' + file(workshopHasPage(course, 'contact') ? 'contact.md' : 'keep-going.md') + '.';
   }
   if (course.kind === 'project') {
+    // the glossary's sample terms and the About page, when chosen
+    var others = (course.projectPages || []).indexOf('glossary') !== -1 ? ', the glossary\'s sample terms' : '';
+    if ((course.projectPages || []).indexOf('about') !== -1) others += ', the About page';
     if (course.cover) {
-      return 'Replace the sample text on each page – the cover\'s features and placeholder logo (`images/logo.png`), About this project, and each page\'s sample.';
+      return 'Replace the sample text on each page – the cover\'s features and placeholder logo (`images/logo.png`), About this project' + others + ', and each page\'s sample.';
     }
-    return 'Replace the sample text on each page – the home page\'s description and About this project, and each page\'s sample.';
+    return 'Replace the sample text on each page – the home page\'s description and About this project' + others + ', and each page\'s sample.';
   }
   var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page (with Attributions, for anything you adapted)' : '';
   return 'Replace the sample text on each page – the learning objectives, "Write this page here…", the first page\'s sample footnote and reference' + about + '.';
@@ -4856,11 +4895,12 @@ function editSection(course, folder) {
   // "generative AI", the term most course policies use)
   edit.push('Drafting with help from a generative AI tool? Markdown is the plain text these tools already use, so a draft drops straight in and stays easy to edit by hand. Ask it to reply in Markdown, then assess and modify as required before adding it to the page\'s `.md` file.');
   // how to link a term to its glossary entry
-  if (course.kind === 'guide' && course.guidePages.indexOf('glossary') !== -1) {
-    var linkTerm = sampleGlossaryTerms[1];   // Open license
+  var projectGlossary = course.kind === 'project' && (course.projectPages || []).indexOf('glossary') !== -1;
+  if ((course.kind === 'guide' && course.guidePages.indexOf('glossary') !== -1) || projectGlossary) {
+    var linkTerm = projectGlossary ? sampleProjectGlossaryTerms[1] : sampleGlossaryTerms[1];   // Repository, or Open license
     edit.push('To link a term in a page to its glossary entry, use the id above the entry in `' + folder + 'glossary.md`, as in ' +
       '`[' + linkTerm.term + '](glossary.md?id=' + linkTerm.id + ' "Its definition")` – the definition shows on hover. ' +
-      'Link a term only the first time it\'s used in the guide.');
+      'Link a term only the first time it\'s used in the ' + (projectGlossary ? 'documentation' : 'guide') + '.');
   }
   // when they want more: changing many files at once, then adding pages or weeks
   more.push(replaceEverywhereTip(course));
@@ -7471,6 +7511,7 @@ function showFieldsFor(kind) {
   document.getElementById('search-fieldset').hidden = hasOutline;
   document.getElementById('other-pages-fieldset').hidden = kind !== 'course';
   document.getElementById('workshop-pages-fieldset').hidden = !isWorkshop;
+  document.getElementById('project-pages-fieldset').hidden = !isProject;
   // a workshop of one session has no Agenda to choose
   document.getElementById('workshop-agenda-choice').hidden = readSessionCount() === 1;
   document.getElementById('search-box-name').textContent = kind;
@@ -7500,7 +7541,7 @@ function showFieldsFor(kind) {
     moreOptions = 'other pages, Quick Links, Welcome banner, license, search box, Markdown link, custom CSS and favicon';
   }
   if (isProject) {
-    moreOptions = 'license, Markdown link, custom CSS and favicon';
+    moreOptions = 'Glossary and About pages, license, Markdown link, custom CSS and favicon';
   }
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
   document.getElementById('more-options-list').textContent = moreOptions;

@@ -350,6 +350,21 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A workshop\'s Agenda, Resources, Setup and Contact pages are made and in the navbar only when ticked', choiceDifferences);
 
+  // 1b6. project documentation's other pages: Glossary and About, each made and in the navbar only when ticked
+  var projectPageDifferences = [];
+  try {
+    app.document.getElementById('repo').value = '';   // no repository link in the navbar, so only these pages are in it
+    var withOthers = app.makePages(Object.assign({}, answers.project, { projectPages: ['glossary', 'about'] }));
+    if (withOthers['_navbar.md'] !== '* [Glossary](glossary.md)\n* [About](about.md)\n') projectPageDifferences.push('with both ticked, the navbar is: ' + withOthers['_navbar.md']);
+    if (withOthers['glossary.md'].indexOf('<a id="glossary-repository"></a>') === -1) projectPageDifferences.push('glossary.md has no Repository entry to link to');
+    if (!withOthers['about.md']) projectPageDifferences.push('with About ticked, it has no about.md');
+    var withoutOthers = app.makePages(answers.project);
+    if (withoutOthers['glossary.md'] || withoutOthers['about.md']) projectPageDifferences.push('with neither ticked, it has a glossary.md or about.md');
+  } catch (error) {
+    projectPageDifferences.push(String(error));
+  }
+  report('Project documentation\'s Glossary and About pages are made and in the navbar only when ticked', projectPageDifferences);
+
   // 1b5. project documentation: no Previous/Next, in Docsify-This or in the Starter Kit
   var projectDifferences = [];
   try {
