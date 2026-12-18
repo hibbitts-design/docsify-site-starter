@@ -608,6 +608,27 @@ document.getElementById('app').addEventListener('load', function () {
   });
   report('Each README has its headings in order', readmeDifferences);
 
+  // the Starter Kit example under the publish cards: shown only for "Your own site", going to that kind's Starter Kit demo
+  var kitExampleDifferences = [];
+  var savedCourse = app.course;
+  try {
+    var line = app.document.getElementById('kit-example');
+    ['guide', 'project', 'course', 'workshop'].forEach(function (kind) {
+      app.course = Object.assign({}, answers[kind], { destination: 'kit' });
+      app.showKitExample();
+      var link = line.querySelector('a');
+      if (line.hidden || !link || link.href !== app.kitExamples[kind][1]) kitExampleDifferences.push('a ' + kind + ' on its own site doesn\'t link to ' + app.kitExamples[kind][1]);
+      app.course = Object.assign({}, answers[kind], { destination: 'docsify-this' });
+      app.showKitExample();
+      if (!line.hidden) kitExampleDifferences.push('a Docsify-This ' + kind + ' shows the Starter Kit example');
+    });
+  } catch (error) {
+    kitExampleDifferences.push(String(error));
+  }
+  app.course = savedCourse;
+  app.showKitExample();
+  report('The Starter Kit example shows only for Your own site, with the example of the kind being made', kitExampleDifferences);
+
   // 1d. each README and the download card's steps, in full, for each choice (GitHub, Codeberg or your own web server,
   //     with or without the repository's or folder's address), compared with the saved copies, so any change in their
   //     wording shows up here

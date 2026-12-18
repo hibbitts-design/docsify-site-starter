@@ -1050,6 +1050,8 @@ Changelog</textarea>
         <span class="kind-card-text" id="kit-card-text">Its own web address (or your domain), with full control of its look and features&nbsp;– using a Docsify Starter&nbsp;Kit</span>
       </label>
     </div>
+    <!-- Starter Kit only: an example of the kind being made on its own site (filled in by showKitExample) -->
+    <p id="kit-example" class="text-[16px] text-stone-500 dark:text-stone-400 -mt-2 mb-4" hidden></p>
     <!-- Starter Kit only: LaTeX math (diagrams are always on; the old id keeps saved choices) -->
     <div id="math-field" class="mb-4" hidden>
       <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="math-diagrams" class="mt-[5px]" aria-describedby="math-diagrams-help"> <span>Enable the LaTeX math plugin <span class="text-stone-500 dark:text-stone-400" id="math-diagrams-help">– math goes between <code>$</code> signs, such as <code class="whitespace-nowrap">$E = mc^2$</code></span></span></label>
@@ -4410,7 +4412,27 @@ function stylingStep(course, pages) {
     ', which gives an updated link to share instead of the old one (your README has the steps).</li>';
 }
 
+// Each kind's example on its own site, made with a Starter Kit (the full examples at the top are the Docsify-This
+// versions, Site Starter's default)
+var kitExamples = {
+  guide: ['a guide', 'https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit/'],
+  project: ['documentation', 'https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit-docs/'],
+  course: ['a course', 'https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/'],
+  workshop: ['a workshop', 'https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit-workshop/']
+};
+
+// Under the publish cards, once "Your own site" is chosen: an example of the kind being made on its own site
+function showKitExample() {
+  var line = document.getElementById('kit-example');
+  var example = kitExamples[course.kind] || kitExamples.guide;
+  line.hidden = course.destination !== 'kit';
+  line.innerHTML = 'See an example: <a href="' + example[1] + '" target="_blank" rel="noopener" ' +
+    'class="tlink underline underline-offset-2 whitespace-nowrap">' + example[0] + ' on its own site ' +
+    '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>';
+}
+
 function showDownloadDetails() {
+  showKitExample();
   document.getElementById('math-field').hidden = course.destination !== 'kit';   // a Starter Kit setting
   document.getElementById('ai-field').hidden = course.destination !== 'kit';     // also a Starter Kit setting
   document.getElementById('file-list').innerHTML = makeFileList(course, pages);
