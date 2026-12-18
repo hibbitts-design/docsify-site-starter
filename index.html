@@ -631,7 +631,7 @@
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <!-- the placeholder shows 4 weeks; Use the example fills all 12 from data-example -->
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice" data-example="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice&#10;5. Case Studies&#10;6. Working Together&#10;7. Midterm Review&#10;8. Planning a Project&#10;9. Building the Project&#10;10. Testing and Feedback&#10;11. Presenting Your Work&#10;12. Review and Reflection"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One line per week, in order – each becomes that week's title.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One per line, in order – each becomes that week's title.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
         <!-- assignments, each starting with its week's number -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -687,7 +687,7 @@ Activities</textarea>
       <fieldset>
         <legend id="leave-with-legend">What people leave with</legend>
         <textarea id="leave-with" aria-labelledby="leave-with-legend" aria-describedby="leave-with-help" rows="3" class="field-input" placeholder="A page of your own, published at a link you can share&#10;A Creative Commons licence chosen for your work&#10;Next steps for growing that page into a guide or course"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="leave-with-help">Optional – one outcome per line, shown with a checkmark on the home page.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="leave-with-help">Optional – one per line, shown with a checkmark on the home page.</span>
         <button type="button" class="use-example" data-example-for="leave-with" data-watches="leave-with">Use the example</button>
       </fieldset>
       <fieldset>
@@ -696,12 +696,12 @@ Activities</textarea>
         <input type="number" id="session-count" class="field-input" style="width:6rem" min="1" max="12" value="3">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-titles">Session titles <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="session-titles" aria-describedby="session-titles-help" rows="3" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-help">One line per session, in order – each becomes that session's title.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-help">One per line, in order – each becomes that session's title.</span>
         <button type="button" class="use-example" data-example-for="session-titles" data-watches="session-titles">Use the example</button>
         <!-- times, not dates: a workshop is often run again, so a time of day stays true -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-times">Session times <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="session-times" aria-describedby="session-times-help" rows="3" class="field-input" placeholder="1:00–1:40 pm&#10;1:45–2:35 pm&#10;2:45–3:30 pm"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-times-help">One line per session, in order – add the day for a longer workshop, such as <em>Day 2 · 9:00–10:30 am</em>.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-times-help">One per line, in order – add the day for a longer workshop, such as <em>Day 2 · 9:00–10:30 am</em>.</span>
         <button type="button" class="use-example" data-example-for="session-times" data-watches="session-times">Use the example</button>
       </fieldset>
       </div>
@@ -802,16 +802,16 @@ Changelog</textarea>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">other pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose -->
       <fieldset id="workshop-pages-fieldset" hidden>
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="workshop-pages">
+          <label><input type="checkbox" value="setup"> Setup</label>
           <label id="workshop-agenda-choice"><input type="checkbox" value="agenda" checked> Agenda</label>
           <label><input type="checkbox" value="resources" checked> Resources</label>
-          <label><input type="checkbox" value="setup"> Setup</label>
           <label><input type="checkbox" value="contact" checked> Contact</label>
         </div>
       </fieldset>
@@ -843,7 +843,7 @@ Changelog</textarea>
            showFieldsFor() moves a guide's cover up into the main steps, as it's one of the most rewarding things to try -->
       <fieldset id="photo-fieldset">
         <legend><span id="photo-legend">Cover photo</span></legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label">Your own cover, in place of the drawn one</label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label">Your own photo, in place of the drawn cover</label>
         <div class="flex items-center gap-3 flex-wrap">
           <input type="file" id="photo-file" accept="image/*" aria-describedby="photo-help" class="file-picker">
           <img id="photo-preview" alt="Your photo" height="48" class="rounded max-h-12 w-auto" hidden>
@@ -7340,7 +7340,7 @@ function showPhoto() {
   var preview = document.getElementById('photo-preview');
   if (kind === 'guide') {
     document.getElementById('photo-legend').textContent = 'Cover photo';
-    document.getElementById('photo-label').textContent = 'Your own cover, in place of the drawn one';
+    document.getElementById('photo-label').textContent = 'Your own photo, in place of the drawn cover';
     document.getElementById('photo-help').textContent = 'A landscape photo works best; a portrait one, such as a book cover, is shown whole.';
   } else {
     var welcomeName = kind === 'workshop' ? 'Welcome' : 'Course Welcome';
@@ -7533,15 +7533,15 @@ function showFieldsFor(kind) {
   // a course's banner is for its Course Welcome page, so it's hidden without one (a workshop always has its Welcome page)
   var hasWelcome = isWorkshop || document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = isProject || (!isGuide && !hasWelcome);
-  var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, search box, Markdown link, custom CSS and favicon';
+  var moreOptions = 'other pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, Markdown link, search box, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'Preface, Glossary and About pages, Continue reading link, Markdown link, custom CSS and favicon';
+    moreOptions = 'other pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
   if (isWorkshop) {
-    moreOptions = 'other pages, Quick Links, Welcome banner, license, search box, Markdown link, custom CSS and favicon';
+    moreOptions = 'other pages, Quick Links, Welcome banner, license, Markdown link, search box, custom CSS and favicon';
   }
   if (isProject) {
-    moreOptions = 'Glossary and About pages, license, Markdown link, custom CSS and favicon';
+    moreOptions = 'other pages, license, Markdown link, custom CSS and favicon';
   }
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
   document.getElementById('more-options-list').textContent = moreOptions;
@@ -7550,8 +7550,10 @@ function showFieldsFor(kind) {
   var titleLabels = { guide: 'Guide title', project: 'Documentation title', course: 'Course title', workshop: 'Workshop title' };
   document.getElementById('title-label').textContent = titleLabels[kind];
   document.getElementById('description-label').textContent = 'Short ' + kind + ' description';
-  document.getElementById('edit-link-legend').textContent = 'Link to the ' + kind + '\'s Markdown';
-  document.getElementById('edit-link-label').textContent = 'Link to the ' + kind + '\'s Markdown';
+  // project documentation: "the documentation's", as in its title (its description is the project's)
+  var siteWord = isProject ? 'documentation' : kind;
+  document.getElementById('edit-link-legend').textContent = 'Link to the ' + siteWord + '\'s Markdown';
+  document.getElementById('edit-link-label').textContent = 'Link to the ' + siteWord + '\'s Markdown';
   var descriptionHint = isGuide ? 'Shown below the cover' : 'Shown on the Welcome page';
   if (isWorkshop) descriptionHint = 'Shown on the home and Welcome pages';
   if (isProject) descriptionHint = 'Shown on the home page';
@@ -7649,7 +7651,7 @@ function update() {
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
-  document.getElementById('topics-help').textContent = 'One line per ' + unitName + ', in order – each becomes that ' + unitName + '\'s title.';
+  document.getElementById('topics-help').textContent = 'One per line, in order – each becomes that ' + unitName + '\'s title.';
   showAssignmentsHelp(course, unitName);
   showDownloadDetails();
   showSiteSoon();
