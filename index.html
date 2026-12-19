@@ -2350,6 +2350,8 @@ function makeWorkshopPages(course) {
       // seeing each other's work is part of a live session: shared in the Shared Notes, when there's a link to them
       (notesLink ? '3. **Share** what you made in the [' + notesLink[0] + '](' + notesLink[2] + ')\n\n'
         : '3. **Share** what you made with the group\n\n') +
+      // a fold for a hint or the answer, so people can check themselves or catch up (blank lines keep its Markdown working)
+      '<details>\n<summary>Show a hint</summary>\n\nAdd a hint or the answer\n\n</details>\n\n' +
       nextButton + '\n';
   });
 
