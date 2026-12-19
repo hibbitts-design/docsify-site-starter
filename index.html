@@ -295,10 +295,15 @@
   .mode-switch { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 0.5rem; overflow: hidden; }
   .mode-button { font-size: 14px; padding: 0.3rem 0.6rem; background: transparent; color: #475569; cursor: pointer; }
   .mode-button[aria-pressed="true"] { background: #158740; color: #fff; }
+  /* the focus ring goes inside the button, as the switch's rounded edge would cut it off; on the chosen
+     button it takes the text's color, so it shows against the green */
+  .mode-button:focus-visible { outline-offset: -3px; }
+  .mode-button[aria-pressed="true"]:focus-visible { outline-color: #fff; }
   @media (prefers-color-scheme: dark) {
     .mode-switch { border-color: #475569; }
     .mode-button { color: #cbd5e1; }
     .mode-button[aria-pressed="true"] { background: #4ade80; color: #020617; }
+    .mode-button[aria-pressed="true"]:focus-visible { outline-color: #020617; }
   }
   /* Desktop | Embedded | Phone: smaller than the Light | Dark | Auto switch, as it only changes the preview */
   .width-switch { margin-left: auto; align-self: center; margin-bottom: 6px; }
