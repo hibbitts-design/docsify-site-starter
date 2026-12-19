@@ -491,7 +491,7 @@
           <iframe id="site-frame" title="Preview of the guide as a site" class="block w-full h-[620px] bg-white" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
           <!-- the open page's Markdown, shown with the Preview | Markdown tabs -->
           <div id="markdown-view" class="markdown-view" hidden>
-            <p id="markdown-note" class="markdown-note" hidden>Markdown can include HTML, as this page does for its layout or badges.</p>
+            <p id="markdown-note" class="markdown-note"></p>
             <pre id="markdown-text" tabindex="0" aria-label="The open page's Markdown"></pre>
           </div>
           <!-- shown while the kit loads, so the first moments feel friendly rather than blank. The text is filled in
@@ -3699,8 +3699,13 @@ function showMarkdown() {
   var file = openPageFile();
   fileName.textContent = file;
   document.getElementById('markdown-text').textContent = pages[file] || 'This page isn\'t one of the Markdown files in the download.';
-  // a page with some HTML in it (a cover's layout, a badge, a glossary entry's anchor) notes that Markdown allows it
-  document.getElementById('markdown-note').hidden = !/<[a-z][^>]*>/i.test(pages[file] || '');
+  // every page notes that its file is theirs to edit, and a page with some HTML in it (a cover's layout, a badge,
+  // a glossary entry's anchor) also that Markdown allows it
+  var note = 'Once your site is made, this file is yours to edit – on GitHub or Codeberg, or in any text editor.';
+  if (/<[a-z][^>]*>/i.test(pages[file] || '')) {
+    note += ' Markdown can include HTML, as this page does for its layout or badges.';
+  }
+  document.getElementById('markdown-note').textContent = note;
 }
 
 ['view-site', 'view-markdown'].forEach(function (id) {
