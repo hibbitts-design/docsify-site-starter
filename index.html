@@ -2346,7 +2346,10 @@ function makeWorkshopPages(course) {
       '**Why it matters:** add what participants get from it\n\n' +
       '**' + presentLabel + '** [on a projector or shared screen](' + presentLink(course, session) + ' ":target=_blank") – this page in large type, in dark mode\n\n' +
       '## Activity: Add Its Name\n\n<span class=\'badge\'> 15 minutes</span>\n\n' +
-      '1. **Add** the first step\n2. **Add** the next step\n\n' +
+      '1. **Add** the first step\n2. **Add** the next step\n' +
+      // seeing each other's work is part of a live session: shared in the Shared Notes, when there's a link to them
+      (notesLink ? '3. **Share** what you made in the [' + notesLink[0] + '](' + notesLink[2] + ')\n\n'
+        : '3. **Share** what you made with the group\n\n') +
       nextButton + '\n';
   });
 
@@ -2368,9 +2371,12 @@ function makeWorkshopPages(course) {
       '## Co-facilitators\nAdd each co-facilitator\'s name and email\n';
   }
 
-  // Keep Going: next steps after the workshop, the contact details (without a Contact page) and the feedback form
-  pages['keep-going.md'] = '# Keep Going\n\nAdd what people can do next. Pick your next step:\n\n' +
+  // Keep Going: a checklist before leaving, next steps after the workshop, common questions, the contact details
+  // (without a Contact page) and the feedback form
+  pages['keep-going.md'] = '# Keep Going\n\n## Before You Leave\n\n- [ ] Bookmark this site\n- [ ] Save what you made today\n\n' +
+    '## What\'s Next\n\nAdd what people can do next. Pick your next step:\n\n' +
     '- **"I want to …"** → add a next step\n- **"I want to …"** → add another\n\n' +
+    '## Common Questions\n\n**Q: Add a question people often ask**  \nA: Add its answer\n\n' +
     (hasContact ? '' : '## Contact\n\n' + facilitator + '\n') +
     (feedbackLink ? '**Questions or ideas?** Share your [workshop feedback](' + feedbackLink[2] + ') – thank you for joining!\n'
       : '**Questions or ideas?** ' + (hasContact ? '[Get in touch](contact)' : 'Get in touch') + ' – thank you for joining!\n');
@@ -3902,11 +3908,11 @@ function quickLinksStep(course, folder, format) {
     var notesToReplace = !!notesLink && notesLink[2] === workshopNotesStart;
     var feedbackToReplace = !!feedbackLink && feedbackLink[2] === workshopFeedbackStart;
     if (notesToReplace && feedbackToReplace) {
-      return 'The ' + notesLink[0] + ' and ' + feedbackLink[0] + ' links in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome and Keep Going pages) ' +
+      return 'The ' + notesLink[0] + ' and ' + feedbackLink[0] + ' links in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome, session and Keep Going pages) ' +
         'open Google Docs and Google Forms – replace them with your own document and form, or remove them.';
     }
     if (notesToReplace) {
-      return 'The ' + notesLink[0] + ' link in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome page) ' +
+      return 'The ' + notesLink[0] + ' link in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome and session pages) ' +
         'opens Google Docs – replace it with your own document, or remove it.';
     }
     if (feedbackToReplace) {
