@@ -6064,7 +6064,9 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
       '<dt>Repository:</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
     '</dl>' +
     // what the repository above means for them: the files are theirs, not Site Starter's
-    '<p class="mt-3">Its Markdown files are in your own repository – yours to keep, edit and reuse anywhere.</p>' +
+    '<p class="mt-3">Its Markdown files are in your own repository – yours to keep, edit and reuse anywhere, including on your own Grav site with the ' +
+      '<a href="https://grav-docsify-bridge.hibbittsdesign.org/" target="_blank" rel="noopener" class="underline underline-offset-2">Grav Docsify Bridge' +
+      ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>.</p>' +
     '<p class="mt-3"><strong>To edit a page</strong>, ' + editWay + ', then <strong>Commit changes</strong> – it updates within a few minutes, at the same link.' + otherEditorsNote() + ' ' +
     site.doneNote + '</p>' +
     replacedPicturesNote(forCourse);
