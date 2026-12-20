@@ -385,20 +385,21 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('Project documentation\'s Glossary, About and Contact pages are made and in the navbar only when ticked, then its navbar links, and never the documentation\'s own repository', projectPageDifferences);
 
-  // 1b5. project documentation: no Previous/Next, in Docsify-This or in the Starter Kit
+  // 1b5. project documentation: Previous/Next at the end of each page, not as a bar on phones, in Docsify-This and
+  //      in the Starter Kit
   var projectDifferences = [];
   try {
     var projectLink = app.docsifyThisLink(answers.project, app.makePages(answers.project), 'https://example.org');
-    if (projectLink.indexOf('pagination') !== -1) projectDifferences.push('the Docsify-This link has Previous/Next: ' + projectLink);
+    if (projectLink.indexOf('&pagination=true&sticky-pagination=false') === -1) projectDifferences.push('the Docsify-This link doesn\'t have Previous/Next at the end of each page: ' + projectLink);
     var kitPage = '<html lang="en" class="sticky-pagination">\n  <script src="assets/js/docsify-pagination.min.js"><\/script>\n';
     var projectPage = app.kitPagination(kitPage, answers.project);
-    if (/^\s*<script src="[^"]*docsify-pagination/m.test(projectPage)) projectDifferences.push('the Starter Kit still loads the pagination plugin');
+    if (!/^\s*<script src="[^"]*docsify-pagination/m.test(projectPage)) projectDifferences.push('the Starter Kit doesn\'t load the pagination plugin');
     if (projectPage.indexOf('sticky-pagination') !== -1) projectDifferences.push('the Starter Kit\'s <html> tag still has sticky-pagination');
     if (app.kitPagination(kitPage, answers.guide) !== kitPage) projectDifferences.push('a guide\'s Previous/Next changed too');
   } catch (error) {
     projectDifferences.push(String(error));
   }
-  report('Project documentation has no Previous/Next', projectDifferences);
+  report('Project documentation has Previous/Next at the end of each page', projectDifferences);
 
   // 1b6. a project's cover page, laid out like docsify.js.org's: _coverpage.md with a logo, Get started down to the home
   //      page's heading and a button for the repository once its address is known, switched on in Docsify-This and the Starter Kit

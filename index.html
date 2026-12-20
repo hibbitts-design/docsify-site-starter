@@ -555,7 +555,7 @@
         <!-- real sites made with the same Starter Kits and Docsify-This, to show where this leads -->
         <p class="text-[16px] text-stone-500 dark:text-stone-400 mt-3">See a full example:
           <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-guide-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;collapsibleSidebarGroups=true&amp;name=Open%20Education%20Essentials&amp;dark-mode=auto&amp;pagination=true&amp;searchbox=true&amp;keep-my-place=true&amp;edit-link=https://raw.githubusercontent.com/hibbitts-design/docsify-this-guide-site/main/home.md&amp;edit-link-text=View%20as%20Markdown&amp;edit-link-emoji=page_facing_up" target="_blank" rel="noopener" data-example="guide" class="tlink underline underline-offset-2 whitespace-nowrap">a guide <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
-          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-project-docs-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;coverpage=_coverpage.md&amp;searchbox=true&amp;dark-mode=auto&amp;name=Docsify%20Site%20Starter%20Docs&amp;hide-credits=true&amp;edit-link=https://github.com/hibbitts-design/docsify-this-project-docs-site/blob/main/home.md" target="_blank" rel="noopener" data-example="project" class="tlink underline underline-offset-2 whitespace-nowrap">documentation <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
+          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-project-docs-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;coverpage=_coverpage.md&amp;searchbox=true&amp;dark-mode=auto&amp;name=Docsify%20Site%20Starter%20Docs&amp;hide-credits=true&amp;pagination=true&amp;sticky-pagination=false&amp;edit-link=https://github.com/hibbitts-design/docsify-this-project-docs-site/blob/main/home.md" target="_blank" rel="noopener" data-example="project" class="tlink underline underline-offset-2 whitespace-nowrap">documentation <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-multiple-page-course-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;hide-credits=true&amp;loadFooter=_footer.md&amp;name=CPT-363%20User%20Interface%20Design" target="_blank" rel="noopener" data-example="course" class="tlink underline underline-offset-2 whitespace-nowrap">a course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-workshop-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;dark-mode=auto&amp;name=Open%20Publishing%20in%20an%20Afternoon&amp;hide-credits=true&amp;searchbox=true" target="_blank" rel="noopener" data-example="workshop" class="tlink underline underline-offset-2 whitespace-nowrap">a workshop <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
       </fieldset>
@@ -4630,15 +4630,16 @@ function hasMath(course) {
   return course.destination !== 'kit' || course.math;
 }
 
-// Previous/Next links at the end of each page: on, except for project documentation (looked up, not read in order)
-// and workshops (each page ends with a button to the next step, and the sidebar lists every session)
+// Previous/Next links at the end of each page: on, except for workshops (each page ends with a button to the next
+// step, and the sidebar lists every session)
 function paginationSetting(course) {
-  if (course.kind === 'project' || course.kind === 'workshop') return '';
+  if (course.kind === 'workshop') return '';
   return '&pagination=true' + stickyPaginationSetting(course);
 }
 
 // Docsify-This keeps Previous/Next in a bar at the bottom of phone screens unless sticky-pagination=false. As in the
-// Starter Kits, that's on for guides (read page after page) and off for courses (students go by the week)
+// Starter Kits, that's on for guides (read page after page) and off for courses (students go by the week) and
+// project documentation (looked up more than read in order)
 function stickyPaginationSetting(course) {
   return course.kind !== 'guide' ? '&sticky-pagination=false' : '';
 }
@@ -4836,11 +4837,10 @@ function kitSiteAddress() {
 // How to switch the Previous/Next bar at the bottom of phone screens: it's on for guides and off for courses, as in the
 // Starter Kits – in a kit, with a class on the <html> tag; on Docsify-This, with sticky-pagination=false in the link
 function stickyPaginationTip(course) {
-  // project documentation and workshops start without Previous/Next: how to turn it on (for a workshop, it also lets
-  // the arrow keys move between pages, as they do when presenting)
-  if (course.kind === 'project' || course.kind === 'workshop') {
-    var turnOn = 'To show Previous/Next links at the end of each page';
-    if (course.kind === 'workshop') turnOn += ', and move between pages with the ← and → keys';
+  // workshops start without Previous/Next: how to turn it on (it also lets the arrow keys move between pages, as
+  // they do when presenting)
+  if (course.kind === 'workshop') {
+    var turnOn = 'To show Previous/Next links at the end of each page, and move between pages with the ← and → keys';
     if (course.destination === 'kit') {
       return turnOn + ', uncomment the Pagination Plugin line in `docs/index.html`.';
     }
@@ -5398,11 +5398,12 @@ function kitSearch(html, course) {
   return html;
 }
 
-// Previous/Next in a Starter Kit: for project documentation and workshops, the pagination plugin line is
-// commented out (ready to turn back on) and the phone bar's class is taken off the <html> tag
+// Previous/Next in a Starter Kit: for project documentation and workshops, the phone bar's class is taken off the
+// <html> tag, and for workshops the pagination plugin line is commented out too (ready to turn back on)
 function kitPagination(html, course) {
   if (course.kind !== 'project' && course.kind !== 'workshop') return html;
   html = html.replace('<html lang="en" class="sticky-pagination">', '<html lang="en">');
+  if (course.kind === 'project') return html;
   html = html.replace('<!-- Pagination Plugin -->', '<!-- Pagination Plugin: Previous/Next links (uncomment the line below to turn it on) -->');
   html = html.replace(/^([ \t]*)(<script src="[^"]*docsify-pagination\.min\.js"><\/script>)/m, '$1<!-- $2 -->');
   return html;
@@ -5458,7 +5459,7 @@ function buildKitZip(zip) {
           html = kitEditLink(html, course);              // the page link, to the repository
           html = kitMathDiagrams(html, course);          // Mermaid diagrams, and LaTeX math on or off
           html = kitSearch(html, course);                // the search box, on or off
-          html = kitPagination(html, course);            // Previous/Next, off for project documentation and workshops
+          html = kitPagination(html, course);            // Previous/Next, off for workshops
           html = kitCoverPage(html, course);             // a project's cover page
           if (course.aiTools === 'decline') {
             html = html.replace(/<head>/i, function (head) { return head + '\n  ' + noAIMeta; });
