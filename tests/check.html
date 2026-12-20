@@ -272,7 +272,7 @@ document.getElementById('app').addEventListener('load', function () {
     var leaveHome = app.makePages(Object.assign({}, answers.workshop, {
       leaveWith: ['A page of your own', 'A licence for your work']
     }))['home.md'];
-    var leaveLines = ':far fa-circle-check fa-fw: A page of your own\n\n:far fa-circle-check fa-fw: A licence for your work';
+    var leaveLines = '- [x] A page of your own\n- [x] A licence for your work';
     if (leaveHome.indexOf(leaveLines) === -1) leaveDifferences.push('the two lines with their checks are missing');
     if (leaveHome.indexOf('Add another') !== -1) leaveDifferences.push('the placeholders are still there');
   } catch (error) {
