@@ -4870,7 +4870,8 @@ function embedExamplePage(course) {
   return files.length ? files[0] : 'home.md';
 }
 
-// The address for showing one page inside an LMS: on Docsify-This, the page alone at full width with no sidebar;
+// The address for showing one page inside an LMS: on Docsify-This, the page alone at full width with no sidebar,
+// always light, as most LMSs are (&dark-mode=auto can be added for one with a dark mode);
 // for a Starter Kit, the site's own address with ?embedded=true (its sidebar and navbar hidden)
 function embedAddress(course) {
   var page = course.kind === 'course' ? 'module-01.md' : embedExamplePage(course);
@@ -4889,7 +4890,7 @@ function embedAddress(course) {
     return site + '?embedded=true#/' + page.replace('.md', '');
   }
   var basePath = basePathOrPlaceholder();
-  var link = 'https://docsify-this.net/?basePath=' + basePath + '&homepage=' + page + '&max-width=100&hide-credits=true' + darkModeSetting(course);
+  var link = 'https://docsify-this.net/?basePath=' + basePath + '&homepage=' + page + '&max-width=100&hide-credits=true';
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
   }
@@ -5125,6 +5126,10 @@ function editSection(course, folder) {
     'such as a Canvas External URL module item or a Moodle URL resource set to Embed, or add it in an `<iframe>` as in ' +
     '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms). ' +
     'For an "On this page" box at the top of the page, ' + tocTip);
+  // Docsify-This: the embedded page is light, as most LMSs are – one setting makes it follow the reader's device
+  if (course.destination !== 'kit' && course.scheme !== 'light') {
+    more.push('Embedded pages are light, as most LMSs are. If yours has a dark mode, add `&dark-mode=auto` to the end of the address.');
+  }
   // the Schedule's copy for inside the LMS: what to change, and the address to show it
   if (course.lmsSchedule && course.pages.indexOf('schedule') !== -1) {
     more.push('Showing the schedule inside your LMS? `' + folder + 'lms-schedule.md` is a copy of the Schedule with links to your LMS\'s modules instead of this course\'s pages, ' +
