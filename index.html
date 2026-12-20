@@ -465,9 +465,9 @@
           </div>
           <!-- light or dark for the site: Light to start with; Auto follows each reader's device (and the preview follows this device) -->
           <div class="mode-switch" role="group" aria-label="Light or dark for your site">
-            <button type="button" id="scheme-light" class="mode-button" aria-pressed="true" title="Light only">Light</button>
+            <button type="button" id="scheme-light" class="mode-button" aria-pressed="false" title="Light only">Light</button>
             <button type="button" id="scheme-dark" class="mode-button" aria-pressed="false" title="Dark only">Dark</button>
-            <button type="button" id="scheme-auto" class="mode-button" aria-pressed="false" title="Light or dark, following each reader's device">Auto</button>
+            <button type="button" id="scheme-auto" class="mode-button" aria-pressed="true" title="Light or dark, following each reader's device">Auto</button>
           </div>
           </div>
         </div>
@@ -995,7 +995,7 @@ Changelog</textarea>
       <input type="hidden" id="theme-colour" value="#0374b5">
 
 
-      <input type="hidden" id="colour-scheme" value="light">   <!-- set by the Light | Dark | Auto switch on the preview -->
+      <input type="hidden" id="colour-scheme" value="auto">   <!-- set by the Light | Dark | Auto switch on the preview: Auto at first, as in the Docsify-This templates -->
 
       <fieldset>
         <legend>Custom CSS</legend>
