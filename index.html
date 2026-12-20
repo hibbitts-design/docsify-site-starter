@@ -2914,8 +2914,8 @@ function lmsModuleAddress(course, number) {
   return 'https://lms.example.edu/' + course.unit.toLowerCase() + '-' + number;
 }
 
-// How to add a page after the download, for a README: for a guide, a page or a section; for a course, a week (or
-// module or unit)
+// How to add or remove a page after the download, for a README: for a guide, a page or a section; for a course,
+// a week (or module or unit)
 function addingLaterNote(course) {
   if (course.kind === 'project') {
     var note = 'To add a page later, add its Markdown file (to a group\'s folder, or at the top for a page of its own), then a line for it in `_sidebar.md`.';
@@ -2927,17 +2927,21 @@ function addingLaterNote(course) {
           '[Font Awesome](https://fontawesome.com/search?ic=free) icon name.';
       }
     }
+    // removing is the same in reverse: the file and its line (and its card, when there are cards)
+    note += ' To remove a page, delete its file and its line in `_sidebar.md`' + (course.homeCards ? ' (and its card in `home.md`, if it has one)' : '') + '.';
     return note + '\n';
   }
   if (course.kind === 'guide') {
     return 'To add a page later, add its Markdown file to its section\'s folder, then a line for it in `_sidebar.md`. ' +
-      'A new section is a new folder with its own `README.md`, a card on the cover (`home.md`) and its lines in `_sidebar.md`.\n';
+      'A new section is a new folder with its own `README.md`, a card on the cover (`home.md`) and its lines in `_sidebar.md`. ' +
+      'To remove a page, delete its file and its line in `_sidebar.md`; for a whole section, its folder, its card and its lines.\n';
   }
   if (course.kind === 'workshop') {
     var lastSession = 'session-' + String(course.sessionCount).padStart(2, '0') + '.md';
     var nextSession = 'session-' + String(course.sessionCount + 1).padStart(2, '0') + '.md';
     return 'To add a session later, copy the last session\'s file (such as `' + lastSession + '` to `' + nextSession + '`), change its title, time ' +
-      'and Present this session link, then add its lines in ' + workshopSessionFiles(course) + '.\n';
+      'and Present this session link, then add its lines in ' + workshopSessionFiles(course) + '. ' +
+      'To remove a session, delete its file and its lines in the same files.\n';
   }
   var unit = course.unit.toLowerCase();
   var last = 'module-' + String(course.count).padStart(2, '0') + '.md';
@@ -2949,6 +2953,8 @@ function addingLaterNote(course) {
   return 'To add a ' + unit + ' later, copy the last ' + unit + '\'s file (such as `' + last + '` to `' + next + '`), change its heading and dates, ' +
     'then add a line for it in `_sidebar.md`' + scheduleToo + '. ' +
     (course.pages.indexOf('modules') !== -1 ? 'Add a card for it in `modules.md` too. ' : '') +
+    // removing is the same in reverse
+    'To remove a ' + unit + ', delete its file and the same lines' + (course.pages.indexOf('modules') !== -1 ? ', and its card in `modules.md`' : '') + '. ' +
     'Once the ' + unit + 's are written, an A–Z Topics page can link each concept to the ' + unit + ' it\'s in: add `topics.md` and a line for it in `_navbar.md`, ' +
     'as in the [Open Course Starter Kit demo](https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/#/topics).\n';
 }
@@ -4098,7 +4104,9 @@ function publishSteps(course) {
       escapeHtml(embedAddress(course)) + '</code> – change <code>module-01</code> to another page. The README has more.'
     : null;
   var workshopStep = course.kind === 'workshop' ? presentStep(course, docsFolder, asHtml) : null;
-  var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep(course), workshopStep, ownPhoto, weeklyStep, embedStep, changeStep];
+  // the pages aren't fixed: the README says how to add or remove one (before the change step, which stays last)
+  var addRemoveStep = 'Pages can be added or removed at any time – the README says how.';
+  var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep(course), workshopStep, ownPhoto, weeklyStep, embedStep, addRemoveStep, changeStep];
   if (onOwnServer()) return ownServerSteps(course, lmsStep, later);
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
