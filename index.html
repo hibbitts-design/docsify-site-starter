@@ -2928,7 +2928,9 @@ function addingLaterNote(course) {
       }
     }
     // removing is the same in reverse: the file and its line (and its card, when there are cards)
-    note += ' To remove a page, delete its file and its line in `_sidebar.md`' + (course.homeCards ? ' (and its card in `home.md`, if it has one)' : '') + '.';
+    var removeNote = ' To remove a page, delete its file and its line in `_sidebar.md`';
+    if (course.homeCards) removeNote += ' (and its card in `home.md`, if it has one)';
+    note += removeNote + '.';
     return note + '\n';
   }
   if (course.kind === 'guide') {
@@ -2946,6 +2948,9 @@ function addingLaterNote(course) {
   var unit = course.unit.toLowerCase();
   var last = 'module-' + String(course.count).padStart(2, '0') + '.md';
   var next = 'module-' + String(course.count + 1).padStart(2, '0') + '.md';
+  // removing is the same in reverse: the file and the same lines (and its card, with a Modules page)
+  var removeNote = 'To remove a ' + unit + ', delete its file and the same lines';
+  if (course.pages.indexOf('modules') !== -1) removeNote += ', and its card in `modules.md`';
   var scheduleToo = '';
   if (course.pages.indexOf('schedule') !== -1) {
     scheduleToo = course.lmsSchedule ? ', and its lines in `schedule.md` and `lms-schedule.md`' : ', and its lines in `schedule.md`';
@@ -2953,8 +2958,7 @@ function addingLaterNote(course) {
   return 'To add a ' + unit + ' later, copy the last ' + unit + '\'s file (such as `' + last + '` to `' + next + '`), change its heading and dates, ' +
     'then add a line for it in `_sidebar.md`' + scheduleToo + '. ' +
     (course.pages.indexOf('modules') !== -1 ? 'Add a card for it in `modules.md` too. ' : '') +
-    // removing is the same in reverse
-    'To remove a ' + unit + ', delete its file and the same lines' + (course.pages.indexOf('modules') !== -1 ? ', and its card in `modules.md`' : '') + '. ' +
+    removeNote + '. ' +
     'Once the ' + unit + 's are written, an A–Z Topics page can link each concept to the ' + unit + ' it\'s in: add `topics.md` and a line for it in `_navbar.md`, ' +
     'as in the [Open Course Starter Kit demo](https://hibbitts-design.github.io/demo-docsify-open-course-starter-kit/#/topics).\n';
 }
