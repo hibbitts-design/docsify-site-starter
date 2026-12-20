@@ -2323,7 +2323,7 @@ function makeWorkshopPages(course) {
   if (hasAgenda) pages['agenda.md'] = agenda;
 
   // each session: its banner, title and time, learning objectives, a short introduction, the Present this session line,
-  // then an activity and a button to the next session (or to Keep Going after the last)
+  // then an activity, its key points and a button to the next session (or to Keep Going after the last)
   sessions.forEach(function (session, index) {
     var heading = session.title || 'Session ' + session.number;
     var label = '';
@@ -2351,6 +2351,8 @@ function makeWorkshopPages(course) {
         : '3. **Share** what you made with the group\n\n') +
       // a fold for the answer, so people can check themselves or catch up (blank lines keep its Markdown working)
       '<details>\n<summary>Show answer</summary>\n\nAdd the answer\n\n</details>\n\n' +
+      // a short recap, for the last minute of the session and for anyone coming back to it later
+      '**Key Points**\n\n- Add a key point from this session\n- Add another\n\n' +
       nextButton + '\n';
   });
 
