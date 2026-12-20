@@ -2624,6 +2624,9 @@ function makeGuidePages(course) {
     ['about', 'About', 'about.md',
       '# About\n\nSay who this guide is for, what it covers and how to read it.\n\n' +
       '## About the Author\nA sentence or two about you.\n\n## Acknowledgements\nThank the people who helped.\n\n' +
+      // how others credit this guide when they reuse it, in the same form as the Attributions below
+      '## How to Cite\nAdd how to cite this guide, such as: *Title of the Guide* by Your Name, ' +
+      'at [its web address](https://example.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n\n' +
       // adapted open material is credited by title, author, source and license
       '## Attributions\nCredit any material adapted from others, such as: *Title of the Work* by Author Name, ' +
       'from [its source](https://example.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n'],
@@ -3883,7 +3886,7 @@ function sampleTextStep(course, folder, format) {
     }
     return 'Replace the sample text on each page – the home page\'s description and About this project' + others + ', and each page\'s sample.';
   }
-  var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page (with Attributions, for anything you adapted)' : '';
+  var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page (with How to Cite, and Attributions for anything you adapted)' : '';
   return 'Replace the sample text on each page – the learning objectives, "Write this page here…", the first page\'s sample footnote and reference' + about + '.';
 }
 
