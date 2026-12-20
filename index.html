@@ -3260,16 +3260,22 @@ function pagesForPreview() {
 }
 
 // ---- dark mode ----
-// The kits come with Docsify's dark stylesheet (Core Dark) commented out. Site Starter switches it on, so courses and
-// guides turn dark on readers' devices set to dark – as Docsify-This does with dark-mode=auto.
+// Older kit releases come with Docsify's dark stylesheet (Core Dark) commented out, newer ones with it on. Site Starter
+// switches it on, so sites turn dark on readers' devices set to dark – as Docsify-This does with dark-mode=auto.
 function switchOnDarkMode(html) {
   return html.replace(/<!--\s*(<link[^>]*core-dark\.min\.css[^>]*>)\s*-->/, '$1');
 }
 
-// The kit's page for the light and dark choice: Light only leaves Core Dark off, Auto switches it on for devices set
+// For Light only: comments Core Dark out, for kit releases that come with it on (already commented out, it's unchanged)
+function switchOffDarkMode(html) {
+  if (/<!--\s*<link[^>]*core-dark\.min\.css/.test(html)) return html;
+  return html.replace(/(<link[^>]*core-dark\.min\.css[^>]*>)/, '<!-- $1 -->');
+}
+
+// The kit's page for the light and dark choice: Light only turns Core Dark off, Auto switches it on for devices set
 // to dark, and Dark only switches it on for every device (without its media="(prefers-color-scheme: dark)")
 function kitColourScheme(html, scheme) {
-  if (scheme === 'light') return html;
+  if (scheme === 'light') return switchOffDarkMode(html);
   html = switchOnDarkMode(html);
   if (scheme === 'dark') {
     html = html.replace(/(<link[^>]*core-dark\.min\.css[^>]*?)\s*media="\(prefers-color-scheme:\s*dark\)"/, '$1');

@@ -414,6 +414,24 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('The LMS embed address on Docsify-This is light, whatever the site\'s setting', embedDifferences);
 
+  // 1b5c. a Starter Kit's light or dark choice works with kit releases that come with Core Dark commented out or on
+  var schemeDifferences = [];
+  try {
+    var darkLine = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@5/dist/themes/addons/core-dark.min.css" media="(prefers-color-scheme: dark)" />';
+    var commentedOut = '  <!-- ' + darkLine + ' -->\n';
+    var switchedOn = '  ' + darkLine + '\n';
+    [commentedOut, switchedOn].forEach(function (kitPage, index) {
+      var release = 'Core Dark on';
+      if (index === 0) release = 'Core Dark commented out';
+      if (app.kitColourScheme(kitPage, 'light') !== commentedOut) schemeDifferences.push(release + ': Light doesn\'t leave Core Dark commented out');
+      if (app.kitColourScheme(kitPage, 'auto') !== switchedOn) schemeDifferences.push(release + ': Auto doesn\'t switch Core Dark on for dark devices');
+      if (app.kitColourScheme(kitPage, 'dark').indexOf('prefers-color-scheme') !== -1) schemeDifferences.push(release + ': Dark still follows the device');
+    });
+  } catch (error) {
+    schemeDifferences.push(String(error));
+  }
+  report('A Starter Kit\'s Light, Auto and Dark work whether the kit comes with Core Dark commented out or on', schemeDifferences);
+
   // 1b6. a project's cover page, laid out like docsify.js.org's: _coverpage.md with a logo, Get started down to the home
   //      page's heading and a button for the repository once its address is known, switched on in Docsify-This and the Starter Kit
   var coverDifferences = [];
