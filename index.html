@@ -1142,7 +1142,7 @@ Changelog</textarea>
     <div id="next-steps">
       <!-- a course without topics: a reminder to add them before publishing (empty otherwise) -->
       <p id="before-publish" class="mb-4 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
-      <h3 class="text-[17px] font-semibold">Where to publish it</h3>
+      <h3 id="publish-heading" class="text-[17px] font-semibold">Where to publish your Docsify-This site</h3>
       <!-- the steps for GitHub or Codeberg: the one in the repo address, if entered -->
       <div class="mode-switch publish-switch mt-2" role="group" aria-label="Show the steps for GitHub, Codeberg or your own web server">
         <button type="button" id="publish-github" class="mode-button" aria-pressed="true">GitHub</button>
@@ -4743,6 +4743,10 @@ function showKitExample() {
 
 function showDownloadDetails() {
   showKitExample();
+  // the heading names the kind of site, as its card (or a one-kind page's intro line) can be far above
+  var publishHeading = 'Where to publish your Docsify-This site';
+  if (course.destination === 'kit') publishHeading = 'Where to publish your Docsify Starter Kit site';
+  document.getElementById('publish-heading').textContent = publishHeading;
   document.getElementById('math-field').hidden = course.destination !== 'kit';   // a Starter Kit setting
   document.getElementById('ai-field').hidden = course.destination !== 'kit';     // also a Starter Kit setting
   document.getElementById('file-list').innerHTML = makeFileList(course, pages);
