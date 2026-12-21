@@ -233,6 +233,29 @@
   .swatch[aria-pressed="true"]::after { content: ''; position: absolute; left: 50%; top: 45%; width: 0.35rem; height: 0.65rem;
     border: solid #fff; border-width: 0 2px 2px 0; transform: translate(-50%, -50%) rotate(45deg); }
   .swatch:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  /* the workshop's home page icon buttons (the chosen one has a ring, like the swatches) */
+  .icon-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .icon-choice { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5rem; height: 2.5rem; padding: 0 0.6rem;
+    border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; font-size: 18px; cursor: pointer; }
+  .icon-choice-words { font-size: 15px; color: #334155; }
+  .icon-choice[aria-pressed="true"] { border-color: transparent; box-shadow: 0 0 0 2px #0f172a; }
+  .icon-choice:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  /* the Other icon box, with the typed icon drawn inside it */
+  .icon-other { display: inline-flex; align-items: center; gap: 0.4rem; width: 10rem; height: 2.5rem; padding: 0 0.6rem;
+    border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; }
+  .icon-other input { width: 100%; min-width: 0; border: 0; padding: 0; background: transparent; font-size: 15px; color: #334155; outline: none; }
+  .icon-other:focus-within { outline: 2px solid var(--link); outline-offset: 3px; }
+  .icon-other.is-chosen { border-color: transparent; box-shadow: 0 0 0 2px #0f172a; }
+  #workshop-icon-sample { font-size: 18px; }
+  #workshop-icon-sample:empty { display: none; }
+  @media (prefers-color-scheme: dark) {
+    .icon-choice { border-color: #475569; background: #0f172a; }
+    .icon-choice-words { color: #e2e8f0; }
+    .icon-choice[aria-pressed="true"] { box-shadow: 0 0 0 2px #e2e8f0; }
+    .icon-other { border-color: #475569; background: #0f172a; }
+    .icon-other input { color: #e2e8f0; }
+    .icon-other.is-chosen { box-shadow: 0 0 0 2px #e2e8f0; }
+  }
   /* the custom colour: a small Coloris field with the hex code; a green border when it's the colour in use */
   .custom-colour { width: 7rem !important; padding: 0.3rem 2.6rem 0.3rem 0.5rem !important; font-size: 14px; }   /* room on the right for Coloris's colour square */
   .custom-colour.chosen { border-color: #16a34a; box-shadow: 0 0 0 1px #16a34a; }
@@ -678,6 +701,8 @@ Activities</textarea>
           <input type="text" id="lms-name-6" class="field-input" aria-label="Link 6 name" value="">
           <input type="text" id="lms-address-6" class="field-input" aria-label="Link 6 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
         </div>
+        <!-- shows rows 4 to 6, one per click -->
+        <button type="button" class="use-example block" id="lms-add-row">Add another link</button>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Optional – replace the examples with your own: your LMS's pages, a discussion forum, a textbook. Blank rows are left out.</span>
         <span id="lms-links-status" class="sr-only" role="status"></span>
         <button type="button" class="use-example" id="lms-example">Use the example</button>
@@ -688,6 +713,21 @@ Activities</textarea>
       <!-- workshop only: what people leave with, then its sessions, each with a page of its own (no dates, places or
            schedules to keep up to date) -->
       <div id="workshop-fields" hidden>
+      <!-- the icon at the top of the home page: a free Font Awesome icon, from the list or named, or none -->
+      <fieldset>
+        <legend id="workshop-icon-legend">Home page icon</legend>
+        <!-- the chosen icon: its classes, such as "fas fa-laptop", or "other" (the box below) or "none" -->
+        <input type="hidden" id="workshop-icon" value="fas fa-chalkboard-user">
+        <div id="workshop-icon-choices" class="icon-choices" role="group" aria-labelledby="workshop-icon-legend" aria-describedby="workshop-icon-help">
+          <!-- makeIconChoices() adds the buttons here, before the Other icon box -->
+          <span class="icon-other" id="workshop-icon-other-box">
+            <span id="workshop-icon-sample" aria-hidden="true"></span>
+            <input type="text" id="workshop-icon-other" aria-label="Other icon name" aria-describedby="workshop-icon-help" autocapitalize="off" spellcheck="false" placeholder="Other icon">
+          </span>
+        </div>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="workshop-icon-help">At the top of the home page, in the theme colour.</span>
+        <span id="workshop-icon-status" class="sr-only" role="status"></span>   <!-- reads the warning out to screen readers -->
+      </fieldset>
       <!-- what people leave with: shown on the home page, each line with a check -->
       <fieldset>
         <legend id="leave-with-legend">What people leave with</legend>
@@ -703,11 +743,14 @@ Activities</textarea>
         <textarea id="session-titles" aria-describedby="session-titles-help" rows="3" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-help">One per line, in order – each becomes that session's title.</span>
         <button type="button" class="use-example" data-example-for="session-titles" data-watches="session-titles">Use the example</button>
-        <!-- times, not dates: a workshop is often run again, so a time of day stays true -->
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-times">Session times <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <textarea id="session-times" aria-describedby="session-times-help" rows="3" class="field-input" placeholder="1:00–1:40 pm&#10;1:45–2:35 pm&#10;2:45–3:30 pm"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-times-help">One per line, in order – add the day for a longer workshop, such as <em>Day 2 · 9:00–10:30 am</em>.</span>
-        <button type="button" class="use-example" data-example-for="session-times" data-watches="session-times">Use the example</button>
+        <!-- times, not dates (a workshop is often run again); often set later, so the box opens from a link -->
+        <button type="button" class="use-example block mt-4" id="add-session-times">Add session times</button>
+        <div id="session-times-field" hidden>
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-times">Session times <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+          <textarea id="session-times" aria-describedby="session-times-help" rows="3" class="field-input" placeholder="1:00–1:40 pm&#10;1:45–2:35 pm&#10;2:45–3:30 pm"></textarea>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-times-help">One per line, in order – add the day for a longer workshop, such as <em>Day 2 · 9:00–10:30 am</em>.</span>
+          <button type="button" class="use-example" data-example-for="session-times" data-watches="session-times">Use the example</button>
+        </div>
       </fieldset>
       </div>
 
@@ -811,14 +854,15 @@ Changelog</textarea>
         <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">additional pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
-           Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose -->
+           Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose.
+           Contact starts unticked: most workshops are one-off, and Keep Going has the contact details then -->
       <fieldset id="workshop-pages-fieldset" hidden>
         <legend>Additional pages</legend>
         <div class="checks checks-stacked" id="workshop-pages">
           <label><input type="checkbox" value="setup"> Setup</label>
           <label id="workshop-agenda-choice"><input type="checkbox" value="agenda" checked> Agenda</label>
           <label><input type="checkbox" value="resources" checked> Resources</label>
-          <label><input type="checkbox" value="contact" checked> Contact</label>
+          <label><input type="checkbox" value="contact"> Contact</label>
         </div>
       </fieldset>
 
@@ -979,9 +1023,8 @@ Changelog</textarea>
         <input type="hidden" id="edit-link-workshop" value="repo">   <!-- the repository, as for courses -->
       </fieldset>
 
-      <!-- courses and workshops (guides always have one): a search box in the sidebar. Each keeps its own choice in a hidden
-           field: off at first for a course, as in the Open Course Starter Kit, and on for a workshop, so participants can
-           find a step again during a session. '' means not chosen yet: the box keeps a choice saved before there were two -->
+      <!-- courses only (the other kinds always have search): a search box in the sidebar, off at first as in the Open
+           Course Starter Kit. '' means not chosen yet: the box keeps a choice saved before there were two kinds with it -->
       <fieldset id="search-fieldset">
         <legend>Search box</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box"> In the sidebar, below the <span id="search-box-name">course</span> name</label>
@@ -1680,6 +1723,7 @@ function readForm() {
     sessionTimes: readLines(document.getElementById('session-times').value),      // each session's time, such as "1:00–1:40 pm"
     // what people leave with, one line each (blank lines left out)
     leaveWith: readLines(document.getElementById('leave-with').value).filter(function (line) { return line !== ''; }),
+    workshopIcon: readWorkshopIcon(),   // the home page icon's classes, such as 'fas fa-chalkboard-user', or 'none'
     workshopLinks: kind === 'workshop' ? readLmsLinks('workshop') : [],   // a workshop's Quick Links
     workshopPages: kind === 'workshop' ? checkedValues('workshop-pages') : [],   // a workshop's other pages: 'agenda', 'resources', 'setup', 'contact'
     pages: coursePages(),
@@ -1710,11 +1754,206 @@ function readForm() {
     cardIcons: document.getElementById('project-card-icons').checked,   // an icon before each card's title
     coverTitle: document.getElementById('cover-title').value.trim(),   // the cover's own title ('' to follow the site name)
     coverButtons: readCoverButtons(),   // its two buttons' names and addresses ('' for the defaults)
-    search: usesOutline(kind) || document.getElementById('search-box').checked,   // a search box in the sidebar (guides and projects always)
+    // a search box in the sidebar: always for guides, projects and workshops
+    search: usesOutline(kind) || kind === 'workshop' || document.getElementById('search-box').checked,
     colours: colours,
     aiTools: readAITools(),   // 'none', 'welcome' (llms.txt) or 'decline' (robots.txt), for a Starter Kit
     destination: document.querySelector('input[name="destination"]:checked').value
   };
+}
+
+// ---- the workshop's home page icon ----
+
+// Size words to skip in pasted code (the home page sets its own size)
+var iconSizeWords = ['fa-xs', 'fa-sm', 'fa-lg', 'fa-xl', 'fa-2xl', 'fa-fw', 'fa-1x', 'fa-2x', 'fa-3x', 'fa-4x', 'fa-5x',
+  'fa-6x', 'fa-7x', 'fa-8x', 'fa-9x', 'fa-10x'];
+
+// An icon's classes, such as 'fas fa-rocket', from a typed name or pasted code ('' if there's no name)
+// Works for: rocket, fa-rocket, fa-solid fa-rocket, :fas fa-rocket: and <i class="fa-regular fa-heart"></i>
+function iconFromText(text) {
+  text = text.trim().toLowerCase();
+  // pasted code: keep just what's inside class="…"
+  var classStart = text.indexOf('class="');
+  if (classStart !== -1) {
+    text = text.slice(classStart + 7);
+    text = text.slice(0, text.indexOf('"'));
+  }
+  text = text.split(':').join(' ');   // the Docsify form, :fas fa-rocket:
+  var words = text.split(' ');
+  var style = 'fas';   // solid, unless another style is named
+  var name = '';
+  for (var i = 0; i < words.length; i++) {
+    var word = words[i];
+    if (word === 'fa-solid' || word === 'fas') {
+      style = 'fas';
+    } else if (word === 'fa-regular' || word === 'far') {
+      style = 'far';
+    } else if (word === 'fa-brands' || word === 'fab') {
+      style = 'fab';
+    } else if (word === '' || word === 'fa' || iconSizeWords.indexOf(word) !== -1) {
+      continue;   // nothing, or a size: skip it
+    } else if (word.indexOf('fa-') === 0) {
+      name = word.slice(3);   // fa-rocket → rocket
+    } else if (name === '') {
+      name = word;   // a plain name, such as rocket
+    }
+  }
+  // a name is letters, numbers and hyphens only
+  if (!/^[a-z0-9-]+$/.test(name)) return '';
+  return style + ' fa-' + name;
+}
+
+// The icons to choose from: [classes, name]
+var workshopIcons = [
+  ['fas fa-chalkboard-user', 'Chalkboard'], ['fas fa-users', 'People'], ['fas fa-comments', 'Comments'],
+  ['fas fa-universal-access', 'Accessibility'], ['fas fa-laptop', 'Laptop'], ['fas fa-code', 'Code'],
+  ['fas fa-video', 'Video'], ['fas fa-lightbulb', 'Lightbulb'], ['fas fa-palette', 'Palette'], ['fas fa-pen', 'Pen'],
+  ['fas fa-wrench', 'Wrench'], ['fas fa-book-open', 'Book'], ['fas fa-magnifying-glass', 'Magnifying glass'],
+  ['fas fa-flask', 'Flask'], ['fas fa-chart-line', 'Chart'], ['fas fa-calculator', 'Calculator'],
+  ['fas fa-globe', 'Globe'], ['fas fa-heart-pulse', 'Health'], ['fas fa-leaf', 'Leaf'], ['fas fa-briefcase', 'Briefcase']
+];
+
+// Adds a button for each icon, then None, before the Other icon box
+function makeIconChoices() {
+  var html = '';
+  workshopIcons.forEach(function (item) {
+    html += '<button type="button" class="icon-choice" data-icon="' + item[0] + '" aria-label="' + item[1] + '" title="' + item[1] + '">' +
+      '<i class="' + item[0] + '" aria-hidden="true"></i></button>';
+  });
+  html += '<button type="button" class="icon-choice icon-choice-words" data-icon="none">None</button>';
+  document.getElementById('workshop-icon-choices').insertAdjacentHTML('afterbegin', html);
+}
+makeIconChoices();
+
+// Choosing a button: its icon becomes the answer
+document.getElementById('workshop-icon-choices').addEventListener('click', function (event) {
+  var button = event.target.closest('button');
+  if (!button) return;
+  chooseWorkshopIcon(button.dataset.icon);
+});
+
+// Sets the chosen icon and updates the site
+function chooseWorkshopIcon(value) {
+  var field = document.getElementById('workshop-icon');
+  if (field.value === value) return;
+  field.value = value;
+  field.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+// Typing in the Other icon box chooses it; emptying it goes back to the chalkboard
+var otherIconBox = document.getElementById('workshop-icon-other');
+otherIconBox.addEventListener('input', function () {
+  var field = document.getElementById('workshop-icon');
+  if (otherIconBox.value.trim() !== '') {
+    field.value = 'other';   // the form's input listener then updates the site
+  } else if (field.value === 'other') {
+    field.value = 'fas fa-chalkboard-user';
+  }
+});
+// Clicking back into the box chooses its icon again
+otherIconBox.addEventListener('focus', function () {
+  if (otherIconBox.value.trim() !== '') chooseWorkshopIcon('other');
+});
+
+// The chosen icon's classes, or 'none' (an empty Other box means the chalkboard)
+function readWorkshopIcon() {
+  var choice = document.getElementById('workshop-icon').value;
+  if (choice !== 'other') return choice;
+  var icon = iconFromText(document.getElementById('workshop-icon-other').value);
+  if (icon === '') return 'fas fa-chalkboard-user';
+  return icon;
+}
+
+// Loads Font Awesome's styles once, to draw the icons (the same version as the kits)
+var iconStylesLoading = null;
+function loadIconStyles() {
+  if (iconStylesLoading) return iconStylesLoading;
+  var base = 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.6.0/css/';
+  var loads = ['fontawesome.css', 'solid.css', 'regular.css', 'brands.css'].map(function (file) {
+    return new Promise(function (resolve) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = base + file;
+      link.onload = resolve;
+      link.onerror = resolve;   // offline: the icons just don't show
+      document.head.appendChild(link);
+    });
+  });
+  iconStylesLoading = Promise.all(loads);
+  return iconStylesLoading;
+}
+
+// Reads the warning out to screen readers (only when it changes, so it isn't repeated)
+function setIconStatus(text) {
+  var status = document.getElementById('workshop-icon-status');
+  if (status.textContent !== text) status.textContent = text;
+}
+
+// Sets the help line (only when it changes, so its link keeps focus)
+var iconHelpShown = '';
+function setIconHelp(html, isWarning) {
+  var help = document.getElementById('workshop-icon-help');
+  if (iconHelpShown === html) return;
+  iconHelpShown = html;
+  help.innerHTML = html;
+  help.classList.toggle('help-warning', isWarning);
+}
+
+// Marks the chosen icon, draws the typed one, and warns if it isn't a free Font Awesome icon
+function showWorkshopIcon() {
+  var chosen = document.getElementById('workshop-icon').value;
+  var sample = document.getElementById('workshop-icon-sample');
+  // a ring on the chosen icon, and the icons in the theme colour
+  var theme = '#0374b5';
+  if (course && course.colours) theme = course.colours.theme;
+  document.querySelectorAll('#workshop-icon-choices button').forEach(function (button) {
+    if (button.dataset.icon === chosen) {
+      button.setAttribute('aria-pressed', 'true');
+    } else {
+      button.setAttribute('aria-pressed', 'false');
+    }
+    if (!button.classList.contains('icon-choice-words')) button.style.color = theme;
+  });
+  document.getElementById('workshop-icon-other-box').classList.toggle('is-chosen', chosen === 'other');
+  sample.style.color = theme;
+  if (chosenKind() === 'workshop') loadIconStyles();
+  var usualHelp = 'At the top of the home page, in the theme colour – or type any free ' +
+    '<a href="https://fontawesome.com/search?ic=free" target="_blank" rel="noopener" class="underline underline-offset-2">Font Awesome ' +
+    '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> icon name.';
+  var typed = document.getElementById('workshop-icon-other').value.trim();
+  if (typed === '') {
+    sample.innerHTML = '';
+    setIconHelp(usualHelp, false);
+    setIconStatus('');
+    return;
+  }
+  var icon = iconFromText(typed);
+  loadIconStyles().then(function () {
+    var drawn = document.createElement('i');
+    if (icon !== '') drawn.className = icon;
+    sample.innerHTML = '';
+    sample.appendChild(drawn);
+    // a free icon has a character in Font Awesome's styles; a misspelled one has none
+    var character = getComputedStyle(drawn, '::before').content;
+    var found = icon !== '' && character !== 'none' && character !== 'normal' && character !== '""';
+    if (!found) sample.innerHTML = '';
+    // warn only while the typed icon is the chosen one
+    if (!found && document.getElementById('workshop-icon').value === 'other') {
+      var warning = 'This isn\'t one of the free Font Awesome icons, so the home page shows no icon – check its name on fontawesome.com.';
+      setIconHelp(warning, true);
+      setIconStatus(warning);
+    } else {
+      setIconHelp(usualHelp, false);
+      setIconStatus('');
+    }
+  });
+}
+
+// For the workshop README: where to change the home page icon
+function workshopIconNote(course) {
+  if (course.workshopIcon === 'none') return '';
+  return ' The home page icon is on the first line of `home.md` – swap in any free ' +
+    '[Font Awesome](https://fontawesome.com/search?ic=free) icon name.';
 }
 
 // ---- each week's placeholder banner ----
@@ -2263,7 +2502,11 @@ function makeWorkshopPages(course) {
   });
   // a link to the Agenda page, when there is one
   var agendaLink = hasAgenda ? '\n[View the full agenda →](agenda)\n' : '';
-  pages['home.md'] = '<span style="color: var(--theme-color)">:fas fa-chalkboard-user fa-2x:</span>\n\n# ' + course.title + '\n\n' + description + '\n\n' +
+  // the icon at the top, in the theme colour (unless None was chosen)
+  var iconLine = '';
+  var icon = course.workshopIcon || 'fas fa-chalkboard-user';
+  if (icon !== 'none') iconLine = '<span style="color: var(--theme-color)">:' + icon + ' fa-2x:</span>\n\n';
+  pages['home.md'] = iconLine + '# ' + course.title + '\n\n' + description + '\n\n' +
     '### You\'ll Leave With\n\n' + leaveWithLines + '\n\n' +
     '[Start the Workshop »](welcome \':class=button-rounded\')\n\n---\n\n' +
     '## ' + (oneSession ? 'The Session' : 'The Sessions') + '\n' + sessionList + agendaLink + '\n' +
@@ -2949,7 +3192,7 @@ function addingLaterNote(course) {
     var nextSession = 'session-' + String(course.sessionCount + 1).padStart(2, '0') + '.md';
     return 'To add a session later, copy the last session\'s file (such as `' + lastSession + '` to `' + nextSession + '`), change its title, time ' +
       'and Present this session link, then add its lines in ' + workshopSessionFiles(course) + '. ' +
-      'To remove a session, delete its file and its lines in the same files.\n';
+      'To remove a session, delete its file and its lines in the same files.' + workshopIconNote(course) + '\n';
   }
   var unit = course.unit.toLowerCase();
   var last = 'module-' + String(course.count).padStart(2, '0') + '.md';
@@ -7530,7 +7773,7 @@ function showContinueChoice(kind) {
   continueKind = kind;
 }
 
-// Courses and workshops each keep their own Search box choice the same way (guides and projects always have one)
+// Courses keep their own Search box choice the same way (the other kinds always have search)
 var searchKind = null;
 function showSearchChoice(kind) {
   if (usesOutline(kind)) return;
@@ -7631,7 +7874,7 @@ function showFieldsFor(kind) {
   ['guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('search-fieldset').hidden = hasOutline;
+  document.getElementById('search-fieldset').hidden = hasOutline || isWorkshop;   // only courses have the choice
   document.getElementById('other-pages-fieldset').hidden = kind !== 'course';
   document.getElementById('workshop-pages-fieldset').hidden = !isWorkshop;
   document.getElementById('project-pages-fieldset').hidden = !isProject;
@@ -7661,7 +7904,7 @@ function showFieldsFor(kind) {
     moreOptions = 'additional pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
   if (isWorkshop) {
-    moreOptions = 'additional pages, Quick Links, Welcome banner, license, Markdown link, search box, custom CSS and favicon';
+    moreOptions = 'additional pages, Quick Links, Welcome banner, license, Markdown link, custom CSS and favicon';
   }
   if (isProject) {
     moreOptions = 'additional pages, navbar links, license, Markdown link, custom CSS and favicon';
@@ -7731,9 +7974,60 @@ document.getElementById('title').addEventListener('input', updateCoverTitlePlace
   });
 });
 
+// A course's Quick Links: 3 rows at first, then one more for each "Add another link" click
+var courseLinkRowsAdded = 3;
+
+// True if a Quick Links row has a name or an address in it
+function rowHasLink(row) {
+  var name = document.getElementById('lms-name-' + row).value.trim();
+  var address = document.getElementById('lms-address-' + row).value.trim();
+  return name !== '' || address !== '';
+}
+
+// How many rows to show: the rows added, or more if a later row has a link (as from saved answers)
+function courseLinkRowCount() {
+  var count = courseLinkRowsAdded;
+  for (var row = count + 1; row <= 6; row++) {
+    if (rowHasLink(row)) count = row;
+  }
+  return count;
+}
+
+function showCourseLinkRows() {
+  var count = courseLinkRowCount();
+  for (var row = 4; row <= 6; row++) {
+    document.getElementById('lms-name-' + row).hidden = row > count;
+    document.getElementById('lms-address-' + row).hidden = row > count;
+  }
+  document.getElementById('lms-add-row').hidden = count === 6;   // no more rows to add
+}
+
+document.getElementById('lms-add-row').addEventListener('click', function () {
+  courseLinkRowsAdded = courseLinkRowCount() + 1;
+  showCourseLinkRows();
+  document.getElementById('lms-name-' + courseLinkRowsAdded).focus();
+});
+
+// Session times: hidden until "Add session times" is clicked, or once there are times
+var sessionTimesOpened = false;
+function showSessionTimes() {
+  var hasTimes = document.getElementById('session-times').value.trim() !== '';
+  var isOpen = sessionTimesOpened || hasTimes;
+  document.getElementById('session-times-field').hidden = !isOpen;
+  document.getElementById('add-session-times').hidden = isOpen;
+}
+document.getElementById('add-session-times').addEventListener('click', function () {
+  sessionTimesOpened = true;
+  showSessionTimes();
+  document.getElementById('session-times').focus();
+});
+
 function update() {
   showFieldsFor(chosenKind());
   course = readForm();
+  showWorkshopIcon();
+  showSessionTimes();
+  showCourseLinkRows();
   pages = makePages(course);
   saveForm();
   showSwatchState();

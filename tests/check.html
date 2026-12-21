@@ -432,6 +432,31 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A Starter Kit\'s Light, Auto and Dark work whether the kit comes with Core Dark commented out or on', schemeDifferences);
 
+  // 1b5d. the workshop's home page icon: typed or pasted names, and the home page's first line
+  var iconDifferences = [];
+  try {
+    var named = [
+      ['rocket', 'fas fa-rocket'],
+      ['fa-rocket', 'fas fa-rocket'],
+      ['fa-solid fa-rocket', 'fas fa-rocket'],
+      [':fas fa-rocket fa-2x:', 'fas fa-rocket'],
+      ['<i class="fa-regular fa-heart"></i>', 'far fa-heart'],
+      ['<i class="fa-brands fa-github fa-lg"></i>', 'fab fa-github'],
+      ['', '']
+    ];
+    named.forEach(function (pair) {
+      var icon = app.iconFromText(pair[0]);
+      if (icon !== pair[1]) iconDifferences.push('"' + pair[0] + '" gives "' + icon + '", not "' + pair[1] + '"');
+    });
+    var laptop = app.makePages(Object.assign({}, answers.workshop, { workshopIcon: 'fas fa-laptop' }))['home.md'];
+    if (laptop.indexOf(':fas fa-laptop fa-2x:') !== 0 && laptop.indexOf('>:fas fa-laptop fa-2x:<') === -1) iconDifferences.push('the home page doesn\'t start with the chosen icon');
+    var noIcon = app.makePages(Object.assign({}, answers.workshop, { workshopIcon: 'none' }))['home.md'];
+    if (noIcon.indexOf('# ') !== 0) iconDifferences.push('with None, the home page doesn\'t start with its title');
+  } catch (error) {
+    iconDifferences.push(String(error));
+  }
+  report('A workshop\'s home page icon can be chosen, named or left out', iconDifferences);
+
   // 1b6. a project's cover page, laid out like docsify.js.org's: _coverpage.md with a logo, Get started down to the home
   //      page's heading and a button for the repository once its address is known, switched on in Docsify-This and the Starter Kit
   var coverDifferences = [];
