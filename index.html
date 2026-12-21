@@ -623,17 +623,6 @@
             <option value="Unit">Units</option>
           </select>
         </div>
-        <!-- the Modules page (every week, module or unit on a card): none, or listed in the sidebar (above the modules) or
-             the navbar (after the Syllabus, where the Schedule usually is). It follows the unit until it's chosen by hand:
-             the navbar for modules or units, none for weeks -->
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="modules-page"><span id="modules-page-name">Modules</span> list page</label>
-        <select id="modules-page" class="field-input" style="width:auto">
-          <option value="none">None</option>
-          <option value="navbar">In the navbar</option>
-          <option value="sidebar">In the sidebar</option>
-        </select>
-        <!-- "yes" once the Modules page is chosen by hand, so changing the unit no longer changes it -->
-        <input type="hidden" id="modules-page-chosen" value="">
         <!-- dates are optional: unticked, the First day is kept (and comes back when ticked again) but not used -->
         <div class="checks mt-4">
           <label><input type="checkbox" id="use-dates" checked> <span id="use-dates-name">Add dates to each week</span></label>
@@ -668,15 +657,18 @@
         <!-- the same warning, read out by screen readers as it appears (the help above is only read on moving into the box) -->
         <span id="assignments-status" class="sr-only" role="status"></span>
         <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
-        <!-- last, what's the same for every week (rarely changed): the headings each week's page starts with (a starting point to change later),
-             one per line -->
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
-        <textarea id="week-sections" aria-describedby="week-sections-help" rows="5" class="field-input">Learning Objectives
+        <!-- last, what's the same for every week (rarely changed): the headings each week's page starts with, behind a link
+             (open once they've been changed) -->
+        <button type="button" class="use-example block mt-4" id="change-week-sections">Change the headings on each <span id="change-week-sections-unit">week</span>'s page</button>
+        <div id="week-sections-field" hidden>
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
+          <textarea id="week-sections" aria-describedby="week-sections-help" rows="5" class="field-input">Learning Objectives
 Overview
 Slides
 Readings
 Activities</textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One per line, in order – every week starts with these.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One per line, in order – every week starts with these.</span>
+        </div>
       </fieldset>
 
       <!-- in the main steps, as Quick Links change the site (its sidebar) and the steps after it -->
@@ -940,6 +932,21 @@ Changelog</textarea>
         <!-- the Syllabus page: on by default, with or without an LMS; unchecked, the Welcome page links to the LMS syllabus
              (a Quick Links line named Syllabus or Outline) instead -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus link in Quick Links instead.</span>
+      </fieldset>
+
+      <!-- course only: the Modules page (every week, module or unit on a card): none, or listed in the sidebar (above the
+           modules) or the navbar (after the Syllabus). It follows the unit until it's chosen by hand: the navbar for
+           modules or units, none for weeks -->
+      <fieldset id="modules-page-fieldset">
+        <legend id="modules-page-legend"><span id="modules-page-name">Modules</span> list page</legend>
+        <select id="modules-page" class="field-input" style="width:auto" aria-labelledby="modules-page-legend" aria-describedby="modules-page-help">
+          <option value="none">None</option>
+          <option value="navbar">In the navbar</option>
+          <option value="sidebar">In the sidebar</option>
+        </select>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="modules-page-help">A page with every <span id="modules-page-unit">week</span> on a card.</span>
+        <!-- "yes" once the Modules page is chosen by hand, so changing the unit no longer changes it -->
+        <input type="hidden" id="modules-page-chosen" value="">
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -7878,6 +7885,7 @@ function showFieldsFor(kind) {
   });
   document.getElementById('search-fieldset').hidden = hasOutline || isWorkshop;   // only courses have the choice
   document.getElementById('other-pages-fieldset').hidden = kind !== 'course';
+  document.getElementById('modules-page-fieldset').hidden = kind !== 'course';
   document.getElementById('workshop-pages-fieldset').hidden = !isWorkshop;
   document.getElementById('project-pages-fieldset').hidden = !isProject;
   // a workshop of one session has no Agenda to choose
@@ -7901,7 +7909,10 @@ function showFieldsFor(kind) {
   // a course's banner is for its Course Welcome page, so it's hidden without one (a workshop always has its Welcome page)
   var hasWelcome = isWorkshop || document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
   document.getElementById('photo-fieldset').hidden = isProject || (!isGuide && !hasWelcome);
-  var moreOptions = 'additional pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + 'license, Markdown link, search box, custom CSS and favicon';
+  // a course's list page is named after its units, such as "Units list page"
+  var listPage = 'Modules list page';
+  if (document.getElementById('unit').value === 'Unit') listPage = 'Units list page';
+  var moreOptions = 'additional pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + listPage + ', license, Markdown link, search box, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'additional pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
@@ -8010,6 +8021,21 @@ document.getElementById('lms-add-row').addEventListener('click', function () {
   document.getElementById('lms-name-' + courseLinkRowsAdded).focus();
 });
 
+// A course's week headings: hidden until the link is clicked, or once they've been changed
+var weekSectionsOpened = false;
+function showWeekSections() {
+  var box = document.getElementById('week-sections');
+  var isChanged = box.value !== box.defaultValue;
+  var isOpen = weekSectionsOpened || isChanged;
+  document.getElementById('week-sections-field').hidden = !isOpen;
+  document.getElementById('change-week-sections').hidden = isOpen;
+}
+document.getElementById('change-week-sections').addEventListener('click', function () {
+  weekSectionsOpened = true;
+  showWeekSections();
+  document.getElementById('week-sections').focus();
+});
+
 // Session times: hidden until "Add session times" is clicked, or once there are times
 var sessionTimesOpened = false;
 function showSessionTimes() {
@@ -8030,6 +8056,7 @@ function update() {
   showWorkshopIcon();
   showSessionTimes();
   showCourseLinkRows();
+  showWeekSections();
   pages = makePages(course);
   saveForm();
   showSwatchState();
@@ -8069,6 +8096,8 @@ function update() {
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
   document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
   document.getElementById('modules-page-name').textContent = modulesPageTitle(course);
+  document.getElementById('modules-page-unit').textContent = unitName;
+  document.getElementById('change-week-sections-unit').textContent = unitName;
   document.getElementById('week-sections-help').textContent = 'One per line, in order – every ' + unitName + ' starts with these.';
   // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
