@@ -534,7 +534,7 @@
   <div class="jumpstart-form">
   <!-- the form's panel has the Docsify-This Web Page Builder's colours, off-white or dark grey, and its dark-mode shadow, so its fields stand out as they do there -->
   <div class="max-w-[68ch] mx-auto bg-[#fafbfc] dark:bg-[#111827] border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
-    <h2 class="text-[19px] font-semibold mb-1">Your site</h2>
+    <h2 id="form-heading" class="text-[19px] font-semibold mb-1">Your site</h2>
     <!-- Start over and Open a saved copy sit up top, where someone coming back looks first (each link 24px tall, the WCAG 2.2 minimum) -->
     <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-5">Only the title is needed – everything else is optional, and you can change any of it later.
       <span class="block text-[16px] mt-1">Saved in this browser ·
@@ -7505,6 +7505,9 @@ function showOnlySite() {
   document.getElementById('header-both').hidden = true;
   if (onlySite === 'docsify-this') document.getElementById('header-docsify-this').hidden = false;
   if (onlySite === 'kit') document.getElementById('header-kit').hidden = false;
+  // the form's heading names the kind too (the usual page says "Your site", as the kind is chosen at the end)
+  if (onlySite === 'docsify-this') document.getElementById('form-heading').textContent = 'Your Docsify-This site';
+  if (onlySite === 'kit') document.getElementById('form-heading').textContent = 'Your Docsify Starter Kit site';
 }
 
 function loadAnswers() {
