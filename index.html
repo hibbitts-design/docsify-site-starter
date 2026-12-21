@@ -718,13 +718,13 @@ Activities</textarea>
             <input type="text" id="workshop-icon-other" aria-label="Other icon name" aria-describedby="workshop-icon-help" autocapitalize="off" spellcheck="false" placeholder="Other icon">
           </span>
         </div>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="workshop-icon-help">At the top of the home page, in the theme colour.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="workshop-icon-help">At the top of the home page, in the theme color.</span>
         <span id="workshop-icon-status" class="sr-only" role="status"></span>   <!-- reads the warning out to screen readers -->
       </fieldset>
       <!-- what people leave with: shown on the home page, each line with a check -->
       <fieldset>
         <legend id="leave-with-legend">What people leave with</legend>
-        <textarea id="leave-with" aria-labelledby="leave-with-legend" aria-describedby="leave-with-help" rows="3" class="field-input" placeholder="A page of your own, published at a link you can share&#10;A Creative Commons licence chosen for your work&#10;Next steps for growing that page into a guide or course"></textarea>
+        <textarea id="leave-with" aria-labelledby="leave-with-legend" aria-describedby="leave-with-help" rows="3" class="field-input" placeholder="A page of your own, published at a link you can share&#10;A Creative Commons license chosen for your work&#10;Next steps for growing that page into a guide or course"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="leave-with-help">Optional – one per line, shown with a checkmark on the home page.</span>
         <button type="button" class="use-example" data-example-for="leave-with" data-watches="leave-with">Use the example</button>
       </fieldset>
@@ -839,6 +839,24 @@ Changelog</textarea>
         </div>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-images-help">Grey placeholders to start – swap in your own later.</span>
         </div>
+      </fieldset>
+
+      <!-- project documentation only, in the main steps (developers know their repository's address from the start): links
+           to other sites in the navbar, such as the project's GitHub repository or its website (blank rows left out) -->
+      <fieldset id="project-links-fieldset" hidden>
+        <legend>Navbar links</legend>
+        <div class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2" id="project-rows">
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Name</span>
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
+          <input type="text" id="project-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="project-links-help" placeholder="GitHub" value="">
+          <input type="text" id="project-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project" value="">
+          <input type="text" id="project-name-2" class="field-input" aria-label="Link 2 name" placeholder="Website" value="">
+          <input type="text" id="project-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+          <input type="text" id="project-name-3" class="field-input" aria-label="Link 3 name" placeholder="Demo" value="">
+          <input type="text" id="project-address-3" class="field-input" aria-label="Link 3 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+        </div>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-links-help"></span>
+        <span id="project-links-status" class="sr-only" role="status"></span>
       </fieldset>
       </div>
 
@@ -973,24 +991,6 @@ Changelog</textarea>
         </div>
       </fieldset>
 
-      <!-- project documentation only: links to other sites in the navbar, such as the project's GitHub repository or
-           its website (a name and an address on each row, blank rows left out) -->
-      <fieldset id="project-links-fieldset" hidden>
-        <legend>Navbar links</legend>
-        <div class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2" id="project-rows">
-          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Name</span>
-          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
-          <input type="text" id="project-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="project-links-help" placeholder="GitHub" value="">
-          <input type="text" id="project-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project" value="">
-          <input type="text" id="project-name-2" class="field-input" aria-label="Link 2 name" placeholder="Website" value="">
-          <input type="text" id="project-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
-          <input type="text" id="project-name-3" class="field-input" aria-label="Link 3 name" placeholder="Demo" value="">
-          <input type="text" id="project-address-3" class="field-input" aria-label="Link 3 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
-        </div>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-links-help"></span>
-        <span id="project-links-status" class="sr-only" role="status"></span>
-      </fieldset>
-
       <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
       <fieldset id="continue-fieldset">
         <legend>Continue reading link</legend>
@@ -1031,12 +1031,12 @@ Changelog</textarea>
         <input type="hidden" id="edit-link-workshop" value="repo">   <!-- the repository, as for courses -->
       </fieldset>
 
-      <!-- courses and workshops (guides and projects always have one): a search box in the sidebar. Each keeps its own
-           choice: off at first for a course, as in the Open Course Starter Kit, and on for a workshop, so participants can
-           find a step again. '' means not chosen yet: the box keeps a choice saved before there were two kinds with it -->
+      <!-- courses and workshops (guides and projects always have one): a search box in the sidebar, on at first so
+           students and participants can find a page again. Each keeps its own choice; '' means not chosen yet: the box
+           keeps a choice saved before there were two kinds with it -->
       <fieldset id="search-fieldset">
         <legend>Search box</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box"> In the sidebar, below the <span id="search-box-name">course</span> name</label>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box" checked> In the sidebar, below the <span id="search-box-name">course</span> name</label>
         <input type="hidden" id="search-box-course" value="">
         <input type="hidden" id="search-box-workshop" value="on">
       </fieldset>
@@ -1927,7 +1927,7 @@ function showWorkshopIcon() {
   document.getElementById('workshop-icon-other-box').classList.toggle('is-chosen', chosen === 'other');
   sample.style.color = theme;
   if (chosenKind() === 'workshop') loadIconStyles();
-  var usualHelp = 'At the top of the home page, in the theme colour – or type any free ' +
+  var usualHelp = 'At the top of the home page, in the theme color – or type any free ' +
     '<a href="https://fontawesome.com/search?ic=free" target="_blank" rel="noopener" class="underline underline-offset-2">Font Awesome ' +
     '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> icon name.';
   var typed = document.getElementById('workshop-icon-other').value.trim();
@@ -6378,7 +6378,7 @@ function replacedPicturesNote(forCourse) {
   if (!replaceRepo || publishSite !== 'github') return '';
   if (forCourse.kind === 'project') return '';   // a project has no pictures
   var pictures = forCourse.kind === 'guide' ? 'the cover' : 'the banners';
-  return '<p class="mt-3">If a picture still looks as it was, such as ' + pictures + ' in your old colour, your browser is ' +
+  return '<p class="mt-3">If a picture still looks as it was, such as ' + pictures + ' in your old color, your browser is ' +
     'showing its saved copy – reload the page with Shift held down, or look again in 10 minutes.</p>';
 }
 
@@ -7795,7 +7795,12 @@ function showSearchChoice(kind) {
   if (searchKind === kind || firstCourse) {
     kept.value = box.checked ? 'on' : 'off';
   } else {
-    box.checked = kept.value === 'on';   // switching to this kind: its own choice (a course not chosen yet: off)
+    // switching to this kind: its own choice (on, if it hasn't been chosen yet)
+    if (kept.value === 'off') {
+      box.checked = false;
+    } else {
+      box.checked = true;
+    }
   }
   searchKind = kind;
 }
@@ -7925,7 +7930,7 @@ function showFieldsFor(kind) {
     moreOptions = 'additional pages, Quick Links, Welcome banner, license, Markdown link, search box, custom CSS and favicon';
   }
   if (isProject) {
-    moreOptions = 'additional pages, navbar links, license, Markdown link, custom CSS and favicon';
+    moreOptions = 'additional pages, license, Markdown link, custom CSS and favicon';
   }
   document.getElementById('project-links-fieldset').hidden = !isProject;
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
