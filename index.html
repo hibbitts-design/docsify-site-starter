@@ -434,7 +434,7 @@
         <svg aria-hidden="true" class="shrink-0 mt-0.5" style="height:44px; width:auto;" viewBox="3.4 2.8 17.6 19.4" stroke="#0e1320" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15C7.6 15 4.2 12.2 4.2 7.6C8.6 7.6 12 10.4 12 15Z" fill="#2ece53"/><path d="M12 12.6C12 7.4 15.2 3.6 20.2 3.6C20.2 8.8 17 12.6 12 12.6Z" fill="#2ece53"/><rect x="10.9" y="11.4" width="2.2" height="10" rx="1.1" fill="#2ece53"/><path d="M15.3 7.5C16.1 6.5 17.1 5.8 18.3 5.5" fill="none" stroke="#fff" stroke-width="0.9"/><circle cx="14.5" cy="8.8" r="0.45" fill="#fff" stroke="none"/></svg>
         <div>
           <h1 class="text-[28px] leading-9 font-bold tracking-tight"><span class="title-docsify">Docsify</span> <span class="title-name">Site Starter</span> <span class="version-tag">v0.9.0 Beta</span></h1>
-          <div class="header-description text-[17px] text-stone-600 dark:text-stone-300 mt-0.5">Answer a few questions and watch your guide, textbook, course, project documentation or workshop website take shape, then publish it to GitHub or Codeberg to display with Docsify-This or as your own <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a> site. Edit your Markdown files right where they're stored.</div>
+          <div class="header-description text-[17px] text-stone-600 dark:text-stone-300 mt-0.5">Answer a few questions and watch your guide, textbook, course, project documentation or workshop website take shape, then publish it to GitHub or Codeberg to display <span id="header-both">with Docsify-This or as your own <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a> site</span><span id="header-docsify-this" hidden>with Docsify-This, built on <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a></span><span id="header-kit" hidden>as your own <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a> site</span>. Edit your Markdown files right where they're stored.</div>
         </div>
       </div>
     </div>
@@ -1100,9 +1100,9 @@ Changelog</textarea>
   <!-- the download -->
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]" id="download-card">
     <h2 class="text-[19px] font-semibold mb-1">Looks right? Publish it</h2>
-    <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-4">Choose your kind of site – not sure? Start with a Docsify-This site; your pages can move to your own site later.</p>
+    <p id="destination-intro" class="text-[16px] text-stone-500 dark:text-stone-400 mb-4">Choose your kind of site – not sure? Start with a Docsify-This site; your pages can move to your own site later.</p>
     <!-- the same cards as "What would you like to start?": each is a radio button underneath, hidden visually -->
-    <div class="kind-cards mb-4" role="radiogroup" aria-label="Your kind of site">
+    <div id="destination-cards" class="kind-cards mb-4" role="radiogroup" aria-label="Your kind of site">
       <label class="kind-card">
         <input type="radio" name="destination" value="docsify-this" class="sr-only" aria-labelledby="docsify-this-card-title" aria-describedby="docsify-this-card-text" checked>
         <span class="kind-card-check" aria-hidden="true">✓</span>
@@ -4731,9 +4731,14 @@ function showKitExample() {
   var docsifyThisLink = document.querySelector('a[data-example="' + kind + '"]').href;
   var newTab = ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>';
   var linkStart = '" target="_blank" rel="noopener" class="tlink underline underline-offset-2 whitespace-nowrap">';
-  document.getElementById('kit-example').innerHTML = 'See an example: ' +
-    '<a href="' + escapeHtml(docsifyThisLink) + linkStart + example[0] + ' on Docsify-This' + newTab + ' · ' +
+  var docsifyThisExample = '<a href="' + escapeHtml(docsifyThisLink) + linkStart + example[0] + ' on Docsify-This' + newTab;
+  var kitExample = '<a href="' + example[1] + linkStart + example[0] + ' on its own site' + newTab;
+  var exampleLinks = 'See an example: ' + docsifyThisExample + ' · ' +
     '<a href="' + example[1] + linkStart + 'on its own site' + newTab;
+  // a page for one kind of site only (?site=…) shows just that example
+  if (onlySite === 'docsify-this') exampleLinks = 'See an example: ' + docsifyThisExample;
+  if (onlySite === 'kit') exampleLinks = 'See an example: ' + kitExample;
+  document.getElementById('kit-example').innerHTML = exampleLinks;
 }
 
 function showDownloadDetails() {
@@ -6696,7 +6701,7 @@ async function publishSiteNow(useExampleTitle) {
 
   // Inside another site's page, that page could trick someone into clicking Publish, so it only works in its own tab
   if (insideAnotherSite()) {
-    showPublishStatus('To publish, <a href="' + escapeHtml(location.origin + location.pathname) + '" target="_blank" rel="noopener" class="underline underline-offset-2">' +
+    showPublishStatus('To publish, <a href="' + escapeHtml(location.origin + plainPageAddress()) + '" target="_blank" rel="noopener" class="underline underline-offset-2">' +
       'open Site Starter in its own tab <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>.', 'problem');
     return;
   }
@@ -7460,6 +7465,42 @@ function cleanAnswers(values) {
 
 // On opening: the answers from a link (after asking, if this browser already has its own), otherwise the kept ones.
 // Both are cleaned first: kept answers can come from a saved file someone else made.
+// A page for one kind of site only, with no choice of cards when publishing: ?site=docsify-this (linked from
+// Docsify-This) or ?site=docsify-starter-kit (linked from the Starter Kits). '' is the usual page with both cards
+var siteSetting = new URLSearchParams(location.search).get('site');
+var onlySite = '';
+if (siteSetting === 'docsify-this') onlySite = 'docsify-this';
+if (siteSetting === 'docsify-starter-kit') onlySite = 'kit';
+
+// This page's address with no answers or other settings – but still for one kind of site, if it is
+function plainPageAddress() {
+  if (siteSetting === 'docsify-this' || siteSetting === 'docsify-starter-kit') {
+    return location.pathname + '?site=' + siteSetting;
+  }
+  return location.pathname;
+}
+
+// Sets up a page for one kind of site, before the site is first made: chooses its card (even if the other was kept
+// from before) and hides the cards, with the intro line and header saying where the site will be shown. A link to
+// the usual page keeps the other kind in reach
+function showOnlySite() {
+  if (onlySite === '') return;
+  document.querySelector('input[name="destination"][value="' + onlySite + '"]').checked = true;
+  document.getElementById('destination-cards').hidden = true;
+  var allOptions = '<a href="' + escapeHtml(location.pathname) + '" class="underline underline-offset-2">See all options</a>';
+  var intro = document.getElementById('destination-intro');
+  if (onlySite === 'docsify-this') {
+    intro.innerHTML = 'Docsify-This shows your Markdown files as a site at one link, with automatic Docsify updates. ' +
+      'Want your own web address instead? ' + allOptions;
+  } else {
+    intro.innerHTML = 'Your site gets its own web address (or your domain), with full control of its look and features, ' +
+      'using a Docsify Starter Kit. Rather start with the simplest way? ' + allOptions;
+  }
+  document.getElementById('header-both').hidden = true;
+  if (onlySite === 'docsify-this') document.getElementById('header-docsify-this').hidden = false;
+  if (onlySite === 'kit') document.getElementById('header-kit').hidden = false;
+}
+
 function loadAnswers() {
   defaultValues = readValues();
   var fromLink = cleanAnswers(valuesFromLink());
@@ -7473,7 +7514,7 @@ function loadAnswers() {
   }
   // the link's answers are now kept in this browser, so the address goes back to the plain page
   if (fromLink) {
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', plainPageAddress());
     // a link with someone's answers can't also replace a repository, so their site can't overwrite yours
     replaceRepo = null;
   }
@@ -7497,7 +7538,7 @@ function chooseFromExampleLink() {
       siteCard.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
-  history.replaceState(null, '', location.pathname);   // back to the plain page, as after a setup link
+  history.replaceState(null, '', plainPageAddress());   // back to the plain page, as after a setup link
 }
 
 // a site setup link opened in a tab that already shows Site Starter only changes the part after the #, which doesn't
@@ -8324,6 +8365,7 @@ fillBreakChoices(52, document.getElementById('unit').value);   // every choice, 
 document.getElementById('start').value = nextTermStart(new Date());
 loadAnswers();
 chooseFromExampleLink();
+showOnlySite();
 showExampleLinks();
 showFavicon();
 showPhoto();
