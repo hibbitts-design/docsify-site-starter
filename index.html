@@ -235,7 +235,7 @@
   .swatch:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
   /* the workshop's home page icon buttons (the chosen one has a ring, like the swatches) */
   .icon-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .icon-choice { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5rem; height: 2.5rem; padding: 0 0.6rem;
+  .icon-choice { display: inline-flex; align-items: center; justify-content: center; min-width: 2.5rem; height: 2.5rem; padding: 0 0.5rem;
     border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; font-size: 18px; cursor: pointer; }
   .icon-choice-words { font-size: 15px; color: #334155; }
   .icon-choice[aria-pressed="true"] { border-color: transparent; box-shadow: 0 0 0 2px #0f172a; }
@@ -1807,9 +1807,9 @@ function iconFromText(text) {
 var workshopIcons = [
   ['fas fa-chalkboard-user', 'Chalkboard'], ['fas fa-users', 'People'], ['fas fa-comments', 'Comments'],
   ['fas fa-universal-access', 'Accessibility'], ['fas fa-laptop', 'Laptop'], ['fas fa-code', 'Code'],
-  ['fas fa-video', 'Video'], ['fas fa-lightbulb', 'Lightbulb'], ['fas fa-palette', 'Palette'], ['fas fa-pen', 'Pen'],
-  ['fas fa-wrench', 'Wrench'], ['fas fa-book-open', 'Book'], ['fas fa-magnifying-glass', 'Magnifying glass'],
-  ['fas fa-flask', 'Flask'], ['fas fa-chart-line', 'Chart'], ['fas fa-calculator', 'Calculator'],
+  ['fas fa-video', 'Video'], ['fas fa-lightbulb', 'Lightbulb'], ['fas fa-pen', 'Pen'], ['fas fa-wrench', 'Wrench'],
+  ['fas fa-book-open', 'Book'], ['fas fa-magnifying-glass', 'Magnifying glass'], ['fas fa-chart-line', 'Chart'],
+  ['fas fa-calculator', 'Calculator'],
   ['fas fa-globe', 'Globe'], ['fas fa-heart-pulse', 'Health'], ['fas fa-leaf', 'Leaf'], ['fas fa-briefcase', 'Briefcase']
 ];
 
@@ -1818,7 +1818,7 @@ function makeIconChoices() {
   var html = '';
   workshopIcons.forEach(function (item) {
     html += '<button type="button" class="icon-choice" data-icon="' + item[0] + '" aria-label="' + item[1] + '" title="' + item[1] + '">' +
-      '<i class="' + item[0] + '" aria-hidden="true"></i></button>';
+      '<i class="' + item[0] + ' fa-fw" aria-hidden="true"></i></button>';   // fa-fw: every icon the same width
   });
   html += '<button type="button" class="icon-choice icon-choice-words" data-icon="none">None</button>';
   document.getElementById('workshop-icon-choices').insertAdjacentHTML('afterbegin', html);
