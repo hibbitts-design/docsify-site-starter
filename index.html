@@ -625,8 +625,9 @@
         </div>
         <!-- dates are optional: unticked, the First day is kept (and comes back when ticked again) but not used -->
         <div class="checks mt-4">
-          <label><input type="checkbox" id="use-dates" checked> <span id="use-dates-name">Add dates to each week</span></label>
+          <label><input type="checkbox" id="use-dates" aria-describedby="use-dates-help" checked> <span id="use-dates-name">Add dates to each week</span></label>
         </div>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="use-dates-help">Without dates, the course is ready to reuse in any term.</span>
         <div id="dates-fields" class="ml-[20px]">
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-2 mb-1" for="start">First day</label>
           <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
@@ -7891,6 +7892,10 @@ function showFieldsFor(kind) {
   // a workshop of one session has no Agenda to choose
   document.getElementById('workshop-agenda-choice').hidden = readSessionCount() === 1;
   document.getElementById('search-box-name').textContent = kind;
+  // a project's license is for its documentation; its code has its own
+  var licenseHelp = 'If you choose later, the README says how to add one.';
+  if (isProject) licenseHelp = 'For the documentation, not your code. If you choose later, the README says how to add one.';
+  document.getElementById('license-help').textContent = licenseHelp;
   // for guides, the cover photo and the license are main steps (an open textbook is defined by its license);
   // for courses, the Welcome banner and the license are in More options
   var photoFieldset = document.getElementById('photo-fieldset');
@@ -8211,7 +8216,8 @@ document.getElementById('week-sections').addEventListener('input', function () {
 
 // A workshop's icon and outcomes show only on its home page, so a change opens it
 function openWorkshopHome() {
-  if (currentRoute() !== '#/') pageToShow = '#/';
+  var page = currentRoute().split('?')[0];   // "#/?id=…" is the home page too, scrolled to a heading
+  if (page !== '#/') pageToShow = '#/';
 }
 document.getElementById('leave-with').addEventListener('input', openWorkshopHome);
 
