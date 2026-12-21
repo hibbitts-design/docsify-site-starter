@@ -169,9 +169,9 @@ function kitDifferences(kit, html) {
   }).map(function (item) {
     return 'no longer has ' + item[1];
   });
-  // the commented Core Dark stylesheet that the Starter Kit zip switches on
-  if (!/<!--\s*<link[^>]*core-dark\.min\.css[^>]*>\s*-->/.test(html)) {
-    differences.push('no longer has the commented Core Dark stylesheet');
+  // the Core Dark stylesheet, commented out (older releases) or on (Auto, newer releases), for the light or dark choice
+  if (!/<link[^>]*core-dark\.min\.css[^>]*>/.test(html)) {
+    differences.push('no longer has the Core Dark stylesheet');
   }
   // the two commented math script lines (MathJax and docsify-latex), switched on for Math
   if ((html.match(/<!-- <script src="[^"]*(mathjax|docsify-latex)[^"]*"><\/script> -->/g) || []).length !== 2) {

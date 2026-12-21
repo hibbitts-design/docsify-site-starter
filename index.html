@@ -7687,9 +7687,12 @@ function showFieldsFor(kind) {
   ['guide', 'project', 'course', 'workshop'].forEach(function (eachKind) {
     document.getElementById('kind-switch-' + eachKind).setAttribute('aria-pressed', eachKind === kind ? 'true' : 'false');
   });
-  document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
+  // A project's site is its docs, so the frame title and button say docs rather than project
+  var siteWord = kind;
+  if (isProject) siteWord = 'docs';
+  document.getElementById('site-frame').title = 'Preview of the ' + siteWord + ' as a site';
   document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + audience({ kind: kind }) + ' will see.';
-  document.getElementById('open-full-text').textContent = 'View your ' + kind + ' in a new tab';
+  document.getElementById('open-full-text').textContent = 'View your ' + siteWord + ' in a new tab';
   var titleBox = document.getElementById('title');
   var descriptionBox = document.getElementById('description');
   titleBox.placeholder = exampleTitles[kind];
