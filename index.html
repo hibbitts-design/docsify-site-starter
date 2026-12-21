@@ -1836,6 +1836,7 @@ document.getElementById('workshop-icon-choices').addEventListener('click', funct
 function chooseWorkshopIcon(value) {
   var field = document.getElementById('workshop-icon');
   if (field.value === value) return;
+  openWorkshopHome();   // where the icon is
   field.value = value;
   field.dispatchEvent(new Event('change', { bubbles: true }));
 }
@@ -1844,6 +1845,7 @@ function chooseWorkshopIcon(value) {
 var otherIconBox = document.getElementById('workshop-icon-other');
 otherIconBox.addEventListener('input', function () {
   var field = document.getElementById('workshop-icon');
+  openWorkshopHome();   // where the icon is
   if (otherIconBox.value.trim() !== '') {
     field.value = 'other';   // the form's input listener then updates the site
   } else if (field.value === 'other') {
@@ -8177,6 +8179,19 @@ document.getElementById('week-sections').addEventListener('input', function () {
   if (!onWeekPage()) pageToShow = '#/module-01';
 });
 
+
+// A workshop's icon and outcomes show only on its home page, so a change opens it
+function openWorkshopHome() {
+  if (currentRoute() !== '#/') pageToShow = '#/';
+}
+document.getElementById('leave-with').addEventListener('input', openWorkshopHome);
+
+// Session times show on the home page, the Agenda and each session's page, so a change elsewhere opens the home page
+document.getElementById('session-times').addEventListener('input', function () {
+  var route = currentRoute();
+  if (route.indexOf('#/agenda') === 0 || route.indexOf('#/session-') === 0) return;
+  openWorkshopHome();
+});
 
 // Assignments show on their week's page and in the Schedule, so a change opens the Schedule,
 // or without one, the first assignment's week (unless one of those pages is open already)
