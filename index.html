@@ -1031,8 +1031,9 @@ Changelog</textarea>
         <input type="hidden" id="edit-link-workshop" value="repo">   <!-- the repository, as for courses -->
       </fieldset>
 
-      <!-- courses only (the other kinds always have search): a search box in the sidebar, off at first as in the Open
-           Course Starter Kit. '' means not chosen yet: the box keeps a choice saved before there were two kinds with it -->
+      <!-- courses and workshops (guides and projects always have one): a search box in the sidebar. Each keeps its own
+           choice: off at first for a course, as in the Open Course Starter Kit, and on for a workshop, so participants can
+           find a step again. '' means not chosen yet: the box keeps a choice saved before there were two kinds with it -->
       <fieldset id="search-fieldset">
         <legend>Search box</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box"> In the sidebar, below the <span id="search-box-name">course</span> name</label>
@@ -1762,8 +1763,7 @@ function readForm() {
     cardIcons: document.getElementById('project-card-icons').checked,   // an icon before each card's title
     coverTitle: document.getElementById('cover-title').value.trim(),   // the cover's own title ('' to follow the site name)
     coverButtons: readCoverButtons(),   // its two buttons' names and addresses ('' for the defaults)
-    // a search box in the sidebar: always for guides, projects and workshops
-    search: usesOutline(kind) || kind === 'workshop' || document.getElementById('search-box').checked,
+    search: usesOutline(kind) || document.getElementById('search-box').checked,   // a search box in the sidebar (guides and projects always)
     colours: colours,
     aiTools: readAITools(),   // 'none', 'welcome' (llms.txt) or 'decline' (robots.txt), for a Starter Kit
     destination: document.querySelector('input[name="destination"]:checked').value
@@ -7783,7 +7783,7 @@ function showContinueChoice(kind) {
   continueKind = kind;
 }
 
-// Courses keep their own Search box choice the same way (the other kinds always have search)
+// Courses and workshops each keep their own Search box choice the same way (guides and projects always have one)
 var searchKind = null;
 function showSearchChoice(kind) {
   if (usesOutline(kind)) return;
@@ -7884,7 +7884,7 @@ function showFieldsFor(kind) {
   ['guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('search-fieldset').hidden = hasOutline || isWorkshop;   // only courses have the choice
+  document.getElementById('search-fieldset').hidden = hasOutline;
   document.getElementById('other-pages-fieldset').hidden = kind !== 'course';
   document.getElementById('modules-page-fieldset').hidden = kind !== 'course';
   document.getElementById('workshop-pages-fieldset').hidden = !isWorkshop;
@@ -7922,7 +7922,7 @@ function showFieldsFor(kind) {
     moreOptions = 'additional pages, Continue reading link, Markdown link, custom CSS and favicon';
   }
   if (isWorkshop) {
-    moreOptions = 'additional pages, Quick Links, Welcome banner, license, Markdown link, custom CSS and favicon';
+    moreOptions = 'additional pages, Quick Links, Welcome banner, license, Markdown link, search box, custom CSS and favicon';
   }
   if (isProject) {
     moreOptions = 'additional pages, navbar links, license, Markdown link, custom CSS and favicon';
