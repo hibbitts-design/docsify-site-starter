@@ -780,42 +780,6 @@ Reference
 - FAQ
 Contributing
 Changelog</textarea>
-        <!-- project documentation: cards on the home page, and a Docsify cover page (_coverpage.md) before the home
-             page, as on docsify.js.org -->
-        <div id="project-cover-field" hidden>
-          <div class="checks checks-stacked mt-4">
-            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cards" aria-describedby="project-cards-help" checked> Cards on the home page</label>
-          </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cards-help">A card for each group and page in the sidebar, other than a Changelog, in place of a Get started button.</span>
-          <!-- sub-choices of the cards, indented under them: an icon before each card's title (cardIcon), and a Read
-               more button at the bottom of each card (the card's title is a link either way). 20px lines their tick boxes
-               up with the words "Cards on the home page" -->
-          <div id="project-card-options-field" class="checks checks-stacked mt-2 ml-[20px]">
-            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons" checked> Icons on the cards</label>
-            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-buttons"> Read more buttons on the cards</label>
-          </div>
-          <div class="checks checks-stacked mt-4">
-            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cover" aria-describedby="project-cover-help"> Cover page</label>
-          </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cover-help">A full-screen first view with a logo, the name, features and buttons, as on docsify.js.org.</span>
-          <!-- the cover's own title: often the project's own name, where the site's name (the sidebar and browser tab) is
-               its documentation's, such as "My Project" and "My Project Docs" ('' for the site's name) -->
-          <div id="cover-title-field" hidden>
-            <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-3 mb-1" for="cover-title">Cover title <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-            <input type="text" id="cover-title" class="field-input" aria-describedby="cover-title-help">
-            <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-title-help">Shown large on the cover – the site name stays in the sidebar and browser tab.</span>
-          </div>
-          <!-- the cover's two buttons, a name and an address each (empty ones use the placeholders' defaults) -->
-          <div id="cover-buttons" class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2 mt-3" hidden>
-            <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Button</span>
-            <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
-            <input type="text" id="cover-primary-name" class="field-input" aria-label="Main button name" aria-describedby="cover-buttons-help" placeholder="Get started">
-            <input type="text" id="cover-primary-address" class="field-input" aria-label="Main button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Down to the home page">
-            <input type="text" id="cover-secondary-name" class="field-input" aria-label="Second button name" aria-describedby="cover-buttons-help" placeholder="GitHub">
-            <input type="text" id="cover-secondary-address" class="field-input" aria-label="Second button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project">
-          </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-buttons-help" hidden>The first is the main one – empty, it's Get started, down to the home page. The second shows once it has an address.</span>
-        </div>
         <div id="guide-only-fields">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-label">Sections are called</label>
         <select id="section-label" aria-describedby="section-label-help" class="field-input" style="width:auto">
@@ -824,20 +788,6 @@ Changelog</textarea>
           <option value="Part">Parts</option>
         </select>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's card, such as "Chapter 1".</span>
-        <!-- how the cover lists its sections, with Docsify-This's card lists, as in Quark 2 Open Publishing's Section List
-             (Cards Per Row, with images beside the text at 1 per row). Card images
-             start as a grey placeholder (images/section.jpg), so the cover stays the one strong colour until they're replaced -->
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-per-row">Section cards per row</label>
-        <select id="section-per-row" aria-describedby="section-per-row-help" class="field-input" style="width:auto">
-          <option value="1" selected>1 (full width)</option>
-          <option value="2">2 per row</option>
-          <option value="3">3 per row</option>
-        </select>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-per-row-help">One per row on phones. With 1 per row, images sit beside text.</span>
-        <div class="checks checks-stacked mt-2">
-          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="section-images" aria-describedby="section-images-help"> Card images</label>
-        </div>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-images-help">Grey placeholders to start – swap in your own later.</span>
         </div>
       </fieldset>
 
@@ -988,6 +938,64 @@ Changelog</textarea>
           <label><input type="checkbox" value="glossary"> Glossary</label>
           <label><input type="checkbox" value="about"> About</label>
           <label><input type="checkbox" value="contact"> Contact</label>
+        </div>
+      </fieldset>
+
+      <!-- guides and project documentation: how the home page looks (its cards, and a project's cover page) – in More options,
+           as the outline comes first -->
+      <fieldset id="layout-fieldset">
+        <legend>Home page layout</legend>
+        <div id="guide-layout-fields">
+          <!-- how the cover lists its sections, with Docsify-This's card lists, as in Quark 2 Open Publishing's Section List
+               (Cards Per Row, with images beside the text at 1 per row). Card images
+               start as a grey placeholder (images/section.jpg), so the cover stays the one strong colour until they're replaced -->
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="section-per-row">Section cards per row</label>
+          <select id="section-per-row" aria-describedby="section-per-row-help" class="field-input" style="width:auto">
+            <option value="1" selected>1 (full width)</option>
+            <option value="2">2 per row</option>
+            <option value="3">3 per row</option>
+          </select>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-per-row-help">One per row on phones. With 1 per row, images sit beside text.</span>
+          <div class="checks checks-stacked mt-2">
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="section-images" aria-describedby="section-images-help"> Card images</label>
+          </div>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-images-help">Grey placeholders to start – swap in your own later.</span>
+        </div>
+        <!-- project documentation: cards on the home page, and a Docsify cover page (_coverpage.md) before the home
+             page, as on docsify.js.org -->
+        <div id="project-cover-field" hidden>
+          <div class="checks checks-stacked">
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cards" aria-describedby="project-cards-help" checked> Cards on the home page</label>
+          </div>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cards-help">A card for each group and page in the sidebar, other than a Changelog, in place of a Get started button.</span>
+          <!-- sub-choices of the cards, indented under them: an icon before each card's title (cardIcon), and a Read
+               more button at the bottom of each card (the card's title is a link either way). 20px lines their tick boxes
+               up with the words "Cards on the home page" -->
+          <div id="project-card-options-field" class="checks checks-stacked mt-2 ml-[20px]">
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons" checked> Icons on the cards</label>
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-buttons"> Read more buttons on the cards</label>
+          </div>
+          <div class="checks checks-stacked mt-4">
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cover" aria-describedby="project-cover-help"> Cover page</label>
+          </div>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cover-help">A full-screen first view with a logo, the name, features and buttons, as on docsify.js.org.</span>
+          <!-- the cover's own title: often the project's own name, where the site's name (the sidebar and browser tab) is
+               its documentation's, such as "My Project" and "My Project Docs" ('' for the site's name) -->
+          <div id="cover-title-field" hidden>
+            <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-3 mb-1" for="cover-title">Cover title <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+            <input type="text" id="cover-title" class="field-input" aria-describedby="cover-title-help">
+            <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-title-help">Shown large on the cover – the site name stays in the sidebar and browser tab.</span>
+          </div>
+          <!-- the cover's two buttons, a name and an address each (empty ones use the placeholders' defaults) -->
+          <div id="cover-buttons" class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2 mt-3" hidden>
+            <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Button</span>
+            <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
+            <input type="text" id="cover-primary-name" class="field-input" aria-label="Main button name" aria-describedby="cover-buttons-help" placeholder="Get started">
+            <input type="text" id="cover-primary-address" class="field-input" aria-label="Main button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Down to the home page">
+            <input type="text" id="cover-secondary-name" class="field-input" aria-label="Second button name" aria-describedby="cover-buttons-help" placeholder="GitHub">
+            <input type="text" id="cover-secondary-address" class="field-input" aria-label="Second button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project">
+          </div>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-buttons-help" hidden>The first is the main one – empty, it's Get started, down to the home page. The second shows once it has an address.</span>
         </div>
       </fieldset>
 
@@ -1844,7 +1852,7 @@ document.getElementById('workshop-icon-choices').addEventListener('click', funct
 function chooseWorkshopIcon(value) {
   var field = document.getElementById('workshop-icon');
   if (field.value === value) return;
-  openWorkshopHome();   // where the icon is
+  openHomePage();   // where the icon is
   field.value = value;
   field.dispatchEvent(new Event('change', { bubbles: true }));
 }
@@ -1853,7 +1861,7 @@ function chooseWorkshopIcon(value) {
 var otherIconBox = document.getElementById('workshop-icon-other');
 otherIconBox.addEventListener('input', function () {
   var field = document.getElementById('workshop-icon');
-  openWorkshopHome();   // where the icon is
+  openHomePage();   // where the icon is
   if (otherIconBox.value.trim() !== '') {
     field.value = 'other';   // the form's input listener then updates the site
   } else if (field.value === 'other') {
@@ -7876,6 +7884,8 @@ function showFieldsFor(kind) {
   document.getElementById('cover-buttons').hidden = !coverOn;
   document.getElementById('cover-buttons-help').hidden = !coverOn;
   document.getElementById('guide-only-fields').hidden = isProject;
+  document.getElementById('guide-layout-fields').hidden = !isGuide;
+  document.getElementById('layout-fieldset').hidden = !hasOutline;   // guides and projects
   document.getElementById('outline-label').htmlFor = isProject ? 'project-outline' : 'outline';
   var outlineHelp = 'A line on its own is a section; a line starting with "-" is a page in it. Each section gets an overview page – Preface, Glossary and About are under More options.';
   if (isProject) {
@@ -7924,13 +7934,13 @@ function showFieldsFor(kind) {
   if (document.getElementById('unit').value === 'Unit') listPage = 'Units list page';
   var moreOptions = 'additional pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + listPage + ', license, Markdown link, search box, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'additional pages, Continue reading link, Markdown link, custom CSS and favicon';
+    moreOptions = 'additional pages, home page layout, Continue reading link, Markdown link, custom CSS and favicon';
   }
   if (isWorkshop) {
     moreOptions = 'additional pages, Quick Links, Welcome banner, license, Markdown link, search box, custom CSS and favicon';
   }
   if (isProject) {
-    moreOptions = 'additional pages, license, Markdown link, custom CSS and favicon';
+    moreOptions = 'additional pages, home page layout, license, Markdown link, custom CSS and favicon';
   }
   document.getElementById('project-links-fieldset').hidden = !isProject;
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
@@ -8219,18 +8229,19 @@ document.getElementById('week-sections').addEventListener('input', function () {
 });
 
 
-// A workshop's icon and outcomes show only on its home page, so a change opens it
-function openWorkshopHome() {
+// Opens the home page in the preview (for changes that only show there, such as a workshop's icon or the card layout)
+function openHomePage() {
   var page = currentRoute().split('?')[0];   // "#/?id=…" is the home page too, scrolled to a heading
   if (page !== '#/') pageToShow = '#/';
 }
-document.getElementById('leave-with').addEventListener('input', openWorkshopHome);
+document.getElementById('leave-with').addEventListener('input', openHomePage);
+document.getElementById('layout-fieldset').addEventListener('change', openHomePage);
 
 // Session times show on the home page, the Agenda and each session's page, so a change elsewhere opens the home page
 document.getElementById('session-times').addEventListener('input', function () {
   var route = currentRoute();
   if (route.indexOf('#/agenda') === 0 || route.indexOf('#/session-') === 0) return;
-  openWorkshopHome();
+  openHomePage();
 });
 
 // Assignments show on their week's page and in the Schedule, so a change opens the Schedule,
