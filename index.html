@@ -8235,7 +8235,7 @@ function openHomePage() {
   if (page !== '#/') pageToShow = '#/';
 }
 document.getElementById('leave-with').addEventListener('input', openHomePage);
-document.getElementById('layout-fieldset').addEventListener('change', openHomePage);
+document.getElementById('layout-fieldset').addEventListener('input', openHomePage);   // as each choice is made or typed
 
 // Session times show on the home page, the Agenda and each session's page, so a change elsewhere opens the home page
 document.getElementById('session-times').addEventListener('input', function () {
