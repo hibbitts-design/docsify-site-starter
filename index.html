@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Docsify Site Starter">
 <meta name="twitter:description" content="Answer a few questions to start your guide, textbook, course, workshop or project documentation website, then publish it to GitHub or Codeberg to display with Docsify-This or as your own Docsify site. Edit your Markdown files right where they're stored.">
 <meta name="twitter:image" content="https://docsify-site-starter.hibbittsdesign.org/assets/og-image.png?v=6">
-<title>Docsify Site Starter | Set Up a Guide, Documentation, Course or Workshop Site in Your Browser</title>
+<title>Docsify Site Starter | Set Up a Guide, Course, Workshop or Documentation Site in Your Browser</title>
 <!-- the Docsify and Grav Site Tools mark, the same on every tool (each page keeps its own icon by its title) -->
 <!-- Favicon: a seedling, a sibling of the Docsify logo – its green, outlined in its dark navy, with a white highlight like the Docsify face's. A compact version of the header's: cropped square and a shorter stem, so it holds up at 16px, with an outline as fine as the Docsify logo's -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.2 2.6 18 18' stroke='%230e1320' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'><path d='M12 15C7.6 15 4.2 12.2 4.2 7.6C8.6 7.6 12 10.4 12 15Z' fill='%232ece53'/><path d='M12 12.6C12 7.4 15.2 3.6 20.2 3.6C20.2 8.8 17 12.6 12 12.6Z' fill='%232ece53'/><rect x='10.6' y='11.4' width='2.8' height='7.4' rx='1.4' fill='%232ece53'/><path d='M15.3 7.5C16.1 6.5 17.1 5.8 18.3 5.5' fill='none' stroke='%23fff' stroke-width='1'/></svg>">
@@ -465,11 +465,11 @@
             <h2 class="pv-label" id="preview-title">Your guide, live</h2>
             <!-- below 1100px the cards are under the preview, so this switch does the same job (hidden from 1100px).
                  Its own name, so screen readers don't hear the form's question twice -->
-            <div class="mode-switch kind-switch" role="group" aria-label="Guide, docs, course or workshop">
+            <div class="mode-switch kind-switch" role="group" aria-label="Guide, course, workshop or docs">
               <button type="button" id="kind-switch-guide" class="mode-button" aria-pressed="true">Guide</button>
-              <button type="button" id="kind-switch-project" class="mode-button" aria-pressed="false">Docs</button>
               <button type="button" id="kind-switch-course" class="mode-button" aria-pressed="false">Course</button>
               <button type="button" id="kind-switch-workshop" class="mode-button" aria-pressed="false">Workshop</button>
+              <button type="button" id="kind-switch-project" class="mode-button" aria-pressed="false">Docs</button>
             </div>
             <p class="preview-hint"><span id="preview-hint">Click around – this is what your readers will see.</span>
               <!-- the site in a whole tab (shown once the preview is made) -->
@@ -557,12 +557,6 @@
             <span class="kind-card-text" id="guide-card-text">A cover, sections and pages for a guide, textbook, handbook or&nbsp;toolkit.</span>
           </label>
           <label class="kind-card">
-            <input type="radio" name="kind" value="project" class="sr-only" aria-labelledby="project-card-title" aria-describedby="project-card-text">
-            <span class="kind-card-check" aria-hidden="true">✓</span>
-            <span class="kind-card-title" id="project-card-title">Project docs</span>
-            <span class="kind-card-text" id="project-card-text">Help people get started with, use and contribute to any project, tool or&nbsp;initiative.</span>
-          </label>
-          <label class="kind-card">
             <input type="radio" name="kind" value="course" class="sr-only" aria-labelledby="course-card-title" aria-describedby="course-card-text">
             <span class="kind-card-check" aria-hidden="true">✓</span>
             <span class="kind-card-title" id="course-card-title">Course</span>
@@ -574,13 +568,19 @@
             <span class="kind-card-title" id="workshop-card-title">Workshop</span>
             <span class="kind-card-text" id="workshop-card-text">Sessions, an agenda and resources, from one session to a few&nbsp;days.</span>
           </label>
+          <label class="kind-card">
+            <input type="radio" name="kind" value="project" class="sr-only" aria-labelledby="project-card-title" aria-describedby="project-card-text">
+            <span class="kind-card-check" aria-hidden="true">✓</span>
+            <span class="kind-card-title" id="project-card-title">Project docs</span>
+            <span class="kind-card-text" id="project-card-text">Help people get started with, use and contribute to any project, tool or&nbsp;initiative.</span>
+          </label>
         </div>
         <!-- real sites made with the same Starter Kits and Docsify-This, to show where this leads -->
         <p class="text-[16px] text-stone-500 dark:text-stone-400 mt-3">See a full example:
           <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-guide-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;collapsibleSidebarGroups=true&amp;name=Open%20Education%20Essentials&amp;dark-mode=auto&amp;pagination=true&amp;searchbox=true&amp;keep-my-place=true&amp;edit-link=https://raw.githubusercontent.com/hibbitts-design/docsify-this-guide-site/main/home.md&amp;edit-link-text=View%20as%20Markdown&amp;edit-link-emoji=page_facing_up" target="_blank" rel="noopener" data-example="guide" class="tlink underline underline-offset-2 whitespace-nowrap">a guide <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
-          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-project-docs-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;coverpage=_coverpage.md&amp;searchbox=true&amp;dark-mode=auto&amp;name=Docsify%20Site%20Starter%20Docs&amp;hide-credits=true&amp;pagination=true&amp;sticky-pagination=false&amp;edit-link=https://github.com/hibbitts-design/docsify-this-project-docs-site/blob/main/home.md" target="_blank" rel="noopener" data-example="project" class="tlink underline underline-offset-2 whitespace-nowrap">documentation <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
           <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-multiple-page-course-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;hide-credits=true&amp;loadFooter=_footer.md&amp;name=CPT-363%20User%20Interface%20Design" target="_blank" rel="noopener" data-example="course" class="tlink underline underline-offset-2 whitespace-nowrap">a course <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
-          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-workshop-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;dark-mode=auto&amp;name=Open%20Publishing%20in%20an%20Afternoon&amp;hide-credits=true&amp;searchbox=true" target="_blank" rel="noopener" data-example="workshop" class="tlink underline underline-offset-2 whitespace-nowrap">a workshop <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-workshop-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;dark-mode=auto&amp;name=Open%20Publishing%20in%20an%20Afternoon&amp;hide-credits=true&amp;searchbox=true" target="_blank" rel="noopener" data-example="workshop" class="tlink underline underline-offset-2 whitespace-nowrap">a workshop <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> ·
+          <a href="https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-project-docs-site/main&amp;homepage=home.md&amp;sidebar=true&amp;loadSidebar=_sidebar.md&amp;loadNavbar=_navbar.md&amp;coverpage=_coverpage.md&amp;searchbox=true&amp;dark-mode=auto&amp;name=Docsify%20Site%20Starter%20Docs&amp;hide-credits=true&amp;pagination=true&amp;sticky-pagination=false&amp;edit-link=https://github.com/hibbitts-design/docsify-this-project-docs-site/blob/main/home.md" target="_blank" rel="noopener" data-example="project" class="tlink underline underline-offset-2 whitespace-nowrap">documentation <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
       </fieldset>
 
       <fieldset>
