@@ -4096,7 +4096,9 @@ document.getElementById('open-full').addEventListener('click', function () {
 
 // Opens a framed page (from makeFramedPage) in a new tab
 function openFramedTab(framedPage) {
-  var tab = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(course.title) + '</title>' +
+  // the viewport line lets phones show the site at their own width, as a real site, not a shrunken desktop page
+  var tab = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escapeHtml(course.title) + '</title>' +
     '<style>html,body,iframe{margin:0;height:100%;width:100%;border:0;display:block}</style></head><body>' +
     '<iframe srcdoc="' + escapeHtml(framedPage) + '" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></body></html>';
   var tabAddress = URL.createObjectURL(new Blob([tab], { type: 'text/html' }));
