@@ -344,7 +344,7 @@ document.getElementById('app').addEventListener('load', function () {
     var withSetup = app.makePages(Object.assign({}, answers.workshop, { workshopPages: ['agenda', 'resources', 'setup'] }));
     if (!withSetup['setup.md']) choiceDifferences.push('with Setup ticked, it has no setup.md');
     if (withSetup['_navbar.md'].indexOf('* [Setup](setup.md)\n') !== 0) choiceDifferences.push('with Setup ticked, the navbar doesn\'t start with Setup');
-    if (withSetup['home.md'].indexOf('](setup)') === -1) choiceDifferences.push('with Setup ticked, home.md doesn\'t link to it');
+    if (withSetup['home.md'].indexOf('](setup.md)') === -1) choiceDifferences.push('with Setup ticked, home.md doesn\'t link to it');
   } catch (error) {
     choiceDifferences.push(String(error));
   }
@@ -540,12 +540,12 @@ document.getElementById('app').addEventListener('load', function () {
     var withTopics = Object.assign({}, answers.course, { pages: ['welcome', 'modules', 'schedule'], topics: ['Introduction'] });
     var modulesPages = app.makePages(withTopics);
     var modulesPage = modulesPages['modules.md'] || '';
-    var firstCard = '## [:fas fa-cubes: Introduction](module-01) <!-- {docsify-ignore} -->\n\nAdd a one-line description of week 1.\n\n<small>Week 1 · Jan 4 – 10</small>';
+    var firstCard = '## [:fas fa-cubes: Introduction](module-01.md) <!-- {docsify-ignore} -->\n\nAdd a one-line description of week 1.\n\n<small>Week 1 · Jan 4 – 10</small>';
     if (modulesPage.indexOf(firstCard) === -1) modulesDifferences.push('week 1\'s card is wrong:\n' + modulesPage);
-    if (modulesPage.indexOf('## [:fas fa-cubes: Week 2](module-02) <!-- {docsify-ignore} -->\n\nAdd a one-line description of week 2.\n\n<small>Jan 11 – 17</small>') === -1) modulesDifferences.push('a week without a topic doesn\'t get its name as the title');
+    if (modulesPage.indexOf('## [:fas fa-cubes: Week 2](module-02.md) <!-- {docsify-ignore} -->\n\nAdd a one-line description of week 2.\n\n<small>Jan 11 – 17</small>') === -1) modulesDifferences.push('a week without a topic doesn\'t get its name as the title');
     if (modulesPage.indexOf('<div class="card-list card-titles-plain">') === -1) modulesDifferences.push('the cards aren\'t in a card-titles-plain list');
     if ((modulesPage.match(/<div class="card">/g) || []).length !== 6) modulesDifferences.push('there isn\'t a card for each of the 6 weeks');
-    if (modulesPages['_sidebar.md'].indexOf('- [Course Welcome](course-welcome)\n- [Modules](modules)\n') !== 0) modulesDifferences.push('the sidebar doesn\'t list Modules after Course Welcome');
+    if (modulesPages['_sidebar.md'].indexOf('- [Course Welcome](course-welcome.md)\n- [Modules](modules.md)\n') !== 0) modulesDifferences.push('the sidebar doesn\'t list Modules after Course Welcome');
     if (app.makePages(answers.course)['modules.md']) modulesDifferences.push('the page is made with None chosen');
     var unitsPage = app.makePages(Object.assign({}, withTopics, { unit: 'Unit', start: null }))['modules.md'];
     if (unitsPage.indexOf('# Units\n') !== 0 || unitsPage.indexOf('<small>Unit 1</small>') === -1) modulesDifferences.push('a course of units doesn\'t get a Units page:\n' + unitsPage);
@@ -584,7 +584,7 @@ document.getElementById('app').addEventListener('load', function () {
     // linked in the navbar instead: after the Syllabus, and not in the sidebar
     var inNavbar = app.makePages(Object.assign({}, withTopics, { pages: ['welcome', 'modules', 'syllabus', 'schedule'], modulesInNavbar: true }));
     if (inNavbar['_navbar.md'] !== '* [Syllabus](syllabus.md)\n* [Modules](modules.md)\n* [Schedule](schedule.md)\n') modulesDifferences.push('the navbar doesn\'t list Syllabus, Modules, then Schedule');
-    if (inNavbar['_sidebar.md'].indexOf('(modules)') !== -1) modulesDifferences.push('the Modules page is in the sidebar too when it\'s in the navbar');
+    if (inNavbar['_sidebar.md'].indexOf('(modules.md)') !== -1) modulesDifferences.push('the Modules page is in the sidebar too when it\'s in the navbar');
   } catch (error) {
     modulesDifferences.push(String(error));
   }

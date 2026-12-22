@@ -2182,7 +2182,7 @@ function makeModulesPage(course, modules) {
       label = label ? label + ' · ' + dates : dates;
     }
     text += '\n<div class="card">\n\n' +
-      '## [:fas fa-cubes: ' + title + '](' + module.file.replace('.md', '') + ') <!-- {docsify-ignore} -->\n\n' +
+      '## [:fas fa-cubes: ' + title + '](' + module.file + ') <!-- {docsify-ignore} -->\n\n' +
       'Add a one-line description of ' + unit + ' ' + number + '.\n';
     if (label) text += '\n<small>' + label + '</small>\n';
     text += '\n</div>\n';
@@ -2199,7 +2199,6 @@ function scheduleIcons(course) {
   }
   return {
     calendar: calendar,
-    slides: ':fas fa-desktop fa-fw: ',
     activity: ':fas fa-keyboard fa-fw: ',
     breakTime: ':fas fa-mug-hot fa-fw: ',
     endOfDay: ':fas fa-moon fa-fw: '
@@ -2214,10 +2213,10 @@ function makeCoursePages(course) {
 
   // the sidebar: welcome, each week, then the LMS links
   var sidebar = '';
-  if (has('welcome')) sidebar += '- [Course Welcome](course-welcome)\n';
-  if (has('modules') && !course.modulesInNavbar) sidebar += '- [' + modulesPageTitle(course) + '](modules)\n';
+  if (has('welcome')) sidebar += '- [Course Welcome](course-welcome.md)\n';
+  if (has('modules') && !course.modulesInNavbar) sidebar += '- [' + modulesPageTitle(course) + '](modules.md)\n';
   modules.forEach(function (module) {
-    sidebar += '- [' + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n';
+    sidebar += '- [' + module.sidebarName + '](' + module.file + ')\n';
   });
   if (course.lms.length) {
     sidebar += '- **Quick Links**\n';
@@ -2233,7 +2232,7 @@ function makeCoursePages(course) {
   // headings (with an older kit, the box simply keeps the classic announcement look)
   var welcomeReminder = '';
   if (has('welcome')) {
-    welcomeReminder = '* Start with the [Course Welcome](course-welcome) page\n';
+    welcomeReminder = '* Start with the [Course Welcome](course-welcome.md) page\n';
   }
   var courseBreak = readBreak(course);
   // without assignments typed in, the pages keep their "Add an assignment" examples
@@ -2266,7 +2265,7 @@ function makeCoursePages(course) {
     '## ' + modules[0].name + '\n\n' +
     '### Important Reminders\n' + welcomeReminder + firstReminders + '\n' +
     '### Required Reading\n* List this week\'s required reading\n\n' +
-    '[View ' + course.unit + ' 1 »](' + modules[0].file.replace('.md', '') + ' \':class=button-rounded\')\n\n' +
+    '[View ' + course.unit + ' 1 »](' + modules[0].file + ' \':class=button-rounded\')\n\n' +
     '</blockquote>\n\n# Looking Ahead to Next Week\n' +
     nextWeek;
 
@@ -2280,13 +2279,13 @@ function makeCoursePages(course) {
     var gettingStarted = [];
     var syllabusLink = course.lms.filter(function (link) { return /syllabus|outline/i.test(link[0]); })[0];
     if (has('syllabus')) {
-      gettingStarted.push('Read the [Syllabus](syllabus) for course policies');
+      gettingStarted.push('Read the [Syllabus](syllabus.md) for course policies');
     } else if (syllabusLink) {
       // named with LMS, such as "LMS Syllabus", so students know it opens their LMS
       gettingStarted.push('Read the [LMS ' + syllabusLink[0] + '](' + syllabusLink[2] + ') for course policies');
     }
-    if (has('schedule')) gettingStarted.push('Look over the [Schedule](schedule) to see what\'s coming');
-    gettingStarted.push('Begin with [' + course.unit + ' 1](' + modules[0].file.replace('.md', '') + ')');
+    if (has('schedule')) gettingStarted.push('Look over the [Schedule](schedule.md) to see what\'s coming');
+    gettingStarted.push('Begin with [' + course.unit + ' 1](' + modules[0].file + ')');
     pages['course-welcome.md'] = '![Image Description](' + welcomeImage + ' \':class=banner-image\')\n\n# Welcome to ' + course.title + '\n\n' +
       welcomeDescription + 'Welcome your students here – a sentence or two about the course and how to get started.\n\n' +
       '## Getting Started\n\n' +
@@ -2370,7 +2369,7 @@ function makeCoursePages(course) {
         lmsScheduleText += breakLines;
       }
       // the heading is the sidebar's name, such as "Week 1 (Jan 4 – 10)"
-      schedule += '\n## [' + icons.calendar + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n' + lines;
+      schedule += '\n## [' + icons.calendar + module.sidebarName + '](' + module.file + ')\n' + lines;
       // the copy for inside the LMS links to the week's LMS module instead
       lmsScheduleText += '\n## [' + icons.calendar + module.sidebarName + '](' + lmsModuleAddress(course, number) + ')\n' + lines;
     });
@@ -2456,8 +2455,8 @@ var presentSettings = '&sidebar=true&loadSidebar=_sidebar.md&close-sidebar=true&
   '&font-family=Open%20Sans,sans-serif&font-size=36px&header-weight=600&max-width=80&dark-mode=on&hide-credits=true';
 
 // A session's Present this session link: the site's home page, then the session's route (#/session-01), so the
-// session has its place in the sidebar and the arrow keys move to the pages before and after it (as the sidebar's
-// links have no .md, homepage=session-01.md would leave it without one). A Starter Kit's pages are in its docs folder
+// session has its place in the sidebar and the arrow keys move to the pages before and after it (homepage=session-01.md
+// would leave it without one). A Starter Kit's pages are in its docs folder
 // (at the top on your own web server). Without the repository's or folder's address, the link has YOUR-NAME and
 // YOUR-REPO (or YOUR-WEB-ADDRESS), as the README's do
 function presentLink(course, session) {
@@ -2513,11 +2512,11 @@ function makeWorkshopPages(course) {
   var presentLabel = isKit ? 'Present this session with Docsify-This:' : 'Present this session:';
 
   // the sidebar: Welcome, each session and Keep Going, then the Quick Links
-  var sidebar = '- [Welcome](welcome)\n';
+  var sidebar = '- [Welcome](welcome.md)\n';
   sessions.forEach(function (session) {
-    sidebar += '- [' + session.name + '](' + session.file.replace('.md', '') + ')\n';
+    sidebar += '- [' + session.name + '](' + session.file + ')\n';
   });
-  sidebar += '- [Keep Going](keep-going)\n';
+  sidebar += '- [Keep Going](keep-going.md)\n';
   if (quickLinks.length) {
     sidebar += '- **Quick Links**\n';
     quickLinks.forEach(function (link) {
@@ -2539,24 +2538,24 @@ function makeWorkshopPages(course) {
   var sessionList = '';
   sessions.forEach(function (session) {
     // one line each: the session's name, with its time when there is one
-    var line = '* [' + session.name + '](' + session.file.replace('.md', '') + ')';
+    var line = '* [' + session.name + '](' + session.file + ')';
     if (session.time) line += ' – ' + session.time;
     sessionList += line + '\n';
   });
   // a link to the Agenda page, when there is one
-  var agendaLink = hasAgenda ? '\n[View the full agenda →](agenda)\n' : '';
+  var agendaLink = hasAgenda ? '\n[View the full agenda →](agenda.md)\n' : '';
   // the icon at the top, in the theme colour (unless None was chosen)
   var iconLine = '';
   var icon = course.workshopIcon || 'fas fa-chalkboard-user';
   if (icon !== 'none') iconLine = '<span style="color: var(--theme-color)">:' + icon + ' fa-2x:</span>\n\n';
   pages['home.md'] = iconLine + '# ' + course.title + '\n\n' + description + '\n\n' +
     '### You\'ll Leave With\n\n' + leaveWithLines + '\n\n' +
-    '[Start the Workshop »](welcome \':class=button-rounded\')\n\n---\n\n' +
+    '[Start the Workshop »](welcome.md \':class=button-rounded\')\n\n---\n\n' +
     '## ' + (oneSession ? 'The Session' : 'The Sessions') + '\n' + sessionList + agendaLink + '\n' +
     '## Before You Start\n' +
     '* Add what to set up first, such as a free account <span class=\'badge\'> Needed for ' + (oneSession ? 'the session' : 'Session 1') + '</span>\n' +
     '* Have a laptop ready\n' +
-    (hasSetup ? '\n[See the setup steps →](setup)\n' : '');
+    (hasSetup ? '\n[See the setup steps →](setup.md)\n' : '');
 
   // Setup: what to do before the workshop, step by step, so everyone can start together
   if (hasSetup) {
@@ -2568,7 +2567,7 @@ function makeWorkshopPages(course) {
       '1. **Download** add the app and its link\n2. **Open** it once, to check it runs\n\n' +
       '## Stuck?\n\n' +
       (notesLink ? 'Add your question to the [' + notesLink[0] + '](' + notesLink[2] + '), or get in touch' : 'Get in touch') +
-      ' – the facilitator\'s details are on ' + (hasContact ? '[Contact](contact)' : '[Keep Going](keep-going)') + '.\n';
+      ' – the facilitator\'s details are on ' + (hasContact ? '[Contact](contact.md)' : '[Keep Going](keep-going.md)') + '.\n';
   }
 
   // Welcome: how the workshop runs, then a button to the first session
@@ -2581,18 +2580,17 @@ function makeWorkshopPages(course) {
     // with a shared notes link, questions can go there too
     (notesLink ? '**Stuck?** Ask the facilitator, or add your question to the [' + notesLink[0] + '](' + notesLink[2] + ').\n\n'
       : '**Stuck?** Ask the facilitator.\n\n') +
-    '[' + (oneSession ? 'Start the Session' : 'Start Session 1') + '](session-01 \':class=button-rounded\')\n';
+    '[' + (oneSession ? 'Start the Session' : 'Start Session 1') + '](session-01.md \':class=button-rounded\')\n';
 
-  // Agenda: each session with its time, a link to present it and its activity, with a break between sessions
+  // Agenda: each session with its time and its activity, with a break between sessions
   var icons = scheduleIcons(course);
   var agenda = '# Agenda\n';
   sessions.forEach(function (session, index) {
     var heading = 'Session ' + session.number;
     if (session.time) heading += ' · ' + session.time;
     var title = session.title || 'Add session ' + session.number + '\'s title';
-    agenda += '\n## [' + icons.calendar + heading + '](' + session.file.replace('.md', '') + ')\n' +
+    agenda += '\n## [' + icons.calendar + heading + '](' + session.file + ')\n' +
       '**' + title + '**  \n' +
-      icons.slides + '[Present Session ' + session.number + '](' + presentLink(course, session) + ' ":target=_blank")  \n' +
       icons.activity + 'Activity: Add Its Name <span class=\'badge\'> 15 min</span>\n';
     if (index < sessions.length - 1) {
       // between days ("Day 1 · …" then "Day 2 · …" in the session times), the end of the day; otherwise a break
@@ -2619,9 +2617,9 @@ function makeWorkshopPages(course) {
     }
     if (oneSession) heading = session.title || 'The Session';
     var next = sessions[index + 1];
-    var nextButton = '[Next: Keep Going](keep-going \':class=button-rounded\')';
+    var nextButton = '[Next: Keep Going](keep-going.md \':class=button-rounded\')';
     if (next) {
-      nextButton = '[Next: ' + (next.title || 'Session ' + next.number) + '](' + next.file.replace('.md', '') + ' \':class=button-rounded\')';
+      nextButton = '[Next: ' + (next.title || 'Session ' + next.number) + '](' + next.file + ' \':class=button-rounded\')';
     }
     pages[session.file] = '![Image Description](' + session.image + ' \':class=banner-image\')\n\n# ' + heading + '\n\n' + label +
       '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n' +
@@ -2667,7 +2665,7 @@ function makeWorkshopPages(course) {
     '## Common Questions\n\n**Q: Add a question people often ask**  \nA: Add its answer\n\n' +
     (hasContact ? '' : '## Contact\n\n' + facilitator + '\n') +
     (feedbackLink ? '**Questions or ideas?** Share your [workshop feedback](' + feedbackLink[2] + ') – thank you for joining!\n'
-      : '**Questions or ideas?** ' + (hasContact ? '[Get in touch](contact)' : 'Get in touch') + ' – thank you for joining!\n');
+      : '**Questions or ideas?** ' + (hasContact ? '[Get in touch](contact.md)' : 'Get in touch') + ' – thank you for joining!\n');
 
   if (makeFooter(course)) {
     pages['_footer.md'] = makeFooter(course);
@@ -2781,6 +2779,7 @@ function makeGuidePages(course) {
   var withImages = hasSectionImages(course);
   var cardList = sectionCardLists[course.sectionsPerRow] || sectionCardLists[1];
   if (withImages && cardList === sectionCardLists[1]) cardList += ' card-images-side';
+  cover += '<!-- To add a section, copy a card, from <div class="card"> to its </div> -->\n\n';
   cover += '<div class="' + cardList + '">\n\n';
   var cardImage = withImages ? '![](' + sectionImage + ' ":no-zoom")\n\n' : '';   // no alt text: the title below names it
   // in rows, the Preface and Glossary cards stay text only; side by side they keep an image, so their titles line up
