@@ -269,6 +269,11 @@
   /* a note only for phones and tablets (a touch screen, no mouse) */
   .touch-only { display: none; }
   @media (pointer: coarse) { .touch-only { display: block; } }
+  /* on touch screens, text boxes use 16px text: iPhones zoom the page in when a box with smaller text is tapped */
+  @media (pointer: coarse) {
+    main input[type="text"], main textarea.field-input { font-size: 16px !important; }
+    .custom-colour { width: 8rem !important; }   /* room for a full color code at that size */
+  }
   @media (prefers-color-scheme: dark) {
     .preview-hint { color: #94a3b8; }
     .swatches-label { color: #cbd5e1; }
@@ -751,7 +756,7 @@ Activities</textarea>
         <legend id="sections-legend">Sections and pages</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in it. Each section gets an overview page – Preface, Glossary and About are under More options.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in it. Each section gets an overview page. Add a Preface or Glossary under "Show more site options" below.</span>
         <textarea id="outline" aria-describedby="outline-help" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
 - Why This Guide
 - How to Use It
@@ -852,7 +857,7 @@ Changelog</textarea>
            showFieldsFor() moves a guide's cover up into the main steps, as it's one of the most rewarding things to try -->
       <fieldset id="photo-fieldset">
         <legend><span id="photo-legend">Cover photo</span></legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label">Your own photo, in place of the drawn cover</label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label"><span id="photo-label-text">Your own photo, in place of the drawn cover</span> <span id="photo-optional" class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <div class="flex items-center gap-3 flex-wrap">
           <input type="file" id="photo-file" accept="image/*" aria-describedby="photo-help" class="file-picker">
           <img id="photo-preview" alt="Your photo" height="48" class="rounded max-h-12 w-auto" hidden>
@@ -7774,14 +7779,16 @@ function showPhoto() {
   var preview = document.getElementById('photo-preview');
   if (kind === 'guide') {
     document.getElementById('photo-legend').textContent = 'Cover photo';
-    document.getElementById('photo-label').textContent = 'Your own photo, in place of the drawn cover';
+    document.getElementById('photo-label-text').textContent = 'Your own photo, in place of the drawn cover';
     document.getElementById('photo-help').textContent = 'A landscape photo works best; a portrait one, such as a book cover, is shown whole.';
   } else {
     var welcomeName = kind === 'workshop' ? 'Welcome' : 'Course Welcome';
     document.getElementById('photo-legend').textContent = welcomeName + ' banner';
-    document.getElementById('photo-label').textContent = 'Your own photo, in place of the drawn banner';
+    document.getElementById('photo-label-text').textContent = 'Your own photo, in place of the drawn banner';
     document.getElementById('photo-help').textContent = 'Shown at the top of the ' + welcomeName + ' page, cropped to a wide strip from its middle.';
   }
+  // a guide's cover is a main step, so it says it's optional (More options are all optional)
+  document.getElementById('photo-optional').hidden = kind !== 'guide';
   document.getElementById('photo-file').hidden = !!data;
   preview.hidden = !data;
   document.getElementById('photo-change').hidden = !data;
@@ -7937,7 +7944,7 @@ function showFieldsFor(kind) {
   document.getElementById('guide-layout-fields').hidden = !isGuide;
   document.getElementById('layout-fieldset').hidden = !hasOutline;   // guides and projects
   document.getElementById('outline-label').htmlFor = isProject ? 'project-outline' : 'outline';
-  var outlineHelp = 'A line on its own is a section; a line starting with "-" is a page in it. Each section gets an overview page – Preface, Glossary and About are under More options.';
+  var outlineHelp = 'A line on its own is a section; a line starting with "-" is a page in it. Each section gets an overview page. Add a Preface or Glossary under "Show more site options" below.';
   if (isProject) {
     outlineHelp = 'A line on its own is a group in the sidebar; a line starting with "-" is a page in it. A line with no pages under it is a page of its own.';
   }
@@ -7966,8 +7973,9 @@ function showFieldsFor(kind) {
   var photoFieldset = document.getElementById('photo-fieldset');
   var licenseFieldset = document.getElementById('license-fieldset');
   if (isGuide) {
-    // a project keeps them in More options, as courses do
-    document.getElementById('guide-fields').appendChild(photoFieldset);
+    // the cover comes right after the title and author, as they sit side by side on the home page
+    // (a project keeps its license in More options, as courses do)
+    document.getElementById('guide-fields').prepend(photoFieldset);
     document.getElementById('guide-fields').appendChild(licenseFieldset);
   } else {
     // the banner comes after Other pages, as it's for the Course Welcome page
@@ -8046,6 +8054,15 @@ function updateCoverTitlePlaceholder() {
   document.getElementById('cover-title').placeholder = defaultCoverTitle(siteName);
 }
 document.getElementById('title').addEventListener('input', updateCoverTitlePlaceholder);
+
+// Clicking the title box selects an example title, so typing replaces it (a title of your own is left alone)
+document.getElementById('title').addEventListener('click', function () {
+  var titleBox = this;
+  var isExample = Object.keys(exampleTitles).some(function (kind) { return titleBox.value === exampleTitles[kind]; });
+  if (isExample) {
+    titleBox.select();
+  }
+});
 
 // Guide | Docs | Course | Workshop above the preview (narrower screens): the same as choosing its card
 ['guide', 'project', 'course', 'workshop'].forEach(function (kind) {
