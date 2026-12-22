@@ -2190,6 +2190,22 @@ function makeModulesPage(course, modules) {
   return text + '\n</div>\n';
 }
 
+// The icons on a course's Schedule and a workshop's Agenda, each with a space before its text. The calendar is the one in
+// each template: filled for a Starter Kit, outlined for Docsify-This (with no space, as it has its own gap in a heading)
+function scheduleIcons(course) {
+  var calendar = ':far fa-calendar fa-fw:';
+  if (course.destination === 'kit') {
+    calendar = ':fas fa-calendar fa-pull-left: ';
+  }
+  return {
+    calendar: calendar,
+    slides: ':fas fa-desktop fa-fw: ',
+    activity: ':fas fa-keyboard fa-fw: ',
+    breakTime: ':fas fa-mug-hot fa-fw: ',
+    endOfDay: ':fas fa-moon fa-fw: '
+  };
+}
+
 // A course: a page per week or module, laid out like the Open Course Starter Kit
 function makeCoursePages(course) {
   var modules = makeModules(course);
@@ -2317,18 +2333,19 @@ function makeCoursePages(course) {
   }
   if (has('schedule')) {
     // the whole term, a week at a time, as in the Open Course Starter Kit: each week's heading links to its page,
-    // then its topic and assignments (or placeholders). A list reads well on phones
+    // then its topic and assignments (or placeholders), with icons. A list reads well on phones
     // first a note that it may change, as real course sites have
     var schedule = '# Schedule\n\n' +
       '> [!NOTE]\n> This schedule may change as the term goes on – check back regularly.\n';
     var lmsScheduleText = schedule;
+    var icons = scheduleIcons(course);
     modules.forEach(function (module, index) {
       var number = index + 1;
       // the same badge as on the week's page, so one find and replace changes both
       var dueBadge = ' <span class=\'badge\'>' + dueDate(course.start, calendarWeek(course, number)) + '</span>';
-      var assignmentText = hasExampleAssignment(number) ? '* Add an assignment' + dueBadge + '\n' : '';
+      var assignments = hasExampleAssignment(number) ? ['Add an assignment'] : [];
       if (hasAssignments) {
-        assignmentText = assignmentLines(index, dueBadge);
+        assignments = course.assignments[index] || [];
       }
       // each week's own placeholder, such as "Add week 2's topic", so each can be replaced on its own
       var topicText = course.topics[index];
@@ -2340,17 +2357,22 @@ function makeCoursePages(course) {
         if (number === course.count) topicText = 'Review and Wrap-Up';
         if (number === 1) topicText = 'Introductions and Course Overview';
       }
-      var lines = '**' + topicText + '**\n' + assignmentText;
+      // each assignment on its own line, below the topic (two spaces at the end of a line start a new one)
+      var lines = '**' + topicText + '**';
+      assignments.forEach(function (name) {
+        lines += '  \n' + icons.activity + name + dueBadge;
+      });
+      lines += '\n';
       // the break week goes before the first week it moves on
       if (courseBreak && courseBreak.after === index) {
-        var breakLines = '\n## Break (' + courseBreak.dates + ')\nNo class this week.\n';
+        var breakLines = '\n## ' + icons.calendar + 'Break (' + courseBreak.dates + ')\nNo class this week.\n';
         schedule += breakLines;
         lmsScheduleText += breakLines;
       }
       // the heading is the sidebar's name, such as "Week 1 (Jan 4 – 10)"
-      schedule += '\n## [' + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n' + lines;
+      schedule += '\n## [' + icons.calendar + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n' + lines;
       // the copy for inside the LMS links to the week's LMS module instead
-      lmsScheduleText += '\n## [' + module.sidebarName + '](' + lmsModuleAddress(course, number) + ')\n' + lines;
+      lmsScheduleText += '\n## [' + icons.calendar + module.sidebarName + '](' + lmsModuleAddress(course, number) + ')\n' + lines;
     });
     pages['schedule.md'] = schedule;
     if (course.lmsSchedule) pages['lms-schedule.md'] = lmsScheduleText;
@@ -2562,26 +2584,24 @@ function makeWorkshopPages(course) {
     '[' + (oneSession ? 'Start the Session' : 'Start Session 1') + '](session-01 \':class=button-rounded\')\n';
 
   // Agenda: each session with its time, a link to present it and its activity, with a break between sessions
-  // (the calendar icon as in each template)
-  var gap = isKit ? ' ' : '';
-  var calendarIcon = isKit ? ':fas fa-calendar fa-pull-left:' : ':far fa-calendar fa-fw:';
+  var icons = scheduleIcons(course);
   var agenda = '# Agenda\n';
   sessions.forEach(function (session, index) {
     var heading = 'Session ' + session.number;
     if (session.time) heading += ' · ' + session.time;
     var title = session.title || 'Add session ' + session.number + '\'s title';
-    agenda += '\n## [' + calendarIcon + gap + heading + '](' + session.file.replace('.md', '') + ')\n' +
+    agenda += '\n## [' + icons.calendar + heading + '](' + session.file.replace('.md', '') + ')\n' +
       '**' + title + '**  \n' +
-      ':fas fa-desktop fa-fw:' + gap + '[Present Session ' + session.number + '](' + presentLink(course, session) + ' ":target=_blank")  \n' +
-      ':fas fa-keyboard fa-fw:' + gap + 'Activity: Add Its Name <span class=\'badge\'> 15 min</span>\n';
+      icons.slides + '[Present Session ' + session.number + '](' + presentLink(course, session) + ' ":target=_blank")  \n' +
+      icons.activity + 'Activity: Add Its Name <span class=\'badge\'> 15 min</span>\n';
     if (index < sessions.length - 1) {
       // between days ("Day 1 · …" then "Day 2 · …" in the session times), the end of the day; otherwise a break
       var day = dayNumber(session.time);
       var nextDay = dayNumber(sessions[index + 1].time);
       if (day && nextDay && day !== nextDay) {
-        agenda += '\n:fas fa-moon fa-fw:' + gap + 'End of Day ' + day + '\n';
+        agenda += '\n' + icons.endOfDay + 'End of Day ' + day + '\n';
       } else {
-        agenda += '\n:fas fa-mug-hot fa-fw:' + gap + 'Break\n';
+        agenda += '\n' + icons.breakTime + 'Break\n';
       }
     }
   });

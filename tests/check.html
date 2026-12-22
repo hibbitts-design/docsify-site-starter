@@ -257,7 +257,7 @@ document.getElementById('app').addEventListener('load', function () {
     var dayLines = app.makePages(twoDays)['agenda.md'].split('\n').filter(function (line) {
       return /Break|End of Day/.test(line);
     });
-    var expectedLines = [':fas fa-mug-hot fa-fw:Break', ':fas fa-moon fa-fw:End of Day 1'];
+    var expectedLines = [':fas fa-mug-hot fa-fw: Break', ':fas fa-moon fa-fw: End of Day 1'];
     if (dayLines.join('\n') !== expectedLines.join('\n')) {
       dayDifferences.push('was: ' + expectedLines.join(' | ') + '\n  now: ' + dayLines.join(' | '));
     }

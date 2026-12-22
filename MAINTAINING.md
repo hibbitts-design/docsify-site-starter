@@ -168,6 +168,7 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 - The home page's This Week box and "Looking Ahead" use the full name, "Week 1: Introduction (Jan 4 – 10)".
 - The schedule is a list, as in the Open Course Starter Kit (a table overflowed on phones): each week is an h2
   linking to its page with the sidebar's name, then the bold topic and an assignment line with a "Due …" badge.
+  `scheduleIcons` gives it the same calendar and keyboard icons as a workshop's Agenda.
 - Assignments typed in (each line starts with its week's number, read like the topics) replace the example
   "Add an assignment" lines: on the week's page under Activities (or its last heading), in both schedules (a week
   without one shows just its topic), and week 1's as the home page's reminders. Each is due on the week's Friday,
