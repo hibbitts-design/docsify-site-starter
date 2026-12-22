@@ -496,7 +496,7 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A project\'s cover page has its buttons and is switched on', coverDifferences);
 
-  // 1b7. a project's home page cards: one per group (to its first page) or page of its own, in place of Get started
+  // 1b7. a project's home page cards: one per group (to its first page) or page of its own
   var cardDifferences = [];
   try {
     var cardsHome = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardButtons: true }))['home.md'];
@@ -509,6 +509,9 @@ document.getElementById('app').addEventListener('load', function () {
     // without Read more buttons (as at first), the card titles are the links
     var plainCards = app.makePages(Object.assign({}, answers.project, { homeCards: true }))['home.md'];
     if (plainCards.indexOf('<div class="card-list card-titles-plain">') === -1) cardDifferences.push('the cards aren\'t in a card-titles-plain list');
+    // 1 card per row: the icons stay beside the titles
+    var rowCards = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardIcons: true, homeCardsPerRow: 1 }))['home.md'];
+    if (rowCards.indexOf('<div class="card-list-rows card-titles-plain">') === -1) cardDifferences.push('1 card per row should use card-list-rows, with icons beside the titles');
     // icons: a Font Awesome icon matched to each card's title, in Docsify's short form, before the title's link
     var iconCards = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardIcons: true }))['home.md'];
     var rocket = '## [:fas fa-rocket: Getting Started](';
@@ -533,6 +536,28 @@ document.getElementById('app').addEventListener('load', function () {
     cardDifferences.push(String(error));
   }
   report('A project\'s home page cards go to each group and page', cardDifferences);
+
+  // 1b8. the simple list, in place of cards, on a guide's and a project's home page: a line each, and no card code
+  var listDifferences = [];
+  try {
+    var guideListAnswers = Object.assign({}, answers['guide-preface'], { sectionList: true, sectionImages: true });
+    var guideList = app.makePages(guideListAnswers)['home.md'];
+    if (guideList.indexOf('- **[Preface](preface.md)** – ') === -1) listDifferences.push('the guide\'s list has no Preface');
+    if (guideList.indexOf('- **[Getting Started](getting-started/README.md)** – ') === -1) listDifferences.push('the guide\'s list doesn\'t go to its sections');
+    if (guideList.indexOf('- **[Glossary](glossary.md)** – ') === -1) listDifferences.push('the guide\'s list has no Glossary');
+    if (/class="card|copy a card|section\.jpg/.test(guideList)) listDifferences.push('the guide\'s list still has card code:\n' + guideList);
+    if (app.addingLaterNote(guideListAnswers).indexOf('card') !== -1) listDifferences.push('the guide\'s README mentions cards');
+
+    var projectListAnswers = Object.assign({}, answers.project, { homeCards: false });
+    var projectList = app.makePages(projectListAnswers)['home.md'];
+    if (projectList.indexOf('- **[Getting Started](getting-started/installation.md)** – Take your first steps with the project.') === -1) listDifferences.push('the project\'s list doesn\'t go to a group\'s first page');
+    if (projectList.indexOf('- **[Contributing](contributing.md)** – ') === -1) listDifferences.push('the project\'s list has no page of its own');
+    if (/changelog|class="card|Get started/.test(projectList)) listDifferences.push('the project\'s list has a Changelog, cards or a button:\n' + projectList);
+    if (app.addingLaterNote(projectListAnswers).indexOf('also gets a line in `home.md`') === -1) listDifferences.push('the project\'s README doesn\'t mention the list');
+  } catch (error) {
+    listDifferences.push(String(error));
+  }
+  report('A simple list shows a guide\'s sections or a project\'s groups and pages', listDifferences);
 
   // 1b8. a course's Modules page: a card per week with its title, a line to describe it and its name and dates
   var modulesDifferences = [];

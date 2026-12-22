@@ -1,5 +1,5 @@
 {
-  "home.md": "# My Project\n\nA brief description of your project and what it enables people to do.\n\n[Get started →](getting-started/installation.md \":class=button :class=primary\")\n\n## About this project\n\nIntroduce your project, its purpose and its key features.\n",
+  "home.md": "# My Project\n\nA brief description of your project and what it enables people to do.\n\n- **[Getting Started](getting-started/installation.md)** – Take your first steps with the project.\n- **[Documentation](documentation/usage.md)** – Step-by-step help with common tasks.\n- **[Contributing](contributing.md)** – Report a problem or suggest a change.\n\n## About this project\n\nIntroduce your project, its purpose and its key features.\n",
   "getting-started/installation.md": "# Installation\n\nWhat people need before they start, and how to install or access your project, such as a download, a sign-up or a web address.\n\n1. Get it or go to it\n2. Set it up or sign in\n3. Check that it works\n",
   "getting-started/quick-start.md": "# Quick Start\n\nThe shortest path to something working – a few steps people can follow in a minute or two.\n\n1. Do the first thing\n2. Do the next thing\n3. See the result\n",
   "documentation/usage.md": "# Usage\n\nHow to use your project day to day, with an example for each common task.\n",

@@ -790,7 +790,7 @@ Changelog</textarea>
           <option value="Chapter">Chapters</option>
           <option value="Part">Parts</option>
         </select>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's card, such as "Chapter 1".</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's page and card, such as "Chapter 1".</span>
         </div>
       </fieldset>
 
@@ -952,29 +952,33 @@ Changelog</textarea>
           <!-- how the cover lists its sections, with Docsify-This's card lists, as in Quark 2 Open Publishing's Section List
                (Cards Per Row, with images beside the text at 1 per row). Card images
                start as a grey placeholder (images/section.jpg), so the cover stays the one strong colour until they're replaced -->
-          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="section-per-row">Section cards per row</label>
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="section-per-row">Show sections as</label>
           <select id="section-per-row" aria-describedby="section-per-row-help" class="field-input" style="width:auto">
-            <option value="1" selected>1 (full width)</option>
-            <option value="2">2 per row</option>
-            <option value="3">3 per row</option>
+            <option value="1" selected>Cards, 1 per row</option>
+            <option value="2">Cards, 2 per row</option>
+            <option value="list">A simple list</option>
           </select>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-per-row-help">One per row on phones. With 1 per row, images sit beside text.</span>
-          <div class="checks checks-stacked mt-2">
-            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="section-images" aria-describedby="section-images-help"> Card images</label>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-per-row-help">A list is the easiest to edit.</span>
+          <div id="section-images-field">
+            <div class="checks checks-stacked mt-2">
+              <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="section-images" aria-describedby="section-images-help"> Card images</label>
+            </div>
+            <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-images-help">Beside the text with 1 per row, otherwise above it. Grey placeholders to start – swap in your own later.</span>
           </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-images-help">Grey placeholders to start – swap in your own later.</span>
         </div>
         <!-- project documentation: cards on the home page, and a Docsify cover page (_coverpage.md) before the home
              page, as on docsify.js.org -->
         <div id="project-cover-field" hidden>
-          <div class="checks checks-stacked">
-            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cards" aria-describedby="project-cards-help" checked> Cards on the home page</label>
-          </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cards-help">A card for each group and page in the sidebar, other than a Changelog, in place of a Get started button.</span>
-          <!-- sub-choices of the cards, indented under them: an icon before each card's title (cardIcon), and a Read
-               more button at the bottom of each card (the card's title is a link either way). 20px lines their tick boxes
-               up with the words "Cards on the home page" -->
-          <div id="project-card-options-field" class="checks checks-stacked mt-2 ml-[20px]">
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="project-home">Show groups and pages as</label>
+          <select id="project-home" aria-describedby="project-home-help" class="field-input" style="width:auto">
+            <option value="1">Cards, 1 per row</option>
+            <option value="2" selected>Cards, 2 per row</option>
+            <option value="list">A simple list</option>
+          </select>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-home-help">Each group and page in the sidebar, other than a Changelog. A list is the easiest to edit.</span>
+          <!-- sub-choices of the cards, shown with them: an icon before each card's title (cardIcon), and a Read
+               more button at the bottom of each card (the card's title is a link either way) -->
+          <div id="project-card-options-field" class="checks checks-stacked mt-2">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons" checked> Icons on the cards</label>
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-buttons"> Read more buttons on the cards</label>
           </div>
@@ -1272,13 +1276,12 @@ var sectionImage = 'images/section.jpg';   // the section cards' grey placeholde
 // the text (card-images-side), as in Quark 2 Open Publishing
 var sectionCardLists = {
   1: 'card-list-rows',
-  2: 'card-list',
-  3: 'card-list-sections'
+  2: 'card-list'
 };
 
 // True when the cover's section cards have images
 function hasSectionImages(course) {
-  return !!course.sectionImages;
+  return !!course.sectionImages && !course.sectionList;   // a list has no images
 }
 
 // The example page's video (YouTube's own, on embedding videos): the same iframe works in Docsify-This and the Starter Kits
@@ -1748,7 +1751,8 @@ function readForm() {
     workshopPages: kind === 'workshop' ? checkedValues('workshop-pages') : [],   // a workshop's other pages: 'agenda', 'resources', 'setup', 'contact'
     pages: coursePages(),
     modulesInNavbar: document.getElementById('modules-page').value === 'navbar',   // the Modules page's link
-    sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1, 2 or 3
+    sectionList: kind === 'guide' && document.getElementById('section-per-row').value === 'list',   // the sections as a list, not cards
+    sectionsPerRow: kind === 'guide' ? Number(document.getElementById('section-per-row').value) : 1,   // the cover's section cards: 1 or 2
     sectionImages: kind === 'guide' && document.getElementById('section-images').checked,   // with images (a grey placeholder to start)
     guidePages: checkedValues('guide-pages'),
     projectPages: kind === 'project' ? checkedValues('project-pages') : [],   // project documentation's other pages: 'glossary', 'about', 'contact'
@@ -1769,7 +1773,8 @@ function readForm() {
     // the Continue reading link on the home page: guides only, as students go by the week (the course kits start it off too)
     keepMyPlace: kind === 'guide' && document.getElementById('keep-my-place').checked,
     cover: kind === 'project' && document.getElementById('project-cover').checked,   // a project's cover page
-    homeCards: kind === 'project' && document.getElementById('project-cards').checked,   // cards on a project's home page
+    homeCards: kind === 'project' && document.getElementById('project-home').value !== 'list',   // cards on a project's home page, or a list
+    homeCardsPerRow: Number(document.getElementById('project-home').value),   // 1 or 2 (not used with a list)
     cardButtons: document.getElementById('project-card-buttons').checked,   // a Read more button on each card
     cardIcons: document.getElementById('project-card-icons').checked,   // an icon before each card's title
     coverTitle: document.getElementById('cover-title').value.trim(),   // the cover's own title ('' to follow the site name)
@@ -2749,6 +2754,46 @@ var sampleProjectGlossaryTerms = [
     definition: 'Where a project\'s files and their history are kept, such as on GitHub or Codeberg.' }
 ];
 
+// A guide's sections as a simple list on its home page, a line each. To add a section later, add a line
+function guideSectionList(sections, hasPreface, hasGlossary) {
+  var list = '';
+  if (hasPreface) list += '- **[Preface](preface.md)** – Why this guide was written and how to use it.\n';
+  sections.forEach(function (section) {
+    list += '- **[' + section.title + '](' + section.folder + '/README.md)** – Describe this section (' + section.title + ').\n';
+  });
+  if (hasGlossary) list += '- **[Glossary](glossary.md)** – Terms used in this guide.\n';
+  return list + '\n';
+}
+
+// A guide's sections as cards on its home page
+function guideSectionCards(course, sections, hasPreface, hasGlossary) {
+  var label = course.sectionLabel || 'Section';
+  // the section cards, as chosen: in rows, or with an image each (the grey placeholder to start), with any display options
+  var withImages = hasSectionImages(course);
+  var cardList = sectionCardLists[course.sectionsPerRow] || sectionCardLists[1];
+  if (withImages && cardList === sectionCardLists[1]) cardList += ' card-images-side';
+  var cards = '<!-- To add a section, copy a card, from <div class="card"> to its </div> -->\n\n';
+  cards += '<div class="' + cardList + '">\n\n';
+  var cardImage = withImages ? '![](' + sectionImage + ' ":no-zoom")\n\n' : '';   // no alt text: the title below names it
+  // in rows, the Preface and Glossary cards stay text only; side by side they keep an image, so their titles line up
+  var extraCardImage = cardList.indexOf(sectionCardLists[1]) === 0 ? '' : cardImage;
+  var card = '<div class="card">';
+  // the preface's card first, unnumbered, as in a Pressbooks book
+  if (hasPreface) {
+    cards += card + '\n\n' + extraCardImage + '## [Preface](preface.md) <!-- {docsify-ignore} -->\n\nWhy this guide was written and how to use it.\n\n</div>\n\n';
+  }
+  sections.forEach(function (section, index) {
+    cards += card + '\n\n' + cardImage + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
+      '/README.md) <!-- {docsify-ignore} -->\n\nDescribe this section (' + section.title + ').\n\n</div>\n\n';   // each its own, for find and replace
+  });
+  // then the glossary's card, unnumbered, as in a Pressbooks book
+  if (hasGlossary) {
+    cards += card + '\n\n' + extraCardImage + '## [Glossary](glossary.md) <!-- {docsify-ignore} -->\n\nTerms used in this guide.\n\n</div>\n\n';
+  }
+  cards += '</div>\n\n';
+  return cards;
+}
+
 // A guide: a cover, then a folder per section with an overview and its pages,
 // laid out like the Open Publishing Starter Kit
 function makeGuidePages(course) {
@@ -2775,29 +2820,12 @@ function makeGuidePages(course) {
   }
   cover += '[Start Reading](' + firstPage + ' ":class=button :class=primary")\n\n</div>\n\n</div>\n\n';
   cover += (course.description || 'Introduce your guide here – who it\'s for and what your readers will get from it.') + '\n\n';
-  // the section cards, as chosen: in rows, or with an image each (the grey placeholder to start), with any display options
-  var withImages = hasSectionImages(course);
-  var cardList = sectionCardLists[course.sectionsPerRow] || sectionCardLists[1];
-  if (withImages && cardList === sectionCardLists[1]) cardList += ' card-images-side';
-  cover += '<!-- To add a section, copy a card, from <div class="card"> to its </div> -->\n\n';
-  cover += '<div class="' + cardList + '">\n\n';
-  var cardImage = withImages ? '![](' + sectionImage + ' ":no-zoom")\n\n' : '';   // no alt text: the title below names it
-  // in rows, the Preface and Glossary cards stay text only; side by side they keep an image, so their titles line up
-  var extraCardImage = cardList.indexOf(sectionCardLists[1]) === 0 ? '' : cardImage;
-  var card = '<div class="card">';
-  // the preface's card first, unnumbered, as in a Pressbooks book
-  if (hasPreface) {
-    cover += card + '\n\n' + extraCardImage + '## [Preface](preface.md) <!-- {docsify-ignore} -->\n\nWhy this guide was written and how to use it.\n\n</div>\n\n';
+  // the sections: a simple list, or cards with a Start Reading link below them
+  if (course.sectionList) {
+    cover += guideSectionList(sections, hasPreface, hasGlossary);
+  } else {
+    cover += guideSectionCards(course, sections, hasPreface, hasGlossary) + '**[Start Reading →](' + firstPage + ')**\n\n';
   }
-  sections.forEach(function (section, index) {
-    cover += card + '\n\n' + cardImage + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
-      '/README.md) <!-- {docsify-ignore} -->\n\nDescribe this section (' + section.title + ').\n\n</div>\n\n';   // each its own, for find and replace
-  });
-  // then the glossary's card, unnumbered, as in a Pressbooks book
-  if (hasGlossary) {
-    cover += card + '\n\n' + extraCardImage + '## [Glossary](glossary.md) <!-- {docsify-ignore} -->\n\nTerms used in this guide.\n\n</div>\n\n';
-  }
-  cover += '</div>\n\n**[Start Reading →](' + firstPage + ')**\n\n';
   cover += hideSidebar;
   pages['home.md'] = cover;
 
@@ -3064,24 +3092,45 @@ function cardLine(title) {
   return 'Describe this part here.';
 }
 
+// Where a group or page on the home page links to: a group's first page, or a page of its own, such as Contributing
+function projectLink(section) {
+  if (section.pages.length) return section.folder + '/' + section.pages[0].file;
+  return section.folder + '.md';
+}
+
+// True for a Changelog page of its own. It stays in the sidebar only: it's rarely where people start, and the
+// example's other four cards then make an even two rows of two
+function isChangelog(section) {
+  return !section.pages.length && /changelog/i.test(section.title);
+}
+
+// The home page's groups and pages as a simple list, a line each, with the same words as the cards
+function projectList(sections) {
+  var list = '';
+  sections.forEach(function (section) {
+    if (isChangelog(section)) return;
+    list += '- **[' + section.title + '](' + projectLink(section) + ')** – ' + cardLine(section.title) + '\n';
+  });
+  return list + '\n';
+}
+
 // The home page's cards: one for each group (linking to its first page) or page of its own in the sidebar, in
 // Docsify-This's card-list layout, with an icon before each title when withIcons is true and a Read more button on
-// each when withButtons is. {docsify-ignore} keeps the card titles out of the sidebar.
-function projectCards(sections, withButtons, withIcons) {
+// each when withButtons is. {docsify-ignore} keeps the card titles out of the sidebar. perRow: 1 or 2 cards per row
+function projectCards(sections, withButtons, withIcons, perRow) {
   // card-titles-plain shows each linked title in the heading colour, without an underline (the whole card is still one link)
   var listClasses = 'card-list card-titles-plain';
-  // card-icons-above puts each icon on its own line above the title, a little larger (otherwise it sits beside the title)
-  if (withIcons) listClasses += ' card-icons-above';
+  if (perRow === 1) listClasses = 'card-list-rows card-titles-plain';
+  // card-icons-above puts each icon on its own line above the title, a little larger. With 1 card per row it stays
+  // beside the title, so the cards are short
+  if (withIcons && perRow !== 1) listClasses += ' card-icons-above';
   var cards = '<div class="' + listClasses + '">\n';
   sections.forEach(function (section) {
-    // a Changelog page of its own stays in the sidebar only: it's rarely where people start, and the example's other
-    // four cards then make an even two rows of two
-    if (!section.pages.length && /changelog/i.test(section.title)) return;
-    var link = section.folder + '.md';   // a page of its own, such as Contributing
-    if (section.pages.length) link = section.folder + '/' + section.pages[0].file;   // a group's first page
+    if (isChangelog(section)) return;
+    var link = projectLink(section);
     var icon = '';
     // Docsify's Font Awesome short form, such as :fas fa-rocket:, at the start of the title's link, so each card is one
-    // link. The list's card-icons-above class puts it on its own line above the title, in the theme colour
+    // link, in the theme colour
     if (withIcons) {
       icon = ':fas fa-' + cardIcon(section.title) + ': ';
     }
@@ -3101,22 +3150,14 @@ function makeProjectPages(course) {
   var sections = readOutline(course.outline);
   var pages = {};
 
-  // the first page, for the Get started button
-  var firstPage = '';
-  if (sections[0].pages.length) {
-    firstPage = sections[0].folder + '/' + sections[0].pages[0].file;
-  } else {
-    firstPage = sections[0].folder + '.md';
-  }
-
   var description = course.description || 'A brief description of your project and what it enables people to do.';
 
-  // the home page: cards for the groups and pages in the sidebar, or a Get started button
+  // the home page: cards or a simple list for the groups and pages in the sidebar
   var home = '# ' + course.title + '\n\n' + description + '\n\n';
   if (course.homeCards) {
-    home += projectCards(sections, course.cardButtons, course.cardIcons);
+    home += projectCards(sections, course.cardButtons, course.cardIcons, course.homeCardsPerRow);
   } else {
-    home += '[Get started →](' + firstPage + ' ":class=button :class=primary")\n\n';
+    home += projectList(sections);
   }
   home += '## About this project\n\nIntroduce your project, its purpose and its key features.\n';
   pages['home.md'] = home;
@@ -3215,17 +3256,28 @@ function addingLaterNote(course) {
         note += ' Each card\'s icon is named at the start of its title, such as `fa-rocket` – swap in any free ' +
           '[Font Awesome](https://fontawesome.com/search?ic=free) icon name.';
       }
+    } else {
+      note += ' A new group or page of its own also gets a line in `home.md`.';
     }
-    // removing is the same in reverse: the file and its line (and its card, when there are cards)
+    // removing is the same in reverse: the file and its line (and its card or line on the home page)
     var removeNote = ' To remove a page, delete its file and its line in `_sidebar.md`';
-    if (course.homeCards) removeNote += ' (and its card in `home.md`, if it has one)';
+    var homeItem = 'line';
+    if (course.homeCards) homeItem = 'card';
+    removeNote += ' (and its ' + homeItem + ' in `home.md`, if it has one)';
     note += removeNote + '.';
     return note + '\n';
   }
   if (course.kind === 'guide') {
+    // each section's card on the home page, or its line in a simple list
+    var newItem = 'a card';
+    var oldItem = 'its card';
+    if (course.sectionList) {
+      newItem = 'a line';
+      oldItem = 'its line in `home.md`';
+    }
     return 'To add a page later, add its Markdown file to its section\'s folder, then a line for it in `_sidebar.md`. ' +
-      'A new section is a new folder with its own `README.md`, a card on the cover (`home.md`) and its lines in `_sidebar.md`. ' +
-      'To remove a page, delete its file and its line in `_sidebar.md`; for a whole section, its folder, its card and its lines.\n';
+      'A new section is a new folder with its own `README.md`, ' + newItem + ' on the cover (`home.md`) and its lines in `_sidebar.md`. ' +
+      'To remove a page, delete its file and its line in `_sidebar.md`; for a whole section, its folder, ' + oldItem + ' and its lines.\n';
   }
   if (course.kind === 'workshop') {
     var lastSession = 'session-' + String(course.sessionCount).padStart(2, '0') + '.md';
@@ -7321,6 +7373,10 @@ function applyValues(values) {
   if ('pages:modules' in values && !('modules-page' in values)) {
     document.getElementById('modules-page').value = oldModulesPage(values['pages:modules'], values['modules-place-choice']);
   }
+  // a setup saved while a guide could have 3 section cards per row
+  if (values['section-per-row'] === '3') document.getElementById('section-per-row').value = '2';
+  // a setup saved while a project's home page had a Cards tick box: unticked now means the list
+  if (values['project-cards'] === false) document.getElementById('project-home').value = 'list';
   // a setup saved before Add dates: an empty First day meant no dates
   if (!('use-dates' in values) && values.start === '') document.getElementById('use-dates').checked = false;
   // a setup saved while the box showed the example as a placeholder: the box gets the example title
@@ -7954,7 +8010,21 @@ function showFieldsFor(kind) {
   document.getElementById('outline').hidden = isProject;
   document.getElementById('project-outline').hidden = !isProject;
   document.getElementById('project-cover-field').hidden = !isProject;
-  document.getElementById('project-card-options-field').hidden = !document.getElementById('project-cards').checked;
+  var projectChoice = document.getElementById('project-home').value;
+  document.getElementById('project-card-options-field').hidden = projectChoice === 'list';   // a list has no icons or buttons
+  var projectHelp = 'Each group and page in the sidebar, other than a Changelog. ';
+  if (projectChoice === '2') {
+    projectHelp += 'Narrow screens show 1 per row, as this preview may – view your docs in a new tab to see 2.';
+  } else {
+    projectHelp += 'A list is the easiest to edit.';
+  }
+  document.getElementById('project-home-help').textContent = projectHelp;
+  var sectionChoice = document.getElementById('section-per-row').value;
+  document.getElementById('section-images-field').hidden = sectionChoice === 'list';   // a list has no images
+  // 2 per row needs a window over 768px wide, and the preview is often narrower
+  var sectionHelp = 'A list is the easiest to edit.';
+  if (sectionChoice === '2') sectionHelp = 'Narrow screens show 1 per row, as this preview may – view your guide in a new tab to see 2.';
+  document.getElementById('section-per-row-help').textContent = sectionHelp;
   var coverOn = document.getElementById('project-cover').checked;
   document.getElementById('cover-title-field').hidden = !coverOn;
   document.getElementById('cover-buttons').hidden = !coverOn;
