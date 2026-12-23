@@ -861,7 +861,7 @@ Changelog</textarea>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="more-options-summary font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Preface, Glossary, edit link</span><span class="more-options-wide" id="more-options-rest">, custom CSS and more</span><span class="more-options-phone">…</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="more-options-summary font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">additional pages, edit link, favicon</span><span class="more-options-wide" id="more-options-rest"> and custom CSS</span><span class="more-options-phone">…</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose.
@@ -8115,21 +8115,19 @@ function showFieldsFor(kind) {
     photoFields.hidden = false;
   }
   photoFieldset.hidden = isProject || kind === 'course';
-  // an example of each type of option inside (pages, links, license, search and look), the most useful first.
+  // the most useful options inside for each kind of site, starting with its additional pages.
   // Short enough for one line; a phone shows "…" in place of the rest, for two lines
-  var moreOptions = 'Syllabus, license, search';
-  var restOfOptions = ', edit link, favicon and more';
+  var moreOptions = 'additional pages, modules list, favicon';
+  if (document.getElementById('unit').value === 'Unit') moreOptions = 'additional pages, units list, favicon';
+  var restOfOptions = ', CSS and more';
   if (isGuide) {
-    moreOptions = 'Preface, Glossary, edit link';
-    restOfOptions = ', custom CSS and more';
+    moreOptions = 'additional pages, edit link, favicon';
+    restOfOptions = ' and custom CSS';
   }
-  if (isProject) {
-    moreOptions = 'navbar links, license, pages';
-    restOfOptions = ', favicon and more';
-  }
+  if (isProject) moreOptions = 'additional pages, edit link, navbar links';
   if (isWorkshop) {
-    moreOptions = 'Agenda, Quick Links, banner';
-    restOfOptions = ', license, search and more';
+    moreOptions = 'additional pages, links, banner';
+    restOfOptions = ', search box and more';
   }
   document.getElementById('project-links-fieldset').hidden = !isProject;
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
