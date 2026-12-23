@@ -815,7 +815,7 @@ Changelog</textarea>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">additional pages, Continue reading link, Markdown link, custom CSS and favicon</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">home page layout, Continue reading link, additional pages, Markdown link, custom CSS and favicon</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose.
@@ -921,29 +921,6 @@ Changelog</textarea>
         <input type="hidden" id="modules-page-chosen" value="">
       </fieldset>
 
-      <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
-      <fieldset id="guide-pages-fieldset">
-        <legend>Additional pages</legend>
-        <div class="checks checks-stacked" id="guide-pages">
-          <label><input type="checkbox" value="preface"> Preface</label>
-          <label><input type="checkbox" value="glossary" checked> Glossary</label>
-          <label><input type="checkbox" value="about" checked> About</label>
-          <label><input type="checkbox" value="accessibility"> Accessibility Statement</label>
-          <label><input type="checkbox" value="versions"> Versioning History</label>
-        </div>
-      </fieldset>
-
-      <!-- project documentation only: pages outside the outline, each linked in the navbar before the navbar links
-           (any other page goes in the outline) -->
-      <fieldset id="project-pages-fieldset" hidden>
-        <legend>Additional pages</legend>
-        <div class="checks checks-stacked" id="project-pages">
-          <label><input type="checkbox" value="glossary"> Glossary</label>
-          <label><input type="checkbox" value="about"> About</label>
-          <label><input type="checkbox" value="contact"> Contact</label>
-        </div>
-      </fieldset>
-
       <!-- guides and project documentation: how the home page looks (its cards, and a project's cover page) – in More options,
            as the outline comes first -->
       <fieldset id="layout-fieldset">
@@ -1015,6 +992,29 @@ Changelog</textarea>
         <input type="hidden" id="keep-my-place-project" value="off">   <!-- off: documentation is looked up, not read through -->
         <input type="hidden" id="keep-my-place-course" value="off">   <!-- always off for courses: students go by the week, not where they left off -->
         <input type="hidden" id="keep-my-place-workshop" value="off">   <!-- a workshop has no Continue reading link: its kit is the course kit -->
+      </fieldset>
+
+      <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
+      <fieldset id="guide-pages-fieldset">
+        <legend>Additional pages</legend>
+        <div class="checks checks-stacked" id="guide-pages">
+          <label><input type="checkbox" value="preface"> Preface</label>
+          <label><input type="checkbox" value="glossary" checked> Glossary</label>
+          <label><input type="checkbox" value="about" checked> About</label>
+          <label><input type="checkbox" value="accessibility"> Accessibility Statement</label>
+          <label><input type="checkbox" value="versions"> Versioning History</label>
+        </div>
+      </fieldset>
+
+      <!-- project documentation only: pages outside the outline, each linked in the navbar before the navbar links
+           (any other page goes in the outline) -->
+      <fieldset id="project-pages-fieldset" hidden>
+        <legend>Additional pages</legend>
+        <div class="checks checks-stacked" id="project-pages">
+          <label><input type="checkbox" value="glossary"> Glossary</label>
+          <label><input type="checkbox" value="about"> About</label>
+          <label><input type="checkbox" value="contact"> Contact</label>
+        </div>
       </fieldset>
 
       <!-- a link to the Markdown: on each page, to edit its file or to see it as plain text (Docsify-This's edit-link,
@@ -8070,8 +8070,9 @@ function showFieldsFor(kind) {
     // the banner comes after Other pages, as it's for the Course Welcome page
     var otherPagesFieldset = document.getElementById('other-pages-fieldset');
     otherPagesFieldset.parentNode.insertBefore(photoFieldset, otherPagesFieldset.nextSibling);
-    var continueFieldset = document.getElementById('continue-fieldset');
-    continueFieldset.parentNode.insertBefore(licenseFieldset, continueFieldset);
+    // the license comes after the additional pages, just before the Markdown link
+    var editLinkFieldset = document.getElementById('edit-link-fieldset');
+    editLinkFieldset.parentNode.insertBefore(licenseFieldset, editLinkFieldset);
   }
   // a course's banner is for its Course Welcome page, so it's hidden without one (a workshop always has its Welcome page)
   var hasWelcome = isWorkshop || document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
@@ -8081,13 +8082,13 @@ function showFieldsFor(kind) {
   if (document.getElementById('unit').value === 'Unit') listPage = 'Units list page';
   var moreOptions = 'additional pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + listPage + ', license, Markdown link, search box, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'additional pages, home page layout, Continue reading link, Markdown link, custom CSS and favicon';
+    moreOptions = 'home page layout, Continue reading link, additional pages, Markdown link, custom CSS and favicon';
   }
   if (isWorkshop) {
     moreOptions = 'additional pages, Quick Links, Welcome banner, license, Markdown link, search box, custom CSS and favicon';
   }
   if (isProject) {
-    moreOptions = 'additional pages, home page layout, license, Markdown link, custom CSS and favicon';
+    moreOptions = 'home page layout, additional pages, license, Markdown link, custom CSS and favicon';
   }
   document.getElementById('project-links-fieldset').hidden = !isProject;
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
