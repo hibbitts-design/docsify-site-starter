@@ -306,7 +306,8 @@
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e293b; color: #cbd5e1; } }
   /* the photo and favicon pickers: the browser's own Choose File button, outlined to match the rest of the form.
      "No file chosen" is hidden (the Change and Remove links take over once there's a picture) */
-  .file-picker { color: transparent; font-size: 15px; cursor: pointer; }
+  /* a set width, as the hidden file name beside the button would make the form too wide for a phone */
+  .file-picker { width: 10rem; color: transparent; font-size: 15px; cursor: pointer; }
   .file-picker::file-selector-button { font: inherit; font-weight: 500; color: #44403c; padding: 0.4rem 0.9rem; margin-right: 0;
     border: 1px solid #d6d3d1; border-radius: 0.5rem; background: #fff; cursor: pointer; }
   .file-picker:hover::file-selector-button { background: #f5f5f4; border-color: #a8a29e; }
