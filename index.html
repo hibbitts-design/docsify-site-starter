@@ -1821,7 +1821,8 @@ var moreIconsOpened = false;
 function showMoreIcons() {
   var chosen = document.getElementById('workshop-icon').value;
   var others = workshopIcons.slice(iconsAtFirst).map(function (item) { return item[0]; });
-  var isOpen = moreIconsOpened || chosen === 'other' || others.indexOf(chosen) !== -1;
+  if (chosen === 'other' || others.indexOf(chosen) !== -1) moreIconsOpened = true;   // stays open, even if another is chosen next
+  var isOpen = moreIconsOpened;
   document.querySelectorAll('#workshop-icon-choices button').forEach(function (button) {
     if (others.indexOf(button.dataset.icon) !== -1) button.hidden = !isOpen;
   });
