@@ -191,16 +191,14 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   (`makeProjectPages`). `home.md` is a plain page with the sidebar showing, not a cover.
 - The example outline is grouped like most documentation sites and the Project Documentation templates: Getting
   Started, Guides (how to do things) and Reference (what to look up), then Contributing and Changelog. Pages with common
-  names get sample text (`projectSamplePages`). Once the repository's address is known, `_navbar.md` links to it at the
-  top right (`projectRepoLink`, shared with the cover's second button); before that it's empty, so there's no navbar.
+  names get sample text (`projectSamplePages`). `_navbar.md` has the
+  additional pages chosen, then the navbar links typed in; with neither it's empty, so there's no navbar.
 - Home page layout's Show groups and pages as menu has Cards, 1 or 2 per row (2 at first), or A simple list (`projectList`, a line each).
   Cards puts a card for each group (to its first page) or page of its own on
   `home.md`, in Docsify-This's `card-list` layout, or `card-list-rows` with 1 per row, where icons sit beside the titles (`projectCards`). A Changelog page stays in the
-  sidebar only: it's rarely where people start, and the example's other four cards make two even rows on a wide screen. Read more buttons on the cards
-  (outlined) and Icons on the cards (a Font Awesome icon before each title, matched to its words by `cardIcon`,
+  sidebar only: it's rarely where people start, and the example's other four cards make two even rows on a wide screen. Icons on the cards (a Font Awesome icon before each title, matched to its words by `cardIcon`,
   file-lines when none match; in Docsify's short form at the start of the title's link, such as `[:fas fa-rocket: Getting Started](...)`, which the list's `card-icons-above`
-  class shows on its own line above the title, a little larger, in the theme colour) are sub-choices shown with the cards: icons on at first, Read more
-  off. Each card starts with a line matched to its title the same way (`cardLine`), or "Describe this part here."
+  class shows on its own line above the title, a little larger, in the theme colour) is a sub-choice shown with the cards, on at first. Each card starts with a line matched to its title the same way (`cardLine`), or "Describe this part here."
   The list's `card-titles-plain` class (in `docsify-v5-core.css`) shows the linked titles in the heading colour; while a
   card is hovered or focused, its title is underlined and its border takes the theme colour. `<!-- {docsify-ignore} -->` keeps the card titles out of the sidebar.
 - A guide's home page has the same three choices (Show sections as; 1 card per row at first, `guideSectionCards` and `guideSectionList`). The Bridge reads these lists as cards, from

@@ -938,11 +938,9 @@ Changelog</textarea>
             <option value="list">A simple list</option>
           </select>
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-home-help">Each group and page in the sidebar, other than a Changelog. A list is the easiest to edit.</span>
-          <!-- sub-choices of the cards, shown with them: an icon before each card's title (cardIcon), and a Read
-               more button at the bottom of each card (the card's title is a link either way) -->
+          <!-- a sub-choice of the cards, shown with them: an icon before each card's title (cardIcon) -->
           <div id="project-card-options-field" class="checks checks-stacked mt-2">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons" checked> Icons on the cards</label>
-            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-buttons"> Read more buttons on the cards</label>
           </div>
           <div class="checks checks-stacked mt-4">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cover" aria-describedby="project-cover-help"> Cover page</label>
@@ -1778,7 +1776,6 @@ function readForm() {
     cover: kind === 'project' && document.getElementById('project-cover').checked,   // a project's cover page
     homeCards: kind === 'project' && document.getElementById('project-home').value !== 'list',   // cards on a project's home page, or a list
     homeCardsPerRow: Number(document.getElementById('project-home').value),   // 1 or 2 (not used with a list)
-    cardButtons: document.getElementById('project-card-buttons').checked,   // a Read more button on each card
     cardIcons: document.getElementById('project-card-icons').checked,   // an icon before each card's title
     coverTitle: document.getElementById('cover-title').value.trim(),   // the cover's own title ('' to follow the site name)
     coverButtons: readCoverButtons(),   // its two buttons' names and addresses ('' for the defaults)
@@ -3118,9 +3115,9 @@ function projectList(sections) {
 }
 
 // The home page's cards: one for each group (linking to its first page) or page of its own in the sidebar, in
-// Docsify-This's card-list layout, with an icon before each title when withIcons is true and a Read more button on
-// each when withButtons is. {docsify-ignore} keeps the card titles out of the sidebar. perRow: 1 or 2 cards per row
-function projectCards(sections, withButtons, withIcons, perRow) {
+// Docsify-This's card-list layout, with an icon before each title when withIcons is true. {docsify-ignore} keeps the
+// card titles out of the sidebar. perRow: 1 or 2 cards per row
+function projectCards(sections, withIcons, perRow) {
   // card-titles-plain shows each linked title in the heading colour, without an underline (the whole card is still one link)
   var listClasses = 'card-list card-titles-plain';
   if (perRow === 1) listClasses = 'card-list-rows card-titles-plain';
@@ -3140,7 +3137,6 @@ function projectCards(sections, withButtons, withIcons, perRow) {
     cards += '<div class="card">\n\n' +
       '## [' + icon + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
       cardLine(section.title) + '\n\n';
-    if (withButtons) cards += '[Read more](' + link + ' ":class=button :class=secondary")\n\n';
     cards += '</div>\n';
   });
   return cards + '</div>\n\n';
@@ -3158,7 +3154,7 @@ function makeProjectPages(course) {
   // the home page: cards or a simple list for the groups and pages in the sidebar
   var home = '# ' + course.title + '\n\n' + description + '\n\n';
   if (course.homeCards) {
-    home += projectCards(sections, course.cardButtons, course.cardIcons, course.homeCardsPerRow);
+    home += projectCards(sections, course.cardIcons, course.homeCardsPerRow);
   } else {
     home += projectList(sections);
   }
@@ -8025,7 +8021,7 @@ function showFieldsFor(kind) {
   document.getElementById('project-outline').hidden = !isProject;
   document.getElementById('project-cover-field').hidden = !isProject;
   var projectChoice = document.getElementById('project-home').value;
-  document.getElementById('project-card-options-field').hidden = projectChoice === 'list';   // a list has no icons or buttons
+  document.getElementById('project-card-options-field').hidden = projectChoice === 'list';   // a list has no icons
   var projectHelp = 'Each group and page in the sidebar, other than a Changelog. ';
   if (projectChoice === '2') {
     projectHelp += 'Narrow screens show 1 per row, as this preview may – view your docs in a new tab to see 2.';

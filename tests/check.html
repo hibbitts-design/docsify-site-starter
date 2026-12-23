@@ -499,16 +499,14 @@ document.getElementById('app').addEventListener('load', function () {
   // 1b7. a project's home page cards: one per group (to its first page) or page of its own
   var cardDifferences = [];
   try {
-    var cardsHome = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardButtons: true }))['home.md'];
+    var cardsHome = app.makePages(Object.assign({}, answers.project, { homeCards: true }))['home.md'];
     var cardCount = cardsHome.split('<div class="card">').length - 1;
     if (cardCount !== 3) cardDifferences.push('there are ' + cardCount + ' cards, not 3 (two groups and Contributing)');
     if (cardsHome.indexOf('changelog.md') !== -1) cardDifferences.push('the Changelog has a card, but it stays in the sidebar only');
     if (cardsHome.indexOf('## [Getting Started](getting-started/installation.md) <!-- {docsify-ignore} -->') === -1) cardDifferences.push('a group\'s card doesn\'t go to its first page');
-    if (cardsHome.indexOf('[Read more](contributing.md ":class=button :class=secondary")') === -1) cardDifferences.push('a page of its own has no card');
+    if (cardsHome.indexOf('## [Contributing](contributing.md)') === -1) cardDifferences.push('a page of its own has no card');
     if (cardsHome.indexOf('Get started') !== -1) cardDifferences.push('the home page still has Get started');
-    // without Read more buttons (as at first), the card titles are the links
-    var plainCards = app.makePages(Object.assign({}, answers.project, { homeCards: true }))['home.md'];
-    if (plainCards.indexOf('<div class="card-list card-titles-plain">') === -1) cardDifferences.push('the cards aren\'t in a card-titles-plain list');
+    if (cardsHome.indexOf('<div class="card-list card-titles-plain">') === -1) cardDifferences.push('the cards aren\'t in a card-titles-plain list');
     // 1 card per row: the icons stay beside the titles
     var rowCards = app.makePages(Object.assign({}, answers.project, { homeCards: true, cardIcons: true, homeCardsPerRow: 1 }))['home.md'];
     if (rowCards.indexOf('<div class="card-list-rows card-titles-plain">') === -1) cardDifferences.push('1 card per row should use card-list-rows, with icons beside the titles');
@@ -530,8 +528,7 @@ document.getElementById('app').addEventListener('load', function () {
     if (noteNoCards.indexOf('card') !== -1) cardDifferences.push('the README mentions cards without them');
     if (noteCards.indexOf('also gets a card in `home.md`') === -1 || noteCards.indexOf('Font Awesome') !== -1) cardDifferences.push('the README\'s card line is wrong:\n' + noteCards);
     if (noteIcons.indexOf('such as `fa-rocket`') === -1) cardDifferences.push('the README doesn\'t say how to change an icon:\n' + noteIcons);
-    if (plainCards.indexOf(':fas') !== -1) cardDifferences.push('the cards have icons without the tick box');
-    if (plainCards.indexOf('Read more') !== -1 || plainCards.indexOf('## [Contributing](contributing.md)') === -1) cardDifferences.push('cards without buttons aren\'t right:\n' + plainCards);
+    if (cardsHome.indexOf(':fas') !== -1) cardDifferences.push('the cards have icons without the tick box');
   } catch (error) {
     cardDifferences.push(String(error));
   }
