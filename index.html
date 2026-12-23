@@ -932,7 +932,7 @@ Changelog</textarea>
           <div class="checks checks-stacked mt-4">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="keep-my-place" aria-describedby="keep-my-place-help" checked> Continue reading link</label>
           </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="keep-my-place-help">Takes readers back to the last page they read.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="keep-my-place-help">Takes readers back to the last page they read, once they've read one.</span>
           <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
           <input type="hidden" id="keep-my-place-guide" value="on">
           <input type="hidden" id="keep-my-place-project" value="off">   <!-- off: documentation is looked up, not read through -->
@@ -3522,7 +3522,7 @@ var previewStorage = {};  // the preview's saved places (Continue reading's), pa
 var previewDatabase = ''; // the in-memory IndexedDB for the preview's search (fake-indexeddb), loaded with the first kit
 var presenting = false;  // true only while a presented page is made for its own tab (see openPresentingTab)
 var pageToShow = '';      // after a change shown only on other pages (such as a week's headings), the page to open, such as "#/module-01"
-var linkToShow = false;   // after the page link choice changes, bring the link (at the bottom of the page) into view
+var linkToShow = '';      // a link to bring into view after its choice changes: 'a.edit-link' (the page link) or '.keep-my-place' (Continue reading)
 var siteFrame = document.getElementById('site-frame');
 var siteNote = document.getElementById('site-note');
 // The line under the preview, hidden when there's nothing to say
@@ -3721,12 +3721,18 @@ function previewMessenger(start) {
   function steadyKey(key) {
     return String(key).replace(/^docsify-keep-my-place\|[^|]*\|/, 'docsify-keep-my-place|site-creator-preview|');
   }
+  var examplePlace = 'docsify-keep-my-place|example';   // where Continue reading goes until a page is read (see showExamplePlace)
   function makeStore(saved, isShared) {
     var store = {};
     Object.keys(saved).forEach(function (key) { store[key] = saved[key]; });
     // the methods are hidden from Object.keys, as on real storage, so only saved items are listed
     Object.defineProperties(store, {
-      getItem: { value: function (key) { key = steadyKey(key); return Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null; } },
+      getItem: { value: function (key) {
+        key = steadyKey(key);
+        if (Object.prototype.hasOwnProperty.call(store, key)) return store[key];
+        if (key.indexOf('docsify-keep-my-place|') === 0 && store[examplePlace]) return store[examplePlace];
+        return null;
+      } },
       setItem: { value: function (key, value) {
         key = steadyKey(key);
         store[key] = String(value);
@@ -3735,7 +3741,11 @@ function previewMessenger(start) {
       removeItem: { value: function (key) {
         key = steadyKey(key);
         delete store[key];
-        if (isShared && key.indexOf('docsify-keep-my-place|') === 0) tell({ type: 'storage', key: key, value: null });
+        if (isShared && key.indexOf('docsify-keep-my-place|') === 0) {
+          tell({ type: 'storage', key: key, value: null });
+          delete store[examplePlace];   // the link was closed, so its example goes too
+          tell({ type: 'storage', key: examplePlace, value: null });
+        }
       } },
       clear: { value: function () { Object.keys(store).forEach(function (key) { delete store[key]; }); } },
       key: { value: function (index) { return Object.keys(store)[index] || null; } },
@@ -3822,7 +3832,7 @@ function previewMessenger(start) {
     window.addEventListener('hashchange', closeSidebar);
   }
 
-  // 3. the changed card, the page link that was just chosen, or the same place as before
+  // 3. the changed card, the link that was just chosen, or the same place as before
   window.addEventListener('load', function () {
     tellPlace();
     var tries = 0;
@@ -3834,7 +3844,7 @@ function previewMessenger(start) {
       clearInterval(timer);
       if (!drawn) return;
       var cardLink = start.card ? page.querySelector('.card a[href*="#/' + start.card + '/"]') : null;
-      var pageLink = start.link ? page.querySelector('a.edit-link') : null;
+      var pageLink = start.link ? page.querySelector(start.link) : null;
       if (pageLink) {
         var linkTop = pageLink.getBoundingClientRect().top;
         window.scrollTo(0, linkTop + window.pageYOffset - window.innerHeight / 2);   // the link in the middle
@@ -4152,7 +4162,7 @@ function showSite() {
   siteFrame.srcdoc = makeFramedPage({ route: route, card: cardToShow, scroll: previewScroll, link: linkToShow, inPreview: true });
   siteShown = true;
   cardToShow = '';   // passed to this preview; used once
-  linkToShow = false;
+  linkToShow = '';
   // with Auto, a few words on what it means (the switch's own explanation only shows on hover). The preview doesn't
   // name the kit it's shown with: Docsify-This and the kits look the same, and the kits aren't explained until later
   showSiteNote(course.scheme === 'auto' ? 'Auto follows each reader\'s light or dark setting.' : '');
@@ -7989,7 +7999,7 @@ function showEditLinkHelp(kind) {
 ['bottom', 'top'].forEach(function (place) {
   document.getElementById('link-place-' + place).addEventListener('click', function () {
     document.getElementById('link-place-value').value = place;
-    linkToShow = true;
+    linkToShow = 'a.edit-link';
     update();
     offerPreview();   // below 1100px, the way back up to the preview
   });
@@ -7997,7 +8007,7 @@ function showEditLinkHelp(kind) {
 
 // A new choice brings the link into view in the preview, with its help
 document.getElementById('edit-link').addEventListener('change', function () {
-  if (this.value !== 'none') linkToShow = true;
+  if (this.value !== 'none') linkToShow = 'a.edit-link';
   showEditLinkHelp(course.kind);
 });
 
@@ -8419,6 +8429,20 @@ function openHomePage() {
 }
 document.getElementById('leave-with').addEventListener('input', openHomePage);
 document.getElementById('layout-fieldset').addEventListener('input', openHomePage);   // as each choice is made or typed
+
+// Continue reading only shows once a page has been read, so switching it on gives the preview an example place to go
+// back to, the first section, so the link shows right away
+function showExamplePlace() {
+  var firstSection = readOutline(document.getElementById('outline').value)[0];
+  var place = { path: '/' + firstSection.folder + '/README', title: firstSection.title };
+  previewStorage['docsify-keep-my-place|example'] = JSON.stringify(place);
+}
+document.getElementById('keep-my-place').addEventListener('input', function () {
+  if (!this.checked) return;
+  showExamplePlace();
+  linkToShow = '.keep-my-place';
+});
+
 document.getElementById('project-cover-fields').addEventListener('input', openHomePage);   // the cover is above the home page
 
 // Session times show on the home page, the Agenda and each session's page, so a change elsewhere opens the home page
