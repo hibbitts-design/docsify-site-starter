@@ -48,7 +48,7 @@ var answers = {
     outline: '',
     count: 6, unit: 'Week', topics: [], start: new Date('2027-01-04T00:00:00Z'),
     sections: ['Overview', 'Slides', 'Readings', 'Activities'],
-    pages: ['welcome', 'schedule', 'syllabus', 'resources', 'contact'], lms: lmsExamples, lmsSchedule: true, breakAfter: 0,
+    pages: ['welcome', 'schedule', 'syllabus', 'resources', 'contact'], lms: lmsExamples, lmsSchedule: true,
     customCSS: '', colours: null, destination: 'docsify-this'
   },
   guide: {
@@ -59,12 +59,12 @@ var answers = {
     count: 6, unit: 'Week', topics: [], start: null, sections: [], pages: [], guidePages: ['glossary', 'about'], lms: [],
     customCSS: '', colours: null, destination: 'docsify-this'
   },
-  // a workshop: three sessions, with titles, and times for the first two only
+  // a workshop: three sessions, with titles
   workshop: {
     kind: 'workshop', title: 'My Open Workshop', description: 'A hands-on workshop for educators', license: 'by', licenseLabel: 'CC BY 4.0',
     outline: '', count: 6, unit: 'Week', topics: [], start: null, sections: [], pages: [], guidePages: [], lms: [],
     sessionCount: 3, sessionTitles: ['Why Publish Openly?', 'Writing in Markdown', 'Publishing and Sharing'],
-    sessionTimes: ['1:00–1:40 pm', '1:45–2:35 pm'], pageLink: 'repo', search: false,
+    pageLink: 'repo', search: false,
     customCSS: '', colours: null, destination: 'docsify-this'
   },
   // project documentation: the example outline, with Edit this Page
@@ -83,13 +83,10 @@ var workshopRepos = { workshop: '', 'workshop-kit': 'https://github.com/your-nam
 // assignments for the example course (which also leaves out the Syllabus page, so its Welcome page links to the LMS Syllabus): week 1 (also on the home page), two in week 2, week 5, and a line without a number
 var assignmentsTyped = '1. Course Survey\n2. Reading Reflection\nWeek 2: Quiz 1\n5) Project Proposal\nA line without a number';
 
-// a break week for the example course (its first day is Mon Jan 4): after week 4, so Feb 1 – 7
-var weekOff = { breakAfter: 4 };
-
 // each set of pages, as named in the results
 var checkNames = {
   course: 'example course\'s pages',
-  'course-assignments': 'example course\'s pages, with assignments, a week off and no Syllabus page,',
+  'course-assignments': 'example course\'s pages, with assignments and no Syllabus page,',
   guide: 'example guide\'s pages',
   'guide-preface': 'example guide\'s pages, with a preface,',
   workshop: 'example workshop\'s pages, for Docsify-This,',
@@ -201,7 +198,7 @@ document.getElementById('app').addEventListener('load', function () {
   results.innerHTML = '';
 
   // 1. the pages for each, compared with the saved copies
-  answers['course-assignments'] = Object.assign({}, answers.course, weekOff, { assignments: app.readAssignments(assignmentsTyped),
+  answers['course-assignments'] = Object.assign({}, answers.course, { assignments: app.readAssignments(assignmentsTyped),
     pages: answers.course.pages.filter(function (page) { return page !== 'syllabus'; }) });
   answers['guide-preface'] = Object.assign({}, answers.guide, { guidePages: ['preface'].concat(answers.guide.guidePages) });
   answers['workshop-kit'] = Object.assign({}, answers.workshop, { destination: 'kit' });
@@ -248,24 +245,6 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('The extra styles for embedded pages come after the site\'s', embeddedDifferences);
 
-  // 1b2. a workshop over two days: its agenda says End of Day 1 between the days, and Break within a day
-  var dayDifferences = [];
-  try {
-    var twoDays = Object.assign({}, answers.workshop, {
-      sessionTimes: ['Day 1 · 1:00–2:00 pm', 'Day 1 · 2:15–3:30 pm', 'Day 2 · 9:00–10:30 am']
-    });
-    var dayLines = app.makePages(twoDays)['agenda.md'].split('\n').filter(function (line) {
-      return /Break|End of Day/.test(line);
-    });
-    var expectedLines = [':fas fa-mug-hot fa-fw: Break', ':fas fa-moon fa-fw: End of Day 1'];
-    if (dayLines.join('\n') !== expectedLines.join('\n')) {
-      dayDifferences.push('was: ' + expectedLines.join(' | ') + '\n  now: ' + dayLines.join(' | '));
-    }
-  } catch (error) {
-    dayDifferences.push(String(error));
-  }
-  report('A two-day workshop\'s agenda says End of Day 1 between the days', dayDifferences);
-
   // 1b2b. what people leave with: each line typed is on the home page with a check, in place of the placeholders
   var leaveDifferences = [];
   try {
@@ -311,7 +290,7 @@ document.getElementById('app').addEventListener('load', function () {
   // 1b4. a workshop of one session: no Agenda page or link, no session number, and singular wording
   var oneDifferences = [];
   try {
-    var oneSession = Object.assign({}, answers.workshop, { sessionCount: 1, sessionTitles: ['Writing in Markdown'], sessionTimes: ['1:00–2:30 pm'] });
+    var oneSession = Object.assign({}, answers.workshop, { sessionCount: 1, sessionTitles: ['Writing in Markdown'] });
     var onePages = app.makePages(oneSession);
     if (onePages['agenda.md']) oneDifferences.push('it has an agenda.md');
     if (/Agenda/.test(onePages['_navbar.md'])) oneDifferences.push('the navbar links to the Agenda');
@@ -320,8 +299,8 @@ document.getElementById('app').addEventListener('load', function () {
       if (/The Sessions|Present the Sessions/.test(onePages[file])) oneDifferences.push(file + ' says "Sessions"');
     });
     if (/Breaks:/.test(onePages['welcome.md'])) oneDifferences.push('welcome.md has a Breaks line');
-    if (onePages['session-01.md'].indexOf('# Writing in Markdown\n\n<small>1:00–2:30 pm</small>') === -1) {
-      oneDifferences.push('session-01.md doesn\'t start with its title and time');
+    if (onePages['session-01.md'].indexOf('# Writing in Markdown\n\n> [!TIP]') === -1) {
+      oneDifferences.push('session-01.md doesn\'t start with just its title');
     }
   } catch (error) {
     oneDifferences.push(String(error));
@@ -625,26 +604,6 @@ document.getElementById('app').addEventListener('load', function () {
     if (firstDay.value !== '2027-01-04') datesDifferences.push('unticking Add dates cleared the First day');
     datesBox.checked = true;
     if (!app.readForm().start) datesDifferences.push('ticking Add dates again doesn\'t bring the dates back');
-    // a break week is for weeks only: a course of modules leaves it out
-    var unitChoice = app.document.getElementById('unit');
-    var breakChoice = app.document.getElementById('break-after');
-    var unitBefore = unitChoice.value;
-    var breakBefore = breakChoice.value;
-    var modulesPageChoice = app.document.getElementById('modules-page');
-    var modulesPageBefore = modulesPageChoice.value;   // changing the unit changes it
-    unitChoice.value = 'Week';
-    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    breakChoice.value = '6';
-    if (app.readForm().breakAfter !== 6) datesDifferences.push('a course of weeks doesn\'t keep its break week');
-    unitChoice.value = 'Module';
-    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    if (app.readForm().breakAfter !== 0) datesDifferences.push('a course of modules still has a break week');
-    if (!app.document.getElementById('break-field').hidden) datesDifferences.push('Break week shows for a course of modules');
-    unitChoice.value = unitBefore;
-    unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    breakChoice.value = breakBefore;
-    breakChoice.dispatchEvent(new Event('change', { bubbles: true }));
-    modulesPageChoice.value = modulesPageBefore;
     // put back as it was, with change events so the form's saved copy is updated too
     firstDay.value = dayBefore;
     datesBox.checked = datesBefore;

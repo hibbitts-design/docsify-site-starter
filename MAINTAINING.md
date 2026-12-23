@@ -48,7 +48,7 @@ checking there first.
 Before each commit, with the folder served as above, open http://localhost:8790/tests/check.html. Every line should
 say "passed". It:
 
-- builds the example course (also with assignments and a break week), guide (also with a Preface), workshop (for
+- builds the example course (also with assignments), guide (also with a Preface), workshop (for
   Docsify-This and a Starter Kit) and project documentation from fixed answers, which `tests/check.html` lists, and compares
   their pages with `tests/expected/course.json`, `course-assignments.json`, `guide.json`, `guide-preface.json`,
   `workshop.json`, `workshop-kit.json` and `project.json`;
@@ -174,10 +174,9 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   "Add an assignment" lines: on the week's page under Activities (or its last heading), in both schedules (a week
   without one shows just its topic), and week 1's as the home page's reminders. Each is due on the week's Friday,
   whatever day the course starts on.
-- Add dates (ticked at first) shows First day and Break week; unticked, `readForm` gives no start, and the First day
+- Add dates (ticked at first) shows First day; unticked, `readForm` gives no start, and the First day
   stays in its box for when it's ticked again. Setups and links from before it with an empty First day open unticked.
-- Break week (weeks only, shown once there's a first day): "After Week N" moves every later week's dates (sidebar, schedule,
-  due badges) on by a week, and the schedule gets "## Break (Feb 1 – 7)" before the first week it moves.
+- A full week off, such as a reading week, is counted as one of the weeks (the course README's Teaching it again part says how).
 
 ### Guides
 
@@ -218,11 +217,11 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 
 - The workshop card (kind `workshop`) uses the Open Course Starter Kit, laid out like the Docsify-This Workshop Site Template and the kit's workshop variation:
   `home.md`, `welcome.md`, `agenda.md`, `session-01.md` and on, `resources.md` and `contact.md` (Keep Going), with Shared Notes
-  and Workshop Feedback as Quick Links. Its settings: title, description, number of sessions, titles and times, plus the
+  and Workshop Feedback as Quick Links. Its settings: title, description, number of sessions and titles (times are added by hand on the Agenda, which has a sample line for each), plus the
   Quick Links under More options: four rows like a course's (`readLmsLinks('workshop')`), starting with Shared Notes and
   Workshop Feedback, which the Welcome, session and Keep Going pages link to while rows with those names are there (`findQuickLink`).
   A workshop of one session has no Agenda page or session number, and singular wording (`oneSession` in
-  `makeWorkshopPages`). Its Search box is on at first, a course's off; each keeps its own (`showSearchChoice`).
+  `makeWorkshopPages`). Its Home page icon step shows six icons and None at first, the rest with More icons (`showMoreIcons`). Its Search box is on at first, a course's off; each keeps its own (`showSearchChoice`).
 - Each session's **Present this session** link (`presentLink`) opens it on Docsify-This in large type and dark mode. It holds
   the repository's or folder's address, so the pages are made again when that, the tab or the kind of site changes
   (`remakeWorkshopPages`). Without one, the links use YOUR-NAME and YOUR-REPO (or YOUR-WEB-ADDRESS), as the README's do.

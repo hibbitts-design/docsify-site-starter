@@ -636,14 +636,6 @@
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-2 mb-1" for="start">First day</label>
           <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">A sample date to start – change it to your first day.</span>
-          <!-- a break in the term, such as a holiday or reading week: shown for weeks, once there's a first day -->
-          <div id="break-field" hidden>
-            <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="break-after">Break week <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-            <select id="break-after" aria-describedby="break-help" class="field-input" style="width:auto">
-              <option value="">No break</option>
-            </select>
-            <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="break-help">A week off, such as a reading week – the weeks after it move on by a week.</span>
-          </div>
         </div>
       </fieldset>
 
@@ -723,6 +715,7 @@ Activities</textarea>
           </span>
         </div>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="workshop-icon-help">At the top of the home page, in the theme color.</span>
+        <button type="button" class="use-example" id="more-icons">More icons</button>
         <span id="workshop-icon-status" class="sr-only" role="status"></span>   <!-- reads the warning out to screen readers -->
       </fieldset>
       <!-- what people leave with: shown on the home page, each line with a check -->
@@ -740,14 +733,6 @@ Activities</textarea>
         <textarea id="session-titles" aria-describedby="session-titles-help" rows="3" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-help">One per line, in order – each becomes that session's title.</span>
         <button type="button" class="use-example" data-example-for="session-titles" data-watches="session-titles">Use the example</button>
-        <!-- times, not dates (a workshop is often run again); often set later, so the box opens from a link -->
-        <button type="button" class="use-example block mt-4" id="add-session-times">Add session times</button>
-        <div id="session-times-field" hidden>
-          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-times">Session times <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-          <textarea id="session-times" aria-describedby="session-times-help" rows="3" class="field-input" placeholder="1:00–1:40 pm&#10;1:45–2:35 pm&#10;2:45–3:30 pm"></textarea>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-times-help">One per line, in order – add the day for a longer workshop, such as <em>Day 2 · 9:00–10:30 am</em>.</span>
-          <button type="button" class="use-example" data-example-for="session-times" data-watches="session-times">Use the example</button>
-        </div>
       </fieldset>
       </div>
 
@@ -1570,35 +1555,6 @@ function dueDate(start, weekNumber) {
   return 'Due ' + dayNames[due.getUTCDay()] + ' ' + monthNames[due.getUTCMonth()] + ' ' + due.getUTCDate();
 }
 
-// The course's break week as { after, dates }, or null when there's none.
-// after: the week it follows, such as 4. dates: its days, such as "Feb 1 – 7".
-function readBreak(course) {
-  if (!course.start || !course.breakAfter) return null;
-  if (course.breakAfter >= course.count) return null;   // the last week has nothing after it to move on
-  return { after: course.breakAfter, dates: dateRange(course.start, course.breakAfter + 1) };
-}
-
-// The week of the term a course week's dates come from: one later once the break week has passed
-function calendarWeek(course, weekNumber) {
-  var courseBreak = readBreak(course);
-  if (courseBreak && weekNumber > courseBreak.after) {
-    return weekNumber + 1;
-  }
-  return weekNumber;
-}
-
-// The Break week menu's choices: "After Week 1" up to the second-last week, keeping the one chosen if it's still there
-function fillBreakChoices(count, unit) {
-  var menu = document.getElementById('break-after');
-  var chosen = menu.value;
-  menu.length = 1;   // keeps "No break"
-  for (var n = 1; n < count; n++) {
-    menu.add(new Option('After ' + unit + ' ' + n, String(n)));
-  }
-  menu.value = chosen;
-  if (menu.value !== chosen) menu.value = '';   // the course got shorter
-}
-
 // The form's answers, tidied up
 
 // A line starting with its week's (or a workshop's session's) number, such as "3. Review", "Week 3: Review" or "Session 3: Review".
@@ -1750,13 +1706,9 @@ function readForm() {
     pageLink: document.getElementById('edit-link').value,   // 'none', 'edit', 'markdown' or 'repo': a link on each page
     pageLinkTop: document.getElementById('link-place-value').value === 'top',   // that link at the top of each page
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
-    // the week before the break week, or 0 for none. Only weeks have a break: modules and units are less tied to a
-    // term's calendar (a saved break is kept in its box, unused)
-    breakAfter: document.getElementById('unit').value === 'Week' ? Number(document.getElementById('break-after').value) : 0,
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     sessionCount: readSessionCount(),   // a workshop's sessions, 3 to start
     sessionTitles: readTopics(document.getElementById('session-titles').value),   // each session's title ('' for none)
-    sessionTimes: readLines(document.getElementById('session-times').value),      // each session's time, such as "1:00–1:40 pm"
     // what people leave with, one line each (blank lines left out)
     leaveWith: readLines(document.getElementById('leave-with').value).filter(function (line) { return line !== ''; }),
     workshopIcon: readWorkshopIcon(),   // the home page icon's classes, such as 'fas fa-chalkboard-user', or 'none'
@@ -1841,14 +1793,15 @@ function iconFromText(text) {
   return style + ' fa-' + name;
 }
 
-// The icons to choose from: [classes, name]
+// The icons to choose from: [classes, name]. The first six show at first, the others with "More icons"
+var iconsAtFirst = 6;
 var workshopIcons = [
   ['fas fa-chalkboard-user', 'Chalkboard'], ['fas fa-users', 'People'], ['fas fa-comments', 'Comments'],
-  ['fas fa-universal-access', 'Accessibility'], ['fas fa-laptop', 'Laptop'], ['fas fa-code', 'Code'],
-  ['fas fa-video', 'Video'], ['fas fa-lightbulb', 'Lightbulb'], ['fas fa-pen', 'Pen'], ['fas fa-wrench', 'Wrench'],
-  ['fas fa-book-open', 'Book'], ['fas fa-magnifying-glass', 'Magnifying glass'], ['fas fa-chart-line', 'Chart'],
-  ['fas fa-calculator', 'Calculator'],
-  ['fas fa-globe', 'Globe'], ['fas fa-heart-pulse', 'Health'], ['fas fa-leaf', 'Leaf'], ['fas fa-briefcase', 'Briefcase']
+  ['fas fa-laptop', 'Laptop'], ['fas fa-lightbulb', 'Lightbulb'], ['fas fa-pen', 'Pen'],
+  ['fas fa-universal-access', 'Accessibility'], ['fas fa-code', 'Code'], ['fas fa-video', 'Video'],
+  ['fas fa-wrench', 'Wrench'], ['fas fa-book-open', 'Book'], ['fas fa-magnifying-glass', 'Magnifying glass'],
+  ['fas fa-chart-line', 'Chart'], ['fas fa-calculator', 'Calculator'], ['fas fa-globe', 'Globe'],
+  ['fas fa-heart-pulse', 'Health'], ['fas fa-leaf', 'Leaf'], ['fas fa-briefcase', 'Briefcase']
 ];
 
 // Adds a button for each icon, then None, before the Other icon box
@@ -1862,6 +1815,26 @@ function makeIconChoices() {
   document.getElementById('workshop-icon-choices').insertAdjacentHTML('afterbegin', html);
 }
 makeIconChoices();
+
+// The other icons and the Other icon box: hidden until "More icons" is clicked, or when one of them is chosen
+var moreIconsOpened = false;
+function showMoreIcons() {
+  var chosen = document.getElementById('workshop-icon').value;
+  var others = workshopIcons.slice(iconsAtFirst).map(function (item) { return item[0]; });
+  var isOpen = moreIconsOpened || chosen === 'other' || others.indexOf(chosen) !== -1;
+  document.querySelectorAll('#workshop-icon-choices button').forEach(function (button) {
+    if (others.indexOf(button.dataset.icon) !== -1) button.hidden = !isOpen;
+  });
+  document.getElementById('workshop-icon-other-box').hidden = !isOpen;
+  document.getElementById('more-icons').hidden = isOpen;
+  return isOpen;
+}
+document.getElementById('more-icons').addEventListener('click', function () {
+  moreIconsOpened = true;
+  showWorkshopIcon();
+  // on to the first of the icons just shown
+  document.querySelectorAll('#workshop-icon-choices button')[iconsAtFirst].focus();
+});
 
 // Choosing a button: its icon becomes the answer
 document.getElementById('workshop-icon-choices').addEventListener('click', function (event) {
@@ -1957,9 +1930,13 @@ function showWorkshopIcon() {
   document.getElementById('workshop-icon-other-box').classList.toggle('is-chosen', chosen === 'other');
   sample.style.color = theme;
   if (chosenKind() === 'workshop') loadIconStyles();
-  var usualHelp = 'At the top of the home page, in the theme color – or type any free ' +
-    '<a href="https://fontawesome.com/search?ic=free" target="_blank" rel="noopener" class="underline underline-offset-2">Font Awesome ' +
-    '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> icon name.';
+  var usualHelp = 'At the top of the home page, in the theme color.';
+  if (showMoreIcons()) {
+    // the Other icon box is showing too
+    usualHelp = 'At the top of the home page, in the theme color – or type any free ' +
+      '<a href="https://fontawesome.com/search?ic=free" target="_blank" rel="noopener" class="underline underline-offset-2">Font Awesome ' +
+      '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> icon name.';
+  }
   var typed = document.getElementById('workshop-icon-other').value.trim();
   if (typed === '') {
     sample.innerHTML = '';
@@ -2134,7 +2111,7 @@ function makeModules(course) {
       name += ': ' + topic;
     }
     if (course.start) {
-      var dates = dateRange(course.start, calendarWeek(course, n));
+      var dates = dateRange(course.start, n);
       name += ' (' + dates + ')';
       sidebarName += ' (' + dates + ')';
     }
@@ -2197,7 +2174,7 @@ function makeModulesPage(course, modules) {
     // the small line at the bottom: the week's name and dates, such as "Week 1 · Jan 4 – 10"
     var label = module.topic ? name : '';
     if (course.start) {
-      var dates = dateRange(course.start, calendarWeek(course, number));
+      var dates = dateRange(course.start, number);
       label = label ? label + ' · ' + dates : dates;
     }
     text += '\n<div class="card">\n\n' +
@@ -2220,7 +2197,7 @@ function scheduleIcons(course) {
     calendar: calendar,
     activity: ':fas fa-keyboard fa-fw: ',
     breakTime: ':fas fa-mug-hot fa-fw: ',
-    endOfDay: ':fas fa-moon fa-fw: '
+    time: ':fas fa-clock fa-fw: '
   };
 }
 
@@ -2253,7 +2230,6 @@ function makeCoursePages(course) {
   if (has('welcome')) {
     welcomeReminder = '* Start with the [Course Welcome](course-welcome.md) page\n';
   }
-  var courseBreak = readBreak(course);
   // without assignments typed in, the pages keep their "Add an assignment" examples
   var hasAssignments = hasAnyAssignments(course);
   // the example goes in every fourth week (4, 8, 12…), as a course's main assignments often do, so there are only a few
@@ -2269,7 +2245,7 @@ function makeCoursePages(course) {
     }).join('');
   }
   // week 1's reminders: its assignments, or an example line to replace
-  var firstBadge = ' <span class=\'badge\'>' + dueDate(course.start, calendarWeek(course, 1)) + '</span>';
+  var firstBadge = ' <span class=\'badge\'>' + dueDate(course.start, 1) + '</span>';
   var firstReminders = assignmentLines(0, firstBadge);
   if (!firstReminders) {
     firstReminders = '* Add a reminder, such as an assignment' + firstBadge + '\n';
@@ -2314,7 +2290,7 @@ function makeCoursePages(course) {
   modules.forEach(function (module, index) {
     var heading = module.topic || module.name;   // just the topic, when there is one (the sidebar shows the week)
     var text = '![Image Description](' + moduleImage(module) + ' \':class=banner-image\')\n\n# ' + heading + '\n';
-    var badge = ' <span class=\'badge\'>' + dueDate(course.start, calendarWeek(course, index + 1)) + '</span>';
+    var badge = ' <span class=\'badge\'>' + dueDate(course.start, index + 1) + '</span>';
     // assignments go under Activities, or else the last heading (not under learning objectives, which are a box)
     var headings = course.sections.filter(function (section) { return !isObjectives(section); });
     var assignmentSection = headings[headings.length - 1];
@@ -2360,7 +2336,7 @@ function makeCoursePages(course) {
     modules.forEach(function (module, index) {
       var number = index + 1;
       // the same badge as on the week's page, so one find and replace changes both
-      var dueBadge = ' <span class=\'badge\'>' + dueDate(course.start, calendarWeek(course, number)) + '</span>';
+      var dueBadge = ' <span class=\'badge\'>' + dueDate(course.start, number) + '</span>';
       var assignments = hasExampleAssignment(number) ? ['Add an assignment'] : [];
       if (hasAssignments) {
         assignments = course.assignments[index] || [];
@@ -2381,12 +2357,6 @@ function makeCoursePages(course) {
         lines += '  \n' + icons.activity + name + dueBadge;
       });
       lines += '\n';
-      // the break week goes before the first week it moves on
-      if (courseBreak && courseBreak.after === index) {
-        var breakLines = '\n## ' + icons.calendar + 'Break (' + courseBreak.dates + ')\nNo class this week.\n';
-        schedule += breakLines;
-        lmsScheduleText += breakLines;
-      }
       // the heading is the sidebar's name, such as "Week 1 (Jan 4 – 10)"
       schedule += '\n## [' + icons.calendar + module.sidebarName + '](' + module.file + ')\n' + lines;
       // the copy for inside the LMS links to the week's LMS module instead
@@ -2446,12 +2416,11 @@ function makeCoursePages(course) {
 // The Welcome page's placeholder banner, drawn like the Course Welcome page's
 var workshopWelcomeImage = 'images/welcome.jpg';
 
-// Each session's number, title, time, names and file, such as { name: 'Session 1 · Why Publish Openly?', file: 'session-01.md' }
+// Each session's number, title, names and file, such as { name: 'Session 1 · Why Publish Openly?', file: 'session-01.md' }
 function makeSessions(course) {
   var sessions = [];
   for (var n = 1; n <= course.sessionCount; n++) {
     var title = course.sessionTitles[n - 1] || '';
-    var time = course.sessionTimes[n - 1] || '';
     var name = 'Session ' + n;
     if (title) name += ' · ' + title;
     // a workshop of one session: just its title, as there's nothing to number
@@ -2459,7 +2428,6 @@ function makeSessions(course) {
     sessions.push({
       number: n,
       title: title,
-      time: time,
       name: name,   // the sidebar's and home page's name
       file: 'session-' + (n < 10 ? '0' + n : n) + '.md',
       image: 'images/session-' + (n < 10 ? '0' + n : n) + '.jpg'
@@ -2487,12 +2455,6 @@ function presentLink(course, session) {
 // True when the Present this session links still have YOUR-NAME and YOUR-REPO (or YOUR-WEB-ADDRESS) in them
 function presentLinksHavePlaceholder() {
   return basePathOrPlaceholder().indexOf('YOUR-') !== -1;
-}
-
-// The day a session time starts with, such as "2" for "Day 2 · 9:00–10:30 am", or '' when it doesn't name one
-function dayNumber(time) {
-  var match = (time || '').match(/^day\s+(\d+)/i);
-  return match ? match[1] : '';
 }
 
 // A workshop's Agenda, Resources, Setup and Contact pages: made when ticked (Agenda, Resources and Contact, for answers
@@ -2556,10 +2518,7 @@ function makeWorkshopPages(course) {
   var description = course.description || 'Add a sentence about the workshop and who it\'s for.';
   var sessionList = '';
   sessions.forEach(function (session) {
-    // one line each: the session's name, with its time when there is one
-    var line = '* [' + session.name + '](' + session.file + ')';
-    if (session.time) line += ' – ' + session.time;
-    sessionList += line + '\n';
+    sessionList += '* [' + session.name + '](' + session.file + ')\n';
   });
   // a link to the Agenda page, when there is one
   var agendaLink = hasAgenda ? '\n[View the full agenda →](agenda.md)\n' : '';
@@ -2602,39 +2561,27 @@ function makeWorkshopPages(course) {
       : '**Stuck?** Ask the facilitator.\n\n') +
     '[' + (oneSession ? 'Start the Session' : 'Start Session 1') + '](session-01.md \':class=button-rounded\')\n';
 
-  // Agenda: each session with its time and its activity, with a break between sessions
+  // Agenda: each session with a line for its time and its activity, with a break between sessions
   var icons = scheduleIcons(course);
   var agenda = '# Agenda\n';
   sessions.forEach(function (session, index) {
     var heading = 'Session ' + session.number;
-    if (session.time) heading += ' · ' + session.time;
     var title = session.title || 'Add session ' + session.number + '\'s title';
     agenda += '\n## [' + icons.calendar + heading + '](' + session.file + ')\n' +
       '**' + title + '**  \n' +
+      icons.time + 'Add its time  \n' +
       icons.activity + 'Activity: Add Its Name <span class=\'badge\'> 15 min</span>\n';
-    if (index < sessions.length - 1) {
-      // between days ("Day 1 · …" then "Day 2 · …" in the session times), the end of the day; otherwise a break
-      var day = dayNumber(session.time);
-      var nextDay = dayNumber(sessions[index + 1].time);
-      if (day && nextDay && day !== nextDay) {
-        agenda += '\n' + icons.endOfDay + 'End of Day ' + day + '\n';
-      } else {
-        agenda += '\n' + icons.breakTime + 'Break\n';
-      }
-    }
+    if (index < sessions.length - 1) agenda += '\n' + icons.breakTime + 'Break\n';
   });
   if (hasAgenda) pages['agenda.md'] = agenda;
 
-  // each session: its banner, title and time, learning objectives, a short introduction, the Present this session line,
+  // each session: its banner, title and number, learning objectives, a short introduction, the Present this session line,
   // then an activity, its key points and a button to the next session (or to Keep Going after the last)
   sessions.forEach(function (session, index) {
     var heading = session.title || 'Session ' + session.number;
     var label = '';
-    if (session.title || session.time) {
-      label = 'Session ' + session.number + (session.time ? ' · ' + session.time : '');
-      if (oneSession) label = session.time;   // just its time, or nothing
-      if (label) label = '<small>' + label + '</small>\n\n';
-    }
+    // its number, under its title (a workshop of one session has nothing to number)
+    if (session.title && !oneSession) label = '<small>Session ' + session.number + '</small>\n\n';
     if (oneSession) heading = session.title || 'The Session';
     var next = sessions[index + 1];
     var nextButton = '[Next: Keep Going](keep-going.md \':class=button-rounded\')';
@@ -4256,7 +4203,7 @@ function sampleTextStep(course, folder, format) {
   if (course.kind === 'workshop') {
     return 'Replace the sample text on each page – when and where it is, what people leave with and what to set up in ' + file('home.md') +
       (course.sessionCount === 1 ? ', the session\'s learning objectives and activity, ' : ', each session\'s learning objectives and activity, ') +
-      (workshopHasPage(course, 'agenda') ? 'the agenda\'s activities, ' : '') +
+      (workshopHasPage(course, 'agenda') ? 'the agenda\'s times and activities, ' : '') +
       (workshopHasPage(course, 'setup') ? 'the steps in ' + file('setup.md') + ', ' : '') +
       'and the contact details in ' + file(workshopHasPage(course, 'contact') ? 'contact.md' : 'keep-going.md') + '.';
   }
@@ -5421,8 +5368,7 @@ function editSection(course, folder) {
     if (course.pages.indexOf('schedule') !== -1) replaceable.push('`' + folder + 'schedule.md`');
     var byHand = dateFiles.filter(function (place) { return replaceable.indexOf(place) === -1; });
     teachingAgain.push('Open your setup in [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
-      '(it\'s kept in the browser you used, or open the copy you saved), change **First day**' +
-      (course.breakAfter ? ' (and **Break week**, if it moves)' : '') + ' and download again. ' +
+      '(it\'s kept in the browser you used, or open the copy you saved), change **First day** and download again. ' +
       'If you haven\'t edited ' + replaceable.join(' or ') + ', upload just ' + (replaceable.length > 1 ? 'those two' : 'that file') +
       (folder ? ' into your repository\'s `docs` folder' : '') +   // GitHub and Codeberg upload into the folder that's open
       ' to replace ' + (replaceable.length > 1 ? 'them' : 'it') + ', then update the dates in ' +
@@ -5430,6 +5376,11 @@ function editSection(course, folder) {
       // most courses' schedule is filled in over the term, so the new one is made complete instead
       (course.pages.indexOf('schedule') !== -1 ? ' Edited `' + folder + 'schedule.md`? Put this term\'s topics and assignments into the form first, ' +
         'so the new one can replace yours – then copy over any notes you added.' : ''));
+    // a full week off moves every date after it: counting it as a week does that
+    if (course.unit === 'Week') {
+      teachingAgain.push('A full week off, such as a reading week? In your setup, count it as one of your weeks: add 1 to **How many**, ' +
+        'then give it a line in **Weekly topics**, such as `7. Reading Week`. The weeks after it get the right dates.');
+    }
   }
   // on Docsify-This it goes with the link's other settings, under Change its appearance in Docsify-This
   if (course.destination === 'kit') goodToKnow.push(stickyPaginationTip(course));
@@ -8090,6 +8041,7 @@ function showFieldsFor(kind) {
   document.getElementById('project-home-help').textContent = projectHelp;
   var sectionChoice = document.getElementById('section-per-row').value;
   document.getElementById('section-images-field').hidden = sectionChoice === 'list';   // a list has no images
+  document.getElementById('section-images-help').hidden = !document.getElementById('section-images').checked;
   // 2 per row needs a window over 768px wide, and the preview is often narrower
   var sectionHelp = 'A list is the easiest to edit.';
   if (sectionChoice === '2') sectionHelp = 'Narrow screens show 1 per row, as this preview may – view your guide in a new tab to see 2.';
@@ -8293,25 +8245,10 @@ document.getElementById('change-week-sections').addEventListener('click', functi
   document.getElementById('week-sections').focus();
 });
 
-// Session times: hidden until "Add session times" is clicked, or once there are times
-var sessionTimesOpened = false;
-function showSessionTimes() {
-  var hasTimes = document.getElementById('session-times').value.trim() !== '';
-  var isOpen = sessionTimesOpened || hasTimes;
-  document.getElementById('session-times-field').hidden = !isOpen;
-  document.getElementById('add-session-times').hidden = isOpen;
-}
-document.getElementById('add-session-times').addEventListener('click', function () {
-  sessionTimesOpened = true;
-  showSessionTimes();
-  document.getElementById('session-times').focus();
-});
-
 function update() {
   showFieldsFor(chosenKind());
   course = readForm();
   showWorkshopIcon();
-  showSessionTimes();
   showCourseLinkRows();
   showWeekSections();
   pages = makePages(course);
@@ -8341,15 +8278,6 @@ function update() {
     startHelp = 'Choose the first day to add each ' + unitName + '\'s dates to its name, a week each.';
   }
   document.getElementById('start-help').textContent = startHelp;
-  document.getElementById('break-field').hidden = !course.start || course.unit !== 'Week';
-  fillBreakChoices(course.count, course.unit);
-  var breakHelp = 'A week off, such as a reading week – the ' + unitName + 's after it move on by a week.';
-  var courseBreak = readBreak(course);
-  if (courseBreak) {
-    breakHelp = 'No class ' + courseBreak.dates + ', then ' + course.unit + ' ' + (courseBreak.after + 1) +
-      ' is ' + dateRange(course.start, courseBreak.after + 2) + '.';
-  }
-  document.getElementById('break-help').textContent = breakHelp;
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
   document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
   document.getElementById('modules-page-name').textContent = modulesPageTitle(course);
@@ -8510,13 +8438,6 @@ document.getElementById('project-cover-fieldset').addEventListener('input', func
   viewToShow = 'cover';
 });
 
-// Session times show on the home page, the Agenda and each session's page, so a change elsewhere opens the home page
-document.getElementById('session-times').addEventListener('input', function () {
-  var route = currentRoute();
-  if (route.indexOf('#/agenda') === 0 || route.indexOf('#/session-') === 0) return;
-  openHomePage();
-});
-
 // Assignments show on their week's page and in the Schedule, so a change opens the Schedule,
 // or without one, the first assignment's week (unless one of those pages is open already)
 document.getElementById('assignments').addEventListener('input', function () {
@@ -8592,7 +8513,6 @@ document.getElementById('download-card').addEventListener('change', function () 
   }
 });
 
-fillBreakChoices(52, document.getElementById('unit').value);   // every choice, so a saved one can come back
 // the first day starts as the next term's (before the page's own answers are read), so the preview shows real dates
 document.getElementById('start').value = nextTermStart(new Date());
 loadAnswers();
