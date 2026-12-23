@@ -885,6 +885,13 @@ Changelog</textarea>
           <option value="sidebar">In the sidebar</option>
         </select>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="modules-page-help">A page with every <span id="modules-page-unit">week</span> on a card.</span>
+        <!-- a link on that page to the last week, module or unit opened. Off at first, and hidden without a Modules page -->
+        <div id="last-viewed-field" hidden>
+          <div class="checks checks-stacked mt-2">
+            <label><input type="checkbox" id="last-viewed" aria-describedby="last-viewed-help"> Last viewed link</label>
+          </div>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="last-viewed-help">Links to the last <span id="last-viewed-unit">week</span> opened, once there's one.</span>
+        </div>
         <!-- "yes" once the Modules page is chosen by hand, so changing the unit no longer changes it -->
         <input type="hidden" id="modules-page-chosen" value="">
       </fieldset>
@@ -932,7 +939,7 @@ Changelog</textarea>
           <div class="checks checks-stacked mt-4">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="keep-my-place" aria-describedby="keep-my-place-help" checked> Continue reading link</label>
           </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="keep-my-place-help">Takes readers back to the last page they read, once they've read one.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="keep-my-place-help">Links to the last page read, once there's one.</span>
           <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
           <input type="hidden" id="keep-my-place-guide" value="on">
           <input type="hidden" id="keep-my-place-project" value="off">   <!-- off: documentation is looked up, not read through -->
@@ -1778,6 +1785,8 @@ function readForm() {
     scheme: document.getElementById('colour-scheme').value,   // 'auto' (follows each reader's device), 'light' or 'dark'
     // the Continue reading link on the home page: guides only, as students go by the week (the course kits start it off too)
     keepMyPlace: kind === 'guide' && document.getElementById('keep-my-place').checked,
+    lastViewed: kind === 'course' && document.getElementById('modules-page').value !== 'none' &&
+      document.getElementById('last-viewed').checked,   // the Last viewed link on a course's Modules page
     cover: kind === 'project' && document.getElementById('project-cover').checked,   // a project's cover page
     homeCards: kind === 'project' && document.getElementById('project-home').value !== 'list',   // cards on a project's home page, or a list
     homeCardsPerRow: Number(document.getElementById('project-home').value),   // 1 or 2 (not used with a list)
@@ -4960,6 +4969,16 @@ function repoPage(repo, page) {
   return site + repo.owner + '/' + repo.name + '/' + page;
 }
 
+// Docsify-This's Keep My Place settings: a guide's Continue reading link on its home page, or a course's Last viewed link
+// on its Modules page (as kitLastViewed does in a Starter Kit)
+function keepMyPlaceSetting(course) {
+  if (course.keepMyPlace) return '&keep-my-place=true';
+  if (course.lastViewed) {
+    return '&keep-my-place=true&keepMyPlace.label=Last%20viewed&keepMyPlace.page=modules&keepMyPlace.remember=module-';
+  }
+  return '';
+}
+
 // The Docsify-This link for the course, with its settings
 function docsifyThisLink(course, pages, basePath) {
   var link = 'https://docsify-this.net/?basePath=' + basePath +
@@ -4973,9 +4992,7 @@ function docsifyThisLink(course, pages, basePath) {
   if (pages['_coverpage.md']) {
     link += '&coverpage=_coverpage.md';
   }
-  // keep-my-place: a Continue reading link on the home page, as the Starter Kits have
-  var keepMyPlaceSetting = course.keepMyPlace ? '&keep-my-place=true' : '';
-  link += paginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting +
+  link += paginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting(course) +
     darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   // link-color also sets Docsify-This's theme color, so it's all the link needs (as the Web Page Builder gives)
   if (course.colours) {
@@ -5037,8 +5054,7 @@ function webPageBuilderLink(course, pages, homeFile) {
   if (pages['_coverpage.md']) {
     link += '&coverpage=true';
   }
-  var keepMyPlaceSetting = course.keepMyPlace ? '&keep-my-place=true' : '';
-  link += paginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting +
+  link += paginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting(course) +
     darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
@@ -5790,8 +5806,9 @@ function kitCoverPage(html, course) {
 }
 
 // The kit's Keep My Place plugin (the Continue reading link): for guides, taken out when switched off – its script
-// line and the comment above it; for courses, left commented out, ready to turn on
+// line and the comment above it; for courses, left commented out, ready to turn on, unless Last viewed is chosen
 function kitKeepMyPlace(html, course) {
+  if (course.lastViewed) return kitLastViewed(html);
   // courses: the plugin line stays in, commented out, as the course kits ship it from v2.3.4 (Open Courses v1.2.3),
   // so turning it on later is one small edit (earlier kit releases have it on, so it's commented out here)
   if (course.kind !== 'guide') {
@@ -5803,6 +5820,16 @@ function kitKeepMyPlace(html, course) {
                .replace(/[ \t]*<script src="[^"]*docsify-keep-my-place\.js"><\/script>[ \t]*\n?/, '');
   }
   return html;
+}
+
+// The same plugin as a Last viewed link on a course's Modules page: its settings changed, and its script line switched on
+function kitLastViewed(html) {
+  html = html.replace(/keepMyPlace: \{[^}]*\},/,
+    "keepMyPlace: {\n        label: 'Last viewed',\n        page: 'modules', // the page the link shows on\n" +
+    "        remember: 'module-', // only pages whose names start with this are remembered\n      },");
+  html = html.replace(/<!-- Keep My Place Plugin: [^\n]*-->/,
+    '<!-- Keep My Place Plugin: a "Last viewed" link on the Modules page (remove the line below to turn it off) -->');
+  return html.replace(/<!-- (<script src="[^"]*docsify-keep-my-place\.js"><\/script>) -->/, '$1');
 }
 
 // ---- the Starter Kit zip ----
@@ -8310,6 +8337,8 @@ function update() {
   document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
   document.getElementById('modules-page-name').textContent = modulesPageTitle(course);
   document.getElementById('modules-page-unit').textContent = unitName;
+  document.getElementById('last-viewed-unit').textContent = unitName;
+  document.getElementById('last-viewed-field').hidden = document.getElementById('modules-page').value === 'none';
   document.getElementById('change-week-sections-unit').textContent = unitName;
   document.getElementById('week-sections-help').textContent = 'One per line, in order – every ' + unitName + ' starts with these.';
   // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
@@ -8440,6 +8469,15 @@ function showExamplePlace() {
 document.getElementById('keep-my-place').addEventListener('input', function () {
   if (!this.checked) return;
   showExamplePlace();
+  linkToShow = '.keep-my-place';
+});
+
+// Last viewed works the same way on the Modules page, with the first week, module or unit as its example
+document.getElementById('last-viewed').addEventListener('input', function () {
+  pageToShow = '#/modules';
+  if (!this.checked) return;
+  var heading = pages['module-01.md'].match(/^# (.+)$/m);
+  previewStorage['docsify-keep-my-place|example'] = JSON.stringify({ path: '/module-01', title: heading[1] });
   linkToShow = '.keep-my-place';
 });
 

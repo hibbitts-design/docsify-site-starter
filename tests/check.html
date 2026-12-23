@@ -815,6 +815,12 @@ document.getElementById('app').addEventListener('load', function () {
         if (readme.indexOf('Editing Your Docsify Site Pages on GitHub') === -1) {
           differences.push('its README no longer has the heading Editing Your Docsify Site Pages on GitHub');
         }
+        // Last viewed, on a course's Modules page: its settings are filled in and its script line is switched on
+        if (kind === 'course') {
+          var viewedPage = app.kitKeepMyPlace(html, { kind: 'course', lastViewed: true });
+          if (viewedPage.indexOf("page: 'modules',") === -1) differences.push('no longer has the keepMyPlace settings (for Last viewed)');
+          if (!/^\s*<script src="[^"]*docsify-keep-my-place\.js"><\/script>/m.test(viewedPage)) differences.push('Last viewed doesn\'t switch on the Keep My Place script line');
+        }
         report('The ' + kit.label + ' (' + kit.version + ') has the lines Site Starter relies on', differences);
       }).catch(function (error) {
         report('The ' + kit.label + ' could be read', ['couldn\'t be read: ' + error]);
