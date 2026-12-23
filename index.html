@@ -102,7 +102,7 @@
   .more-options { border-top: 1px solid #e2e8f0; padding-top: 1.25rem; }
   /* what's inside is listed only while it's closed */
   #more-options[open] .more-options-summary { display: none; }
-  /* the list ends with one more option and "and more", or just "…" on a phone, so it stays on two lines there */
+  /* the list ends with the rest of the examples, or just "…" on a phone, so it stays on two lines there */
   .more-options-phone { display: none; }
   @media (max-width: 639px) {
     .more-options-wide { display: none; }
@@ -861,7 +861,7 @@ Changelog</textarea>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="more-options-summary font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Preface, Glossary, favicon</span><span class="more-options-wide" id="more-options-rest">, custom CSS and more</span><span class="more-options-phone">…</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="more-options-summary font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">pages, edit link, favicon</span><span class="more-options-wide" id="more-options-rest"> and custom CSS</span><span class="more-options-phone">…</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose.
@@ -8115,15 +8115,18 @@ function showFieldsFor(kind) {
     photoFields.hidden = false;
   }
   photoFieldset.hidden = isProject || kind === 'course';
-  // some of the options inside, short enough for one line; a phone shows "…" in place of the rest, for two lines
-  var moreOptions = 'extra pages, license, search box';
-  var restOfOptions = ', favicon and more';
+  // an example of each type of option inside (pages, links, license, search and look), short enough for one line; a phone shows "…" in place of the rest, for two lines
+  var moreOptions = 'pages, edit link, license';
+  var restOfOptions = ', search, favicon and more';
   if (isGuide) {
-    moreOptions = 'Preface, Glossary, favicon';
-    restOfOptions = ', custom CSS and more';
+    moreOptions = 'pages, edit link, favicon';
+    restOfOptions = ' and custom CSS';
   }
-  if (isWorkshop) moreOptions = 'extra pages, Quick Links, license';
-  if (isProject) moreOptions = 'extra pages, navbar links, license';
+  if (isWorkshop) moreOptions = 'pages, Quick Links, license';
+  if (isProject) {
+    moreOptions = 'pages, navbar links, license';
+    restOfOptions = ', favicon and more';   // it has no search option
+  }
   document.getElementById('project-links-fieldset').hidden = !isProject;
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
   document.getElementById('more-options-list').textContent = moreOptions;
