@@ -216,10 +216,11 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 ### Workshops
 
 - The workshop card (kind `workshop`) uses the Open Course Starter Kit, laid out like the Docsify-This Workshop Site Template and the kit's workshop variation:
-  `home.md`, `welcome.md`, `agenda.md`, `session-01.md` and on, `resources.md` and `contact.md` (Keep Going), with Shared Notes
-  and Workshop Feedback as Quick Links. Its settings: title, description, number of sessions and titles (times are added by hand on the Agenda, which has a sample line for each), plus the
-  Quick Links under More options: four rows like a course's (`readLmsLinks('workshop')`), starting with Shared Notes and
-  Workshop Feedback, which the Welcome, session and Keep Going pages link to while rows with those names are there (`findQuickLink`).
+  `home.md`, `welcome.md`, `agenda.md`, `session-01.md` and on, `resources.md` and `contact.md` (Keep Going), with Workshop
+  Feedback as a Quick Link. Its settings: title, description, number of sessions and titles (times are added by hand on the Agenda, which has a sample line for each), plus the
+  Quick Links under More options: four rows like a course's (`readLmsLinks('workshop')`), starting with
+  Workshop Feedback, which the Keep Going page links to. A row with "notes" in its name is linked from the Welcome and session
+  pages (`findQuickLink`). Until its address is changed, the sidebar calls the feedback link "Add your feedback form" (`workshopLinkName`).
   A workshop of one session has no Agenda page or session number, and singular wording (`oneSession` in
   `makeWorkshopPages`). Its Home page icon step shows six icons and None at first, the rest with More icons (`showMoreIcons`). Its Search box is on at first, a course's off; each keeps its own (`showSearchChoice`).
 - Each session's **Present this session** link (`presentLink`) opens it on Docsify-This in large type and dark mode. It holds

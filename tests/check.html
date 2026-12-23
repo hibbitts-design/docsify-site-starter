@@ -275,6 +275,9 @@ document.getElementById('app').addEventListener('load', function () {
         linkDifferences.push(place[0] + ' doesn\'t link to ' + link[0]);
       }
     });
+    // the example says what to add; a workshop's own link keeps its name
+    if (app.makePages(answers.workshop)['_sidebar.md'].indexOf('Add your feedback form](') === -1) linkDifferences.push('the example feedback link doesn\'t say to add your own');
+    if (linkPages['_sidebar.md'].indexOf('Workshop Feedback](') === -1) linkDifferences.push('the workshop\'s own feedback link lost its name');
     if (app.quickLinksStep(ownLinks, '', app.asMarkdown) !== null) {
       linkDifferences.push('the publishing steps still ask to replace the Quick Links');
     }

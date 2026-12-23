@@ -869,17 +869,17 @@ Changelog</textarea>
       </fieldset>
 
       <!-- workshop only: its Quick Links, laid out like a course's (a name and an address on each row, blank rows left
-           out), starting with Shared Notes and Workshop Feedback, which the Welcome and Keep Going pages also link to. Under
+           out), starting with Workshop Feedback, which the Keep Going page also links to. Under
            More options, as these are often made later, closer to the workshop -->
       <fieldset id="workshop-links-fieldset" hidden>
         <legend>Quick Links</legend>
         <div class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2" id="workshop-rows">
           <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Name</span>
           <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
-          <input type="text" id="workshop-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="workshop-links-help" value="Shared Notes" data-example="Shared Notes">
-          <input type="text" id="workshop-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" data-example="https://docs.google.com/document/" value="https://docs.google.com/document/">
-          <input type="text" id="workshop-name-2" class="field-input" aria-label="Link 2 name" value="Workshop Feedback" data-example="Workshop Feedback">
-          <input type="text" id="workshop-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" data-example="https://forms.google.com/" value="https://forms.google.com/">
+          <input type="text" id="workshop-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="workshop-links-help" value="Workshop Feedback" data-example="Workshop Feedback">
+          <input type="text" id="workshop-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" data-example="https://forms.google.com/" value="https://forms.google.com/">
+          <input type="text" id="workshop-name-2" class="field-input" aria-label="Link 2 name" value="">
+          <input type="text" id="workshop-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
           <input type="text" id="workshop-name-3" class="field-input" aria-label="Link 3 name" value="">
           <input type="text" id="workshop-address-3" class="field-input" aria-label="Link 3 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
           <input type="text" id="workshop-name-4" class="field-input" aria-label="Link 4 name" value="">
@@ -1403,11 +1403,10 @@ function quickLinksEmpty(rows) {
   });
 }
 
-// A workshop's example Quick Links open Google Docs' and Google Forms' own pages, until its own are typed in
-var workshopNotesStart = 'https://docs.google.com/document/';
+// A workshop's example Quick Link opens Google Forms' own page, until its own form is typed in
 var workshopFeedbackStart = 'https://forms.google.com/';
 
-// The workshop's shared notes and feedback links, which the Welcome and Keep Going pages link to too: the first
+// The workshop's shared notes link (when one is added) and feedback link, which its pages link to too: the first
 // Quick Link whose name says so, or null when there's none
 function findQuickLink(links, pattern) {
   return links.filter(function (link) { return pattern.test(link[0]); })[0] || null;
@@ -1415,14 +1414,19 @@ function findQuickLink(links, pattern) {
 var notesLinkName = /notes/i;
 var feedbackLinkName = /feedback|survey|\bforms?\b/i;   // "form" as a word, not in "Information" or "Platform"
 
-// A workshop's Quick Links: the rows read from the form, or the two examples when there are none to read (such as in
+// A workshop's Quick Links: the rows read from the form, or the example when there are none to read (such as in
 // the checks)
 function workshopQuickLinks(course) {
   if (course.workshopLinks) return course.workshopLinks;
   return [
-    ['Shared Notes', lmsLinkIcon('Shared Notes'), workshopNotesStart],
     ['Workshop Feedback', lmsLinkIcon('Workshop Feedback'), workshopFeedbackStart]
   ];
+}
+
+// A Quick Link's name in a workshop's sidebar: the example, while it still opens Google Forms' own page, says what to add
+function workshopLinkName(link) {
+  if (link[0] === 'Workshop Feedback' && link[2] === workshopFeedbackStart) return 'Add your feedback form';
+  return link[0];
 }
 
 // An address as typed, made complete: "https//…" (a missing colon), "www.…" or "piazza.com/…" (no https://) → "https://…"
@@ -1477,7 +1481,7 @@ function showLmsLinksHelp(unread, rows) {
   rows = rows || 'lms';
   var help = 'Optional – replace the examples with your own: your LMS\'s pages, a discussion forum, a textbook. Blank rows are left out.';
   if (rows === 'workshop') {
-    help = 'Optional – replace the examples with your own, and add others such as a video call or slides. Blank rows are left out.';
+    help = 'Optional – replace the example with your own, and add others such as shared notes, a video call or slides. Blank rows are left out.';
   }
   if (rows === 'project') {
     help = 'Optional – links at the top of each page to other sites, such as your project\'s repository or website.';
@@ -2405,8 +2409,8 @@ function makeCoursePages(course) {
 
 // ---- a workshop ----
 // Laid out like the Docsify-This Workshop Site Template and the Open Course Starter Kit's workshop variation: a home
-// page, Welcome, Agenda, a page per session, Resources, Keep Going and Contact, with Shared Notes and Workshop
-// Feedback as the sidebar's Quick Links. Agenda, Resources and Contact can be left out, and a Setup page added. It uses the
+// page, Welcome, Agenda, a page per session, Resources, Keep Going and Contact, with Workshop Feedback
+// as the sidebar's Quick Link. Agenda, Resources and Contact can be left out, and a Setup page added. It uses the
 // Open Course Starter Kit.
 
 // The Welcome page's placeholder banner, drawn like the Course Welcome page's
@@ -2472,14 +2476,14 @@ function workshopSessionFiles(course) {
 
 function makeWorkshopPages(course) {
   var sessions = makeSessions(course);
-  // a workshop of one session has no Agenda page (its time is on the home and session pages), no session number and
+  // a workshop of one session has no Agenda page (its time is on the home page), no session number and
   // singular wording
   var oneSession = sessions.length === 1;
   var hasAgenda = workshopHasPage(course, 'agenda');
   var hasResources = workshopHasPage(course, 'resources');
   var hasSetup = workshopHasPage(course, 'setup');
   var hasContact = workshopHasPage(course, 'contact');
-  // the Quick Links, and the shared notes and feedback links among them, which the Welcome and Keep Going pages link to too
+  // the Quick Links, and the shared notes and feedback links among them, which the pages link to too
   var quickLinks = workshopQuickLinks(course);
   var notesLink = findQuickLink(quickLinks, notesLinkName);
   var feedbackLink = findQuickLink(quickLinks, feedbackLinkName);
@@ -2497,7 +2501,8 @@ function makeWorkshopPages(course) {
   if (quickLinks.length) {
     sidebar += '- **Quick Links**\n';
     quickLinks.forEach(function (link) {
-      sidebar += '  - [![' + link[0] + ' Icon](https://api.iconify.design/' + link[1] + '.svg?height=16&color=%23808080)' + link[0] + '](' + link[2] + ')\n';
+      var name = workshopLinkName(link);
+      sidebar += '  - [![' + name + ' Icon](https://api.iconify.design/' + link[1] + '.svg?height=16&color=%23808080)' + name + '](' + link[2] + ')\n';
     });
   }
   pages['_sidebar.md'] = sidebar;
@@ -4170,11 +4175,13 @@ function openFramedTab(framedPage) {
 // $folder: where the pages are – '' for Docsify-This, 'docs/' for a Starter Kit
 var asHtml = {
   code: function (text) { return '<code>' + text + '</code>'; },
-  bold: function (text) { return '<strong>' + text + '</strong>'; }
+  bold: function (text) { return '<strong>' + text + '</strong>'; },
+  typed: function (text) { return escapeHtml(text); }   // something typed in the form, shown as it is
 };
 var asMarkdown = {
   code: function (text) { return '`' + text + '`'; },
-  bold: function (text) { return '**' + text + '**'; }
+  bold: function (text) { return '**' + text + '**'; },
+  typed: function (text) { return text; }
 };
 
 // The step to replace the pages' sample text (the contact details, the syllabus prompts, a guide's "Write this page
@@ -4249,26 +4256,12 @@ function bannersStep(course, folder, format) {
 
 // While the sidebar's Quick Links still point to the example course (example.edu): a reminder to change them, or null
 function quickLinksStep(course, folder, format) {
-  // a workshop's Quick Links start as Google Docs' and Forms' own pages
+  // a workshop's feedback link starts as Google Forms' own page
   if (course.kind === 'workshop') {
-    var links = workshopQuickLinks(course);
-    var notesLink = findQuickLink(links, notesLinkName);
-    var feedbackLink = findQuickLink(links, feedbackLinkName);
-    var notesToReplace = !!notesLink && notesLink[2] === workshopNotesStart;
-    var feedbackToReplace = !!feedbackLink && feedbackLink[2] === workshopFeedbackStart;
-    if (notesToReplace && feedbackToReplace) {
-      return 'The ' + notesLink[0] + ' and ' + feedbackLink[0] + ' links in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome, session and Keep Going pages) ' +
-        'open Google Docs and Google Forms – replace them with your own document and form, or remove them.';
-    }
-    if (notesToReplace) {
-      return 'The ' + notesLink[0] + ' link in ' + format.code(folder + '_sidebar.md') + ' (and on the Welcome and session pages) ' +
-        'opens Google Docs – replace it with your own document, or remove it.';
-    }
-    if (feedbackToReplace) {
-      return 'The ' + feedbackLink[0] + ' link in ' + format.code(folder + '_sidebar.md') + ' (and on the Keep Going page) ' +
-        'opens Google Forms – replace it with your own form, or remove it.';
-    }
-    return null;
+    var feedbackLink = findQuickLink(workshopQuickLinks(course), feedbackLinkName);
+    if (!feedbackLink || feedbackLink[2] !== workshopFeedbackStart) return null;
+    return 'The "' + format.typed(workshopLinkName(feedbackLink)) + '" link in ' + format.code(folder + '_sidebar.md') + ' (and on the Keep Going page) ' +
+      'opens Google Forms – replace it with your own link and name, or remove it.';
   }
   var hasExample = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   if (!hasExample) return null;
@@ -7364,8 +7357,16 @@ function applyValues(values) {
   // a setup saved while a workshop had two link boxes (shared notes and feedback form): their addresses go in the
   // first two rows
   if (!('workshop-name-1' in values)) {
-    if (values['notes-link']) document.getElementById('workshop-address-1').value = values['notes-link'];
-    if (values['feedback-link']) document.getElementById('workshop-address-2').value = values['feedback-link'];
+    if (values['feedback-link']) document.getElementById('workshop-address-1').value = values['feedback-link'];
+    if (values['notes-link']) {
+      document.getElementById('workshop-name-2').value = 'Shared Notes';
+      document.getElementById('workshop-address-2').value = values['notes-link'];
+    }
+  }
+  // a setup saved while Shared Notes was an example link: left out if it was never changed
+  if (values['workshop-name-1'] === 'Shared Notes' && values['workshop-address-1'] === 'https://docs.google.com/document/') {
+    document.getElementById('workshop-name-1').value = '';
+    document.getElementById('workshop-address-1').value = '';
   }
   // a setup saved while there were two cards, with Project documentation or A workshop chosen under one of them
   if (values['kind:guide'] === true && values['guide-type'] === 'project') {
