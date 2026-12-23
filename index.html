@@ -2482,6 +2482,17 @@ function workshopSessionFiles(course) {
   return files.slice(0, -1).join(', ') + ' and ' + files[files.length - 1];
 }
 
+// A session page's activity: its heading and time, the steps, then a fold for the answer
+function workshopActivity(heading, notesLink) {
+  // seeing each other's work is part of a live session: shared in the Shared Notes, when there's a link to them
+  var shareStep = '3. **Share** what you made with the group\n\n';
+  if (notesLink) shareStep = '3. **Share** what you made in the [' + notesLink[0] + '](' + notesLink[2] + ')\n\n';
+  return '## ' + heading + ': Add Its Name\n\n<span class=\'badge\'> 15 minutes</span>\n\n' +
+    '1. **Add** the first step\n2. **Add** the next step\n' + shareStep +
+    // people can check themselves or catch up (blank lines keep the fold's Markdown working)
+    '<details>\n<summary>Show answer</summary>\n\nAdd the answer\n\n</details>\n\n';
+}
+
 function makeWorkshopPages(course) {
   var sessions = makeSessions(course);
   // a workshop of one session has no Agenda page (its time is on the home page), no session number and
@@ -2560,9 +2571,11 @@ function makeWorkshopPages(course) {
 
   // Welcome: how the workshop runs, then a button to the first session
   var welcomeText = course.description ? course.description + '\n\n' : '';
+  var howItRuns = 'each session starts with a short introduction, then a hands-on activity.';
+  if (oneSession) howItRuns = 'the session starts with a short introduction, then two hands-on activities.';
   pages['welcome.md'] = '![Image Description](' + workshopWelcomeImage + ' \':class=banner-image\')\n\n# Welcome 👋🏼\n\n' +
     welcomeText + 'Welcome everyone – a sentence or two about what they\'ll do in the workshop.\n\n' +
-    '**How it runs:** ' + (oneSession ? 'the session starts' : 'each session starts') + ' with a short introduction, then a hands-on activity.  \n' +
+    '**How it runs:** ' + howItRuns + '  \n' +
     '**Your pace:** the steps stay on this site, so you can finish later.  \n' +
     (oneSession ? '' : '**Breaks:** add when the breaks are.  \n') +   // one session usually has none
     // with a shared notes link, questions can go there too
@@ -2597,19 +2610,21 @@ function makeWorkshopPages(course) {
     if (next) {
       nextButton = '[Next: ' + (next.title || 'Session ' + next.number) + '](' + next.file + ' \':class=button-rounded\')';
     }
+    // a workshop of one session has no Agenda page, so its session page has a short outline, and two activities
+    var activities = workshopActivity('Activity', notesLink);
+    if (oneSession) {
+      activities = '## Session Outline\n\n| What We\'re Doing | Time |\n|---|---|\n' +
+        '| Introduction | 5 min |\n| Activity 1: Add Its Name | 15 min |\n| Activity 2: Add Its Name | 15 min |\n' +
+        '| Key points and questions | 10 min |\n\n' +
+        workshopActivity('Activity 1', notesLink) + workshopActivity('Activity 2', notesLink);
+    }
     pages[session.file] = '![Image Description](' + session.image + ' \':class=banner-image\')\n\n# ' + heading + '\n\n' + label +
       '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n' +
       // short bold-labelled points, which read well on the page and in large type on a projector
       '**The idea:** add the session\'s main point in a line\n\n' +
       '**Why it matters:** add what participants get from it\n\n' +
       '**' + presentLabel + '** [on a projector or shared screen](' + presentLink(course, session) + ' ":target=_blank") – this page in large type, in dark mode\n\n' +
-      '## Activity: Add Its Name\n\n<span class=\'badge\'> 15 minutes</span>\n\n' +
-      '1. **Add** the first step\n2. **Add** the next step\n' +
-      // seeing each other's work is part of a live session: shared in the Shared Notes, when there's a link to them
-      (notesLink ? '3. **Share** what you made in the [' + notesLink[0] + '](' + notesLink[2] + ')\n\n'
-        : '3. **Share** what you made with the group\n\n') +
-      // a fold for the answer, so people can check themselves or catch up (blank lines keep its Markdown working)
-      '<details>\n<summary>Show answer</summary>\n\nAdd the answer\n\n</details>\n\n' +
+      activities +
       // a short recap, for the last minute of the session and for anyone coming back to it later
       '**Key Points**\n\n- Add a key point from this session\n- Add another\n\n' +
       nextButton + '\n';
@@ -4213,7 +4228,7 @@ function sampleTextStep(course, folder, format) {
   }
   if (course.kind === 'workshop') {
     return 'Replace the sample text on each page – when and where it is, what people leave with and what to set up in ' + file('home.md') +
-      (course.sessionCount === 1 ? ', the session\'s learning objectives and activity, ' : ', each session\'s learning objectives and activity, ') +
+      (course.sessionCount === 1 ? ', the session\'s learning objectives, outline and activities, ' : ', each session\'s learning objectives and activity, ') +
       (workshopHasPage(course, 'agenda') ? 'the agenda\'s times and activities, ' : '') +
       (workshopHasPage(course, 'setup') ? 'the steps in ' + file('setup.md') + ', ' : '') +
       'and the contact details in ' + file(workshopHasPage(course, 'contact') ? 'contact.md' : 'keep-going.md') + '.';

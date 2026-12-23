@@ -302,13 +302,17 @@ document.getElementById('app').addEventListener('load', function () {
       if (/The Sessions|Present the Sessions/.test(onePages[file])) oneDifferences.push(file + ' says "Sessions"');
     });
     if (/Breaks:/.test(onePages['welcome.md'])) oneDifferences.push('welcome.md has a Breaks line');
+    // its page has an outline and two activities instead
+    ['## Session Outline', '## Activity 1: ', '## Activity 2: '].forEach(function (heading) {
+      if (onePages['session-01.md'].indexOf(heading) === -1) oneDifferences.push('session-01.md has no "' + heading + '"');
+    });
     if (onePages['session-01.md'].indexOf('# Writing in Markdown\n\n> [!TIP]') === -1) {
       oneDifferences.push('session-01.md doesn\'t start with just its title');
     }
   } catch (error) {
     oneDifferences.push(String(error));
   }
-  report('A workshop of one session has no Agenda page or session number', oneDifferences);
+  report('A workshop of one session has an outline and two activities, and no Agenda page or session number', oneDifferences);
 
   // 1b5. a workshop's other pages: each one ticked is made and in the navbar; with none, the navbar is empty (hidden)
   var choiceDifferences = [];
