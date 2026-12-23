@@ -100,6 +100,8 @@
     background: #158740; color: #ffffff; font-size: 0.8em; font-weight: 700; }
   @media (prefers-color-scheme: dark) { #course-form legend::before { background: #4ade80; color: #020617; } }
   .more-options { border-top: 1px solid #e2e8f0; padding-top: 1.25rem; }
+  /* what's inside is listed only while it's closed */
+  #more-options[open] .more-options-summary { display: none; }
   /* an open More options shows its fields' focus rings in full (Chrome clips what's inside <details> at its edges) */
   #more-options::details-content { overflow: visible; }
   @media (prefers-color-scheme: dark) { .more-options { border-top-color: #334155; } }
@@ -853,7 +855,7 @@ Changelog</textarea>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">additional pages, Markdown link, favicon and custom CSS</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="more-options-summary font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">additional pages, Markdown link, favicon and custom CSS</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose.
@@ -919,10 +921,10 @@ Changelog</textarea>
         <div id="license-field">
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1 sr-only" for="license">License</label>
           <select id="license" aria-describedby="license-help" class="field-input">
-            <option value="by">CC BY 4.0</option>
-            <option value="by-sa">CC BY-SA 4.0</option>
-            <option value="by-nc">CC BY-NC 4.0</option>
-            <option value="by-nc-sa">CC BY-NC-SA 4.0</option>
+            <option value="by">CC BY 4.0 – credit you</option>
+            <option value="by-sa">CC BY-SA 4.0 – credit you, share alike</option>
+            <option value="by-nc">CC BY-NC 4.0 – credit you, non-commercial</option>
+            <option value="by-nc-sa">CC BY-NC-SA 4.0 – credit you, non-commercial, share alike</option>
             <option value="none" selected>Choose later</option>   <!-- to start with: the license is often decided later -->
           </select>
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="license-help">If you choose later, the README says how to add one.</span>
@@ -966,7 +968,7 @@ Changelog</textarea>
         </div>
         <!-- the Syllabus page: on by default, with or without an LMS; unchecked, the Welcome page links to the LMS syllabus
              (a Quick Links line named Syllabus or Outline) instead -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus link in Quick Links instead.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">To link to a syllabus elsewhere, add a Quick Link named Syllabus.</span>
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -1030,7 +1032,7 @@ Changelog</textarea>
           </div>
         </div>
         <input type="hidden" id="link-place-value" value="bottom">   <!-- set by the Bottom | Top switch -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Works once it's published, or you add its address in the download steps.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">Works once it's published.</span>
         <!-- each kind's own choice, kept here (and saved with the form); the menu above shows the current kind's -->
         <input type="hidden" id="edit-link-guide" value="edit">    <!-- Edit this Page for guides at first: readers suggest corrections -->
         <input type="hidden" id="edit-link-project" value="edit">  <!-- Edit this Page, as on most documentation sites -->
@@ -1060,7 +1062,7 @@ Changelog</textarea>
       <!-- an optional favicon (the browser tab's icon): made into a PNG in the browser, and kept with the form -->
       <fieldset>
         <legend>Favicon</legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="favicon-file">Your own icon for the browser tab (favicon.png)</label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="favicon-file">Your own icon for the browser tab</label>
         <div class="flex items-center gap-3 flex-wrap">
           <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="file-picker">
           <img id="favicon-preview" alt="Your favicon" width="32" height="32" class="rounded" hidden>
@@ -1068,7 +1070,7 @@ Changelog</textarea>
           <button type="button" id="favicon-remove" aria-label="Remove favicon" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
         </div>
         <input type="hidden" id="favicon-data" value="">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="favicon-help">A square image, such as your logo, works best. Without one, the default Docsify icon is used.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="favicon-help">A square image, such as your logo, works best.</span>
       </fieldset>
 
       <fieldset>
@@ -1695,7 +1697,7 @@ function readForm() {
     description: document.getElementById('description').value.trim(),
     author: kind === 'guide' ? document.getElementById('author').value.trim() : '',   // a guide's author, or ''
     license: document.getElementById('license').value,
-    licenseLabel: document.getElementById('license').selectedOptions[0].textContent,   // such as "CC BY 4.0"
+    licenseLabel: 'CC ' + document.getElementById('license').value.toUpperCase() + ' 4.0',   // such as "CC BY 4.0" (unused with Choose later)
     sectionLabel: document.getElementById('section-label').value,   // 'Section', 'Chapter' or 'Part'
     outline: document.getElementById(kind === 'project' ? 'project-outline' : 'outline').value,
     count: count,
@@ -7865,7 +7867,7 @@ function showPhoto() {
   } else {
     document.getElementById('photo-legend').textContent = 'Welcome banner';   // a workshop's (a course's has no step of its own)
     document.getElementById('photo-label-text').textContent = 'Your own photo, in place of the drawn banner';
-    document.getElementById('photo-help').textContent = 'Shown at the top of the Welcome page, cropped to a wide strip from its middle.';
+    document.getElementById('photo-help').textContent = 'Shown at the top of the Welcome page, cropped to a wide middle strip.';
   }
   if (kind === 'course') {
     // it's right under the Course Welcome tick box, so there's no need to name the page
@@ -7976,13 +7978,12 @@ function showEditLinkHelp(kind) {
   var choice = document.getElementById('edit-link').value;
   var help = 'No link to the Markdown.';
   if (choice === 'repo') {
-    help = 'One link on every page to all the ' + kind + '\'s files – handy for you, without asking ' +
-      audience({ kind: kind }) + ' to suggest edits.';
+    help = 'A link on every page to all the ' + kind + '\'s files.';
   }
   if (choice === 'edit') help = 'A link to each page\'s file, so readers can suggest a change.';
   if (choice === 'markdown') help = 'A link to each page as plain text, to read or copy.';
   if (choice !== 'none') {
-    help += ' Works once it\'s published, or you add its address in the download steps.';
+    help += ' Works once it\'s published.';
   }
   document.getElementById('edit-link-help').textContent = help;
 }
@@ -8070,9 +8071,11 @@ function showFieldsFor(kind) {
   document.getElementById('workshop-agenda-choice').hidden = readSessionCount() === 1;
   document.getElementById('search-box-name').textContent = kind;
   // a project's license is for its documentation; its code has its own
-  var licenseHelp = 'If you choose later, the README says how to add one.';
-  if (isProject) licenseHelp = 'For the documentation, not your code. If you choose later, the README says how to add one.';
-  document.getElementById('license-help').textContent = licenseHelp;
+  var licenseHelp = '';
+  if (isProject) licenseHelp = 'For the documentation, not your code.';
+  if (document.getElementById('license').value === 'none') licenseHelp += ' If you choose later, the README says how to add one.';
+  document.getElementById('license-help').textContent = licenseHelp.trim();
+  document.getElementById('syllabus-help').hidden = document.querySelector('#pages input[value="syllabus"]').checked;
   // for guides, the cover photo and the license are main steps (an open textbook is defined by its license);
   // for the others, the license is in More options, with a workshop's Welcome banner
   var photoFieldset = document.getElementById('photo-fieldset');
