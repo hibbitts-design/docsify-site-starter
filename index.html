@@ -2568,6 +2568,7 @@ function makeWorkshopPages(course) {
   var icon = course.workshopIcon || 'fas fa-chalkboard-user';
   if (icon !== 'none') iconLine = '<span style="color: var(--theme-color)">:' + icon + ' fa-2x:</span>\n\n';
   pages['home.md'] = iconLine + '# ' + course.title + '\n\n' + description + '\n\n' +
+    '**When and where:** Your Date · Your Time · Your Location\n\n' +   // sample text, as in the Docsify-This Workshop Site
     '### You\'ll Leave With\n\n' + leaveWithLines + '\n\n' +
     '[Start the Workshop »](welcome.md \':class=button-rounded\')\n\n---\n\n' +
     '## ' + (oneSession ? 'The Session' : 'The Sessions') + '\n' + sessionList + agendaLink + '\n' +
@@ -2944,14 +2945,21 @@ function makeGuidePages(course) {
       '<!-- Add more terms like the ones above, in A–Z order: an <a id="glossary-…"></a> line, the term in bold, then its definition. -->\n';
   }
 
+  // About's How to Cite: how others credit this guide, in the same form as the Attributions below it. Only the web
+  // address is left to add, as it isn't known yet
+  var citation = 'Cite this guide as: *' + course.title + '* by ' + (course.author || 'Your Name') +
+    ', at [add its web address](https://example.org)';
+  if (licenses[course.license]) {
+    citation += ', licensed under [' + course.licenseLabel + '](https://creativecommons.org/licenses/' + course.license + '/4.0/)';
+  }
+  citation += '.';
+
   // the other pages chosen, linked in the navbar (with none, an empty _navbar.md hides the navbar)
   var otherPages = [
     ['about', 'About', 'about.md',
       '# About\n\nSay who this guide is for, what it covers and how to read it.\n\n' +
       '## About the Author\nA sentence or two about you.\n\n## Acknowledgements\nThank the people who helped.\n\n' +
-      // how others credit this guide when they reuse it, in the same form as the Attributions below
-      '## How to Cite\nAdd how to cite this guide, such as: *Title of the Guide* by Your Name, ' +
-      'at [its web address](https://example.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n\n' +
+      '## How to Cite\n' + citation + '\n\n' +
       // adapted open material is credited by title, author, source and license
       '## Attributions\nCredit any material adapted from others, such as: *Title of the Work* by Author Name, ' +
       'from [its source](https://example.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n'],
@@ -4246,7 +4254,7 @@ function sampleTextStep(course, folder, format) {
     return 'Fill in ' + toFill.join(' and ') + ', and replace ' + samples;
   }
   if (course.kind === 'workshop') {
-    return 'Replace the sample text on each page – what people leave with and what to set up in ' + file('home.md') +
+    return 'Replace the sample text on each page – when and where it is, what people leave with and what to set up in ' + file('home.md') +
       (course.sessionCount === 1 ? ', the session\'s learning objectives and activity, ' : ', each session\'s learning objectives and activity, ') +
       (workshopHasPage(course, 'agenda') ? 'the agenda\'s activities, ' : '') +
       (workshopHasPage(course, 'setup') ? 'the steps in ' + file('setup.md') + ', ' : '') +
