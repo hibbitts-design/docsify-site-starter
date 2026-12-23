@@ -102,6 +102,12 @@
   .more-options { border-top: 1px solid #e2e8f0; padding-top: 1.25rem; }
   /* what's inside is listed only while it's closed */
   #more-options[open] .more-options-summary { display: none; }
+  /* the list ends with one more option and "and more", or just "…" on a phone, so it stays on two lines there */
+  .more-options-phone { display: none; }
+  @media (max-width: 639px) {
+    .more-options-wide { display: none; }
+    .more-options-phone { display: inline; }
+  }
   /* an open More options shows its fields' focus rings in full (Chrome clips what's inside <details> at its edges) */
   #more-options::details-content { overflow: visible; }
   @media (prefers-color-scheme: dark) { .more-options { border-top-color: #334155; } }
@@ -855,7 +861,7 @@ Changelog</textarea>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="more-options-summary font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">additional pages, Markdown link, favicon and custom CSS</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="more-options-summary font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Preface, Glossary, favicon</span><span class="more-options-wide" id="more-options-rest">, custom CSS and more</span><span class="more-options-phone">…</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose.
@@ -8109,22 +8115,19 @@ function showFieldsFor(kind) {
     photoFields.hidden = false;
   }
   photoFieldset.hidden = isProject || kind === 'course';
-  // a course's list page is named after its units, such as "Units list page"
-  var listPage = 'Modules list page';
-  if (document.getElementById('unit').value === 'Unit') listPage = 'Units list page';
-  var moreOptions = listPage + ', additional pages, license, Markdown link, search box, favicon and custom CSS';
+  // some of the options inside, short enough for one line; a phone shows "…" in place of the rest, for two lines
+  var moreOptions = 'extra pages, license, search box';
+  var restOfOptions = ', favicon and more';
   if (isGuide) {
-    moreOptions = 'additional pages, Markdown link, favicon and custom CSS';
+    moreOptions = 'Preface, Glossary, favicon';
+    restOfOptions = ', custom CSS and more';
   }
-  if (isWorkshop) {
-    moreOptions = 'Welcome banner, additional pages, Quick Links, license, Markdown link, search box, favicon and custom CSS';
-  }
-  if (isProject) {
-    moreOptions = 'additional pages, navbar links, license, Markdown link, favicon and custom CSS';
-  }
+  if (isWorkshop) moreOptions = 'extra pages, Quick Links, license';
+  if (isProject) moreOptions = 'extra pages, navbar links, license';
   document.getElementById('project-links-fieldset').hidden = !isProject;
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
   document.getElementById('more-options-list').textContent = moreOptions;
+  document.getElementById('more-options-rest').textContent = restOfOptions;
   document.getElementById('guide-fields').hidden = !hasOutline;
   document.getElementById('author-field').hidden = !isGuide;
   var titleLabels = { guide: 'Guide title', project: 'Documentation title', course: 'Course title', workshop: 'Workshop title' };
