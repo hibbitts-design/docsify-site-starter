@@ -793,29 +793,11 @@ Changelog</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's page and card, such as "Chapter 1".</span>
         </div>
       </fieldset>
-
-      <!-- project documentation only, in the main steps (developers know their repository's address from the start): links
-           to other sites in the navbar, such as the project's GitHub repository or its website (blank rows left out) -->
-      <fieldset id="project-links-fieldset" hidden>
-        <legend>Navbar links</legend>
-        <div class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2" id="project-rows">
-          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Name</span>
-          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
-          <input type="text" id="project-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="project-links-help" placeholder="GitHub" value="">
-          <input type="text" id="project-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project" value="">
-          <input type="text" id="project-name-2" class="field-input" aria-label="Link 2 name" placeholder="Website" value="">
-          <input type="text" id="project-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
-          <input type="text" id="project-name-3" class="field-input" aria-label="Link 3 name" placeholder="Demo" value="">
-          <input type="text" id="project-address-3" class="field-input" aria-label="Link 3 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
-        </div>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-links-help"></span>
-        <span id="project-links-status" class="sr-only" role="status"></span>
-      </fieldset>
       </div>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">home page layout, Continue reading link, additional pages, Markdown link, custom CSS and favicon</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">home page layout, Continue reading link, additional pages, Markdown link, favicon and custom CSS</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose.
@@ -1020,6 +1002,24 @@ Changelog</textarea>
         </div>
       </fieldset>
 
+      <!-- project documentation only: links to other sites, such as the project's GitHub repository or its website, after
+           the additional pages in the same navbar (blank rows left out) -->
+      <fieldset id="project-links-fieldset" hidden>
+        <legend>Navbar links</legend>
+        <div class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2" id="project-rows">
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Name</span>
+          <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
+          <input type="text" id="project-name-1" class="field-input" aria-label="Link 1 name" aria-describedby="project-links-help" placeholder="GitHub" value="">
+          <input type="text" id="project-address-1" class="field-input" aria-label="Link 1 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project" value="">
+          <input type="text" id="project-name-2" class="field-input" aria-label="Link 2 name" placeholder="Website" value="">
+          <input type="text" id="project-address-2" class="field-input" aria-label="Link 2 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+          <input type="text" id="project-name-3" class="field-input" aria-label="Link 3 name" placeholder="Demo" value="">
+          <input type="text" id="project-address-3" class="field-input" aria-label="Link 3 address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="">
+        </div>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-links-help"></span>
+        <span id="project-links-status" class="sr-only" role="status"></span>
+      </fieldset>
+
       <!-- a link to the Markdown: on each page, to edit its file or to see it as plain text (Docsify-This's edit-link,
            or the kits' gitLinkRepoURL and editThisPageLinkTo), or to the repository, in the same place -->
       <fieldset id="edit-link-fieldset">
@@ -1067,6 +1067,20 @@ Changelog</textarea>
 
       <input type="hidden" id="colour-scheme" value="auto">   <!-- set by the Light | Dark | Auto switch on the preview: Auto at first, as in the Docsify-This templates -->
 
+      <!-- an optional favicon (the browser tab's icon): made into a PNG in the browser, and kept with the form -->
+      <fieldset>
+        <legend>Favicon</legend>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="favicon-file">Your own icon for the browser tab (favicon.png)</label>
+        <div class="flex items-center gap-3 flex-wrap">
+          <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="file-picker">
+          <img id="favicon-preview" alt="Your favicon" width="32" height="32" class="rounded" hidden>
+          <button type="button" id="favicon-change" aria-label="Change favicon" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
+          <button type="button" id="favicon-remove" aria-label="Remove favicon" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
+        </div>
+        <input type="hidden" id="favicon-data" value="">
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="favicon-help">A square image, such as your logo, works best. Without one, the default Docsify icon is used.</span>
+      </fieldset>
+
       <fieldset>
         <legend>Custom CSS</legend>
         <!-- Site view (custom.css) | Embedded view (embedded.css, added on top for embedded pages) -->
@@ -1086,20 +1100,6 @@ Changelog</textarea>
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="embedded-css-help">Saved as <code>embedded.css</code>, added on top of the site's – try the Embedded view above the preview. <code>!important</code> lets a color here win over "Try a color".</span>
           <button type="button" class="use-example" data-example-for="embedded-css" data-watches="embedded-css">Use the example</button>
         </div>
-      </fieldset>
-
-      <!-- an optional favicon (the browser tab's icon): made into a PNG in the browser, and kept with the form -->
-      <fieldset>
-        <legend>Favicon</legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="favicon-file">Your own icon for the browser tab (favicon.png)</label>
-        <div class="flex items-center gap-3 flex-wrap">
-          <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="file-picker">
-          <img id="favicon-preview" alt="Your favicon" width="32" height="32" class="rounded" hidden>
-          <button type="button" id="favicon-change" aria-label="Change favicon" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
-          <button type="button" id="favicon-remove" aria-label="Remove favicon" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
-        </div>
-        <input type="hidden" id="favicon-data" value="">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="favicon-help">A square image, such as your logo, works best. Without one, the default Docsify icon is used.</span>
       </fieldset>
         </div>
       </details>
@@ -8082,9 +8082,9 @@ function showFieldsFor(kind) {
     if (guideFields.firstElementChild !== photoFieldset) guideFields.prepend(photoFieldset);
     placeBefore(licenseFieldset, guideFields, null);
   } else {
-    // a workshop's banner comes after its pages and Quick Links
-    var otherPagesFieldset = document.getElementById('other-pages-fieldset');
-    if (otherPagesFieldset.nextElementSibling !== photoFieldset) otherPagesFieldset.after(photoFieldset);
+    // a workshop's banner comes first in More options, as its Welcome page is always included
+    var workshopPages = document.getElementById('workshop-pages-fieldset');
+    placeBefore(photoFieldset, workshopPages.parentNode, workshopPages);
     // the license comes after the additional pages, just before the Markdown link
     var editLinkFieldset = document.getElementById('edit-link-fieldset');
     placeBefore(licenseFieldset, editLinkFieldset.parentNode, editLinkFieldset);
@@ -8107,15 +8107,15 @@ function showFieldsFor(kind) {
   // a course's list page is named after its units, such as "Units list page"
   var listPage = 'Modules list page';
   if (document.getElementById('unit').value === 'Unit') listPage = 'Units list page';
-  var moreOptions = listPage + ', additional pages, license, Markdown link, search box, custom CSS and favicon';
+  var moreOptions = listPage + ', additional pages, license, Markdown link, search box, favicon and custom CSS';
   if (isGuide) {
-    moreOptions = 'home page layout, Continue reading link, additional pages, Markdown link, custom CSS and favicon';
+    moreOptions = 'home page layout, Continue reading link, additional pages, Markdown link, favicon and custom CSS';
   }
   if (isWorkshop) {
-    moreOptions = 'additional pages, Quick Links, Welcome banner, license, Markdown link, search box, custom CSS and favicon';
+    moreOptions = 'Welcome banner, additional pages, Quick Links, license, Markdown link, search box, favicon and custom CSS';
   }
   if (isProject) {
-    moreOptions = 'home page layout, additional pages, license, Markdown link, custom CSS and favicon';
+    moreOptions = 'home page layout, additional pages, navbar links, license, Markdown link, favicon and custom CSS';
   }
   document.getElementById('project-links-fieldset').hidden = !isProject;
   document.getElementById('workshop-links-fieldset').hidden = !isWorkshop;
