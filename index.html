@@ -854,9 +854,11 @@ Changelog</textarea>
 
       <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
            keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait.
-           showFieldsFor() moves a guide's cover up into the main steps, as it's one of the most rewarding things to try -->
+           showFieldsFor() moves a guide's cover up into the main steps, as it's one of the most rewarding things to try,
+           and a course's photo-fields under its Course Welcome tick box -->
       <fieldset id="photo-fieldset">
         <legend><span id="photo-legend">Cover photo</span></legend>
+        <div id="photo-fields">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label"><span id="photo-label-text">Your own photo, in place of the drawn cover</span> <span id="photo-optional" class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <div class="flex items-center gap-3 flex-wrap">
           <input type="file" id="photo-file" accept="image/*" aria-describedby="photo-help" class="file-picker">
@@ -870,6 +872,7 @@ Changelog</textarea>
         <input type="hidden" id="photo-data-workshop" value="">
         <input type="hidden" id="photo-data-project" value="">   <!-- unused: project documentation has no photo -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="photo-help"></span>
+        </div>
       </fieldset>
 
       <!-- showFieldsFor() moves the license under Sections and pages for guides, as open textbooks are defined by theirs -->
@@ -888,6 +891,21 @@ Changelog</textarea>
         </div>
       </fieldset>
 
+      <!-- course only: the Modules page (every week, module or unit on a card): none, or listed in the sidebar (above the
+           modules) or the navbar (after the Syllabus). It follows the unit until it's chosen by hand: the navbar for
+           modules or units, none for weeks -->
+      <fieldset id="modules-page-fieldset">
+        <legend id="modules-page-legend"><span id="modules-page-name">Modules</span> list page</legend>
+        <select id="modules-page" class="field-input" style="width:auto" aria-labelledby="modules-page-legend" aria-describedby="modules-page-help">
+          <option value="none">None</option>
+          <option value="navbar">In the navbar</option>
+          <option value="sidebar">In the sidebar</option>
+        </select>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="modules-page-help">A page with every <span id="modules-page-unit">week</span> on a card.</span>
+        <!-- "yes" once the Modules page is chosen by hand, so changing the unit no longer changes it -->
+        <input type="hidden" id="modules-page-chosen" value="">
+      </fieldset>
+
       <!-- courses only: the course's other pages, which with the weeks make up its navbar. In More options, like a
            guide's, as the four checked suit almost every course and one is easy to delete
            later. Resources is off by default: course materials are in the syllabus and readings on each week's page, and the syllabus
@@ -904,21 +922,6 @@ Changelog</textarea>
         <!-- the Syllabus page: on by default, with or without an LMS; unchecked, the Welcome page links to the LMS syllabus
              (a Quick Links line named Syllabus or Outline) instead -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus link in Quick Links instead.</span>
-      </fieldset>
-
-      <!-- course only: the Modules page (every week, module or unit on a card): none, or listed in the sidebar (above the
-           modules) or the navbar (after the Syllabus). It follows the unit until it's chosen by hand: the navbar for
-           modules or units, none for weeks -->
-      <fieldset id="modules-page-fieldset">
-        <legend id="modules-page-legend"><span id="modules-page-name">Modules</span> list page</legend>
-        <select id="modules-page" class="field-input" style="width:auto" aria-labelledby="modules-page-legend" aria-describedby="modules-page-help">
-          <option value="none">None</option>
-          <option value="navbar">In the navbar</option>
-          <option value="sidebar">In the sidebar</option>
-        </select>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="modules-page-help">A page with every <span id="modules-page-unit">week</span> on a card.</span>
-        <!-- "yes" once the Modules page is chosen by hand, so changing the unit no longer changes it -->
-        <input type="hidden" id="modules-page-chosen" value="">
       </fieldset>
 
       <!-- guides and project documentation: how the home page looks (its cards, and a project's cover page) – in More options,
@@ -7857,13 +7860,17 @@ function showPhoto() {
     document.getElementById('photo-label-text').textContent = 'Your own photo, in place of the drawn cover';
     document.getElementById('photo-help').textContent = 'A landscape photo works best; a portrait one, such as a book cover, is shown whole.';
   } else {
-    var welcomeName = kind === 'workshop' ? 'Welcome' : 'Course Welcome';
-    document.getElementById('photo-legend').textContent = welcomeName + ' banner';
+    document.getElementById('photo-legend').textContent = 'Welcome banner';   // a workshop's (a course's has no step of its own)
     document.getElementById('photo-label-text').textContent = 'Your own photo, in place of the drawn banner';
-    document.getElementById('photo-help').textContent = 'Shown at the top of the ' + welcomeName + ' page, cropped to a wide strip from its middle.';
+    document.getElementById('photo-help').textContent = 'Shown at the top of the Welcome page, cropped to a wide strip from its middle.';
   }
-  // a guide's cover is a main step, so it says it's optional (More options are all optional)
-  document.getElementById('photo-optional').hidden = kind !== 'guide';
+  if (kind === 'course') {
+    // it's right under the Course Welcome tick box, so there's no need to name the page
+    document.getElementById('photo-label-text').textContent = 'Your own banner photo';
+    document.getElementById('photo-help').textContent = 'Shown at the top, cropped to a wide middle strip.';
+  }
+  // a guide's cover is a main step, and a course's banner is under a tick box, so they say they're optional
+  document.getElementById('photo-optional').hidden = kind === 'workshop';
   document.getElementById('photo-file').hidden = !!data;
   preview.hidden = !data;
   document.getElementById('photo-change').hidden = !data;
@@ -7996,6 +8003,13 @@ document.getElementById('edit-link').addEventListener('change', function () {
 // The kind the title and description boxes last showed (null before the first update)
 var shownKind = null;
 
+// Puts part of the form inside box, before next (or at the end when next is null). It's only moved when it isn't
+// there yet, as moving it again would lose the keyboard focus
+function placeBefore(part, box, next) {
+  if (part.parentNode === box && part.nextElementSibling === next) return;
+  box.insertBefore(part, next);
+}
+
 // Shows the fields and wording for a course or a guide
 function showFieldsFor(kind) {
   showPhoto();   // the photo field's words and picture for this kind
@@ -8058,29 +8072,42 @@ function showFieldsFor(kind) {
   if (isProject) licenseHelp = 'For the documentation, not your code. If you choose later, the README says how to add one.';
   document.getElementById('license-help').textContent = licenseHelp;
   // for guides, the cover photo and the license are main steps (an open textbook is defined by its license);
-  // for courses, the Welcome banner and the license are in More options
+  // for the others, the license is in More options, with a workshop's Welcome banner
   var photoFieldset = document.getElementById('photo-fieldset');
   var licenseFieldset = document.getElementById('license-fieldset');
   if (isGuide) {
     // the cover comes right after the title and author, as they sit side by side on the home page
     // (a project keeps its license in More options, as courses do)
-    document.getElementById('guide-fields').prepend(photoFieldset);
-    document.getElementById('guide-fields').appendChild(licenseFieldset);
+    var guideFields = document.getElementById('guide-fields');
+    if (guideFields.firstElementChild !== photoFieldset) guideFields.prepend(photoFieldset);
+    placeBefore(licenseFieldset, guideFields, null);
   } else {
-    // the banner comes after Other pages, as it's for the Course Welcome page
+    // a workshop's banner comes after its pages and Quick Links
     var otherPagesFieldset = document.getElementById('other-pages-fieldset');
-    otherPagesFieldset.parentNode.insertBefore(photoFieldset, otherPagesFieldset.nextSibling);
+    if (otherPagesFieldset.nextElementSibling !== photoFieldset) otherPagesFieldset.after(photoFieldset);
     // the license comes after the additional pages, just before the Markdown link
     var editLinkFieldset = document.getElementById('edit-link-fieldset');
-    editLinkFieldset.parentNode.insertBefore(licenseFieldset, editLinkFieldset);
+    placeBefore(licenseFieldset, editLinkFieldset.parentNode, editLinkFieldset);
   }
-  // a course's banner is for its Course Welcome page, so it's hidden without one (a workshop always has its Welcome page)
-  var hasWelcome = isWorkshop || document.querySelector('#other-pages-fieldset input[value="welcome"]').checked;
-  document.getElementById('photo-fieldset').hidden = isProject || (!isGuide && !hasWelcome);
+  // a course's banner photo is a choice under Course Welcome, shown while that page is ticked. The other kinds' photo
+  // is a step of its own (a project has none)
+  var photoFields = document.getElementById('photo-fields');
+  var welcomeBox = document.querySelector('#other-pages-fieldset input[value="welcome"]');
+  if (kind === 'course') {
+    var welcomeLabel = welcomeBox.parentNode;
+    if (welcomeLabel.nextElementSibling !== photoFields) welcomeLabel.after(photoFields);
+    photoFields.className = 'ml-[24px] mb-2';   // lined up with the words "Course Welcome"
+    photoFields.hidden = !welcomeBox.checked;
+  } else {
+    placeBefore(photoFields, photoFieldset, null);
+    photoFields.className = '';
+    photoFields.hidden = false;
+  }
+  photoFieldset.hidden = isProject || kind === 'course';
   // a course's list page is named after its units, such as "Units list page"
   var listPage = 'Modules list page';
   if (document.getElementById('unit').value === 'Unit') listPage = 'Units list page';
-  var moreOptions = 'additional pages, ' + (hasWelcome ? 'Course Welcome banner, ' : '') + listPage + ', license, Markdown link, search box, custom CSS and favicon';
+  var moreOptions = listPage + ', additional pages, license, Markdown link, search box, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'home page layout, Continue reading link, additional pages, Markdown link, custom CSS and favicon';
   }
