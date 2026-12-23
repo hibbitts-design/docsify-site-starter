@@ -797,7 +797,7 @@ Changelog</textarea>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">home page layout, Continue reading link, additional pages, Markdown link, favicon and custom CSS</span></span></summary>
+        <summary><span id="more-options-label">Show more site options</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">home page layout, additional pages, Markdown link, favicon and custom CSS</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose.
@@ -906,8 +906,8 @@ Changelog</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus link in Quick Links instead.</span>
       </fieldset>
 
-      <!-- guides and project documentation: how the home page looks (cards or a list) – in More options,
-           as the outline comes first -->
+      <!-- guides and project documentation: how the home page looks (cards or a list, and a guide's Continue
+           reading link) – in More options, as the outline comes first -->
       <fieldset id="layout-fieldset">
         <legend>Home page layout</legend>
         <div id="guide-layout-fields">
@@ -927,6 +927,16 @@ Changelog</textarea>
             </div>
             <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-images-help">Beside the text with 1 per row, otherwise above it. Grey placeholders to start – swap in your own later.</span>
           </div>
+          <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
+          <div class="checks checks-stacked mt-4">
+            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="keep-my-place" aria-describedby="keep-my-place-help" checked> Continue reading link</label>
+          </div>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="keep-my-place-help">Takes readers back to the last page they read.</span>
+          <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
+          <input type="hidden" id="keep-my-place-guide" value="on">
+          <input type="hidden" id="keep-my-place-project" value="off">   <!-- off: documentation is looked up, not read through -->
+          <input type="hidden" id="keep-my-place-course" value="off">   <!-- always off for courses: students go by the week, not where they left off -->
+          <input type="hidden" id="keep-my-place-workshop" value="off">   <!-- a workshop has no Continue reading link: its kit is the course kit -->
         </div>
         <!-- project documentation: cards or a list on the home page -->
         <div id="project-layout-fields" hidden>
@@ -942,17 +952,6 @@ Changelog</textarea>
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons" checked> Icons on the cards</label>
           </div>
         </div>
-      </fieldset>
-
-      <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
-      <fieldset id="continue-fieldset">
-        <legend>Continue reading link</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
-        <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
-        <input type="hidden" id="keep-my-place-guide" value="on">
-        <input type="hidden" id="keep-my-place-project" value="off">   <!-- off: documentation is looked up, not read through -->
-        <input type="hidden" id="keep-my-place-course" value="off">   <!-- always off for courses: students go by the week, not where they left off -->
-        <input type="hidden" id="keep-my-place-workshop" value="off">   <!-- a workshop has no Continue reading link: its kit is the course kit -->
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
@@ -8057,9 +8056,7 @@ function showFieldsFor(kind) {
   document.getElementById('course-fields').hidden = kind !== 'course';
   document.getElementById('workshop-fields').hidden = !isWorkshop;
   // options inside More options for one or the other
-  ['guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
-    document.getElementById(id).hidden = !isGuide;
-  });
+  document.getElementById('guide-pages-fieldset').hidden = !isGuide;
   document.getElementById('search-fieldset').hidden = hasOutline;
   document.getElementById('other-pages-fieldset').hidden = kind !== 'course';
   document.getElementById('modules-page-fieldset').hidden = kind !== 'course';
@@ -8110,7 +8107,7 @@ function showFieldsFor(kind) {
   if (document.getElementById('unit').value === 'Unit') listPage = 'Units list page';
   var moreOptions = listPage + ', additional pages, license, Markdown link, search box, favicon and custom CSS';
   if (isGuide) {
-    moreOptions = 'home page layout, Continue reading link, additional pages, Markdown link, favicon and custom CSS';
+    moreOptions = 'home page layout, additional pages, Markdown link, favicon and custom CSS';
   }
   if (isWorkshop) {
     moreOptions = 'Welcome banner, additional pages, Quick Links, license, Markdown link, search box, favicon and custom CSS';
