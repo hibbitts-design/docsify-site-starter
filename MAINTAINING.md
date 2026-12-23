@@ -290,8 +290,9 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
 - A new form field must save work that's tedious or easy to get wrong in Markdown – changes across many files, or
   tricky syntax (like the embedded styles' loader). Something typed once on one page (an instructor's name, office
   hours) stays out, so the form stays short. Optional extras go in More options.
-- "Use the example" links fill a field from its placeholder (or its `data-example`, when the example is longer than
-  the box shows, as with Weekly topics), and only show while the field is empty.
+- "Use the example" links are for Custom CSS (they fill the box from its placeholder) and Quick Links (they bring the
+  sample rows back), and only show while the field is empty. Other boxes just show their example in grey, as sample
+  topics or assignments could be published by mistake.
 
 ### The look
 

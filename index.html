@@ -643,17 +643,14 @@
       <fieldset>
         <legend id="each-unit-legend">Each week</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <!-- the placeholder shows 4 weeks; Use the example fills all 12 from data-example -->
-        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice" data-example="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice&#10;5. Case Studies&#10;6. Working Together&#10;7. Midterm Review&#10;8. Planning a Project&#10;9. Building the Project&#10;10. Testing and Feedback&#10;11. Presenting Your Work&#10;12. Review and Reflection"></textarea>
+        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One per line, in order – each becomes that week's title.</span>
-        <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
         <!-- assignments, each starting with its week's number -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Case Study Analysis"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One per line, starting with its week, as in "3. Project Proposal" – due that week's Friday.</span>
         <!-- the same warning, read out by screen readers as it appears (the help above is only read on moving into the box) -->
         <span id="assignments-status" class="sr-only" role="status"></span>
-        <button type="button" class="use-example" data-example-for="assignments" data-watches="assignments">Use the example</button>
         <!-- last, what's the same for every week (rarely changed): the headings each week's page starts with, behind a link
              (open once they've been changed) -->
         <button type="button" class="use-example block mt-4" id="change-week-sections">Change the headings on each <span id="change-week-sections-unit">week</span>'s page</button>
@@ -723,7 +720,6 @@ Activities</textarea>
         <legend id="leave-with-legend">What people leave with</legend>
         <textarea id="leave-with" aria-labelledby="leave-with-legend" aria-describedby="leave-with-help" rows="3" class="field-input" placeholder="A page of your own, published at a link you can share&#10;A Creative Commons license chosen for your work&#10;Next steps for growing that page into a guide or course"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="leave-with-help">Optional – one per line, shown with a checkmark on the home page.</span>
-        <button type="button" class="use-example" data-example-for="leave-with" data-watches="leave-with">Use the example</button>
       </fieldset>
       <fieldset>
         <legend>Sessions</legend>
@@ -732,7 +728,6 @@ Activities</textarea>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-titles">Session titles <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="session-titles" aria-describedby="session-titles-help" rows="3" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-help">One per line, in order – each becomes that session's title.</span>
-        <button type="button" class="use-example" data-example-for="session-titles" data-watches="session-titles">Use the example</button>
       </fieldset>
       </div>
 
@@ -8298,14 +8293,12 @@ function update() {
   showMarkdown();
 }
 
-// "Use the example" links fill their field (data-example-for) with its data-example, or else its placeholder
+// The Custom CSS "Use the example" links fill their box (data-example-for) with its placeholder
 document.querySelectorAll('.use-example[data-example-for]').forEach(function (button) {
   button.addEventListener('click', function () {
     var field = document.getElementById(button.getAttribute('data-example-for'));
     if (!field.value.trim()) {   // only fills an empty field, so nothing typed is lost
-      var example = field.placeholder;
-      if (field.hasAttribute('data-example')) example = field.getAttribute('data-example');
-      field.value = example;
+      field.value = field.placeholder;
       field.dispatchEvent(new Event('input', { bubbles: true }));
     }
     field.focus();   // the button hides once its field is filled, so keyboard focus moves to the field
