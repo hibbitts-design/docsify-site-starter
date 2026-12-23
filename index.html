@@ -906,7 +906,7 @@ Changelog</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="syllabus-help">Syllabus – how the course works, course materials, grading, policies and where to get help. Unticked, the Welcome page links to a Syllabus link in Quick Links instead.</span>
       </fieldset>
 
-      <!-- guides and project documentation: how the home page looks (its cards, and a project's cover page) – in More options,
+      <!-- guides and project documentation: how the home page looks (cards or a list) – in More options,
            as the outline comes first -->
       <fieldset id="layout-fieldset">
         <legend>Home page layout</legend>
@@ -928,9 +928,8 @@ Changelog</textarea>
             <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-images-help">Beside the text with 1 per row, otherwise above it. Grey placeholders to start – swap in your own later.</span>
           </div>
         </div>
-        <!-- project documentation: cards on the home page, and a Docsify cover page (_coverpage.md) before the home
-             page, as on docsify.js.org -->
-        <div id="project-cover-field" hidden>
+        <!-- project documentation: cards or a list on the home page -->
+        <div id="project-layout-fields" hidden>
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="project-home">Show groups and pages as</label>
           <select id="project-home" aria-describedby="project-home-help" class="field-input" style="width:auto">
             <option value="1">Cards, 1 per row</option>
@@ -942,27 +941,6 @@ Changelog</textarea>
           <div id="project-card-options-field" class="checks checks-stacked mt-2">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons" checked> Icons on the cards</label>
           </div>
-          <div class="checks checks-stacked mt-4">
-            <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cover" aria-describedby="project-cover-help"> Cover page</label>
-          </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cover-help">A full-screen first view with a logo, the name, features and buttons, as on docsify.js.org.</span>
-          <!-- the cover's own title: often the project's own name, where the site's name (the sidebar and browser tab) is
-               its documentation's, such as "My Project" and "My Project Docs" ('' for the site's name) -->
-          <div id="cover-title-field" hidden>
-            <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-3 mb-1" for="cover-title">Cover title <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-            <input type="text" id="cover-title" class="field-input" aria-describedby="cover-title-help">
-            <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-title-help">Shown large on the cover – the site name stays in the sidebar and browser tab.</span>
-          </div>
-          <!-- the cover's two buttons, a name and an address each (empty ones use the placeholders' defaults) -->
-          <div id="cover-buttons" class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2 mt-3" hidden>
-            <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Button</span>
-            <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
-            <input type="text" id="cover-primary-name" class="field-input" aria-label="Main button name" aria-describedby="cover-buttons-help" placeholder="Get started">
-            <input type="text" id="cover-primary-address" class="field-input" aria-label="Main button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Down to the home page">
-            <input type="text" id="cover-secondary-name" class="field-input" aria-label="Second button name" aria-describedby="cover-buttons-help" placeholder="GitHub">
-            <input type="text" id="cover-secondary-address" class="field-input" aria-label="Second button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project">
-          </div>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-buttons-help" hidden>The first is the main one – empty, it's Get started, down to the home page. The second shows once it has an address.</span>
         </div>
       </fieldset>
 
@@ -989,10 +967,37 @@ Changelog</textarea>
         </div>
       </fieldset>
 
-      <!-- project documentation only: pages outside the outline, each linked in the navbar before the navbar links
-           (any other page goes in the outline) -->
+      <!-- project documentation only: a cover page, then pages outside the outline, each linked in the navbar before the
+           navbar links (any other page goes in the outline) -->
       <fieldset id="project-pages-fieldset" hidden>
         <legend>Additional pages</legend>
+        <!-- a Docsify cover page (_coverpage.md) before the home page, as on docsify.js.org. It has its own tick box, apart
+             from the list below, as it isn't in the navbar -->
+        <div id="project-cover-fields">
+        <div class="checks checks-stacked">
+          <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-cover" aria-describedby="project-cover-help"> Cover page</label>
+        </div>
+        <div class="ml-[24px] mb-2">   <!-- lined up with the words "Cover page" -->
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-cover-help">A full-screen first view with a logo, the name, features and buttons, as on docsify.js.org.</span>
+          <!-- the cover's own title: often the project's own name, where the site's name (the sidebar and browser tab) is
+               its documentation's, such as "My Project" and "My Project Docs" ('' for the site's name) -->
+          <div id="cover-title-field" hidden>
+            <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-3 mb-1" for="cover-title">Cover title <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+            <input type="text" id="cover-title" class="field-input" aria-describedby="cover-title-help">
+            <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-title-help">Shown large on the cover – the site name stays in the sidebar and browser tab.</span>
+          </div>
+          <!-- the cover's two buttons, a name and an address each (empty ones use the placeholders' defaults) -->
+          <div id="cover-buttons" class="grid grid-cols-2 sm:grid-cols-[2fr_3fr] gap-2 mt-3" hidden>
+            <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Button</span>
+            <span class="text-[16px] font-medium text-stone-600 dark:text-stone-300" aria-hidden="true">Address</span>
+            <input type="text" id="cover-primary-name" class="field-input" aria-label="Main button name" aria-describedby="cover-buttons-help" placeholder="Get started">
+            <input type="text" id="cover-primary-address" class="field-input" aria-label="Main button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Down to the home page">
+            <input type="text" id="cover-secondary-name" class="field-input" aria-label="Second button name" aria-describedby="cover-buttons-help" placeholder="GitHub">
+            <input type="text" id="cover-secondary-address" class="field-input" aria-label="Second button address" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://github.com/your-name/your-project">
+          </div>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="cover-buttons-help" hidden>The first is the main one – empty, it's Get started, down to the home page. The second shows once it has an address.</span>
+        </div>
+        </div>
         <div class="checks checks-stacked" id="project-pages">
           <label><input type="checkbox" value="glossary"> Glossary</label>
           <label><input type="checkbox" value="about"> About</label>
@@ -8019,7 +8024,7 @@ function showFieldsFor(kind) {
   // a project has its own outline box, and none of a guide's cover and card choices
   document.getElementById('outline').hidden = isProject;
   document.getElementById('project-outline').hidden = !isProject;
-  document.getElementById('project-cover-field').hidden = !isProject;
+  document.getElementById('project-layout-fields').hidden = !isProject;
   var projectChoice = document.getElementById('project-home').value;
   document.getElementById('project-card-options-field').hidden = projectChoice === 'list';   // a list has no icons
   var projectHelp = 'Each group and page in the sidebar, other than a Changelog. ';
@@ -8416,6 +8421,7 @@ function openHomePage() {
 }
 document.getElementById('leave-with').addEventListener('input', openHomePage);
 document.getElementById('layout-fieldset').addEventListener('input', openHomePage);   // as each choice is made or typed
+document.getElementById('project-cover-fields').addEventListener('input', openHomePage);   // the cover is above the home page
 
 // Session times show on the home page, the Agenda and each session's page, so a change elsewhere opens the home page
 document.getElementById('session-times').addEventListener('input', function () {

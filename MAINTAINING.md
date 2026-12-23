@@ -203,7 +203,7 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   card is hovered or focused, its title is underlined and its border takes the theme colour. `<!-- {docsify-ignore} -->` keeps the card titles out of the sidebar.
 - A guide's home page has the same three choices (Show sections as; 1 card per row at first, `guideSectionCards` and `guideSectionList`). The Bridge reads these lists as cards, from
   lines such as `- **[Title](page.md)** – text`, so keep that form in both.
-- The Cover page tick box (off at first) adds Docsify's own `_coverpage.md`, laid out like docsify.js.org's: a drawn
+- The Cover page tick box (first in Additional pages, off at first) adds Docsify's own `_coverpage.md`, laid out like docsify.js.org's: a drawn
   placeholder logo (`images/logo.png`, `logoPlaceholder`), its Cover title (left empty, it's the site name without a "Docs" at the end, `defaultCoverTitle`, such as My Project for the starting My Project Docs; its `:id=` is the home page heading's, as on docsify.js.org, so a click on it goes down to the home page), the description as a
   tagline, three sample features and two buttons, with the home page below it unchanged. The buttons' names and
   addresses are optional fields (`readCoverButtons`, `coverButtons`): empty, they're Get started (down to the home
