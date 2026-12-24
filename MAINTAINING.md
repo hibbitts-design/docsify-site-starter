@@ -156,6 +156,8 @@ tips) and, for Docsify-This, its settings. A Starter Kit's own README follows be
 ### Courses
 
 Week topics are optional, one a line; `readTopics()` also takes a leading number, as in "3. Review".
+Pasted bullets are left out of every one-per-line box (`withoutBullet`). Titles past the last week or session get a
+message under their box (`showTitlesHelp`).
 
 - A week's page is headed by just its topic, as in the Open Course Starter Kit; without one, "Week 1 (Jan 4 – 10)".
 - The sidebar keeps "Week 1 (Jan 4 – 10)" with no topic, as topics are often long for the narrow sidebar.

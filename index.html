@@ -653,6 +653,7 @@
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One per line, in order – each becomes that week's title.</span>
+        <span id="topics-status" class="sr-only" role="status"></span>
         <!-- assignments, each starting with its week's number -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Case Study Analysis"></textarea>
@@ -736,6 +737,7 @@ Activities</textarea>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-titles">Session titles <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="session-titles" aria-describedby="session-titles-help" rows="3" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-help">One per line, in order – each becomes that session's title.</span>
+        <span id="session-titles-status" class="sr-only" role="status"></span>
       </fieldset>
       </div>
 
@@ -1336,7 +1338,7 @@ function firstWeekExample(section, unit) {
 function readWeekSections() {
   var sections = [];
   document.getElementById('week-sections').value.split('\n').forEach(function (name) {
-    name = name.trim();
+    name = withoutBullet(name);
     if (name && sections.indexOf(name) === -1) sections.push(name);
   });
   return sections;
@@ -1449,8 +1451,9 @@ function fixAddress(address) {
 function showAssignmentsHelp(course, unitName) {
   var unshown = [];   // the lines left out, numbered from 1
   document.getElementById('assignments').value.split('\n').forEach(function (line, index) {
-    if (!line.trim()) return;
-    var numbered = splitWeekNumber(line.trim());
+    line = withoutBullet(line);
+    if (!line) return;
+    var numbered = splitWeekNumber(line);
     if (!numbered || numbered.week >= course.count) unshown.push(index + 1);
   });
   var help = 'One per line, starting with its ' + unitName + ', as in "3. Project Proposal" – due that ' + unitName + '\'s Friday.';
@@ -1458,12 +1461,38 @@ function showAssignmentsHelp(course, unitName) {
   if (unshown.length === 1) {
     help = 'Line ' + unshown[0] + ' won\'t show yet – start it with ' + weeks + '.';
   } else if (unshown.length > 1) {
-    // such as "Lines 2 and 3" or "Lines 2, 4 and 5"
-    help = 'Lines ' + unshown.slice(0, -1).join(', ') + ' and ' + unshown[unshown.length - 1] + ' won\'t show yet – start each with ' + weeks + '.';
+    help = 'Lines ' + listNumbers(unshown) + ' won\'t show yet – start each with ' + weeks + '.';
   }
   document.getElementById('assignments-help').textContent = help;
   markWarning('assignments', unshown.length > 0);
   announceLater('assignments-status', unshown.length ? help : '');
+}
+
+// [2, 4, 5] → "2, 4 and 5"
+function listNumbers(numbers) {
+  if (numbers.length === 1) return String(numbers[0]);
+  return numbers.slice(0, -1).join(', ') + ' and ' + numbers[numbers.length - 1];
+}
+
+// The help under Weekly topics or Session titles: how to fill it in, or which titles are past the last week or session.
+// boxName: 'topics' or 'session-titles'; what: 'Topic' or 'Title'; place: such as 'this course has 12 weeks'
+function showTitlesHelp(boxName, titles, count, usualHelp, what, place) {
+  var unshown = [];
+  titles.forEach(function (title, index) {
+    if (title && index >= count) unshown.push(index + 1);
+  });
+  var help = usualHelp;
+  if (unshown.length === 1) help = what + ' ' + unshown[0] + ' won\'t show – ' + place + '.';
+  if (unshown.length > 1) help = what + 's ' + listNumbers(unshown) + ' won\'t show – ' + place + '.';
+  document.getElementById(boxName + '-help').textContent = help;
+  markWarning(boxName, unshown.length > 0);
+  announceLater(boxName + '-status', unshown.length ? help : '');
+}
+
+// 1, 'week' → "1 week"; 12, 'week' → "12 weeks"
+function countOf(count, name) {
+  if (count === 1) return '1 ' + name;
+  return count + ' ' + name + 's';
 }
 
 // Shows a box's help in the warning colour, and marks the box invalid, while some of its lines won't show
@@ -1568,14 +1597,31 @@ function dueDate(start, weekNumber) {
 // The number is in group 1 or 2, the rest of the line in group 3. ("3D Printing" doesn't count: it needs punctuation.)
 var numberedLine = /^(?:(?:week|module|unit|session)\s+(\d+)\s*[.:)\u2013-]?|(\d+)\s*[.:)\u2013-])\s*(.*)$/i;
 
+// A line from a pasted list, without its bullet or # signs: "- Introduction" → "Introduction"
+function withoutBullet(line) {
+  line = line.trim();
+  line = line.replace(/^([-*•◦▪–]|#+)\s+/, '');
+  line = line.replace(/^o\t/, '');            // Word pastes a second-level bullet as "o" and a tab
+  return line.replace(/^\[[ x]\]\s+/i, '');   // a checklist's "[ ]" or "[x]"
+}
+
+// Markdown links and bold, down to their words: "[**Food Webs**](food-webs.md)" → "Food Webs"
+function wordsOnly(text) {
+  text = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+  return text.replace(/\*\*/g, '');
+}
+
 // Returns { week, text } for a numbered line (week counts from 0), or null when there's no week number from 1 to 52
 function splitWeekNumber(line) {
+  line = line.replace(/^(\d+)\t/, '$1. ');   // from a spreadsheet: the number, a tab, then the text
   var match = line.match(numberedLine);
   if (!match) return null;
   var number = parseInt(match[1], 10);   // "Week 3: Review"
   if (!match[1]) number = parseInt(match[2], 10);   // "3. Review"
   if (number < 1 || number > 52) return null;
-  return { week: number - 1, text: match[3] };
+  var text = match[3];
+  if (match[1]) text = text.replace(/^\([^)]*\)\s*[:–-]\s*/, '');   // the dates in "Week 1 (Jan 5): Introduction"
+  return { week: number - 1, text: text };
 }
 
 // Each week's topic from the Topics box, one per line: topics[0] is week 1's. A line can start with its week's number,
@@ -1585,7 +1631,7 @@ function readTopics(text) {
   var topics = [];
   var week = 0;   // the position of the next week, counting from 0
   text.split('\n').forEach(function (line) {
-    line = line.trim();
+    line = wordsOnly(withoutBullet(line));
     var numbered = splitWeekNumber(line);
     if (numbered) {
       week = numbered.week;
@@ -1602,7 +1648,7 @@ function readTopics(text) {
 function readAssignments(text) {
   var assignments = [];
   text.split('\n').forEach(function (line) {
-    var numbered = splitWeekNumber(line.trim());
+    var numbered = splitWeekNumber(withoutBullet(line));
     if (!numbered || !numbered.text.trim()) return;
     if (!assignments[numbered.week]) assignments[numbered.week] = [];
     assignments[numbered.week].push(numbered.text.trim());
@@ -1624,9 +1670,9 @@ function readSessionCount() {
   return count;
 }
 
-// Each line of a box, trimmed: lines[0] is the first line ('' for a blank one, which keeps its place)
+// Each line of a box, without any bullet: lines[0] is the first line ('' for a blank one, which keeps its place)
 function readLines(text) {
-  return text.split('\n').map(function (line) { return line.trim(); });
+  return text.split('\n').map(withoutBullet);
 }
 
 // The people a site is for, for the steps and README, such as "Share the link with your students"
@@ -2683,9 +2729,7 @@ function uniqueName(name, used) {
 
 // Rewrites a pasted outline in Site Starter's own style: a section on a line, then its pages starting with "- "
 function tidyOutline(text) {
-  text = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');   // [Food Webs](food-webs.md) → Food Webs
-  text = text.replace(/\*\*/g, '');                      // bold
-  var lines = text.split('\n').filter(function (line) { return line.trim() !== ''; });
+  var lines = wordsOnly(text).split('\n').filter(function (line) { return line.trim() !== ''; });
 
   if (lines.some(isHeading)) return tidyHeadings(lines).join('\n');
   if (isNestedList(lines)) return tidyNestedList(lines).join('\n');
@@ -8415,7 +8459,10 @@ function update() {
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
-  document.getElementById('topics-help').textContent = 'One per line, in order – each becomes that ' + unitName + '\'s title.';
+  showTitlesHelp('topics', course.topics, course.count, 'One per line, in order – each becomes that ' + unitName + '\'s title.',
+    'Topic', 'this course has ' + countOf(course.count, unitName));
+  showTitlesHelp('session-titles', course.sessionTitles, course.sessionCount, 'One per line, in order – each becomes that session\'s title.',
+    'Title', 'this workshop has ' + countOf(course.sessionCount, 'session'));
   showAssignmentsHelp(course, unitName);
   showDownloadDetails();
   showSiteSoon();

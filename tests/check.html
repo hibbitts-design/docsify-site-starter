@@ -350,6 +350,36 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('An outline pasted as headings, numbers or a list gives the right sections and pages', outlineDifferences);
 
+  // 1b4c. lists pasted into the course and workshop boxes lose their bullets, and numbers go to the right week
+  var listDifferences = [];
+  var pastedLists = {
+    'plain lines': 'Alpha\nBeta',
+    'bullets': '- Alpha\n- Beta',
+    'Word\'s bullets': '•\tAlpha\no\tBeta',
+    'a checklist': '- [ ] Alpha\n- [x] Beta',
+    'headings': '## Alpha\n## Beta',
+    'links and bold': '[Alpha](alpha.md)\n**Beta**',
+    'numbers': '2. Beta\n1. Alpha',
+    'a spreadsheet\'s columns': '1\tAlpha\n2\tBeta',
+    'weeks with dates': 'Week 1 (Jan 5): Alpha\nWeek 2 (Jan 12 – 18) – Beta'
+  };
+  try {
+    Object.keys(pastedLists).forEach(function (style) {
+      var found = app.readTopics(pastedLists[style]).join(', ');
+      if (found !== 'Alpha, Beta') listDifferences.push(style + ' gives ' + found);
+    });
+    var titles = app.readTopics('3D Printing\n-5 Degrees\nC# Basics\n4. (Optional) – Review').join(', ');
+    if (titles !== '3D Printing, -5 Degrees, C# Basics, (Optional) – Review') listDifferences.push('titles with numbers and signs give ' + titles);
+    var assigned = app.readAssignments('- 2. Alpha\n3\tBeta');
+    if (String(assigned[1]) !== 'Alpha' || String(assigned[2]) !== 'Beta') listDifferences.push('assignments give ' + assigned);
+    // a link in what people leave with stays, as it works on the home page
+    var leaveWith = app.readLines('- One\n- [Two](two.md)').join(', ');
+    if (leaveWith !== 'One, [Two](two.md)') listDifferences.push('what people leave with gives ' + leaveWith);
+  } catch (error) {
+    listDifferences.push(String(error));
+  }
+  report('A list pasted into the course and workshop boxes gives clean titles', listDifferences);
+
   // 1b5. a workshop's other pages: each one ticked is made and in the navbar; with none, the navbar is empty (hidden)
   var choiceDifferences = [];
   try {
