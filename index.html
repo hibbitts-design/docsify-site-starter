@@ -213,6 +213,10 @@
   .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; color: #334155; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #475569; background: #0f172a; color: #e2e8f0; } }
+  /* Weekly topics and Session titles grow to show their whole list, from 6 and 3 lines up (in older browsers they scroll) */
+  #topics, #session-titles { field-sizing: content; }
+  #topics { min-height: calc(6lh + 1rem + 2px); }
+  #session-titles { min-height: calc(3lh + 1rem + 2px); }
   /* read-only (the repository name while publishing): greyed, so it doesn't look ready for typing */
   .field-input[readonly] { background: #f1f5f9; color: #475569; cursor: default; }
   @media (prefers-color-scheme: dark) { .field-input[readonly] { background: #1e293b; color: #94a3b8; } }
@@ -651,13 +655,15 @@
       <fieldset>
         <legend id="each-unit-legend">Each week</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One per line, in order – each becomes that week's title.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="topics-help">One per line, typed or pasted from a list or schedule – each becomes that week's title.</span>
+        <textarea id="topics" aria-describedby="topics-help topics-message" rows="6" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-message" hidden></span>
         <span id="topics-status" class="sr-only" role="status"></span>
         <!-- assignments, each starting with its week's number -->
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="assignments"><span id="assignments-label">Weekly assignments</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <textarea id="assignments" aria-describedby="assignments-help" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Case Study Analysis"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-help">One per line, starting with its week, as in "3. Project Proposal" – due that week's Friday.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="assignments-help">One per line, starting with its week, as in "3. Project Proposal" – due that week's Friday.</span>
+        <textarea id="assignments" aria-describedby="assignments-help assignments-message" rows="3" class="field-input" placeholder="2. Reading Reflection&#10;3. Project Proposal&#10;5. Case Study Analysis"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="assignments-message" hidden></span>
         <!-- the same warning, read out by screen readers as it appears (the help above is only read on moving into the box) -->
         <span id="assignments-status" class="sr-only" role="status"></span>
         <!-- last, what's the same for every week (rarely changed): the headings each week's page starts with, behind a link
@@ -735,8 +741,9 @@ Activities</textarea>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="session-count">How many</label>
         <input type="number" id="session-count" class="field-input" style="width:6rem" min="1" max="12" value="3">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-titles">Session titles <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <textarea id="session-titles" aria-describedby="session-titles-help" rows="3" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-help">One per line, in order – each becomes that session's title.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One per line, typed or pasted from a list – each becomes that session's title.</span>
+        <textarea id="session-titles" aria-describedby="session-titles-help session-titles-message" rows="3" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-message" hidden></span>
         <span id="session-titles-status" class="sr-only" role="status"></span>
       </fieldset>
       </div>
@@ -822,7 +829,7 @@ Activities</textarea>
         <legend id="sections-legend">Sections and pages</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in it. Each section gets an overview page. Add a Preface or Glossary under "Show more site options" below.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in it. Pasted headings and numbered or nested lists work too.</span>
         <textarea id="outline" aria-describedby="outline-help" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
 - Why This Guide
 - How to Use It
@@ -1446,7 +1453,7 @@ function fixAddress(address) {
   return address;
 }
 
-// The help under the Assignments box, or which lines won't show, so none goes missing without a word: a line without
+// The help above the Assignments box, and below it which lines won't show, so none goes missing without a word: a line without
 // its week's number, or one past the last week (such as "7. Final Project" in a 6-week course)
 function showAssignmentsHelp(course, unitName) {
   var unshown = [];   // the lines left out, numbered from 1
@@ -1456,16 +1463,22 @@ function showAssignmentsHelp(course, unitName) {
     var numbered = splitWeekNumber(line);
     if (!numbered || numbered.week >= course.count) unshown.push(index + 1);
   });
-  var help = 'One per line, starting with its ' + unitName + ', as in "3. Project Proposal" – due that ' + unitName + '\'s Friday.';
-  var weeks = 'a ' + unitName + ' from 1 to ' + course.count + ', as in "3. Project Proposal"';
-  if (unshown.length === 1) {
-    help = 'Line ' + unshown[0] + ' won\'t show yet – start it with ' + weeks + '.';
-  } else if (unshown.length > 1) {
-    help = 'Lines ' + listNumbers(unshown) + ' won\'t show yet – start each with ' + weeks + '.';
-  }
-  document.getElementById('assignments-help').textContent = help;
-  markWarning('assignments', unshown.length > 0);
-  announceLater('assignments-status', unshown.length ? help : '');
+  document.getElementById('assignments-help').textContent = 'One per line, starting with its ' + unitName +
+    ', as in "3. Project Proposal" – due that ' + unitName + '\'s Friday.';
+  var weeks = 'a ' + unitName + ' from 1 to ' + course.count + '.';
+  var message = '';
+  if (unshown.length === 1) message = 'Line ' + unshown[0] + ' won\'t show yet – start it with ' + weeks;
+  if (unshown.length > 1) message = 'Lines ' + listNumbers(unshown) + ' won\'t show yet – start each with ' + weeks;
+  showBoxMessage('assignments', message, unshown.length > 0);
+}
+
+// The message below a box ('' for none), read out to screen readers too. A warning is in the warning color
+function showBoxMessage(boxName, message, isWarning) {
+  var messageLine = document.getElementById(boxName + '-message');
+  messageLine.textContent = message;
+  messageLine.hidden = message === '';
+  markWarning(boxName, isWarning, boxName + '-message');
+  announceLater(boxName + '-status', message);
 }
 
 // [2, 4, 5] → "2, 4 and 5"
@@ -1474,19 +1487,40 @@ function listNumbers(numbers) {
   return numbers.slice(0, -1).join(', ') + ' and ' + numbers[numbers.length - 1];
 }
 
-// The help under Weekly topics or Session titles: how to fill it in, or which titles are past the last week or session.
-// boxName: 'topics' or 'session-titles'; what: 'Topic' or 'Title'; place: such as 'this course has 12 weeks'
-function showTitlesHelp(boxName, titles, count, usualHelp, what, place) {
+// The help above Weekly topics or Session titles, with a message below the box when a paste raised How many, or when some
+// titles are past the last week or session.
+// boxName: 'topics' or 'session-titles'; unitName: such as 'week'; what: 'Topic' or 'Title'; site: 'this course' or 'this workshop'
+function showTitlesHelp(boxName, titles, count, unitName, what, site) {
   var unshown = [];
   titles.forEach(function (title, index) {
     if (title && index >= count) unshown.push(index + 1);
   });
-  var help = usualHelp;
-  if (unshown.length === 1) help = what + ' ' + unshown[0] + ' won\'t show – ' + place + '.';
-  if (unshown.length > 1) help = what + 's ' + listNumbers(unshown) + ' won\'t show – ' + place + '.';
-  document.getElementById(boxName + '-help').textContent = help;
-  markWarning(boxName, unshown.length > 0);
-  announceLater(boxName + '-status', unshown.length ? help : '');
+  var place = site + ' has ' + countOf(count, unitName);
+  var message = '';
+  if (raisedCounts[boxName] === count) message = 'Now ' + countOf(count, unitName) + ', to match your ' + what.toLowerCase() + 's.';
+  if (unshown.length === 1) message = what + ' ' + unshown[0] + ' won\'t show – ' + place + '.';
+  if (unshown.length > 1) message = what + 's ' + listNumbers(unshown) + ' won\'t show – ' + place + '.';
+  var source = 'a list';
+  if (boxName === 'topics') source = 'a list or schedule';
+  var usualHelp = 'One per line, typed or pasted from ' + source + ' – each becomes that ' + unitName + '\'s title.';
+  document.getElementById(boxName + '-help').textContent = usualHelp;
+  showBoxMessage(boxName, message, unshown.length > 0);
+}
+
+// The number of weeks or sessions a paste raised How many to, for the message above (it goes once the number is changed)
+var raisedCounts = { 'topics': 0, 'session-titles': 0 };
+
+// Raises How many (countBox) to fit the titles in a box, up to the most there can be. It's never lowered, as that
+// would take weeks away
+function raiseCount(boxName, countBox, most) {
+  var needed = 0;
+  readTopics(document.getElementById(boxName).value).forEach(function (title, index) {
+    if (title) needed = index + 1;
+  });
+  if (needed > most) needed = most;
+  if (needed <= Number(countBox.value)) return;
+  countBox.value = needed;
+  raisedCounts[boxName] = needed;
 }
 
 // 1, 'week' → "1 week"; 12, 'week' → "12 weeks"
@@ -1496,8 +1530,9 @@ function countOf(count, name) {
 }
 
 // Shows a box's help in the warning colour, and marks the box invalid, while some of its lines won't show
-function markWarning(id, isWarning) {
-  document.getElementById(id + '-help').classList.toggle('help-warning', isWarning);
+// (helpId: the line to color, when it isn't the box's help)
+function markWarning(id, isWarning, helpId) {
+  document.getElementById(helpId || id + '-help').classList.toggle('help-warning', isWarning);
   if (isWarning) document.getElementById(id).setAttribute('aria-invalid', 'true');
   else document.getElementById(id).removeAttribute('aria-invalid');
 }
@@ -8218,9 +8253,9 @@ function showFieldsFor(kind) {
   document.getElementById('guide-only-fields').hidden = isProject;
   document.getElementById('guide-layout-fields').hidden = !isGuide;
   document.getElementById('outline-label').htmlFor = isProject ? 'project-outline' : 'outline';
-  var outlineHelp = 'A line on its own is a section; a line starting with "-" is a page in it. Each section gets an overview page. Add a Preface or Glossary under "Show more site options" below.';
+  var outlineHelp = 'A line on its own is a section; a line starting with "-" is a page in it. Pasted headings and numbered or nested lists work too.';
   if (isProject) {
-    outlineHelp = 'A line on its own is a group in the sidebar; a line starting with "-" is a page in it. A line with no pages under it is a page of its own.';
+    outlineHelp = 'A line on its own is a group in the sidebar; a line starting with "-" is a page in it. A line with no pages under it is a page of its own. Pasted headings and numbered or nested lists work too.';
   }
   document.getElementById('outline-help').textContent = outlineHelp;
   document.getElementById('sections-legend').textContent = isProject ? 'Groups and pages' : 'Sections and pages';
@@ -8459,10 +8494,8 @@ function update() {
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
-  showTitlesHelp('topics', course.topics, course.count, 'One per line, in order – each becomes that ' + unitName + '\'s title.',
-    'Topic', 'this course has ' + countOf(course.count, unitName));
-  showTitlesHelp('session-titles', course.sessionTitles, course.sessionCount, 'One per line, in order – each becomes that session\'s title.',
-    'Title', 'this workshop has ' + countOf(course.sessionCount, 'session'));
+  showTitlesHelp('topics', course.topics, course.count, unitName, 'Topic', 'this course');
+  showTitlesHelp('session-titles', course.sessionTitles, course.sessionCount, 'session', 'Title', 'this workshop');
   showAssignmentsHelp(course, unitName);
   showDownloadDetails();
   showSiteSoon();
@@ -8661,6 +8694,17 @@ document.getElementById('unit').addEventListener('change', function () {
 });
 document.getElementById('course-form').addEventListener('change', offerPreview);
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
+// Pasting more topics or session titles than there are weeks or sessions raises How many to match. Typing doesn't.
+// (These run before the form's own update below)
+document.getElementById('topics').addEventListener('input', function (event) {
+  raisedCounts['topics'] = 0;   // the last paste's message goes
+  if (event.inputType === 'insertFromPaste') raiseCount('topics', document.getElementById('count'), 52);
+});
+document.getElementById('session-titles').addEventListener('input', function (event) {
+  raisedCounts['session-titles'] = 0;   // the last paste's message goes
+  if (event.inputType === 'insertFromPaste') raiseCount('session-titles', document.getElementById('session-count'), 12);
+});
+
 document.getElementById('course-form').addEventListener('input', update);
 document.getElementById('course-form').addEventListener('change', update);
 document.getElementById('repo').addEventListener('input', function () {
