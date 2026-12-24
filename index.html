@@ -213,10 +213,10 @@
   .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; color: #334155; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #475569; background: #0f172a; color: #e2e8f0; } }
-  /* Weekly topics and Session titles grow to show their whole list, from 6 and 3 lines up (in older browsers they scroll) */
+  /* Weekly topics and Session titles grow to show their whole list, from 6 and 5 lines up (in older browsers they scroll) */
   #topics, #session-titles { field-sizing: content; }
   #topics { min-height: calc(6lh + 1rem + 2px); }
-  #session-titles { min-height: calc(3lh + 1rem + 2px); }
+  #session-titles { min-height: calc(5lh + 1rem + 2px); }
   /* read-only (the repository name while publishing): greyed, so it doesn't look ready for typing */
   .field-input[readonly] { background: #f1f5f9; color: #475569; cursor: default; }
   @media (prefers-color-scheme: dark) { .field-input[readonly] { background: #1e293b; color: #94a3b8; } }
@@ -742,7 +742,7 @@ Activities</textarea>
         <input type="number" id="session-count" class="field-input" style="width:6rem" min="1" max="12" value="3">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-titles">Session titles <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One per line, typed or pasted from a list – each becomes that session's title.</span>
-        <textarea id="session-titles" aria-describedby="session-titles-help session-titles-message" rows="3" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
+        <textarea id="session-titles" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-message" hidden></span>
         <span id="session-titles-status" class="sr-only" role="status"></span>
       </fieldset>
