@@ -97,6 +97,14 @@ var checkNames = {
 var results = document.getElementById('results');
 var failed = 0;
 
+// An outline's sections and pages in a line, such as "Alpha (One, Two) Beta (Three)"
+function outlineText(sections) {
+  return sections.map(function (section) {
+    var titles = section.pages.map(function (page) { return page.title; });
+    return section.title + ' (' + titles.join(', ') + ')';
+  }).join(' ');
+}
+
 // Adds a line to the list: passed, or failed with what differs (and, for pages, a link to save the new ones)
 function report(name, differences, saveAs, newPages) {
   var item = document.createElement('li');
@@ -313,6 +321,34 @@ document.getElementById('app').addEventListener('load', function () {
     oneDifferences.push(String(error));
   }
   report('A workshop of one session has an outline and two activities, and no Agenda page or session number', oneDifferences);
+
+  // 1b4b. an outline pasted in other styles gives the same sections and pages
+  var outlineDifferences = [];
+  var pastedOutlines = {
+    'Site Starter\'s own': 'Alpha\n- One\n- Two\nBeta\n- Three',
+    'chapters with indented pages': 'Chapter 1: Alpha\n    One\n    Two\nChapter 2: Beta\n\tThree',
+    'chapters with numbered pages': 'Chapter 1: Alpha\n1.1 One\n1.2 Two\nChapter 2: Beta\n2.1 Three',
+    'numbers': '1. Alpha\n1.1 One\n1.2 Two\n2. Beta\n2.1 Three',
+    'numbers with no dot': '1 Alpha\n  1.1 One\n  1.2 Two\n2 Beta\n  2.1 Three',
+    'a numbered list in a list': '1. Alpha\n   1. One\n   2. Two\n2. Beta\n   1. Three',
+    'numbered pages below plain sections': 'Alpha\n  1. One\n  2. Two\nBeta\n  1. Three',
+    'headings': '# Alpha\n## One\n## Two\n# Beta\n## Three',
+    'headings below a title': '# My Book\n\n## Alpha\n### One\n### Two\n## Beta\n### Three',
+    'a list in a list': '- Alpha\n  - One\n  - Two\n- Beta\n  - Three',
+    'a list of links': '* [**Alpha**](alpha.md)\n  * [One](one.md)\n  * [Two](two.md)\n* [**Beta**](beta.md)\n  * [Three](three.md)'
+  };
+  try {
+    Object.keys(pastedOutlines).forEach(function (style) {
+      var found = outlineText(app.readOutline(pastedOutlines[style]));
+      if (found !== 'Alpha (One, Two) Beta (Three)') outlineDifferences.push(style + ' gives ' + found);
+    });
+    // numbers that are part of a title stay
+    var kept = outlineText(app.readOutline('Releases\n- 2.0 Release Notes\n3D Printing\n2027 Plans\n1.5 Degrees'));
+    if (kept !== 'Releases (2.0 Release Notes) 3D Printing () 2027 Plans () 1.5 Degrees ()') outlineDifferences.push('titles with numbers give ' + kept);
+  } catch (error) {
+    outlineDifferences.push(String(error));
+  }
+  report('An outline pasted as headings, numbers or a list gives the right sections and pages', outlineDifferences);
 
   // 1b5. a workshop's other pages: each one ticked is made and in the navbar; with none, the navbar is empty (hidden)
   var choiceDifferences = [];

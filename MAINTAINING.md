@@ -189,6 +189,8 @@ Week topics are optional, one a line; `readTopics()` also takes a leading number
   Kit and its own outline box (`project-outline`), read by the same `readOutline`: a section with pages is a group in the
   sidebar (a folder, with no overview page), and a section with none is a page of its own, such as `contributing.md`
   (`makeProjectPages`). `home.md` is a plain page with the sidebar showing, not a cover.
+- `tidyOutline` rewrites an outline pasted in another style (Markdown headings, a list in a list, or numbers such as
+  1.1) in Site Starter's own, before `readOutline` reads it. The box itself keeps what was pasted.
 - The example outline is grouped like most documentation sites and the Project Documentation templates: Getting
   Started, Guides (how to do things) and Reference (what to look up), then Contributing and Changelog. Pages with common
   names get sample text (`projectSamplePages`). `_navbar.md` has the

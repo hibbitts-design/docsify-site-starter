@@ -2681,20 +2681,122 @@ function uniqueName(name, used) {
   return candidate;
 }
 
+// Rewrites a pasted outline in Site Starter's own style: a section on a line, then its pages starting with "- "
+function tidyOutline(text) {
+  text = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');   // [Food Webs](food-webs.md) → Food Webs
+  text = text.replace(/\*\*/g, '');                      // bold
+  var lines = text.split('\n').filter(function (line) { return line.trim() !== ''; });
+
+  if (lines.some(isHeading)) return tidyHeadings(lines).join('\n');
+  if (isNestedList(lines)) return tidyNestedList(lines).join('\n');
+  return tidyNumbers(lines).join('\n');
+}
+
+function isIndented(line) {
+  return /^\s/.test(line);
+}
+
+// ---- Markdown headings: "# Ecosystems", then "## Food Webs" ----
+
+function isHeading(line) {
+  return /^#+\s/.test(line);
+}
+
+// The number of # signs, such as 2 for "## Food Webs"
+function headingLevel(line) {
+  return line.split(/\s/)[0].length;
+}
+
+// The level of the biggest headings, such as 1 when there's a "# Ecosystems"
+function biggestLevel(headings) {
+  var biggest = 6;
+  headings.forEach(function (heading) {
+    if (headingLevel(heading) < biggest) biggest = headingLevel(heading);
+  });
+  return biggest;
+}
+
+function tidyHeadings(lines) {
+  var headings = lines.filter(isHeading);
+  var sectionLevel = biggestLevel(headings);
+  var sections = headings.filter(function (heading) { return headingLevel(heading) === sectionLevel; });
+
+  // one big heading at the start is the document's title, so leave it out
+  if (sections.length === 1 && sections[0] === lines[0] && headings.length > 2) {
+    lines = lines.slice(1);
+    sectionLevel = biggestLevel(headings.slice(1));
+  }
+
+  return lines.map(function (line) {
+    if (!isHeading(line)) return line;
+    var title = line.replace(/^#+\s+/, '');
+    if (headingLevel(line) === sectionLevel) return title;
+    return '- ' + title;
+  });
+}
+
+// ---- a list in a list: "- Ecosystems", then "  - Food Webs" ----
+
+function isNestedList(lines) {
+  var allBullets = lines.every(function (line) { return /^[-*•]\s/.test(line.trim()); });
+  return allBullets && !isIndented(lines[0]) && lines.some(isIndented);
+}
+
+// The outer bullets are the sections, so they lose their bullet
+function tidyNestedList(lines) {
+  return lines.map(function (line) { return line.replace(/^[-*•]\s+/, ''); });
+}
+
+// ---- numbers: "1. Ecosystems", then "1.1 Food Webs" or an indented "1. Food Webs" ----
+
+function tidyNumbers(lines) {
+  var listNumber = /^\d+[.)]\s+/;        // "1. " or "1) "
+  var pageNumber = /^\d+\.\d[\d.]*\s+/;   // "1.1 "
+  var section = 0;                       // the number of the section we're in
+
+  return lines.map(function (line, index) {
+    var text = line.trim();
+    var number = parseInt(text, 10);     // 1 for "1. Ecosystems" and for "1.1 Food Webs"
+
+    // "Chapter 1: Ecosystems": readOutline takes off the "Chapter 1:"
+    if (/^(chapter|section|part|unit|module)\s+\d/i.test(text)) {
+      section = parseInt(text.split(/\s+/)[1], 10);
+      return line;
+    }
+
+    // a page's number starts with its section's, so a title such as "2.0 Release Notes" stays whole
+    if (pageNumber.test(text) && number === section) return '- ' + text.replace(pageNumber, '');
+    if (listNumber.test(text) && isIndented(line) && index > 0) return '- ' + text.replace(listNumber, '');
+
+    if (listNumber.test(text)) {
+      section = number;
+      return text.replace(listNumber, '');
+    }
+
+    // "1 Ecosystems" is a section when "1.1 …" comes next ("2027 Plans" is only a title)
+    var nextLine = lines[index + 1] || '';
+    if (/^\d+\s/.test(text) && nextLine.trim().indexOf(number + '.1') === 0) {
+      section = number;
+      return text.replace(/^\d+\s+/, '');
+    }
+    return line;
+  });
+}
+
 // The outline → sections, each with its folder and pages. A line on its own is a section;
 // a line starting with "-" is a page in the section above it.
 // An outline pasted from Word works too: a bulleted (•, ◦, ▪, –, * or Word's "o") or indented line is a page, and a section's own
-// number, such as "1." or "Chapter 1:", is dropped (each section is numbered for you)
+// number, such as "1." or "Chapter 1:", is dropped (each section is numbered for you). See tidyOutline for other styles
 function readOutline(text) {
   var sections = [];
-  text.split('\n').forEach(function (line) {
+  tidyOutline(text).split('\n').forEach(function (line) {
     var trimmed = line.trim();
     if (trimmed === '') {
       return;
     }
-    var isIndented = /^\s/.test(line) && sections.length > 0;
+    var isIndentedPage = isIndented(line) && sections.length > 0;
     var bullet = /^([-*•◦▪–]|o\t)\s*/;   // Word pastes a second-level bullet as "o" and a tab
-    if (bullet.test(trimmed) || isIndented) {
+    if (bullet.test(trimmed) || isIndentedPage) {
       if (sections.length === 0) {
         sections.push({ title: 'Getting Started', pages: [] });   // a page before any section
       }
