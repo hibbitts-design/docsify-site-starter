@@ -873,7 +873,6 @@ Changelog</textarea>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary><span id="more-options-label">Show more site options</span> <span class="more-options-summary font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">additional pages, edit link, favicon</span><span class="more-options-wide" id="more-options-rest"> and custom CSS</span><span class="more-options-phone">…</span></span></summary>
         <div class="mt-4" id="more-options-fields">
       <!-- workshop only: its other pages, each linked in the navbar (none ticked leaves the navbar out). The sessions and
            Keep Going are in the sidebar, so they're always made; a workshop of one session has no Agenda to choose.
@@ -8444,9 +8443,12 @@ function showFieldsFor(kind) {
   var restOfOptions = ', CSS and more';
   if (isGuide) {
     moreOptions = 'additional pages, edit link, favicon';
-    restOfOptions = ' and custom CSS';
+    restOfOptions = ', page table of contents and custom CSS';
   }
-  if (isProject) moreOptions = 'additional pages, edit link, navbar links';
+  if (isProject) {
+    moreOptions = 'additional pages, edit link, navbar links';
+    restOfOptions = ', page table of contents and CSS';
+  }
   if (isWorkshop) {
     moreOptions = 'additional pages, links, banner';
     restOfOptions = ', search box and more';
