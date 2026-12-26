@@ -167,7 +167,11 @@ function kitDifferences(kit, html) {
     ['var standalone = false;', 'var standalone = false; (for the Embedded view in the preview)'],
     ['search: {', 'the search settings, search: { (the search box is placed below the site name)'],
     ['var mermaidDiagrams = ', 'the var mermaidDiagrams setting (switched on in releases where it\'s off)'],
-    ["getURLParameterByName('toc')", "the toc setting in the address (for the On this page box that the README mentions)"]
+    ["getURLParameterByName('toc')", "the toc setting in the address (for the On this page box that the README mentions)"],
+    ['var ToC = false;', 'var ToC = false; (switched on for the Page Table of Contents)'],
+    ['subMaxLevel: 2,', 'subMaxLevel: 2, (0 with the Page Table of Contents, so the sidebar lists only pages)'],
+    ['"assets/css/toc.css"', 'the Page Table of Contents stylesheet, "assets/css/toc.css"'],
+    ['"assets/js/toc.js"', 'the Page Table of Contents script, "assets/js/toc.js"']
   ];
   var differences = needed.filter(function (item) {
     return html.indexOf(item[0]) === -1;
@@ -608,6 +612,21 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A simple list shows a guide\'s sections or a project\'s groups and pages', listDifferences);
 
+  // 1b8. the Page Table of Contents: its settings are in the Docsify-This links only when it's chosen
+  var tocDifferences = [];
+  try {
+    var withToC = Object.assign({}, answers.course, { pageToC: true });
+    var coursePages = app.makePages(withToC);
+    var tocSettings = '&toc=true&toc-headings=h2,h3&subMaxLevel=0';
+    if (app.docsifyThisLink(withToC, coursePages, 'BASE').indexOf(tocSettings) === -1) tocDifferences.push('the site link doesn\'t have it');
+    if (app.webPageBuilderLink(withToC, coursePages, 'HOME').indexOf(tocSettings) === -1) tocDifferences.push('the Web Page Builder link doesn\'t have it');
+    if (app.embedAddress(withToC).indexOf('&toc=true') === -1) tocDifferences.push('the embedded page doesn\'t have it');
+    if (app.docsifyThisLink(answers.course, coursePages, 'BASE').indexOf('toc') !== -1) tocDifferences.push('the site link has it when it\'s off');
+  } catch (error) {
+    tocDifferences.push(String(error));
+  }
+  report('The Page Table of Contents is in the links only when chosen', tocDifferences);
+
   // 1b8. a course's Modules page: a card per week with its title, a line to describe it and its name and dates
   var modulesDifferences = [];
   try {
@@ -849,6 +868,10 @@ document.getElementById('app').addEventListener('load', function () {
         }
         // Last viewed, on a course's Modules page: its settings are filled in and its script line is switched on
         if (kind === 'course') {
+          var tocPage = app.kitPageToC(html, { pageToC: true });
+          if (tocPage.indexOf('var ToC = true;') === -1 || tocPage.indexOf('subMaxLevel: 0,') === -1) differences.push('doesn\'t get the Page Table of Contents');
+          if (tocPage.split(app.pageToCPlugin).length !== 3) differences.push('doesn\'t load the Page Table of Contents plugin\'s two files');
+          if (app.kitPageToC(html, { pageToC: false }) !== html) differences.push('changes with the Page Table of Contents off');
           var viewedPage = app.kitKeepMyPlace(html, { kind: 'course', lastViewed: true });
           if (viewedPage.indexOf("page: 'modules',") === -1) differences.push('no longer has the keepMyPlace settings (for Last viewed)');
           if (!/^\s*<script src="[^"]*docsify-keep-my-place\.js"><\/script>/m.test(viewedPage)) differences.push('Last viewed doesn\'t switch on the Keep My Place script line');

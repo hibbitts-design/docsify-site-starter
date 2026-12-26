@@ -118,8 +118,8 @@
   @media (max-width: 640px) { .jumpstart-preview iframe { height: 420px; } }
   @media (min-width: 1100px) {
     .jumpstart-layout {
-      /* the form grows with the window (a third of it, 400–480px), and the preview gets the rest */
-      display: grid; grid-template-columns: clamp(400px, 38%, 520px) 1fr; column-gap: 1.5rem; align-items: start;
+      /* the form grows with the window (36% of it, 400–520px), and the preview gets the rest */
+      display: grid; grid-template-columns: clamp(400px, 36%, 520px) 1fr; column-gap: 1.5rem; align-items: start;
       grid-template-areas: "intro preview" "form preview";
     }
     .jumpstart-intro { grid-area: intro; }
@@ -350,6 +350,9 @@
   .kind-switch .mode-button { font-size: 13px; padding: 0.2rem 0.55rem; }
   @media (min-width: 1100px) { .kind-switch { display: none; } }   /* the cards are beside the preview there */
   .width-switch[hidden] { display: none; }   /* [hidden] alone loses to .mode-switch's display */
+  /* a slightly wider page, scaled down to fit (see fitPreview) */
+  .frame-area.is-scaled { overflow: hidden; }
+  .frame-area.is-scaled #site-frame { position: absolute; top: 0; left: 0; max-width: none; transform-origin: top left; }
   /* Phone: the preview at a phone's width, centred, so the site shows its phone layout */
   .frame-area.is-phone { background: #e2e8f0; }
   .frame-area.is-phone #site-frame { width: 375px; max-width: 100%; margin: 0 auto; border-left: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; }
@@ -1064,6 +1067,14 @@ Changelog</textarea>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="search-box" checked> In the sidebar, below the <span id="search-box-name">course</span> name</label>
         <input type="hidden" id="search-box-course" value="">
         <input type="hidden" id="search-box-workshop" value="on">
+      </fieldset>
+
+      <!-- every kind: a Table of Contents of each page's headings. The sidebar then lists only pages, so the headings
+           aren't in both places. Off at first -->
+      <fieldset id="page-toc-fieldset">
+        <legend>Page Table of Contents</legend>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="page-toc" aria-describedby="page-toc-help"> On pages with three or more headings</label>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="page-toc-help">Beside the text on wide screens, above it on smaller ones. Only the preview is scaled to fit, not your site.</span>
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -1834,6 +1845,7 @@ function readForm() {
     coverTitle: document.getElementById('cover-title').value.trim(),   // the cover's own title ('' to follow the site name)
     coverButtons: readCoverButtons(),   // its two buttons' names and addresses ('' for the defaults)
     search: usesOutline(kind) || document.getElementById('search-box').checked,   // a search box in the sidebar (guides and projects always)
+    pageToC: document.getElementById('page-toc').checked,   // a Table of Contents of each page's headings
     colours: colours,
     aiTools: readAITools(),   // 'none', 'welcome' (llms.txt) or 'decline' (robots.txt), for a Starter Kit
     destination: document.querySelector('input[name="destination"]:checked').value
@@ -3038,10 +3050,13 @@ function makeGuidePages(course) {
       '"Teaching and learning materials that are free to use and openly licensed.") – a term like this links to its ' +
       'entry in the glossary and shows its definition.[^1]\n\n';
   }
-  pages[examplePage] += '\n' + termSentence +
-    '[^1]: A footnote like this one adds a source or a side note at the bottom of the page.\n\n' +
+  // two headings, which with References are enough for the Page Table of Contents (it needs three)
+  var headings = '## A First Heading\n\nHeadings split a longer page into parts that are easy to scan.\n\n' +
+    '## A Second Heading\n\nAdd a heading for each part of your page, in your own words.\n\n';
+  pages[examplePage] += '\n' + termSentence + headings +
     // a References section, the heading open textbooks use most
-    '## References\n\n- Author, A. A. (Year). *Title of the work*. Publisher. https://example.org\n';
+    '## References\n\n- Author, A. A. (Year). *Title of the work*. Publisher. https://example.org\n\n' +
+    '[^1]: A footnote like this one adds a source or a side note at the bottom of the page.\n';
 
   // the next page shows an Exercise and Key Takeaways, callouts that textbooks often have (and that move to
   // Grav Open Publishing Space as its own callouts)
@@ -3069,7 +3084,7 @@ function makeGuidePages(course) {
   if (sections[1]) addCallout(sections[1], sections[1].pages.length - 1, '> [!IMPORTANT]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n');
   if (sections[2]) addCallout(sections[2], sections[2].pages.length - 1, '> [!WARNING]\n> **Common Mistake**\n>\n> Point out a mistake people often make, and how to avoid it.\n');
 
-  // one more page shows a few things a page can have: an image, a table, a video and (where they work) a diagram.
+  // one more page shows a few things a page can have, each with a heading: an image, a table, a video and a diagram.
   // It's the first page of the third section (or the last, in a shorter guide), such as "An Example", unless that page
   // already has an example – not a closing section such as Next Steps
   var showcaseSection = sections[Math.min(2, sections.length - 1)];
@@ -3079,11 +3094,11 @@ function makeGuidePages(course) {
       var showcase = '\nA few things a page can have – keep what\'s useful and delete the rest.\n\n' +
         // the page is in its section's folder and the image in the top-level images folder, and Docsify reads an
         // image's address from the page's own folder – so it starts with ../ (which works on GitHub and Codeberg too)
-        '![Describe the image for readers who can\'t see it](../' + coverImage + ' ":size=50%")\n\n*A caption, if the image needs one.*\n\n' +
-        '| Term | What it means | Example |\n| --- | --- | --- |\n| A term | What it means | An example |\n| Another term | What it means | An example |\n\n' +
-        exampleVideo + '\n';
+        '## An Image\n\n![Describe the image for readers who can\'t see it](../' + coverImage + ' ":size=50%")\n\n*A caption, if the image needs one.*\n\n' +
+        '## A Table\n\n| Term | What it means | Example |\n| --- | --- | --- |\n| A term | What it means | An example |\n| Another term | What it means | An example |\n\n' +
+        '## A Video\n\n' + exampleVideo + '\n';
       // a diagram: Mermaid diagrams work in Docsify-This and every Starter Kit
-      showcase += '\n```mermaid\nflowchart LR\n  Read --> Discuss --> Apply\n```\n';
+      showcase += '\n## A Diagram\n\n```mermaid\nflowchart LR\n  Read --> Discuss --> Apply\n```\n';
       pages[showcasePage] += showcase;
     }
   }
@@ -3154,7 +3169,7 @@ var projectSamplePages = {
   'usage': 'How to use your project day to day, with an example for each common task.\n',
   'configuration': 'The settings people can change, what each one does and its default.\n\n' +
     '| Setting | What it does | Default |\n| --- | --- | --- |\n| `example` | Describe the setting | `true` |\n',
-  'faq': 'Answers to questions people often ask.\n\n### A common question?\n\nIts answer.\n',
+  'faq': 'Answers to questions people often ask.\n\n### A common question?\n\nIts answer.\n\n### Another common question?\n\nIts answer.\n\n### One more common question?\n\nIts answer.\n',
   'troubleshooting': 'Common problems, each with its fix.\n\n## A common problem\n\nWhat people see, why it happens and how to fix it.\n',
   'contributing': 'How people can help – reporting a problem, suggesting a change or adding to the documentation.\n',
   'changelog': 'What\'s new, newest first – releases, milestones or other updates.\n\n## Add the date or version\n\n- What changed\n'
@@ -3688,6 +3703,7 @@ var previewScroll = 0;    // how far down the preview was, so a rebuilt preview 
 var cardToShow = '';      // after an outline change, the folder of the section card to bring into view
 var previewPlace = { route: '', scroll: 0 };   // the page open in the preview and how far down, as it last said
 var previewStorage = {};  // the preview's saved places (Continue reading's), passed to each rebuilt preview
+var previewSidebarClosed = false;   // was the preview's sidebar closed, so a rebuilt preview starts with it closed too
 var previewDatabase = ''; // the in-memory IndexedDB for the preview's search (fake-indexeddb), loaded with the first kit
 var presenting = false;  // true only while a presented page is made for its own tab (see openPresentingTab)
 var pageToShow = '';      // after a change shown only on other pages (such as a week's headings), the page to open, such as "#/module-01"
@@ -3861,6 +3877,7 @@ function inlineStylesheets(html, kit) {
 //  4. links within the site: the page is given to the frame as srcdoc, whose links would point at Site Starter's own
 //     address, so a click on a "#/…" link changes the page's "#/…" instead (as on the real site).
 //  6. the sidebar's current page: a "#/…" link's address is the frame's own, so Docsify can find it (see below).
+//  7. a closed sidebar: it stays closed when the preview is rebuilt after a change.
 function previewMessenger(start) {
   // the page to open, such as "#/module-03" (a srcdoc page has no address to add it to). replaceState, not
   // location.hash, so it isn't an extra step for the browser's Back button
@@ -4002,6 +4019,35 @@ function previewMessenger(start) {
     window.addEventListener('hashchange', closeSidebar);
   }
 
+  // 7. the sidebar: closed if it was closed in the last preview, and Site Starter hears when it's closed or opened
+  //    (by its button or its keyboard shortcut). Not at phone width, where Docsify always starts with it closed
+  window.addEventListener('load', function () {
+    var sidebar = document.querySelector('.sidebar');
+    var toggle = document.querySelector('.sidebar-toggle');
+    if (!start.inPreview || !sidebar || !toggle) return;
+    var widePage = window.matchMedia('(min-width: 769px)');
+    var isClosed = start.sidebarClosed;
+
+    function keepClosed() {
+      if (widePage.matches && isClosed && sidebar.classList.contains('show')) toggle.click();
+    }
+    function rememberSidebar() {
+      setTimeout(function () {   // once Docsify has opened or closed it
+        if (!widePage.matches) return;
+        isClosed = !sidebar.classList.contains('show');
+        tell({ type: 'sidebar', closed: isClosed });
+      }, 0);
+    }
+
+    keepClosed();
+    // Docsify opens the sidebar when the page gets wider, such as going from the Phone view back to Desktop
+    widePage.addEventListener('change', function () { setTimeout(keepClosed, 0); });
+    toggle.addEventListener('click', rememberSidebar);
+    window.addEventListener('keydown', function (event) {
+      if (event.key === '\\') rememberSidebar();
+    });
+  });
+
   // 3. the changed card, the link that was just chosen, or the same place as before
   window.addEventListener('load', function () {
     tellPlace();
@@ -4084,12 +4130,14 @@ function makeFramedPage(place) {
   html = kitMathDiagrams(html, { math: hasMath(course) });   // Mermaid diagrams, and LaTeX math as on the site
   html = kitSearch(html, course);        // the search box, as in the download
   html = kitPagination(html, course);    // Previous/Next, as in the download
+  if (!presenting) html = kitPageToC(html, course);   // the Page Table of Contents, as in the download (not when presenting)
+  if (place.inPreview && previewView !== 'embedded') html = previewPageToC(html);
   html = kitCoverPage(html, course);     // a project's cover page, as in the download
 
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
   html = html.replace(/<head>/i, '<head>\n' + answerer + '\n<script>(' + scrollInsideFrame.toString() + ')();</' + 'script>' +
-    '\n<script>(' + previewMessenger.toString() + ')(' + asScriptValue({ route: place.route, card: place.card, scroll: place.scroll, link: place.link, home: place.home, storage: previewStorage, presenting: presenting, inPreview: place.inPreview === true }) + ');</' + 'script>' +
+    '\n<script>(' + previewMessenger.toString() + ')(' + asScriptValue({ route: place.route, card: place.card, scroll: place.scroll, link: place.link, home: place.home, storage: previewStorage, presenting: presenting, inPreview: place.inPreview === true, sidebarClosed: previewSidebarClosed }) + ');</' + 'script>' +
     // Docsify's search keeps its index in IndexedDB, which a sandboxed page can't use either: an in-memory one instead.
     // Its text goes in the page, as a sandboxed page isn't allowed to load files from localhost while testing
     '\n<script>' + previewDatabase.replace(/<\/script/gi, '<\\/script') + '</' + 'script>');
@@ -4171,6 +4219,8 @@ window.addEventListener('message', function (event) {
     var pageChanged = route !== previewPlace.route;
     previewPlace = { route: route, scroll: Number(message.scroll) || 0 };
     if (pageChanged) showMarkdown();   // the Markdown view follows the page open in the preview
+  } else if (message.type === 'sidebar') {
+    previewSidebarClosed = message.closed === true;
   } else if (message.type === 'present' && course.kind === 'workshop') {
     var presentRoute = typeof message.route === 'string' && /^#\/[\w\/-]*$/.test(message.route) ? message.route : '#/';
     if (!routeHasPage(presentRoute)) presentRoute = '#/';
@@ -4272,6 +4322,7 @@ var previewView = 'desktop';
       document.getElementById('width-' + each).setAttribute('aria-pressed', each === view ? 'true' : 'false');
     });
     document.getElementById('frame-area').classList.toggle('is-phone', view === 'phone');
+    fitPreview();
     // the embedded view is a different page (the kit's standalone setting), so the preview is made again
     if (wasEmbedded || view === 'embedded') {
       showSite();
@@ -4279,7 +4330,35 @@ var previewView = 'desktop';
   });
 });
 
+// With the Page Table of Contents on, the Desktop view is a page 920px wide, scaled down a little to fit, so the
+// sidebar, the text and the Table of Contents all show side by side. Not on a small screen, where the text would be too
+// small to read
+var pageToCPreviewWidth = 920;
+function fitPreview() {
+  var area = document.getElementById('frame-area');
+  // back to its usual size first, to measure the room there is
+  area.classList.remove('is-scaled');
+  area.style.height = '';
+  siteFrame.style.width = '';
+  siteFrame.style.height = '';
+  siteFrame.style.transform = '';
+
+  var width = area.clientWidth;
+  var height = area.clientHeight;
+  var needsRoom = previewView === 'desktop' && document.getElementById('page-toc').checked;
+  if (!needsRoom || width < 700 || width >= pageToCPreviewWidth) return;
+
+  var scale = width / pageToCPreviewWidth;
+  area.classList.add('is-scaled');
+  area.style.height = height + 'px';
+  siteFrame.style.width = pageToCPreviewWidth + 'px';
+  siteFrame.style.height = (height / scale) + 'px';
+  siteFrame.style.transform = 'scale(' + scale + ')';
+}
+window.addEventListener('resize', fitPreview);
+
 function showSite() {
+  fitPreview();
   var kit = currentKit();
   if (!kit.page) {
     showSiteNote('');   // the preview itself says it's being set up
@@ -4296,7 +4375,10 @@ function showSite() {
         var database = previewDatabase ? null : fetchFile('assets/vendor/fake-indexeddb/fake-indexeddb-6.2.9.js', true)
           .then(function (text) { previewDatabase = text; })
           .catch(function () { /* the preview still shows, without search */ });
-        return Promise.all([database].concat(stylesheetLinks(html).map(function (link) {
+        var tocStyles = pageToCStyles ? null : fetchFile(pageToCPlugin + 'toc.css', true)
+          .then(function (text) { pageToCStyles = text; })
+          .catch(function () { /* the preview still shows, with the plugin's own sizes */ });
+        return Promise.all([database, tocStyles].concat(stylesheetLinks(html).map(function (link) {
           return fetchFile(link.href, true)
             .then(function (css) { kit.styles[link.href] = css; })
             .catch(function () { /* left as a link */ });
@@ -5136,6 +5218,13 @@ function keepMyPlaceSetting(course) {
   return '';
 }
 
+// Docsify-This's Page Table of Contents settings. subMaxLevel=0 leaves the headings out of the sidebar, as they're in
+// the Table of Contents
+function pageToCSetting(course) {
+  if (!course.pageToC) return '';
+  return '&toc=true&toc-headings=h2,h3&subMaxLevel=0';
+}
+
 // The Docsify-This link for the course, with its settings
 function docsifyThisLink(course, pages, basePath) {
   var link = 'https://docsify-this.net/?basePath=' + basePath +
@@ -5150,7 +5239,7 @@ function docsifyThisLink(course, pages, basePath) {
     link += '&coverpage=_coverpage.md';
   }
   link += paginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting(course) +
-    darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+    pageToCSetting(course) + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   // link-color also sets Docsify-This's theme color, so it's all the link needs (as the Web Page Builder gives)
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
@@ -5212,7 +5301,7 @@ function webPageBuilderLink(course, pages, homeFile) {
     link += '&coverpage=true';
   }
   link += paginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting(course) +
-    darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+    pageToCSetting(course) + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
   }
@@ -5432,6 +5521,9 @@ function embedAddress(course) {
   var link = 'https://docsify-this.net/?basePath=' + basePath + '&homepage=' + page + '&max-width=100&hide-credits=true';
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
+  }
+  if (course.pageToC) {
+    link += '&toc=true&toc-headings=h2,h3';
   }
   // embedded.css includes custom.css's styles, so only one is needed
   if (course.embeddedCSS) {
@@ -5661,14 +5753,18 @@ function editSection(course, folder) {
   }
   // an "On this page" box (toc=true): on Docsify-This it just goes on the end; a Starter Kit gets the whole example,
   // as it goes right after ?embedded=true there
-  var tocTip = course.destination === 'kit'
-    ? 'add `&toc=true` to the address, as in ' + embedAddress(course).replace('?embedded=true', '?embedded=true&toc=true') + '.'
-    : 'add `&toc=true` to the end of the address.';
+  // (with the Page Table of Contents chosen, embedded pages have it already)
+  var tocTip = 'For an "On this page" box at the top of the page, add `&toc=true` to the end of the address.';
+  if (course.destination === 'kit') {
+    tocTip = 'For an "On this page" box at the top of the page, add `&toc=true` to the address, as in ' +
+      embedAddress(course).replace('?embedded=true', '?embedded=true&toc=true') + '.';
+  }
+  if (course.pageToC) tocTip = 'Pages with three or more headings also have their Table of Contents there.';
   more.push('The same pages can be reused elsewhere, such as inside your LMS or another platform. For ' + embedName +
     ', use ' + embedAddress(course) + ' – change `' + embedPage + '` to another page. Many LMSs show a page from its address alone, ' +
     'such as a Canvas External URL module item or a Moodle URL resource set to Embed, or add it in an `<iframe>` as in ' +
     '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms). ' +
-    'For an "On this page" box at the top of the page, ' + tocTip);
+    tocTip);
   // Docsify-This: the embedded page is light, as most LMSs are – one setting makes it follow the reader's device
   if (course.destination !== 'kit' && course.scheme !== 'light') {
     more.push('Embedded pages are light, as most LMSs are. If yours has a dark mode, add `&dark-mode=auto` to the end of the address.');
@@ -5960,6 +6056,35 @@ function kitPagination(html, course) {
   return html;
 }
 
+// Where the Page Table of Contents plugin loads from: a fixed version of docsify-toc, as the kits' latest releases have an
+// earlier one that wasn't made for sites with a sidebar. Once the kits are released with this version, this address and
+// the two lines that use it in kitPageToC can go
+var pageToCPlugin = 'https://cdn.jsdelivr.net/gh/paulhibbitts/docsify-toc@336856b8bf0b8586700608fa2b2bdc63d9bc3225/dist/';
+
+// The Page Table of Contents in a Starter Kit: its ToC setting switched on, and the headings left out of the sidebar
+function kitPageToC(html, course) {
+  if (!course.pageToC) return html;
+  html = html.replace('var ToC = false;', 'var ToC = true;');
+  html = html.replace('subMaxLevel: 2,', 'subMaxLevel: 0,');
+  html = html.replace(/"[^"]*assets\/css\/toc\.css"/, '"' + pageToCPlugin + 'toc.css"');
+  return html.replace(/"[^"]*assets\/js\/toc\.js"/, '"' + pageToCPlugin + 'toc.js"');
+}
+
+// The preview is narrower than most desktop windows, so its Desktop view has a narrower Table of Contents (200px, not
+// 440px) that fits beside the text in less room (from 610px, not 980px) – see fitPreview too. Published sites, and the
+// preview's new tab, keep the plugin's own sizes
+var pageToCStyles = '';   // the plugin's toc.css, loaded with the first kit
+function previewPageToC(html) {
+  if (!pageToCStyles) return html;
+  var styles = pageToCStyles
+    .replaceAll('980px', '610px')
+    .replaceAll('440px', '200px')
+    .replaceAll('340px', '200px');
+  // the changed styles, as an address of their own (its quotes would end the script's text early)
+  var address = 'data:text/css,' + encodeURIComponent(styles).replaceAll("'", '%27');
+  return html.replace(pageToCPlugin + 'toc.css', address);
+}
+
 // A project's cover page in the Starter Kit: Docsify's coverpage setting, added after the homepage line
 function kitCoverPage(html, course) {
   if (!course.cover) return html;
@@ -6022,6 +6147,7 @@ function buildKitZip(zip) {
           html = kitMathDiagrams(html, course);          // Mermaid diagrams, and LaTeX math on or off
           html = kitSearch(html, course);                // the search box, on or off
           html = kitPagination(html, course);            // Previous/Next, off for workshops
+          html = kitPageToC(html, course);               // the Page Table of Contents, on or off
           html = kitCoverPage(html, course);             // a project's cover page
           if (course.aiTools === 'decline') {
             html = html.replace(/<head>/i, function (head) { return head + '\n  ' + noAIMeta; });
