@@ -457,6 +457,40 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A list pasted into the course and workshop boxes gives clean titles', listDifferences);
 
+  // 1b4c2. a whole document pasted into an outline box gets a message below the box, and an outline doesn't
+  var documentDifferences = [];
+  var longText = new Array(40).join('word ');   // 195 characters, as in a paragraph
+  var pastedTexts = [
+    ['# Read Me\n\n' + longText, true],
+    ['•\t' + longText, true],   // a bullet from Word
+    ['Alpha\n- One\n- Two\nBeta', false],
+    ['- [Alpha](https://example.org/' + new Array(200).join('a') + ')', false],
+    ['1\tJan 4\tAlpha\t' + longText, false]
+  ];
+  try {
+    pastedTexts.forEach(function (pasted) {
+      if (app.looksLikeDocument(pasted[0]) !== pasted[1]) documentDifferences.push(pasted[0].slice(0, 40) + '… should give ' + pasted[1]);
+    });
+    ['outline', 'project-outline', 'topics', 'session-titles'].forEach(function (boxName) {
+      var box = app.document.getElementById(boxName);
+      var message = app.document.getElementById(boxName + '-message');
+      var before = box.value;
+      var showMessage = function () {
+        if (/outline/.test(boxName)) app.showOutlineMessage(boxName, true);
+        else app.showTitlesHelp(boxName, [], 12, 'week', 'A course');
+      };
+      box.value = longText;
+      showMessage();
+      if (message.hidden || message.textContent !== app.documentMessage) documentDifferences.push(boxName + ' has no message');
+      box.value = before;
+      showMessage();
+      if (!message.hidden) documentDifferences.push(boxName + ' keeps its message');
+    });
+  } catch (error) {
+    documentDifferences.push(String(error));
+  }
+  report('A whole document pasted into an outline box gets a message', documentDifferences);
+
   // 1b4d. lines under a topic or session title are headings on its page, in place of the usual ones
   var underDifferences = [];
   var nestedTopics = {

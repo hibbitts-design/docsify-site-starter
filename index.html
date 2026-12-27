@@ -840,7 +840,7 @@ Publishing and Sharing
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">One line per section, typed or pasted. A "-" line under it is a page, and an indented "-" is a heading.</span>
-        <textarea id="outline" aria-describedby="outline-help" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
+        <textarea id="outline" aria-describedby="outline-help outline-message" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
 - Overview
 - Why This Guide
 - How to Use It
@@ -857,11 +857,13 @@ Putting It into Practice
 - Try It Yourself
 Next Steps
 - Where to Go from Here</textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="outline-message" hidden></span>
+        <span id="outline-status" class="sr-only" role="status"></span>
         <!-- saved with the outlines, so a setup saved before they worked this way can be told apart (see updateOldOutline) -->
         <input type="hidden" id="outline-version" value="2">
         <!-- project documentation: its own outline, grouped like most documentation sites (and the Project
              Documentation templates): Getting Started, Guides (how to do things) and Reference (what to look up) -->
-        <textarea id="project-outline" aria-describedby="outline-help" rows="10" class="field-input font-mono !text-[15px]" spellcheck="false" hidden>Getting Started
+        <textarea id="project-outline" aria-describedby="outline-help project-outline-message" rows="10" class="field-input font-mono !text-[15px]" spellcheck="false" hidden>Getting Started
 - Quick Start
 - Installation
 - How It Works
@@ -873,6 +875,8 @@ Reference
 - FAQ
 Contributing
 Changelog</textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-outline-message" hidden></span>
+        <span id="project-outline-status" class="sr-only" role="status"></span>
         <div id="guide-only-fields">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-label">Sections are called</label>
         <select id="section-label" aria-describedby="section-label-help" class="field-input" style="width:auto">
@@ -1526,15 +1530,39 @@ function listNumbers(numbers) {
 var mostWeeks = 52;
 var mostSessions = 12;
 
-// The help above Weekly topics or Session titles, with a message below the box when it has more lines than there can be
-// weeks or sessions. boxName: 'topics' or 'session-titles'; unitName: such as 'week'; site: 'A course' or 'A workshop'
+// The message below an outline box when a whole document was pasted into it, such as a README
+var documentMessage = 'This looks like a whole document. Paste just its headings, one per line.';
+
+// True when a line is too long to be a title, as a paragraph is. Link addresses and table rows aren't counted
+function looksLikeDocument(text) {
+  return text.split('\n').some(function (line) {
+    var words = wordsOnly(withoutBullet(line)).trim();
+    var isRow = words.indexOf('\t') !== -1;
+    return words.length > 150 && !isRow;
+  });
+}
+
+// The message below the outline of a guide or project documentation. Only the box in use has one
+// boxName: 'outline' or 'project-outline'
+function showOutlineMessage(boxName, isInUse) {
+  var isDocument = isInUse && looksLikeDocument(document.getElementById(boxName).value);
+  var message = '';
+  if (isDocument) message = documentMessage;
+  showBoxMessage(boxName, message, isDocument);
+}
+
+// The help above Weekly topics or Session titles, with a message below the box when a whole document was pasted, or when
+// it has more lines than there can be weeks or sessions.
+// boxName: 'topics' or 'session-titles'; unitName: such as 'week'; site: 'A course' or 'A workshop'
 function showTitlesHelp(boxName, titles, most, unitName, site) {
   document.getElementById(boxName + '-help').textContent = 'One line per ' + unitName +
     ', typed or pasted. A "-" line under it is a heading on its page.';
   var isTooLong = titles.length > most;
   var message = '';
   if (isTooLong) message = site + ' can have up to ' + countOf(most, unitName) + ' – the rest won\'t show.';
-  showBoxMessage(boxName, message, isTooLong);
+  var isDocument = looksLikeDocument(document.getElementById(boxName).value);
+  if (isDocument) message = documentMessage;
+  showBoxMessage(boxName, message, isTooLong || isDocument);
 }
 
 // How many weeks or sessions a box lists: at least one, so an emptied box still has a page to show
@@ -8936,6 +8964,8 @@ function update() {
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
   showTitlesHelp('topics', course.topics, mostWeeks, unitName, 'A course');
   showTitlesHelp('session-titles', course.sessionTitles, mostSessions, 'session', 'A workshop');
+  showOutlineMessage('outline', course.kind === 'guide');
+  showOutlineMessage('project-outline', course.kind === 'project');
   showAssignmentsHelp(course, unitName);
   showDownloadDetails();
   showSiteSoon();
