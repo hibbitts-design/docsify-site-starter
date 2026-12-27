@@ -210,7 +210,7 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
 ### Project documentation
 
 - The Project documentation card (kind `project`) uses the Open Publishing Starter
-  Kit and its own outline box (`project-outline`), read by the same `readOutline`: a section with pages is a group in the
+  Kit and its own outline box (`project-outline`), read by the same `readOutline`: a section with pages is a heading in the
   sidebar (a folder), and a section with none is a page of its own, such as `contributing.md`
   (`makeProjectPages`). `home.md` is a plain page with the sidebar showing, not a cover.
 - `tidyOutline` rewrites an outline pasted in another style (Markdown headings, a list in a list, or numbers such as
@@ -219,7 +219,7 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   Started, Guides (how to do things) and Reference (what to look up), then Contributing and Changelog. Pages with common
   names get sample text (`projectSamplePages`). `_navbar.md` has the
   additional pages chosen, then the navbar links typed in; with neither it's empty, so there's no navbar.
-- Home page layout's Show groups and pages as menu has Cards, 1 or 2 per row (2 at first), or A simple list (`projectList`, a line each).
+- Home page layout's Show sections and pages as menu has Cards, 1 or 2 per row (2 at first), or A simple list (`projectList`, a line each).
   Cards puts a card for each group (to its first page) or page of its own on
   `home.md`, in Docsify-This's `card-list` layout, or `card-list-rows` with 1 per row, where icons sit beside the titles (`projectCards`). A Changelog page stays in the
   sidebar only: it's rarely where people start, and the example's other four cards make two even rows on a wide screen. Icons on the cards (a Font Awesome icon before each title, matched to its words by `cardIcon`,

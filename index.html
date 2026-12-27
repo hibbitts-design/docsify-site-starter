@@ -744,10 +744,9 @@ Activities</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="leave-with-help">Optional – one per line, shown with a checkmark on the home page.</span>
       </fieldset>
       <fieldset>
-        <legend>Sessions</legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="session-titles">Session titles</label>
+        <legend id="session-titles-legend">Session titles</legend>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One line per session, typed or pasted. A "-" line under it is a heading on its page.</span>
-        <textarea id="session-titles" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Why Publish Openly?&#10;- Warm-Up&#10;- Group Activity&#10;2. Writing in Markdown&#10;3. Publishing and Sharing">Why Publish Openly?
+        <textarea id="session-titles" aria-labelledby="session-titles-legend" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Why Publish Openly?&#10;- Warm-Up&#10;- Group Activity&#10;2. Writing in Markdown&#10;3. Publishing and Sharing">Why Publish Openly?
 Writing in Markdown
 Publishing and Sharing
 - Publish Your Page
@@ -822,13 +821,13 @@ Publishing and Sharing
         </div>
         <!-- project documentation: cards or a list on the home page -->
         <div id="project-layout-fields" hidden>
-          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="project-home">Show groups and pages as</label>
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="project-home">Show sections and pages as</label>
           <select id="project-home" aria-describedby="project-home-help" class="field-input" style="width:auto">
             <option value="1">Cards, 1 per row</option>
             <option value="2" selected>Cards, 2 per row</option>
             <option value="list">A simple list</option>
           </select>
-          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-home-help">Each group and page in the sidebar, other than a Changelog. A list is the easiest to edit.</span>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="project-home-help">Each section and page in the sidebar, other than a Changelog. A list is the easiest to edit.</span>
           <!-- a sub-choice of the cards, shown with them: an icon before each card's title (cardIcon) -->
           <div id="project-card-options-field" class="checks checks-stacked mt-2">
             <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="project-card-icons" checked> Icons on the cards</label>
@@ -837,7 +836,7 @@ Publishing and Sharing
       </fieldset>
 
       <fieldset>
-        <legend id="sections-legend">Sections and pages</legend>
+        <legend>Sections and pages</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">One line per section, typed or pasted. A "-" line under it is a page, and an indented "-" is a heading.</span>
@@ -3677,16 +3676,16 @@ function lmsModuleAddress(course, number) {
 // a week (or module or unit)
 function addingLaterNote(course) {
   if (course.kind === 'project') {
-    var note = 'To add a page later, add its Markdown file (to a group\'s folder, or at the top for a page of its own), then a line for it in `_sidebar.md`.';
+    var note = 'To add a page later, add its Markdown file (to a section\'s folder, or at the top for a page of its own), then a line for it in `_sidebar.md`.';
     // with cards on the home page, a new group or page of its own needs a card too (and with icons, how to change one)
     if (course.homeCards) {
-      note += ' A new group or page of its own also gets a card in `home.md`.';
+      note += ' A new section or page of its own also gets a card in `home.md`.';
       if (course.cardIcons) {
         note += ' Each card\'s icon is named at the start of its title, such as `fa-rocket` – swap in any free ' +
           '[Font Awesome](https://fontawesome.com/search?ic=free) icon name.';
       }
     } else {
-      note += ' A new group or page of its own also gets a line in `home.md`.';
+      note += ' A new section or page of its own also gets a line in `home.md`.';
     }
     // removing is the same in reverse: the file and its line (and its card or line on the home page)
     var removeNote = ' To remove a page, delete its file and its line in `_sidebar.md`';
@@ -5827,7 +5826,7 @@ function editSection(course, folder) {
   var goodToKnow = [];
   var text = '';
   if (course.kind === 'project') {
-    text += 'Each page is a Markdown file' + where + '. `home.md` is the home page, and each group of pages in the sidebar has its own folder. ' +
+    text += 'Each page is a Markdown file' + where + '. `home.md` is the home page, and each section in the sidebar has its own folder. ' +
       'The sidebar is `_sidebar.md`.';
     if (course.cover) {
       text += ' The cover page is `_coverpage.md`: its logo is `images/logo.png`, and its last lines are its buttons.';
@@ -5989,7 +5988,7 @@ function editSection(course, folder) {
       : 'add `&loadFooter=_footer.md` to the Docsify-This link';
     more.push('To add a license later, create ' + footerFile + ' with your license line, such as ' +
       '`This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).`, then ' +
-      switchOn + (usesOutline(course.kind) ? ', and copy ' + footerFile + ' into each ' + (course.kind === 'project' ? 'group' : 'section') + '\'s folder' : '') + '.');
+      switchOn + (usesOutline(course.kind) ? ', and copy ' + footerFile + ' into each section\'s folder' : '') + '.');
   }
   // a callout to copy, as pages named in the outline have no sample text to learn from
   if (usesOutline(course.kind)) {
@@ -8676,7 +8675,7 @@ function showFieldsFor(kind) {
   document.getElementById('project-layout-fields').hidden = !isProject;
   var projectChoice = document.getElementById('project-home').value;
   document.getElementById('project-card-options-field').hidden = projectChoice === 'list';   // a list has no icons
-  var projectHelp = 'Each group and page in the sidebar, other than a Changelog. ';
+  var projectHelp = 'Each section and page in the sidebar, other than a Changelog. ';
   if (projectChoice === '2') {
     projectHelp += 'Narrow screens show 1 per row, as this preview may – view your docs in a new tab to see 2.';
   } else {
@@ -8697,11 +8696,6 @@ function showFieldsFor(kind) {
   document.getElementById('guide-only-fields').hidden = isProject;
   document.getElementById('guide-layout-fields').hidden = !isGuide;
   document.getElementById('outline-label').htmlFor = isProject ? 'project-outline' : 'outline';
-  var partName = 'section';
-  if (isProject) partName = 'group';
-  document.getElementById('outline-help').textContent = 'One line per ' + partName +
-    ', typed or pasted. A "-" line under it is a page, and an indented "-" is a heading.';
-  document.getElementById('sections-legend').textContent = isProject ? 'Groups and pages' : 'Sections and pages';
   document.getElementById('course-fields').hidden = kind !== 'course';
   document.getElementById('workshop-fields').hidden = !isWorkshop;
   // options inside More options for one or the other
