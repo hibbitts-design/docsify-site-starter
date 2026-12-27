@@ -654,7 +654,7 @@
       <fieldset>
         <legend>Topics and assignments</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span></label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="topics-help">One line per week, typed or pasted. A "-" line under it is a heading on its page.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="topics-help">One line per week, typed or pasted. A <span class="whitespace-nowrap">"-"</span> line under it is a heading on its page.</span>
         <textarea id="topics" aria-describedby="topics-help topics-message" rows="9" class="field-input" placeholder="1. Introduction&#10;- Readings&#10;- Lab&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice">Introduction
 Key Concepts
 Core Methods
@@ -745,7 +745,7 @@ Activities</textarea>
       </fieldset>
       <fieldset>
         <legend id="session-titles-legend">Session titles</legend>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One line per session, typed or pasted. A "-" line under it is a heading on its page.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One line per session, typed or pasted. A <span class="whitespace-nowrap">"-"</span> line under it is a heading on its page.</span>
         <textarea id="session-titles" aria-labelledby="session-titles-legend" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Why Publish Openly?&#10;- Warm-Up&#10;- Group Activity&#10;2. Writing in Markdown&#10;3. Publishing and Sharing">Why Publish Openly?
 Writing in Markdown
 Publishing and Sharing
@@ -839,7 +839,7 @@ Publishing and Sharing
         <legend>Sections and pages</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">One line per section, typed or pasted. A "-" line under it is a page, and an indented "-" is a heading.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">One line per section, typed or pasted. A <span class="whitespace-nowrap">"-"</span> line under it is a page, and an indented <span class="whitespace-nowrap">"-"</span> is a heading.</span>
         <textarea id="outline" aria-describedby="outline-help outline-message" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false" placeholder="Getting Started&#10;- Why This Guide&#10;- How to Use It&#10;  - Before You Begin&#10;  - Where to Start&#10;Core Ideas&#10;- The First Idea&#10;Next Steps">Getting Started
 - Overview
 - Why This Guide
@@ -1573,8 +1573,9 @@ function showOutlineMessage(boxName, isInUse) {
 // it has more lines than there can be weeks or sessions.
 // boxName: 'topics' or 'session-titles'; unitName: such as 'week'; site: 'A course' or 'A workshop'
 function showTitlesHelp(boxName, titles, most, unitName, site) {
-  document.getElementById(boxName + '-help').textContent = 'One line per ' + unitName +
-    ', typed or pasted. A "-" line under it is a heading on its page.';
+  // the span keeps "-" on one line, as phones could split it after the dash
+  document.getElementById(boxName + '-help').innerHTML = 'One line per ' + unitName +
+    ', typed or pasted. A <span class="whitespace-nowrap">"-"</span> line under it is a heading on its page.';
   var isTooLong = titles.length > most;
   var message = '';
   if (isTooLong) message = site + ' can have up to ' + countOf(most, unitName) + ' – the rest won\'t show.';
