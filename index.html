@@ -658,7 +658,7 @@
       <fieldset>
         <legend id="each-unit-legend">Each week</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="topics-help">One per line, typed or pasted from a list or schedule – each becomes that week's title.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="topics-help">One topic per line, typed or pasted. A "-" line under it is a heading on its page.</span>
         <textarea id="topics" aria-describedby="topics-help topics-message" rows="6" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-message" hidden></span>
         <span id="topics-status" class="sr-only" role="status"></span>
@@ -744,7 +744,7 @@ Activities</textarea>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="session-count">How many</label>
         <input type="number" id="session-count" class="field-input" style="width:6rem" min="1" max="12" value="3">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-titles">Session titles <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One per line, typed or pasted from a list – each becomes that session's title.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One title per line, typed or pasted. A "-" line under it is a heading on its page.</span>
         <textarea id="session-titles" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Why Publish Openly?&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-message" hidden></span>
         <span id="session-titles-status" class="sr-only" role="status"></span>
@@ -1341,6 +1341,16 @@ var sectionHints = {
   'Assessment': 'Describe what\'s assessed this week, and when it\'s due.'
 };
 
+// The headings on a week's page: the ones listed under its topic (after the learning objectives box, when weeks have one),
+// or else the usual ones
+function weekHeadings(course, index) {
+  var listed = [];
+  if (course.topicHeadings && course.topicHeadings[index]) listed = course.topicHeadings[index];
+  if (!listed.length) return course.sections;
+  if (listed.some(isObjectives)) return listed;
+  return course.sections.filter(isObjectives).concat(listed);
+}
+
 // The first week's page shows a filled-in example under each of these headings, so it looks like a real week;
 // 'unit' is what they're called, such as "Week". Other headings get the hint
 function firstWeekExample(section, unit) {
@@ -1355,7 +1365,7 @@ function firstWeekExample(section, unit) {
     'Discussion': '* What do you hope to get out of this course?',
     'Assessment': '* A short quiz on this ' + unit + '\'s readings'
   };
-  if (examples[section]) return examples[section];
+  if (examples.hasOwnProperty(section)) return examples[section];
   return '';
 }
 
@@ -1505,7 +1515,7 @@ function listNumbers(numbers) {
   return numbers.slice(0, -1).join(', ') + ' and ' + numbers[numbers.length - 1];
 }
 
-// The help above Weekly topics or Session titles, with a message below the box when a paste raised How many, or when some
+// The help above Weekly topics or Session titles, with a message below the box when a paste changed How many, or when some
 // titles are past the last week or session.
 // boxName: 'topics' or 'session-titles'; unitName: such as 'week'; what: 'Topic' or 'Title'; site: 'this course' or 'this workshop'
 function showTitlesHelp(boxName, titles, count, unitName, what, site) {
@@ -1515,30 +1525,42 @@ function showTitlesHelp(boxName, titles, count, unitName, what, site) {
   });
   var place = site + ' has ' + countOf(count, unitName);
   var message = '';
-  if (raisedCounts[boxName] === count) message = 'Now ' + countOf(count, unitName) + ', to match your ' + what.toLowerCase() + 's.';
+  if (matchedCounts[boxName] === count) message = 'Now ' + countOf(count, unitName) + ', to match your ' + what.toLowerCase() + 's.';
   if (unshown.length === 1) message = what + ' ' + unshown[0] + ' won\'t show – ' + place + '.';
   if (unshown.length > 1) message = what + 's ' + listNumbers(unshown) + ' won\'t show – ' + place + '.';
-  var source = 'a list';
-  if (boxName === 'topics') source = 'a list or schedule';
-  var usualHelp = 'One per line, typed or pasted from ' + source + ' – each becomes that ' + unitName + '\'s title.';
+  var usualHelp = 'One ' + what.toLowerCase() + ' per line, typed or pasted. A "-" line under it is a heading on its page.';
   document.getElementById(boxName + '-help').textContent = usualHelp;
   showBoxMessage(boxName, message, unshown.length > 0);
 }
 
-// The number of weeks or sessions a paste raised How many to, for the message above (it goes once the number is changed)
-var raisedCounts = { 'topics': 0, 'session-titles': 0 };
+// The number of weeks or sessions a paste set How many to, for the message above (it goes once the number is changed)
+var matchedCounts = { 'topics': 0, 'session-titles': 0 };
 
-// Raises How many (countBox) to fit the titles in a box, up to the most there can be. It's never lowered, as that
-// would take weeks away
-function raiseCount(boxName, countBox, most) {
+// Sets How many (countBox) to match a pasted list, up to the most there can be. It's only lowered for a whole new list, as
+// adding a topic to the ones there shouldn't take weeks away
+function matchCount(boxName, countBox, most) {
   var needed = 0;
+  var titleCount = 0;
   readTopics(document.getElementById(boxName).value).forEach(function (title, index) {
-    if (title) needed = index + 1;
+    if (!title) return;
+    needed = index + 1;
+    titleCount++;
   });
   if (needed > most) needed = most;
-  if (needed <= Number(countBox.value)) return;
+
+  var isWholeList = pastedOverAll && titleCount > 1;
+  var current = Number(countBox.value);
+  if (needed === current || (needed < current && !isWholeList)) return;
   countBox.value = needed;
-  raisedCounts[boxName] = needed;
+  matchedCounts[boxName] = needed;
+}
+
+// True when the latest paste filled an empty box or replaced everything in it
+var pastedOverAll = false;
+function checkPaste(event) {
+  if (event.inputType !== 'insertFromPaste') return;
+  var allSelected = this.selectionStart === 0 && this.selectionEnd === this.value.length;
+  pastedOverAll = this.value.trim() === '' || allSelected;
 }
 
 // 1, 'week' → "1 week"; 12, 'week' → "12 weeks"
@@ -1677,23 +1699,80 @@ function splitWeekNumber(line) {
   return { week: number - 1, text: text };
 }
 
-// Each week's topic from the Topics box, one per line: topics[0] is week 1's. A line can start with its week's number,
-// as in "3. Putting Ideas into Practice" or "Week 3: Review", which puts it in that week; a line without one is the next week's.
-// A blank line leaves a week without a topic. (A number counts only with punctuation after it, so "3D Printing" stays.)
-function readTopics(text) {
-  var topics = [];
-  var week = 0;   // the position of the next week, counting from 0
-  text.split('\n').forEach(function (line) {
-    line = wordsOnly(withoutBullet(line));
-    var numbered = splitWeekNumber(line);
+var partNumber = /^\s*\d+\.\d[\d.]*\s+/;   // "1.1 "
+
+// How far in a line of the Topics box is: a week's topic is at the lowest level, and the lines under it are higher
+function topicLevel(line) {
+  var level = outlineDepth(line);
+  var isBullet = /^([-*•◦▪–]\s|o\t)/.test(line.trim());
+  if (isBullet) return level + 1;   // "- Reading" under "Introduction"
+  if (partNumber.test(line)) return level + 1;   // "1.1 Reading" under "1. Introduction"
+  if (level === 1) return 0;   // one space only lines up numbers, as in " 9." above "10."
+  return level;
+}
+
+// The Topics box's lines, each { text, isHeading }: a week's topic, or a heading on that week's page.
+// Works for Markdown headings, nested lists and numbers too
+function splitTopicLines(text) {
+  var lines = text.split('\n').map(function (line) {
+    if (line.trim() === '-') return '';   // a heading about to be typed
+    return line;
+  });
+  if (lines.some(isHeading)) lines = tidyHeadings(lines.filter(isNotBlank));
+
+  var lowest = 100;
+  lines.filter(isNotBlank).forEach(function (line) {
+    lowest = Math.min(lowest, topicLevel(line));
+  });
+  var hasTopic = false;   // a line before the first topic has no week to be a heading in, so it's a topic
+  var topicLines = lines.map(function (line) {
+    var isUnder = hasTopic && isNotBlank(line) && topicLevel(line) > lowest;
+    if (isNotBlank(line)) hasTopic = true;
+    if (isUnder) line = line.replace(partNumber, '');
+    return { text: wordsOnly(withoutBullet(line)), isHeading: isUnder };
+  });
+
+  // in a list with headings, blank lines are only spacing
+  var hasHeadings = topicLines.some(function (line) { return line.isHeading; });
+  if (!hasHeadings) return topicLines;
+  return topicLines.filter(function (line) { return line.text !== ''; });
+}
+
+function isNotBlank(line) {
+  return line.trim() !== '';
+}
+
+// Each week's topic and headings from the Topics box: weeks[0] is week 1's { topic, headings }. A topic can start with its
+// week's number, as in "3. Putting Ideas into Practice" or "Week 3: Review", which puts it in that week; one without is the
+// next week's. A blank line leaves a week without a topic. (A number counts only with punctuation, so "3D Printing" stays.)
+function readTopicBox(text) {
+  var weeks = [];
+  var week = -1;   // the week we're in, counting from 0
+  splitTopicLines(text).forEach(function (line) {
+    if (line.isHeading) {
+      weeks[week].headings.push(line.text.replace(/^\d+[.)]\s+/, ''));   // without a nested list's "1. "
+      return;
+    }
+    var topic = line.text;
+    week++;
+    var numbered = splitWeekNumber(topic);
     if (numbered) {
       week = numbered.week;
-      line = numbered.text;
+      topic = numbered.text;
     }
-    topics[week] = line;
-    week++;
+    weeks[week] = { topic: topic, headings: [] };
   });
-  return topics;
+  return weeks;
+}
+
+// Just the topics, one per week
+function readTopics(text) {
+  return readTopicBox(text).map(function (week) { return week.topic; });
+}
+
+// Just the headings listed under each topic, a list per week
+function readTopicHeadings(text) {
+  return readTopicBox(text).map(function (week) { return week.headings; });
 }
 
 // Each week's assignment names from the Assignments box, such as "3. Project Proposal": assignments[2] lists week 3's.
@@ -1808,6 +1887,7 @@ function readForm() {
     count: count,
     unit: document.getElementById('unit').value,   // 'Week', 'Module' or 'Unit'
     topics: readTopics(document.getElementById('topics').value),
+    topicHeadings: readTopicHeadings(document.getElementById('topics').value),   // the headings listed under each topic
     assignments: readAssignments(document.getElementById('assignments').value),   // each week's assignment names
     pageLink: document.getElementById('edit-link').value,   // 'none', 'edit', 'markdown' or 'repo': a link on each page
     pageLinkTop: document.getElementById('link-place-value').value === 'top',   // that link at the top of each page
@@ -1815,6 +1895,7 @@ function readForm() {
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     sessionCount: readSessionCount(),   // a workshop's sessions, 3 to start
     sessionTitles: readTopics(document.getElementById('session-titles').value),   // each session's title ('' for none)
+    sessionHeadings: readTopicHeadings(document.getElementById('session-titles').value),   // the headings listed under each title
     // what people leave with, one line each (blank lines left out)
     leaveWith: readLines(document.getElementById('leave-with').value).filter(function (line) { return line !== ''; }),
     workshopIcon: readWorkshopIcon(),   // the home page icon's classes, such as 'fas fa-chalkboard-user', or 'none'
@@ -2207,13 +2288,13 @@ function bannerColour(course) {
 }
 
 // Each week's or module's name and file. The name has its topic, if there is one, such as "Week 2: Key Concepts
-// (Jan 11 – 17)"; the sidebar's shorter name leaves the topic out, as topics are often long for the narrow sidebar.
-// A week's own page is headed by just its topic, as in the Open Course Starter Kit: the sidebar shows its week and dates.
+// (Jan 11 – 17)"; with dates, the sidebar leaves the topic out, as both are often long for the narrow sidebar.
+// A week's own page is headed by just its topic, as in the Open Course Starter Kit: the sidebar shows its week.
 function makeModules(course) {
   var modules = [];
   for (var n = 1; n <= course.count; n++) {
     var name = course.unit + ' ' + n;
-    var sidebarName = name;
+    var shortName = name;
     var topic = course.topics[n - 1];   // empty or missing when no topic was given
     if (topic) {
       name += ': ' + topic;
@@ -2221,10 +2302,13 @@ function makeModules(course) {
     if (course.start) {
       var dates = dateRange(course.start, n);
       name += ' (' + dates + ')';
-      sidebarName += ' (' + dates + ')';
+      shortName += ' (' + dates + ')';
     }
+    var sidebarName = name;   // with its topic, when there are no dates to make it long
+    if (course.start) sidebarName = shortName;
     modules.push({
       name: name,
+      shortName: shortName,   // without its topic, for the Schedule
       sidebarName: sidebarName,
       topic: topic || '',
       file: 'module-' + (n < 10 ? '0' + n : n) + '.md'
@@ -2400,18 +2484,20 @@ function makeCoursePages(course) {
     var text = '![Image Description](' + moduleImage(module) + ' \':class=banner-image\')\n\n# ' + heading + '\n';
     var badge = ' <span class=\'badge\'>' + dueDate(course.start, index + 1) + '</span>';
     // assignments go under Activities, or else the last heading (not under learning objectives, which are a box)
-    var headings = course.sections.filter(function (section) { return !isObjectives(section); });
+    var sections = weekHeadings(course, index);
+    var headings = sections.filter(function (section) { return !isObjectives(section); });
     var assignmentSection = headings[headings.length - 1];
-    if (course.sections.indexOf('Activities') !== -1) {
+    if (sections.indexOf('Activities') !== -1) {
       assignmentSection = 'Activities';
     }
-    course.sections.forEach(function (section) {
+    sections.forEach(function (section) {
       if (isObjectives(section)) {
         text += '\n' + objectivesCallout(section, index === 0, course.unit);
         return;
       }
       // a heading typed in gets a general hint that suits any wording, such as "Before Class" or "Lab"
-      var hint = sectionHints[section] || 'Add what goes here this week.';
+      var hint = 'Add what goes here this week.';
+      if (sectionHints.hasOwnProperty(section)) hint = sectionHints[section];
       hint = hint.replace('this week', 'this ' + course.unit.toLowerCase());
       // the first week shows an example instead, where there's one for the heading
       if (index === 0 && firstWeekExample(section, course.unit)) {
@@ -2465,10 +2551,10 @@ function makeCoursePages(course) {
         lines += '  \n' + icons.activity + name + dueBadge;
       });
       lines += '\n';
-      // the heading is the sidebar's name, such as "Week 1 (Jan 4 – 10)"
-      schedule += '\n## [' + icons.calendar + module.sidebarName + '](' + module.file + ')\n' + lines;
+      // the heading is the week's short name, such as "Week 1 (Jan 4 – 10)"
+      schedule += '\n## [' + icons.calendar + module.shortName + '](' + module.file + ')\n' + lines;
       // the copy for inside the LMS links to the week's LMS module instead
-      lmsScheduleText += '\n## [' + icons.calendar + module.sidebarName + '](' + lmsModuleAddress(course, number) + ')\n' + lines;
+      lmsScheduleText += '\n## [' + icons.calendar + module.shortName + '](' + lmsModuleAddress(course, number) + ')\n' + lines;
     });
     pages['schedule.md'] = schedule;
     if (course.lmsSchedule) pages['lms-schedule.md'] = lmsScheduleText;
@@ -2529,6 +2615,8 @@ function makeSessions(course) {
   var sessions = [];
   for (var n = 1; n <= course.sessionCount; n++) {
     var title = course.sessionTitles[n - 1] || '';
+    var headings = [];
+    if (course.sessionHeadings && course.sessionHeadings[n - 1]) headings = course.sessionHeadings[n - 1];
     var name = 'Session ' + n;
     if (title) name += ' · ' + title;
     // a workshop of one session: just its title, as there's nothing to number
@@ -2536,6 +2624,7 @@ function makeSessions(course) {
     sessions.push({
       number: n,
       title: title,
+      headings: headings,   // the ones listed under its title, in place of the sample activity
       name: name,   // the sidebar's and home page's name
       file: 'session-' + (n < 10 ? '0' + n : n) + '.md',
       image: 'images/session-' + (n < 10 ? '0' + n : n) + '.jpg'
@@ -2689,10 +2778,15 @@ function makeWorkshopPages(course) {
   sessions.forEach(function (session, index) {
     var heading = 'Session ' + session.number;
     var title = session.title || 'Add session ' + session.number + '\'s title';
+    var agendaItems = ['Activity: Add Its Name <span class=\'badge\'> 15 min</span>'];
+    if (session.headings.length) agendaItems = session.headings;
     agenda += '\n## [' + icons.calendar + heading + '](' + session.file + ')\n' +
       '**' + title + '**  \n' +
-      icons.time + 'Add its time  \n' +
-      icons.activity + 'Activity: Add Its Name <span class=\'badge\'> 15 min</span>\n';
+      icons.time + 'Add its time';
+    agendaItems.forEach(function (item) {
+      agenda += '  \n' + icons.activity + item;   // two spaces at the end of a line start a new one
+    });
+    agenda += '\n';
     if (index < sessions.length - 1) agenda += '\n' + icons.breakTime + 'Break\n';
   });
   if (hasAgenda) pages['agenda.md'] = agenda;
@@ -2718,6 +2812,7 @@ function makeWorkshopPages(course) {
         '| Key points and questions | 10 min |\n\n' +
         workshopActivity('Activity 1', notesLink) + workshopActivity('Activity 2', notesLink);
     }
+    if (session.headings.length) activities = outlineHeadings(session.headings).trim() + '\n\n';
     pages[session.file] = '![Image Description](' + session.image + ' \':class=banner-image\')\n\n# ' + heading + '\n\n' + label +
       '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n' +
       // short bold-labelled points, which read well on the page and in large type on a projector
@@ -5735,7 +5830,9 @@ function editSection(course, folder) {
     }
     var cardTitleToo = '';
     if (course.pages.indexOf('modules') !== -1) cardTitleToo = ' Make it its card\'s title in `modules.md` too.';
-    more.push('To show a ' + course.unit.toLowerCase() + '\'s topic, ' + topicPlaces + '.' + cardTitleToo);
+    var sidebarToo = '';
+    if (!course.start) sidebarToo = ' Add it to `_sidebar.md` too, as in `' + course.unit + ' 1: Introduction`.';
+    more.push('To show a ' + course.unit.toLowerCase() + '\'s topic, ' + topicPlaces + '.' + cardTitleToo + sidebarToo);
   }
   // with dates: where they are, for teaching the course again next term (a week's heading has them only without a topic)
   if (course.kind === 'course' && course.start) {
@@ -8948,15 +9045,43 @@ document.getElementById('unit').addEventListener('change', function () {
 });
 document.getElementById('course-form').addEventListener('change', offerPreview);
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
-// Pasting more topics or session titles than there are weeks or sessions raises How many to match. Typing doesn't.
+// A change to the headings in Weekly topics or Session titles opens the first week or session it's in, as they only show there
+var headingsBefore = { 'topics': [], 'session-titles': [] };
+
+function rememberHeadings() {
+  headingsBefore[this.id] = readTopicHeadings(this.value);
+}
+document.getElementById('topics').addEventListener('focus', rememberHeadings);
+document.getElementById('session-titles').addEventListener('focus', rememberHeadings);
+
+// pageStart: the start of the pages' addresses, such as '#/module-'
+function openChangedHeadings(boxName, count, pageStart) {
+  var before = headingsBefore[boxName];
+  var now = readTopicHeadings(document.getElementById(boxName).value);
+  headingsBefore[boxName] = now;
+  for (var i = 0; i < count; i++) {
+    var headingsWere = String(before[i] || '');
+    var headingsAre = String(now[i] || '');
+    if (headingsAre !== headingsWere) {
+      pageToShow = pageStart + String(i + 1).padStart(2, '0');
+      return;
+    }
+  }
+}
+
+// Pasting a list of topics or session titles sets How many to match. Typing doesn't.
 // (These run before the form's own update below)
+document.getElementById('topics').addEventListener('beforeinput', checkPaste);
+document.getElementById('session-titles').addEventListener('beforeinput', checkPaste);
 document.getElementById('topics').addEventListener('input', function (event) {
-  raisedCounts['topics'] = 0;   // the last paste's message goes
-  if (event.inputType === 'insertFromPaste') raiseCount('topics', document.getElementById('count'), 52);
+  matchedCounts['topics'] = 0;   // the last paste's message goes
+  if (event.inputType === 'insertFromPaste') matchCount('topics', document.getElementById('count'), 52);
+  openChangedHeadings('topics', Number(document.getElementById('count').value), '#/module-');
 });
 document.getElementById('session-titles').addEventListener('input', function (event) {
-  raisedCounts['session-titles'] = 0;   // the last paste's message goes
-  if (event.inputType === 'insertFromPaste') raiseCount('session-titles', document.getElementById('session-count'), 12);
+  matchedCounts['session-titles'] = 0;   // the last paste's message goes
+  if (event.inputType === 'insertFromPaste') matchCount('session-titles', document.getElementById('session-count'), 12);
+  openChangedHeadings('session-titles', readSessionCount(), '#/session-');
 });
 
 document.getElementById('course-form').addEventListener('input', update);

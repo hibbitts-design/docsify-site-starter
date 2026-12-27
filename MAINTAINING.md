@@ -161,11 +161,15 @@ tips) and, for Docsify-This, its settings. A Starter Kit's own README follows be
 ### Courses
 
 Week topics are optional, one a line; `readTopics()` also takes a leading number, as in "3. Review".
-Pasted bullets are left out of every one-per-line box (`withoutBullet`). Pasting more titles than there are weeks or
-sessions raises How many to match (`raiseCount`); typed ones past the last get a message below the box (`showTitlesHelp`).
+Lines under a topic or session title ("- Reading") are headings on its page (`readTopicBox`): they take the place of the
+usual headings (`weekHeadings`), or of a session's sample activity, and the Agenda lists them. The learning objectives
+stay. A change to the headings opens that page in the preview (`openChangedHeadings`).
+Pasted bullets are left out of every one-per-line box (`withoutBullet`). Pasting a list of titles sets How many to
+match (`matchCount`), lowering it only for a whole new list; typed ones past the last get a message below the box (`showTitlesHelp`).
 
 - A week's page is headed by just its topic, as in the Open Course Starter Kit; without one, "Week 1 (Jan 4 – 10)".
-- The sidebar keeps "Week 1 (Jan 4 – 10)" with no topic, as topics are often long for the narrow sidebar.
+- With dates, the sidebar keeps "Week 1 (Jan 4 – 10)" with no topic, as both are often long for the narrow sidebar.
+  Without dates, it shows the topic, as in "Module 1: Introduction".
 - The Modules page is a dropdown in Weeks, modules or units (`modules-page`): None, In the navbar (after the
   Syllabus, where the Schedule usually is, `modulesInNavbar`) or In the sidebar (after Course Welcome). It's None at first,
   In the navbar once the unit is changed to Modules or Units and None for Weeks, until it's chosen by hand.
@@ -175,7 +179,7 @@ sessions raises How many to match (`raiseCount`); typed ones past the last get a
   bottom, with `card-titles-plain` and the `cubes` icon.
 - The home page's This Week box and "Looking Ahead" use the full name, "Week 1: Introduction (Jan 4 – 10)".
 - The schedule is a list, as in the Open Course Starter Kit (a table overflowed on phones): each week is an h2
-  linking to its page with the sidebar's name, then the bold topic and an assignment line with a "Due …" badge.
+  linking to its page with its short name, then the bold topic and an assignment line with a "Due …" badge.
   `scheduleIcons` gives it the same calendar and keyboard icons as a workshop's Agenda.
 - Assignments typed in (each line starts with its week's number, read like the topics) replace the example
   "Add an assignment" lines: on the week's page under Activities (or its last heading), in both schedules (a week

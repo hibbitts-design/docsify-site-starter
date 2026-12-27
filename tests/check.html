@@ -419,7 +419,8 @@ document.getElementById('app').addEventListener('load', function () {
   var pastedLists = {
     'plain lines': 'Alpha\nBeta',
     'bullets': '- Alpha\n- Beta',
-    'Word\'s bullets': '•\tAlpha\no\tBeta',
+    'Word\'s bullets': '•\tAlpha\n•\tBeta',
+    'numbers lined up with a space': ' 1. Alpha\n 2. Beta',
     'a checklist': '- [ ] Alpha\n- [x] Beta',
     'headings': '## Alpha\n## Beta',
     'links and bold': '[Alpha](alpha.md)\n**Beta**',
@@ -443,6 +444,46 @@ document.getElementById('app').addEventListener('load', function () {
     listDifferences.push(String(error));
   }
   report('A list pasted into the course and workshop boxes gives clean titles', listDifferences);
+
+  // 1b4d. lines under a topic or session title are headings on its page, in place of the usual ones
+  var underDifferences = [];
+  var nestedTopics = {
+    'bullets under plain lines': 'Alpha\n- One\n- Two\nBeta\n- Three',
+    'blank lines between weeks': 'Alpha\n- One\n- Two\n\nBeta\n- Three',
+    'an empty line first, and a dash on its own': '\n- Alpha\n  - One\n  - Two\n  -\n- Beta\n  - Three',
+    'indented under week numbers': 'Week 1: Alpha\n  - One\n  - Two\nWeek 2 (Jan 12): Beta\n  - Three',
+    'a list in a list': '- Alpha\n  - One\n  - Two\n- Beta\n  - Three',
+    'a numbered list in a list': '1. Alpha\n   1. One\n   2. Two\n2. Beta\n   1. Three',
+    'numbers': '1. Alpha\n1.1 One\n1.2 Two\n2. Beta\n2.1 Three',
+    'headings': '# Alpha\n## One\n## Two\n# Beta\n## Three',
+    'headings below a title': '# My Course\n\n## Week 1: Alpha\n\n### One\n\n### Two\n\n## Week 2: Beta\n\n### Three',
+    'Word\'s bullets': '•\tAlpha\no\tOne\no\tTwo\n•\tBeta\no\tThree'
+  };
+  try {
+    Object.keys(nestedTopics).forEach(function (style) {
+      var found = JSON.stringify([app.readTopics(nestedTopics[style]), app.readTopicHeadings(nestedTopics[style])]);
+      if (found !== '[["Alpha","Beta"],[["One","Two"],["Three"]]]') underDifferences.push(style + ' gives ' + found);
+    });
+    var lined = app.readTopics(' 9. Alpha\n10. Beta');
+    var early = app.readTopics('\n- One\nAlpha').join();
+    if (early !== ',One,Alpha') underDifferences.push('a "-" line before any topic gives ' + early);
+    if (lined[8] !== 'Alpha' || lined[9] !== 'Beta') underDifferences.push('week 9 lined up with week 10 gives ' + lined);
+
+    var ownWeeks = app.makePages(Object.assign({}, answers.course, { topics: ['Alpha', 'Beta'], topicHeadings: [['Before Class', 'constructor'], []] }));
+    var weekOne = (ownWeeks['module-01.md'].match(/^## .+$/gm) || []).join();
+    if (weekOne !== '## Before Class,## constructor') underDifferences.push('week 1 has the headings ' + weekOne);
+    if (/native code/.test(ownWeeks['module-01.md'])) underDifferences.push('a heading called constructor has the wrong text');
+    if (ownWeeks['module-02.md'].indexOf('## Before Class') !== -1) underDifferences.push('week 2 has week 1\'s headings');
+
+    var ownSessions = app.makePages(Object.assign({}, answers.workshop, { sessionHeadings: [['Warm-Up', 'Pair Work']] }));
+    var sessionOne = (ownSessions['session-01.md'].match(/^## .+$/gm) || []).join();
+    if (sessionOne !== '## Warm-Up,## Pair Work') underDifferences.push('session 1 has the headings ' + sessionOne);
+    if (ownSessions['session-02.md'].indexOf('## Activity') === -1) underDifferences.push('session 2 has no sample activity');
+    if (ownSessions['agenda.md'].indexOf('Pair Work') === -1) underDifferences.push('the agenda doesn\'t list session 1\'s headings');
+  } catch (error) {
+    underDifferences.push(String(error));
+  }
+  report('Lines under a topic or session title are headings on its page', underDifferences);
 
   // 1b5. a workshop's other pages: each one ticked is made and in the navbar; with none, the navbar is empty (hidden)
   var choiceDifferences = [];
@@ -744,6 +785,19 @@ document.getElementById('app').addEventListener('load', function () {
     modulesDifferences.push(String(error));
   }
   report('A course\'s Modules page has a card for each week', modulesDifferences);
+
+  // 1b8b. the sidebar shows topics only in a course without dates, and the Schedule never repeats them in its headings
+  var sidebarDifferences = [];
+  try {
+    var dated = app.makePages(Object.assign({}, answers.course, { topics: ['Introduction'] }));
+    var undated = app.makePages(Object.assign({}, answers.course, { topics: ['Introduction'], unit: 'Module', start: null, pages: ['schedule'] }));
+    if (dated['_sidebar.md'].indexOf('[Week 1 (Jan 4 – 10)](module-01.md)') === -1) sidebarDifferences.push('with dates, the sidebar is\n' + dated['_sidebar.md']);
+    if (undated['_sidebar.md'].indexOf('- [Module 1: Introduction](module-01.md)\n- [Module 2](module-02.md)') === -1) sidebarDifferences.push('without dates, the sidebar is\n' + undated['_sidebar.md']);
+    if (/^## .*Introduction/m.test(undated['schedule.md'])) sidebarDifferences.push('the Schedule repeats the topic in its heading');
+  } catch (error) {
+    sidebarDifferences.push(String(error));
+  }
+  report('The sidebar shows topics in a course without dates', sidebarDifferences);
 
   // 1b9. Add dates: unticked, the course has no dates and the First day stays in its box (ticked again, it's back)
   var datesDifferences = [];
