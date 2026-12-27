@@ -2922,6 +2922,15 @@ var hideSidebar = '<!-- Hides the sidebar on this page -->\n<style>aside.sidebar
 var hidePageToC = '<!-- Hides the Table of Contents on this page -->\n<style>aside.nav { display: none !important; } ' +
   'section.content { justify-content: start !important; }</style>\n';
 
+// A guide's sample longer page, with headings and subheadings that suit most topics
+var sampleLongerPage = 'A longer page is easier to read in parts – rename these headings to suit your topic, and delete any you don\'t need.\n\n' +
+  '## The Main Point\n\nSay it in a sentence or two, for readers who are short of time.\n\n' +
+  '## A Closer Look\n\nExplain it in more detail, with a subheading for each part.\n\n' +
+  '### First Part\n\nStart with what your readers already know.\n\n' +
+  '### Second Part\n\nThen add what\'s new to them.\n\n' +
+  '## In Practice\n\nShow what it looks like, such as a story, a case or an example from your own work.\n\n' +
+  '## Questions to Think About\n\n- Add a question for your readers\n- Add another\n';
+
 // The glossary's two sample entries
 var sampleGlossaryTerms = [
   { term: 'Open educational resource', id: 'glossary-open-educational-resource',
@@ -3063,6 +3072,12 @@ function makeGuidePages(course) {
     '## References\n\n- Author, A. A. (Year). *Title of the work*. Publisher. https://example.org\n\n' +
     '[^1]: A footnote like this one adds a source or a side note at the bottom of the page.\n';
 
+  // the second section's first page, such as The First Idea, is a longer page to build on. A guide of one or two
+  // sections goes without it, as its pages have other examples (below)
+  if (sections.length > 2 && sections[1].pages.length) {
+    pages[sections[1].folder + '/' + sections[1].pages[0].file] += '\n' + sampleLongerPage;
+  }
+
   // the next page shows an Exercise and Key Takeaways, callouts that textbooks often have (and that move to
   // Grav Open Publishing Space as its own callouts)
   var calloutPage = examplePage;
@@ -3166,8 +3181,11 @@ function makeGuidePages(course) {
 
 // Sample text for documentation pages with common names (any other page gets a plain "Write this page here")
 var projectSamplePages = {
-  'installation': 'What people need before they start, and how to install or access your project, such as a download, ' +
-    'a sign-up or a web address.\n\n1. Get it or go to it\n2. Set it up or sign in\n3. Check that it works\n',
+  'installation': 'How to install or access your project, such as a download, a sign-up or a web address.\n\n' +
+    '## Before You Start\n\n- Add what people need first, such as an account or other software\n\n' +
+    '## Set It Up\n\n1. Get it or go to it\n2. Set it up or sign in\n\n' +
+    '## Check That It Works\n\nWhat people should see when everything is ready.\n\n' +
+    '## Keep It Up to Date\n\nHow to get the latest version, or where changes are announced.\n',
   'quick-start': 'The shortest path to something working – a few steps people can follow in a minute or two.\n\n' +
     '1. Do the first thing\n2. Do the next thing\n3. See the result\n',
   'how-it-works': 'How your project works behind the scenes – its main parts and how they fit together.\n',
@@ -3176,7 +3194,9 @@ var projectSamplePages = {
   'configuration': 'The settings people can change, what each one does and its default.\n\n' +
     '| Setting | What it does | Default |\n| --- | --- | --- |\n| `example` | Describe the setting | `true` |\n',
   'faq': 'Answers to questions people often ask.\n\n### A common question?\n\nIts answer.\n\n### Another common question?\n\nIts answer.\n\n### One more common question?\n\nIts answer.\n',
-  'troubleshooting': 'Common problems, each with its fix.\n\n## A common problem\n\nWhat people see, why it happens and how to fix it.\n',
+  'troubleshooting': 'Common problems, each with its fix.\n\n## A common problem\n\nWhat people see, why it happens and how to fix it.\n\n' +
+    '## Another common problem\n\nWhat people see, why it happens and how to fix it.\n\n' +
+    '## Still stuck?\n\nWhere people can ask for help, such as an email address or a discussion page.\n',
   'contributing': 'How people can help – reporting a problem, suggesting a change or adding to the documentation.\n',
   'changelog': 'What\'s new, newest first – releases, milestones or other updates.\n\n## Add the date or version\n\n- What changed\n'
 };
@@ -4361,7 +4381,6 @@ function fitPreview() {
   siteFrame.style.height = (height / scale) + 'px';
   siteFrame.style.transform = 'scale(' + scale + ')';
 }
-window.addEventListener('resize', fitPreview);
 
 function showSite() {
   fitPreview();
@@ -7584,9 +7603,11 @@ document.getElementById('skip-preview').addEventListener('click', function (even
 // top). It comes back only near the very top, so it doesn't flicker on and off while scrolling.
 var header = document.querySelector('header');
 
-// Keeps --header-height (used by the preview beside the form) the same as the header's height
+// Keeps --header-height (used by the preview beside the form) the same as the header's height, and the preview the
+// right size for the room that leaves
 function updateHeaderHeight() {
   document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+  fitPreview();
 }
 
 // Hides or shows the description, depending on how far the page is scrolled
