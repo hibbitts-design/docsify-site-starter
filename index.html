@@ -4876,27 +4876,12 @@ function presentStep(course, folder, format) {
     'the repository\'s name (or paste its address above before downloading).';
 }
 
-// True while at least two of a box's example titles are still in place (just one may be someone's own, such as Introduction)
-function hasExampleTitles(boxName, titles) {
-  var examples = readTopics(defaultValues[boxName]);
-  var left = titles.filter(function (title, index) {
-    return title && title === examples[index];
-  });
-  return left.length > 1;
-}
-
-// A course without topics, or a course or workshop with the example ones: a reminder, or '' when there's nothing to say.
+// A course without topics: what its weeks are called until then, or '' when there's nothing to say.
 // Shown above Where to publish it, as it's for before publishing.
 function topicsStep(course) {
-  if (course.kind === 'workshop' && hasExampleTitles('session-titles', course.sessionTitles)) {
-    return '<strong>Session titles</strong> above still has example titles – replace them with your own before you publish.';
-  }
   if (course.kind !== 'course') return '';
   var boxName = course.unit + ' topics';
   if (course.unit === 'Week') boxName = 'Weekly topics';
-  if (hasExampleTitles('topics', course.topics)) {
-    return '<strong>' + boxName + '</strong> above still has example topics – replace them with your own before you publish.';
-  }
   var hasTopic = course.topics.some(function (topic) { return topic !== ''; });
   if (hasTopic) return '';
 

@@ -890,8 +890,6 @@ document.getElementById('app').addEventListener('load', function () {
     if (!app.isUnused({ 'kind:course': true, title: 'My Open Course' }, 'course')) filledDifferences.push('a course with the example title counts as used');
     if (app.isUnused({ 'kind:course': true, title: 'Biology 101' }, 'course')) filledDifferences.push('a course with its own title counts as unused');
     if (app.isUnused({ 'kind:guide': true, 'published-course': '{}' }, 'course')) filledDifferences.push('a published course counts as unused');
-    if (!app.hasExampleTitles('topics', app.readTopics(start.topics))) filledDifferences.push('there\'s no reminder about the example topics');
-    if (app.hasExampleTitles('topics', ['Introduction', 'Ecosystems'])) filledDifferences.push('one topic in common counts as the examples');
   } catch (error) {
     filledDifferences.push(String(error));
   } finally {

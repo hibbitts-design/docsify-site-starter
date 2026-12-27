@@ -163,7 +163,7 @@ tips) and, for Docsify-This, its settings. A Starter Kit's own README follows be
 Weekly topics and Session titles set how many weeks or sessions there are, one a line (`countLines`; an emptied box makes
 one), and start filled in, so the box and the preview match. "Week 7" alone is a week without a topic yet, and "3. Review"
 puts a topic in week 3 (`readTopicBox`). A line without a number between "Week 1" and "Week 2" belongs to week 1, and a
-pasted table keeps just its week and topic (`topicFromRow`). A reminder shows while the examples are left (`hasExampleTitles`). Setups and links
+pasted table keeps just its week and topic (`topicFromRow`). Setups and links
 made while How many was a box of its own have no `titles-version`: they get a line for each of their weeks
 (`addMissingLines`), or the examples if the course or workshop was never used (`isUnused`).
 Lines under a topic or session title ("- Reading") are headings on its page (`readTopicBox`): they take the place of the
