@@ -142,6 +142,10 @@ The generated pages follow each kit's layout: one page per week or module for co
 (`home.md`), a folder per section with a `README.md` overview, and a `_footer.md` copy in each section folder
 (Docsify's footer plugin only looks in the current page's folder).
 
+With the Page Table of Contents on, a course's or workshop's `home.md` ends with a comment and a `<style>` line that hide
+it there (`hidePageToC`), as the sidebar already does that page's job. The Grav Docsify Bridge looks for the same
+comment and style to leave them out in Grav (`Helpers::withoutHidePageToC`), so **change both together**.
+
 ### The README it makes
 
 The README is the repository's front page, and visitors see it too – such as students following a course's
