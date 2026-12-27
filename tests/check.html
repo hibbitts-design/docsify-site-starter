@@ -461,11 +461,12 @@ document.getElementById('app').addEventListener('load', function () {
   var documentDifferences = [];
   var longText = new Array(40).join('word ');   // 195 characters, as in a paragraph
   var pastedTexts = [
-    ['# Read Me\n\n' + longText, true],
-    ['•\t' + longText, true],   // a bullet from Word
+    ['# Read Me\n' + longText + '\n' + longText + '\n' + longText, true],
+    ['•\t' + longText + '\n•\t' + longText + '\n•\t' + longText, true],   // bullets from Word
+    ['Alpha\n- ' + longText + '\nBeta', false],
     ['Alpha\n- One\n- Two\nBeta', false],
-    ['- [Alpha](https://example.org/' + new Array(200).join('a') + ')', false],
-    ['1\tJan 4\tAlpha\t' + longText, false]
+    [new Array(5).join('- [Alpha](https://example.org/' + new Array(200).join('a') + ')\n'), false],
+    [new Array(5).join('1\tJan 4\tAlpha\t' + longText + '\n'), false]
   ];
   try {
     pastedTexts.forEach(function (pasted) {
@@ -479,8 +480,10 @@ document.getElementById('app').addEventListener('load', function () {
         if (/outline/.test(boxName)) app.showOutlineMessage(boxName, true);
         else app.showTitlesHelp(boxName, [], 12, 'week', 'A course');
       };
-      box.value = longText;
+      app.readOutlineBox(boxName);
+      box.value = pastedTexts[0][0];
       showMessage();
+      if (app.readOutlineBox(boxName) !== before) documentDifferences.push(boxName + ' uses the document');
       if (message.hidden || message.textContent !== app.documentMessage) documentDifferences.push(boxName + ' has no message');
       box.value = before;
       showMessage();

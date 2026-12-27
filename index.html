@@ -840,7 +840,7 @@ Publishing and Sharing
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">One line per section, typed or pasted. A "-" line under it is a page, and an indented "-" is a heading.</span>
-        <textarea id="outline" aria-describedby="outline-help outline-message" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
+        <textarea id="outline" aria-describedby="outline-help outline-message" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false" placeholder="Getting Started&#10;- Why This Guide&#10;- How to Use It&#10;  - Before You Begin&#10;  - Where to Start&#10;Core Ideas&#10;- The First Idea&#10;Next Steps">Getting Started
 - Overview
 - Why This Guide
 - How to Use It
@@ -863,7 +863,7 @@ Next Steps
         <input type="hidden" id="outline-version" value="2">
         <!-- project documentation: its own outline, grouped like most documentation sites (and the Project
              Documentation templates): Getting Started, Guides (how to do things) and Reference (what to look up) -->
-        <textarea id="project-outline" aria-describedby="outline-help project-outline-message" rows="10" class="field-input font-mono !text-[15px]" spellcheck="false" hidden>Getting Started
+        <textarea id="project-outline" aria-describedby="outline-help project-outline-message" rows="10" class="field-input font-mono !text-[15px]" spellcheck="false" placeholder="Getting Started&#10;- Quick Start&#10;- Installation&#10;  - What You Need&#10;  - Setup&#10;Guides&#10;- Usage&#10;Changelog" hidden>Getting Started
 - Quick Start
 - Installation
 - How It Works
@@ -1531,15 +1531,33 @@ var mostWeeks = 52;
 var mostSessions = 12;
 
 // The message below an outline box when a whole document was pasted into it, such as a README
-var documentMessage = 'This looks like a whole document. Paste just its headings, one per line.';
+var documentMessage = 'This looks like a whole document, so it isn\'t used. Paste just its headings, one per line.';
 
-// True when a line is too long to be a title, as a paragraph is. Link addresses and table rows aren't counted
+// True when at least three lines are too long to be titles, as paragraphs are. Link addresses and table rows aren't counted
 function looksLikeDocument(text) {
-  return text.split('\n').some(function (line) {
+  var longLines = text.split('\n').filter(function (line) {
     var words = wordsOnly(withoutBullet(line)).trim();
     var isRow = words.indexOf('\t') !== -1;
     return words.length > 150 && !isRow;
   });
+  return longLines.length >= 3;
+}
+
+// The text of an outline box. While a whole document is in it, this is the box's last outline instead (or its example),
+// so the preview and the published site stay as they were
+var lastOutlines = {};
+function readOutlineBox(boxName) {
+  var box = document.getElementById(boxName);
+  if (!looksLikeDocument(box.value)) lastOutlines[boxName] = box.value;
+  if (boxName in lastOutlines) return lastOutlines[boxName];
+  return box.defaultValue;
+}
+
+// True when a change to the form was a whole document going into an outline box, so there's nothing new to preview
+function isUnusedDocument(event) {
+  if (!event) return false;
+  var outlineBoxes = ['outline', 'project-outline', 'topics', 'session-titles'];
+  return outlineBoxes.indexOf(event.target.id) !== -1 && looksLikeDocument(event.target.value);
 }
 
 // The message below the outline of a guide or project documentation. Only the box in use has one
@@ -1927,8 +1945,10 @@ function readForm() {
   var kind = chosenKind();
   // no dates while Add dates is unticked (the First day stays in its box)
   var startValue = document.getElementById('use-dates').checked ? document.getElementById('start').value : '';
-  var topics = readTopics(document.getElementById('topics').value);
-  var sessionTitles = readTopics(document.getElementById('session-titles').value);
+  var topicsText = readOutlineBox('topics');
+  var sessionTitlesText = readOutlineBox('session-titles');
+  var topics = readTopics(topicsText);
+  var sessionTitles = readTopics(sessionTitlesText);
   // null when the kit's own colours are kept
   var colours = null;
   if (document.getElementById('own-colours').checked) {
@@ -1946,11 +1966,11 @@ function readForm() {
     license: document.getElementById('license').value,
     licenseLabel: 'CC ' + document.getElementById('license').value.toUpperCase() + ' 4.0',   // such as "CC BY 4.0" (unused with Choose later)
     sectionLabel: document.getElementById('section-label').value,   // 'Section', 'Chapter' or 'Part'
-    outline: document.getElementById(kind === 'project' ? 'project-outline' : 'outline').value,
+    outline: readOutlineBox(kind === 'project' ? 'project-outline' : 'outline'),
     count: countLines(topics, mostWeeks),   // a course's weeks, modules or units
     unit: document.getElementById('unit').value,   // 'Week', 'Module' or 'Unit'
     topics: topics,   // each week's topic ('' for none)
-    topicHeadings: readTopicHeadings(document.getElementById('topics').value),   // the headings listed under each topic
+    topicHeadings: readTopicHeadings(topicsText),   // the headings listed under each topic
     assignments: readAssignments(document.getElementById('assignments').value),   // each week's assignment names
     pageLink: document.getElementById('edit-link').value,   // 'none', 'edit', 'markdown' or 'repo': a link on each page
     pageLinkTop: document.getElementById('link-place-value').value === 'top',   // that link at the top of each page
@@ -1958,7 +1978,7 @@ function readForm() {
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     sessionCount: countLines(sessionTitles, mostSessions),   // a workshop's sessions
     sessionTitles: sessionTitles,   // each session's title ('' for none)
-    sessionHeadings: readTopicHeadings(document.getElementById('session-titles').value),   // the headings listed under each title
+    sessionHeadings: readTopicHeadings(sessionTitlesText),   // the headings listed under each title
     // what people leave with, one line each (blank lines left out)
     leaveWith: readLines(document.getElementById('leave-with').value).filter(function (line) { return line !== ''; }),
     workshopIcon: readWorkshopIcon(),   // the home page icon's classes, such as 'fas fa-chalkboard-user', or 'none'
@@ -8735,7 +8755,7 @@ function showFieldsFor(kind) {
   document.getElementById('project-pages-fieldset').hidden = !isProject;
   document.getElementById('project-cover-fieldset').hidden = !isProject;
   // a workshop of one session has no Agenda to choose
-  document.getElementById('workshop-agenda-choice').hidden = countLines(readTopics(document.getElementById('session-titles').value), mostSessions) === 1;
+  document.getElementById('workshop-agenda-choice').hidden = countLines(readTopics(readOutlineBox('session-titles')), mostSessions) === 1;
   document.getElementById('search-box-name').textContent = kind;
   // a project's license is for its documentation; its code has its own
   var licenseHelp = '';
@@ -8917,7 +8937,7 @@ document.getElementById('change-week-sections').addEventListener('click', functi
   document.getElementById('week-sections').focus();
 });
 
-function update() {
+function update(event) {
   showFieldsFor(chosenKind());
   course = readForm();
   showWorkshopIcon();
@@ -8968,7 +8988,7 @@ function update() {
   showOutlineMessage('project-outline', course.kind === 'project');
   showAssignmentsHelp(course, unitName);
   showDownloadDetails();
-  showSiteSoon();
+  if (!isUnusedDocument(event)) showSiteSoon();
   showMarkdown();
 }
 
@@ -9040,12 +9060,12 @@ function showExampleLinks() {
 }
 
 // An outline change brings the first changed section's card into view in the preview
-var outlineBefore = readOutline(document.getElementById('outline').value);
+var outlineBefore = readOutline(readOutlineBox('outline'));
 document.getElementById('outline').addEventListener('focus', function () {
-  outlineBefore = readOutline(this.value);   // the outline may have been filled in from saved answers since
+  outlineBefore = readOutline(readOutlineBox('outline'));   // the outline may have been filled in from saved answers since
 });
 document.getElementById('outline').addEventListener('input', function () {
-  var outlineNow = readOutline(this.value);
+  var outlineNow = readOutline(readOutlineBox('outline'));
   for (var i = 0; i < outlineNow.length; i++) {
     if (!outlineBefore[i] || outlineBefore[i].title !== outlineNow[i].title) {
       cardToShow = outlineNow[i].folder;
@@ -9080,13 +9100,14 @@ document.getElementById('layout-fieldset').addEventListener('input', function ()
   viewToShow = 'home';
 });
 document.getElementById('project-outline').addEventListener('input', function () {
-  viewToShow = 'home';   // the groups and pages show below the cover
+  if (looksLikeDocument(this.value)) return;   // the preview stays as it was
+  viewToShow = 'home';   // the sections and pages show below the cover
 });
 
 // Continue reading only shows once a page has been read, so switching it on gives the preview an example place to go
 // back to, the first section's first page, so the link shows right away
 function showExamplePlace() {
-  var firstPage = readGuideOutline(document.getElementById('outline').value)[0].firstPage;
+  var firstPage = readGuideOutline(readOutlineBox('outline'))[0].firstPage;
   var heading = pages[firstPage].match(/^# (.+)$/m);
   var place = { path: '/' + firstPage.replace('.md', ''), title: heading[1] };
   previewStorage['docsify-keep-my-place|example'] = JSON.stringify(place);
@@ -9169,7 +9190,7 @@ document.getElementById('course-form').addEventListener('input', showExampleLink
 var linesBefore = { 'topics': [], 'session-titles': [] };
 
 function rememberLines() {
-  linesBefore[this.id] = readTopicBox(this.value);
+  linesBefore[this.id] = readTopicBox(readOutlineBox(this.id));
 }
 document.getElementById('topics').addEventListener('focus', rememberLines);
 document.getElementById('session-titles').addEventListener('focus', rememberLines);
@@ -9177,7 +9198,7 @@ document.getElementById('session-titles').addEventListener('focus', rememberLine
 // Opens the first week or session that changed. pageStart: the start of the pages' addresses, such as '#/module-'
 function openChangedLine(boxName, most, pageStart) {
   var before = linesBefore[boxName];
-  var now = readTopicBox(document.getElementById(boxName).value);
+  var now = readTopicBox(readOutlineBox(boxName));
   linesBefore[boxName] = now;
   for (var i = 0; i < Math.min(now.length, most); i++) {
     if (JSON.stringify(now[i]) !== JSON.stringify(before[i])) {
