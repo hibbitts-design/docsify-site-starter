@@ -213,9 +213,9 @@
   .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; color: #334155; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #475569; background: #0f172a; color: #e2e8f0; } }
-  /* Weekly topics and Session titles grow to show their whole list, from 6 and 5 lines up (in older browsers they scroll) */
+  /* Weekly topics and Session titles grow to show their whole list, from 9 and 5 lines up (in older browsers they scroll) */
   #topics, #session-titles { field-sizing: content; }
-  #topics { min-height: calc(6lh + 1rem + 2px); }
+  #topics { min-height: calc(9lh + 1rem + 2px); }
   #session-titles { min-height: calc(5lh + 1rem + 2px); }
   /* read-only (the repository name while publishing): greyed, so it doesn't look ready for typing */
   .field-input[readonly] { background: #f1f5f9; color: #475569; cursor: default; }
@@ -629,19 +629,15 @@
       <div id="course-fields" hidden>
       <fieldset aria-describedby="units-help">
         <legend>Weeks, modules or units</legend>
-        <!-- the one set of answers that's slow to change after the download: the number and dates are on many pages -->
+        <!-- the one set of answers that's slow to change after the download: the name and dates are on many pages -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="units-help">Best answered first – they show on many pages.</span>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="count">How many</label>
-        <!-- the number, with what they're called beside it, such as "13 Weeks"; 12 to start, about a term -->
-        <div class="flex gap-2 items-center">
-          <input type="number" id="count" class="field-input" style="width:6rem" min="1" max="52" value="12">
-          <label class="sr-only" for="unit">Called</label>
-          <select id="unit" class="field-input" style="width:auto">
-            <option value="Week" selected>Weeks</option>
-            <option value="Module">Modules</option>
-            <option value="Unit">Units</option>
-          </select>
-        </div>
+        <!-- how many there are comes from Weekly topics, which has a line for each -->
+        <label class="sr-only" for="unit">Called</label>
+        <select id="unit" class="field-input" style="width:auto">
+          <option value="Week" selected>Weeks</option>
+          <option value="Module">Modules</option>
+          <option value="Unit">Units</option>
+        </select>
         <!-- dates are optional: unticked, the First day is kept (and comes back when ticked again) but not used -->
         <div class="checks mt-4">
           <label><input type="checkbox" id="use-dates" aria-describedby="use-dates-help" checked> <span id="use-dates-name">Add dates to each week</span></label>
@@ -656,10 +652,18 @@
 
       <!-- what's in each week: its topic, assignments and headings (its legend follows the unit's name, such as "Each module") -->
       <fieldset>
-        <legend id="each-unit-legend">Each week</legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="topics-help">One topic per line, typed or pasted. A "-" line under it is a heading on its page.</span>
-        <textarea id="topics" aria-describedby="topics-help topics-message" rows="6" class="field-input" placeholder="1. Introduction&#10;- Readings&#10;- Lab&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice"></textarea>
+        <legend>Topics and assignments</legend>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span></label>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="topics-help">One line per week, typed or pasted. A "-" line under it is a heading on its page.</span>
+        <textarea id="topics" aria-describedby="topics-help topics-message" rows="9" class="field-input" placeholder="1. Introduction&#10;- Readings&#10;- Lab&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice">Introduction
+Key Concepts
+Core Methods
+- Readings
+- Lab
+- Discussion
+Putting Ideas into Practice
+Case Studies
+Review and Wrap-Up</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-message" hidden></span>
         <span id="topics-status" class="sr-only" role="status"></span>
         <!-- assignments, each starting with its week's number -->
@@ -741,13 +745,17 @@ Activities</textarea>
       </fieldset>
       <fieldset>
         <legend>Sessions</legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="session-count">How many</label>
-        <input type="number" id="session-count" class="field-input" style="width:6rem" min="1" max="12" value="3">
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="session-titles">Session titles <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One title per line, typed or pasted. A "-" line under it is a heading on its page.</span>
-        <textarea id="session-titles" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Why Publish Openly?&#10;- Warm-Up&#10;- Group Activity&#10;2. Writing in Markdown&#10;3. Publishing and Sharing"></textarea>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="session-titles">Session titles</label>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One line per session, typed or pasted. A "-" line under it is a heading on its page.</span>
+        <textarea id="session-titles" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Why Publish Openly?&#10;- Warm-Up&#10;- Group Activity&#10;2. Writing in Markdown&#10;3. Publishing and Sharing">Why Publish Openly?
+Writing in Markdown
+Publishing and Sharing
+- Publish Your Page
+- Share and Discuss</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-message" hidden></span>
         <span id="session-titles-status" class="sr-only" role="status"></span>
+        <!-- in each link, as one without it is from when How many was a box of its own (see valuesFromLink) -->
+        <input type="hidden" id="titles-version" value="1">
       </fieldset>
       </div>
 
@@ -832,7 +840,7 @@ Activities</textarea>
         <legend id="sections-legend">Sections and pages</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section, "-" is a page in it and an indented "-" is a heading on that page. Pasted lists and headings work.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">One line per section, typed or pasted. A "-" line under it is a page, and an indented "-" is a heading.</span>
         <textarea id="outline" aria-describedby="outline-help" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
 - Overview
 - Why This Guide
@@ -1175,7 +1183,7 @@ Changelog</textarea>
     <!-- how to publish it, in the order it's done: create the repository, paste its address (so the README's links and
          the later steps are ready to use), download, then upload. Always shown, so people can see what's ahead -->
     <div id="next-steps">
-      <!-- a course without topics: a reminder to add them before publishing (empty otherwise) -->
+      <!-- a course without topics, or with the example ones: a reminder to change them before publishing (empty otherwise) -->
       <p id="before-publish" class="mb-4 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       <h3 id="publish-heading" class="text-[17px] font-semibold">Where to publish your Docsify-This site</h3>
       <!-- the steps for GitHub or Codeberg: the one in the repo address, if entered -->
@@ -1515,52 +1523,24 @@ function listNumbers(numbers) {
   return numbers.slice(0, -1).join(', ') + ' and ' + numbers[numbers.length - 1];
 }
 
-// The help above Weekly topics or Session titles, with a message below the box when a paste changed How many, or when some
-// titles are past the last week or session.
-// boxName: 'topics' or 'session-titles'; unitName: such as 'week'; what: 'Topic' or 'Title'; site: 'this course' or 'this workshop'
-function showTitlesHelp(boxName, titles, count, unitName, what, site) {
-  var unshown = [];
-  titles.forEach(function (title, index) {
-    if (title && index >= count) unshown.push(index + 1);
-  });
-  var place = site + ' has ' + countOf(count, unitName);
+// The most weeks a course can have, and the most sessions a workshop can have
+var mostWeeks = 52;
+var mostSessions = 12;
+
+// The help above Weekly topics or Session titles, with a message below the box when it has more lines than there can be
+// weeks or sessions. boxName: 'topics' or 'session-titles'; unitName: such as 'week'; site: 'A course' or 'A workshop'
+function showTitlesHelp(boxName, titles, most, unitName, site) {
+  document.getElementById(boxName + '-help').textContent = 'One line per ' + unitName +
+    ', typed or pasted. A "-" line under it is a heading on its page.';
+  var isTooLong = titles.length > most;
   var message = '';
-  if (matchedCounts[boxName] === count) message = 'Now ' + countOf(count, unitName) + ', to match your ' + what.toLowerCase() + 's.';
-  if (unshown.length === 1) message = what + ' ' + unshown[0] + ' won\'t show – ' + place + '.';
-  if (unshown.length > 1) message = what + 's ' + listNumbers(unshown) + ' won\'t show – ' + place + '.';
-  var usualHelp = 'One ' + what.toLowerCase() + ' per line, typed or pasted. A "-" line under it is a heading on its page.';
-  document.getElementById(boxName + '-help').textContent = usualHelp;
-  showBoxMessage(boxName, message, unshown.length > 0);
+  if (isTooLong) message = site + ' can have up to ' + countOf(most, unitName) + ' – the rest won\'t show.';
+  showBoxMessage(boxName, message, isTooLong);
 }
 
-// The number of weeks or sessions a paste set How many to, for the message above (it goes once the number is changed)
-var matchedCounts = { 'topics': 0, 'session-titles': 0 };
-
-// Sets How many (countBox) to match a pasted list, up to the most there can be. It's only lowered for a whole new list, as
-// adding a topic to the ones there shouldn't take weeks away
-function matchCount(boxName, countBox, most) {
-  var needed = 0;
-  var titleCount = 0;
-  readTopics(document.getElementById(boxName).value).forEach(function (title, index) {
-    if (!title) return;
-    needed = index + 1;
-    titleCount++;
-  });
-  if (needed > most) needed = most;
-
-  var isWholeList = pastedOverAll && titleCount > 1;
-  var current = Number(countBox.value);
-  if (needed === current || (needed < current && !isWholeList)) return;
-  countBox.value = needed;
-  matchedCounts[boxName] = needed;
-}
-
-// True when the latest paste filled an empty box or replaced everything in it
-var pastedOverAll = false;
-function checkPaste(event) {
-  if (event.inputType !== 'insertFromPaste') return;
-  var allSelected = this.selectionStart === 0 && this.selectionEnd === this.value.length;
-  pastedOverAll = this.value.trim() === '' || allSelected;
+// How many weeks or sessions a box lists: at least one, so an emptied box still has a page to show
+function countLines(titles, most) {
+  return Math.min(Math.max(titles.length, 1), most);
 }
 
 // 1, 'week' → "1 week"; 12, 'week' → "12 weeks"
@@ -1699,6 +1679,36 @@ function splitWeekNumber(line) {
   return { week: number - 1, text: text };
 }
 
+// The dates a pasted table can have beside each topic: "Jan 4", "Mon, January 4 – 10", "4 Jan", "1/4" or "2027-01-04"
+var months = '(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)';
+var monthThenDay = new RegExp('^(\\w+,? )?' + months + '\\.? \\d{1,2}\\b', 'i');
+var dayThenMonth = new RegExp('^\\d{1,2} ' + months + '\\b', 'i');
+var numbersOnlyDate = /^\d{1,4}[\/-]\d{1,2}\b/;
+function isDate(text) {
+  return monthThenDay.test(text) || dayThenMonth.test(text) || numbersOnlyDate.test(text);
+}
+
+// True for the first row of a pasted table, such as "Week", "Topic" and "Readings"
+function isTableHeader(line) {
+  if (line.indexOf('\t') === -1) return false;
+  return /^(week|module|unit|session|topic|title|date)s?$/i.test(line.split('\t')[0].trim());
+}
+
+// A row from a pasted table (its cells have tabs between them), down to its week and topic:
+// "1", "Jan 4", "Introduction", "Chapter 1" → "Week 1: Introduction"
+function topicFromRow(line) {
+  var cells = line.split('\t').map(function (cell) { return cell.trim(); });
+  var weekLabel = '';
+  var numbered = splitWeekNumber(cells[0]);
+  if (/^\d+$/.test(cells[0])) numbered = splitWeekNumber(cells[0] + '.');
+  if (numbered) {
+    weekLabel = 'Week ' + (numbered.week + 1) + ': ';
+    cells[0] = numbered.text.replace(/^\([^)]*\)$/, '');   // without the dates in "Week 1 (Jan 4)"
+  }
+  var topics = cells.filter(function (cell) { return cell !== '' && !isDate(cell); });
+  return weekLabel + (topics[0] || '');
+}
+
 var partNumber = /^\s*\d+\.\d[\d.]*\s+/;   // "1.1 "
 
 // How far in a line of the Topics box is: a week's topic is at the lowest level, and the lines under it are higher
@@ -1719,6 +1729,7 @@ function splitTopicLines(text) {
     return line;
   });
   if (lines.some(isHeading)) lines = tidyHeadings(lines.filter(isNotBlank));
+  if (isTableHeader(lines[0])) lines.shift();
 
   var lowest = 100;
   lines.filter(isNotBlank).forEach(function (line) {
@@ -1729,7 +1740,10 @@ function splitTopicLines(text) {
     var isUnder = hasTopic && isNotBlank(line) && topicLevel(line) > lowest;
     if (isNotBlank(line)) hasTopic = true;
     if (isUnder) line = line.replace(partNumber, '');
-    return { text: wordsOnly(withoutBullet(line)), isHeading: isUnder };
+    var words = wordsOnly(withoutBullet(line));
+    var isRow = line.trimStart().indexOf('\t') !== -1;   // even when only its week is filled in
+    if (isRow && !isUnder) words = topicFromRow(words);
+    return { text: words, isHeading: isUnder };
   });
 
   // in a list with headings, blank lines are only spacing
@@ -1742,27 +1756,58 @@ function isNotBlank(line) {
   return line.trim() !== '';
 }
 
+// For each line, the week of the next numbered line after it (-1 when there's none)
+function findNextWeeks(lines) {
+  var nextWeeks = [];
+  var nextWeek = -1;
+  for (var i = lines.length - 1; i >= 0; i--) {
+    nextWeeks[i] = nextWeek;
+    var numbered = splitWeekNumber(lines[i].text);
+    if (numbered && !lines[i].isHeading) nextWeek = numbered.week;
+  }
+  return nextWeeks;
+}
+
 // Each week's topic and headings from the Topics box: weeks[0] is week 1's { topic, headings }. A topic can start with its
 // week's number, as in "3. Putting Ideas into Practice" or "Week 3: Review", which puts it in that week; one without is the
-// next week's. A blank line leaves a week without a topic. (A number counts only with punctuation, so "3D Printing" stays.)
+// next week's. "Week 3" alone, or a blank line between two others, is a week without a topic.
+// (A number counts only with punctuation, so "3D Printing" stays.)
+// Between "Week 1" and "Week 2" there's no week left for a line without a number, so it belongs to week 1: it's the topic
+// if week 1 has none, or else a heading
 function readTopicBox(text) {
+  var lines = splitTopicLines(text);
+  var nextWeeks = findNextWeeks(lines);
   var weeks = [];
   var week = -1;   // the week we're in, counting from 0
-  splitTopicLines(text).forEach(function (line) {
+  var weekCount = 0;   // up to the last line with text, so blank lines at the end aren't weeks
+  var hasLinesUnder = false;   // true once a line belonged to the week above, so the last week's lines do too
+
+  lines.forEach(function (line, index) {
     if (line.isHeading) {
       weeks[week].headings.push(line.text.replace(/^\d+[.)]\s+/, ''));   // without a nested list's "1. "
       return;
     }
-    var topic = line.text;
+    var numbered = splitWeekNumber(line.text);
+    var noWeekLeft = nextWeeks[index] === week + 1;
+    var isLastWeek = nextWeeks[index] === -1;
+    if (!numbered && week >= 0 && (noWeekLeft || (isLastWeek && hasLinesUnder))) {
+      if (line.text === '') return;
+      if (weeks[week].topic === '') weeks[week].topic = line.text;
+      else weeks[week].headings.push(line.text);
+      hasLinesUnder = true;
+      return;
+    }
+
     week++;
-    var numbered = splitWeekNumber(topic);
+    var topic = line.text;
     if (numbered) {
       week = numbered.week;
       topic = numbered.text;
     }
     weeks[week] = { topic: topic, headings: [] };
+    if (line.text !== '') weekCount = Math.max(weekCount, week + 1);
   });
-  return weeks;
+  return weeks.slice(0, weekCount);
 }
 
 // Just the topics, one per week
@@ -1792,14 +1837,6 @@ function readAssignments(text) {
 function hasAnyAssignments(course) {
   if (!course.assignments) return false;
   return course.assignments.some(function (names) { return names && names.length; });
-}
-
-// The number of a workshop's sessions, from 1 to 12
-function readSessionCount() {
-  var count = parseInt(document.getElementById('session-count').value, 10);
-  if (!(count >= 1)) count = 1;
-  if (count > 12) count = 12;
-  return count;
 }
 
 // Each line of a box, without any bullet: lines[0] is the first line ('' for a blank one, which keeps its place)
@@ -1863,9 +1900,8 @@ function readForm() {
   var kind = chosenKind();
   // no dates while Add dates is unticked (the First day stays in its box)
   var startValue = document.getElementById('use-dates').checked ? document.getElementById('start').value : '';
-  var count = parseInt(document.getElementById('count').value, 10);
-  if (!(count >= 1)) count = 1;
-  if (count > 52) count = 52;
+  var topics = readTopics(document.getElementById('topics').value);
+  var sessionTitles = readTopics(document.getElementById('session-titles').value);
   // null when the kit's own colours are kept
   var colours = null;
   if (document.getElementById('own-colours').checked) {
@@ -1884,17 +1920,17 @@ function readForm() {
     licenseLabel: 'CC ' + document.getElementById('license').value.toUpperCase() + ' 4.0',   // such as "CC BY 4.0" (unused with Choose later)
     sectionLabel: document.getElementById('section-label').value,   // 'Section', 'Chapter' or 'Part'
     outline: document.getElementById(kind === 'project' ? 'project-outline' : 'outline').value,
-    count: count,
+    count: countLines(topics, mostWeeks),   // a course's weeks, modules or units
     unit: document.getElementById('unit').value,   // 'Week', 'Module' or 'Unit'
-    topics: readTopics(document.getElementById('topics').value),
+    topics: topics,   // each week's topic ('' for none)
     topicHeadings: readTopicHeadings(document.getElementById('topics').value),   // the headings listed under each topic
     assignments: readAssignments(document.getElementById('assignments').value),   // each week's assignment names
     pageLink: document.getElementById('edit-link').value,   // 'none', 'edit', 'markdown' or 'repo': a link on each page
     pageLinkTop: document.getElementById('link-place-value').value === 'top',   // that link at the top of each page
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
-    sessionCount: readSessionCount(),   // a workshop's sessions, 3 to start
-    sessionTitles: readTopics(document.getElementById('session-titles').value),   // each session's title ('' for none)
+    sessionCount: countLines(sessionTitles, mostSessions),   // a workshop's sessions
+    sessionTitles: sessionTitles,   // each session's title ('' for none)
     sessionHeadings: readTopicHeadings(document.getElementById('session-titles').value),   // the headings listed under each title
     // what people leave with, one line each (blank lines left out)
     leaveWith: readLines(document.getElementById('leave-with').value).filter(function (line) { return line !== ''; }),
@@ -2625,7 +2661,8 @@ function makeSessions(course) {
       number: n,
       title: title,
       headings: headings,   // the ones listed under its title, in place of the sample activity
-      name: name,   // the sidebar's and home page's name
+      name: name,   // on the home page, such as "Session 1 · Why Publish Openly?"
+      sidebarName: title || name,   // just the title, as in the Session titles box
       file: 'session-' + (n < 10 ? '0' + n : n) + '.md',
       image: 'images/session-' + (n < 10 ? '0' + n : n) + '.jpg'
     });
@@ -2703,7 +2740,7 @@ function makeWorkshopPages(course) {
   // the sidebar: Welcome, each session and Keep Going, then the Quick Links
   var sidebar = '- [Welcome](welcome.md)\n';
   sessions.forEach(function (session) {
-    sidebar += '- [' + session.name + '](' + session.file + ')\n';
+    sidebar += '- [' + session.sidebarName + '](' + session.file + ')\n';
   });
   sidebar += '- [Keep Going](keep-going.md)\n';
   if (quickLinks.length) {
@@ -2876,10 +2913,16 @@ function uniqueName(name, used) {
   return candidate;
 }
 
+// A line from a document's table of contents, without its page number: "Why This Guide ..... 2" → "Why This Guide"
+function withoutPageNumber(line) {
+  line = line.replace(/(\S)\t+\d+\s*$/, '$1');   // a tab, then the number
+  return line.replace(/\s*(\.\s?|…){3,}\s*\d+\s*$/, '');   // dots, then the number
+}
+
 // Rewrites a pasted outline in Site Starter's own style: a section on a line, then its pages starting with "- ", then
 // each page's headings, indented further than the page ("  - ")
 function tidyOutline(text) {
-  var lines = wordsOnly(text).split('\n').filter(function (line) { return line.trim() !== ''; });
+  var lines = wordsOnly(text).split('\n').filter(function (line) { return line.trim() !== ''; }).map(withoutPageNumber);
 
   if (lines.some(isHeading)) return tidyHeadings(lines).join('\n');
   if (isNestedList(lines)) return tidyNestedList(lines).join('\n');
@@ -4777,10 +4820,27 @@ function presentStep(course, folder, format) {
     'the repository\'s name (or paste its address above before downloading).';
 }
 
-// A course without topics: a reminder to fill in Weekly topics, or '' when there's nothing to say.
+// True while at least two of a box's example titles are still in place (just one may be someone's own, such as Introduction)
+function hasExampleTitles(boxName, titles) {
+  var examples = readTopics(defaultValues[boxName]);
+  var left = titles.filter(function (title, index) {
+    return title && title === examples[index];
+  });
+  return left.length > 1;
+}
+
+// A course without topics, or a course or workshop with the example ones: a reminder, or '' when there's nothing to say.
 // Shown above Where to publish it, as it's for before publishing.
 function topicsStep(course) {
+  if (course.kind === 'workshop' && hasExampleTitles('session-titles', course.sessionTitles)) {
+    return '<strong>Session titles</strong> above still has example titles – replace them with your own before you publish.';
+  }
   if (course.kind !== 'course') return '';
+  var boxName = course.unit + ' topics';
+  if (course.unit === 'Week') boxName = 'Weekly topics';
+  if (hasExampleTitles('topics', course.topics)) {
+    return '<strong>' + boxName + '</strong> above still has example topics – replace them with your own before you publish.';
+  }
   var hasTopic = course.topics.some(function (topic) { return topic !== ''; });
   if (hasTopic) return '';
 
@@ -4789,8 +4849,6 @@ function topicsStep(course) {
   if (course.pages.indexOf('schedule') !== -1) {
     step += ', with "Add ' + unit + ' 2\'s topic" in the schedule';
   }
-  var boxName = course.unit + ' topics';
-  if (course.unit === 'Week') boxName = 'Weekly topics';
   return step + ' – <strong>' + boxName + '</strong> above sets them all at once, before you publish.';
 }
 
@@ -5863,8 +5921,8 @@ function editSection(course, folder) {
         'so the new one can replace yours – then copy over any notes you added.' : ''));
     // a full week off moves every date after it: counting it as a week does that
     if (course.unit === 'Week') {
-      teachingAgain.push('A full week off, such as a reading week? In your setup, count it as one of your weeks: add 1 to **How many**, ' +
-        'then give it a line in **Weekly topics**, such as `7. Reading Week`. The weeks after it get the right dates.');
+      teachingAgain.push('A full week off, such as a reading week? In your setup, add a line for it in **Weekly topics**, ' +
+        'such as `Reading Week`, where it falls in the term. The weeks after it get the right dates.');
     }
   }
   // on Docsify-This it goes with the link's other settings, under Change its appearance in Docsify-This
@@ -7863,6 +7921,25 @@ function oldModulesPage(ticked, place) {
   return place === 'navbar' ? 'navbar' : 'sidebar';
 }
 
+// Gives an older list a line for each of its weeks or sessions, from when How many was a box of its own: one topic and
+// 3 weeks → "Introduction", "Week 2" and "Week 3". unit: such as 'Week' or 'Session'
+function addMissingLines(text, count, unit) {
+  var lines = [];
+  if (isNotBlank(text)) lines.push(text.trimEnd());
+  for (var number = readTopics(text).length + 1; number <= Number(count); number++) {
+    lines.push((unit || 'Week') + ' ' + number);
+  }
+  return lines.join('\n');
+}
+
+// True when saved answers have no site of this kind: another kind is chosen, or it still has its example title, and it was
+// never published
+function isUnused(values, kind) {
+  if (values['published-' + kind]) return false;
+  if (!values['kind:' + kind]) return true;
+  return values.title === exampleTitles[kind];
+}
+
 // Fills the form in with a set of answers (from this browser or from a link)
 function applyValues(values) {
   savedFields().forEach(function (item) {
@@ -7921,6 +7998,18 @@ function applyValues(values) {
   if (!('outline-version' in values)) {
     if ('outline' in values) document.getElementById('outline').value = updateOldOutline(values.outline, true);
     if ('project-outline' in values) document.getElementById('project-outline').value = updateOldOutline(values['project-outline'], false);
+  }
+  // a setup saved while How many was a box of its own, and topics and session titles started empty. A course or workshop
+  // that was never used keeps the examples
+  if (!('titles-version' in values)) {
+    var neverUsedCourse = isUnused(values, 'course') && values.topics === '' && values.count === '12';
+    if (neverUsedCourse) document.getElementById('topics').value = defaultValues.topics;
+    else if ('topics' in values) document.getElementById('topics').value = addMissingLines(values.topics, values.count, values.unit);
+
+    var neverUsedWorkshop = isUnused(values, 'workshop') && values['session-titles'] === '' && values['session-count'] === '3';
+    var sessionBox = document.getElementById('session-titles');
+    if (neverUsedWorkshop) sessionBox.value = defaultValues['session-titles'];
+    else if ('session-titles' in values) sessionBox.value = addMissingLines(values['session-titles'], values['session-count'], 'Session');
   }
   // a setup saved while a guide could have 3 section cards per row
   if (values['section-per-row'] === '3') document.getElementById('section-per-row').value = '2';
@@ -7995,7 +8084,8 @@ function answersLink() {
     // a changed outline needs its version in the link, as a link without one has an older outline
     var outlineChanged = values.outline !== defaultValues.outline || values['project-outline'] !== defaultValues['project-outline'];
     var keepVersion = key === 'outline-version' && outlineChanged;
-    if (values[key] === defaultValues[key] && !keepFirstDay && !keepVersion) return;
+    var keepTitles = key === 'titles-version' && (values['kind:course'] || values['kind:workshop']);
+    if (values[key] === defaultValues[key] && !keepFirstDay && !keepVersion && !keepTitles) return;
     var value = values[key];
     if (typeof value === 'boolean') {
       value = value ? '1' : '0';
@@ -8052,6 +8142,13 @@ function valuesFromLink() {
   if (!params.has('outline-version')) {
     if (params.has('outline')) values.outline = updateOldOutline(values.outline, true);
     if (params.has('project-outline')) values['project-outline'] = updateOldOutline(values['project-outline'], false);
+  }
+  // a link from while How many was a box of its own (12 weeks or 3 sessions when it's not in the link)
+  if (!params.has('titles-version')) {
+    if (values['kind:course']) values.topics = addMissingLines(params.get('topics') || '', params.get('count') || '12', values.unit);
+    if (values['kind:workshop']) {
+      values['session-titles'] = addMissingLines(params.get('session-titles') || '', params.get('session-count') || '3', 'Session');
+    }
   }
   // a link from before Add dates: an empty First day meant no dates
   if (!params.has('use-dates') && values.start === '') values['use-dates'] = false;
@@ -8600,11 +8697,10 @@ function showFieldsFor(kind) {
   document.getElementById('guide-only-fields').hidden = isProject;
   document.getElementById('guide-layout-fields').hidden = !isGuide;
   document.getElementById('outline-label').htmlFor = isProject ? 'project-outline' : 'outline';
-  var outlineHelp = 'A line on its own is a section, "-" is a page in it and an indented "-" is a heading on that page. Pasted lists and headings work.';
-  if (isProject) {
-    outlineHelp = 'A line on its own is a group (or a page, with nothing under it), "-" is a page in it and an indented "-" is a heading on that page. Pasted lists and headings work.';
-  }
-  document.getElementById('outline-help').textContent = outlineHelp;
+  var partName = 'section';
+  if (isProject) partName = 'group';
+  document.getElementById('outline-help').textContent = 'One line per ' + partName +
+    ', typed or pasted. A "-" line under it is a page, and an indented "-" is a heading.';
   document.getElementById('sections-legend').textContent = isProject ? 'Groups and pages' : 'Sections and pages';
   document.getElementById('course-fields').hidden = kind !== 'course';
   document.getElementById('workshop-fields').hidden = !isWorkshop;
@@ -8617,7 +8713,7 @@ function showFieldsFor(kind) {
   document.getElementById('project-pages-fieldset').hidden = !isProject;
   document.getElementById('project-cover-fieldset').hidden = !isProject;
   // a workshop of one session has no Agenda to choose
-  document.getElementById('workshop-agenda-choice').hidden = readSessionCount() === 1;
+  document.getElementById('workshop-agenda-choice').hidden = countLines(readTopics(document.getElementById('session-titles').value), mostSessions) === 1;
   document.getElementById('search-box-name').textContent = kind;
   // a project's license is for its documentation; its code has its own
   var licenseHelp = '';
@@ -8833,7 +8929,6 @@ function update() {
   }
   document.getElementById('start-help').textContent = startHelp;
   document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
-  document.getElementById('each-unit-legend').textContent = 'Each ' + unitName;
   document.getElementById('modules-page-name').textContent = modulesPageTitle(course);
   document.getElementById('modules-page-unit').textContent = unitName;
   document.getElementById('last-viewed-unit').textContent = unitName;
@@ -8844,8 +8939,8 @@ function update() {
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
-  showTitlesHelp('topics', course.topics, course.count, unitName, 'Topic', 'this course');
-  showTitlesHelp('session-titles', course.sessionTitles, course.sessionCount, 'session', 'Title', 'this workshop');
+  showTitlesHelp('topics', course.topics, mostWeeks, unitName, 'A course');
+  showTitlesHelp('session-titles', course.sessionTitles, mostSessions, 'session', 'A workshop');
   showAssignmentsHelp(course, unitName);
   showDownloadDetails();
   showSiteSoon();
@@ -9045,43 +9140,34 @@ document.getElementById('unit').addEventListener('change', function () {
 });
 document.getElementById('course-form').addEventListener('change', offerPreview);
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
-// A change to the headings in Weekly topics or Session titles opens the first week or session it's in, as they only show there
-var headingsBefore = { 'topics': [], 'session-titles': [] };
+// What each week or session had before a change to Weekly topics or Session titles: its topic and headings
+var linesBefore = { 'topics': [], 'session-titles': [] };
 
-function rememberHeadings() {
-  headingsBefore[this.id] = readTopicHeadings(this.value);
+function rememberLines() {
+  linesBefore[this.id] = readTopicBox(this.value);
 }
-document.getElementById('topics').addEventListener('focus', rememberHeadings);
-document.getElementById('session-titles').addEventListener('focus', rememberHeadings);
+document.getElementById('topics').addEventListener('focus', rememberLines);
+document.getElementById('session-titles').addEventListener('focus', rememberLines);
 
-// pageStart: the start of the pages' addresses, such as '#/module-'
-function openChangedHeadings(boxName, count, pageStart) {
-  var before = headingsBefore[boxName];
-  var now = readTopicHeadings(document.getElementById(boxName).value);
-  headingsBefore[boxName] = now;
-  for (var i = 0; i < count; i++) {
-    var headingsWere = String(before[i] || '');
-    var headingsAre = String(now[i] || '');
-    if (headingsAre !== headingsWere) {
+// Opens the first week or session that changed. pageStart: the start of the pages' addresses, such as '#/module-'
+function openChangedLine(boxName, most, pageStart) {
+  var before = linesBefore[boxName];
+  var now = readTopicBox(document.getElementById(boxName).value);
+  linesBefore[boxName] = now;
+  for (var i = 0; i < Math.min(now.length, most); i++) {
+    if (JSON.stringify(now[i]) !== JSON.stringify(before[i])) {
       pageToShow = pageStart + String(i + 1).padStart(2, '0');
       return;
     }
   }
 }
 
-// Pasting a list of topics or session titles sets How many to match. Typing doesn't.
-// (These run before the form's own update below)
-document.getElementById('topics').addEventListener('beforeinput', checkPaste);
-document.getElementById('session-titles').addEventListener('beforeinput', checkPaste);
-document.getElementById('topics').addEventListener('input', function (event) {
-  matchedCounts['topics'] = 0;   // the last paste's message goes
-  if (event.inputType === 'insertFromPaste') matchCount('topics', document.getElementById('count'), 52);
-  openChangedHeadings('topics', Number(document.getElementById('count').value), '#/module-');
+// A change to the topics or session titles opens the page that changed. (These run before the form's own update below)
+document.getElementById('topics').addEventListener('input', function () {
+  openChangedLine('topics', mostWeeks, '#/module-');
 });
-document.getElementById('session-titles').addEventListener('input', function (event) {
-  matchedCounts['session-titles'] = 0;   // the last paste's message goes
-  if (event.inputType === 'insertFromPaste') matchCount('session-titles', document.getElementById('session-count'), 12);
-  openChangedHeadings('session-titles', readSessionCount(), '#/session-');
+document.getElementById('session-titles').addEventListener('input', function () {
+  openChangedLine('session-titles', mostSessions, '#/session-');
 });
 
 document.getElementById('course-form').addEventListener('input', update);

@@ -160,12 +160,17 @@ tips) and, for Docsify-This, its settings. A Starter Kit's own README follows be
 
 ### Courses
 
-Week topics are optional, one a line; `readTopics()` also takes a leading number, as in "3. Review".
+Weekly topics and Session titles set how many weeks or sessions there are, one a line (`countLines`; an emptied box makes
+one), and start filled in, so the box and the preview match. "Week 7" alone is a week without a topic yet, and "3. Review"
+puts a topic in week 3 (`readTopicBox`). A line without a number between "Week 1" and "Week 2" belongs to week 1, and a
+pasted table keeps just its week and topic (`topicFromRow`). A reminder shows while the examples are left (`hasExampleTitles`). Setups and links
+made while How many was a box of its own have no `titles-version`: they get a line for each of their weeks
+(`addMissingLines`), or the examples if the course or workshop was never used (`isUnused`).
 Lines under a topic or session title ("- Reading") are headings on its page (`readTopicBox`): they take the place of the
 usual headings (`weekHeadings`), or of a session's sample activity, and the Agenda lists them. The learning objectives
-stay. A change to the headings opens that page in the preview (`openChangedHeadings`).
-Pasted bullets are left out of every one-per-line box (`withoutBullet`). Pasting a list of titles sets How many to
-match (`matchCount`), lowering it only for a whole new list; typed ones past the last get a message below the box (`showTitlesHelp`).
+stay. A change to a line opens its page in the preview (`openChangedLine`).
+Pasted bullets are left out of every one-per-line box (`withoutBullet`). More than 52 weeks
+or 12 sessions gets a message below the box (`showTitlesHelp`).
 
 - A week's page is headed by just its topic, as in the Open Course Starter Kit; without one, "Week 1 (Jan 4 – 10)".
 - With dates, the sidebar keeps "Week 1 (Jan 4 – 10)" with no topic, as both are often long for the narrow sidebar.

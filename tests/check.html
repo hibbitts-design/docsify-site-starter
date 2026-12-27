@@ -433,6 +433,18 @@ document.getElementById('app').addEventListener('load', function () {
       var found = app.readTopics(pastedLists[style]).join(', ');
       if (found !== 'Alpha, Beta') listDifferences.push(style + ' gives ' + found);
     });
+    // tables, with a tab between cells: [the rows, the topics they give]
+    var tables = [
+      ['Week\tTopic\tReadings\n1\tAlpha\tChapter 1\n2\tBeta\tChapter 2', 'Alpha, Beta'],
+      ['1\tJan 4\tAlpha\n2\tJanuary 11 – 17\tBeta\tEssay', 'Alpha, Beta'],
+      ['Topic\tReadings\nAlpha\tChapter 1\nBeta\tChapter 2', 'Alpha, Beta'],
+      ['Week 1 (Jan 4)\tAlpha\nWeek 2 (Jan 11)\tBeta', 'Alpha, Beta'],
+      ['1\tAlpha\tChapter 1\n2\t\t\n3\tMarketing 2\tQuiz', 'Alpha, , Marketing 2']
+    ];
+    tables.forEach(function (table) {
+      var found = app.readTopics(table[0]).join(', ');
+      if (found !== table[1]) listDifferences.push(JSON.stringify(table[0]) + ' gives ' + found);
+    });
     var titles = app.readTopics('3D Printing\n-5 Degrees\nC# Basics\n4. (Optional) – Review').join(', ');
     if (titles !== '3D Printing, -5 Degrees, C# Basics, (Optional) – Review') listDifferences.push('titles with numbers and signs give ' + titles);
     var assigned = app.readAssignments('- 2. Alpha\n3\tBeta');
@@ -464,6 +476,23 @@ document.getElementById('app').addEventListener('load', function () {
       var found = JSON.stringify([app.readTopics(nestedTopics[style]), app.readTopicHeadings(nestedTopics[style])]);
       if (found !== '[["Alpha","Beta"],[["One","Two"],["Three"]]]') underDifferences.push(style + ' gives ' + found);
     });
+    // lines without a number under numbered weeks: [the list, each week's topic and headings]
+    var numberedWeeks = [
+      ['Week 1\nAlpha\nWeek 2\nBeta', 'Alpha[] Beta[]'],
+      ['Week 1: Alpha\nOne\nTwo\nWeek 2: Beta\nThree', 'Alpha[One,Two] Beta[Three]'],
+      ['Week 1: Alpha\n\nWeek 2: Beta\n\nGamma', 'Alpha[] Beta[] [] Gamma[]'],
+      ['Week 1\nBeta\nWeek 3', '[] Beta[] []'],
+      ['Alpha\nBeta\nWeek 3\nWeek 4', 'Alpha[] Beta[] [] []']
+    ];
+    numberedWeeks.forEach(function (list) {
+      var found = app.readTopicBox(list[0]).map(function (week) { return week.topic + '[' + week.headings + ']'; }).join(' ');
+      if (found !== list[1]) underDifferences.push(JSON.stringify(list[0]) + ' gives ' + found);
+    });
+    // a document's table of contents, with page numbers
+    var contents = app.readOutline('Alpha\t1\n    One\t2\nBeta ...... 5\n    Top 10 . . . . 6');
+    var contentsTitles = contents.map(function (section) { return section.title + '/' + section.pages[0].title; }).join();
+    if (contentsTitles !== 'Alpha/One,Beta/Top 10') underDifferences.push('a table of contents gives ' + contentsTitles);
+
     var lined = app.readTopics(' 9. Alpha\n10. Beta');
     var early = app.readTopics('\n- One\nAlpha').join();
     if (early !== ',One,Alpha') underDifferences.push('a "-" line before any topic gives ' + early);
@@ -785,6 +814,44 @@ document.getElementById('app').addEventListener('load', function () {
     modulesDifferences.push(String(error));
   }
   report('A course\'s Modules page has a card for each week', modulesDifferences);
+
+  // 1b8a. Weekly topics and Session titles set how many weeks or sessions there are, and an older link (from when How many
+  // was a box of its own) gets a line for each of its weeks
+  var filledDifferences = [];
+  try {
+    var start = app.defaultValues;
+    app.history.replaceState(null, '', '#kind:course=1&title=Older&count=3&topics=Cells');
+    var older = app.valuesFromLink();
+    if (older.topics !== 'Cells\nWeek 2\nWeek 3') filledDifferences.push('an older link: ' + JSON.stringify(older.topics));
+    app.history.replaceState(null, '', '#kind:course=1&title=Older&unit=Module');
+    older = app.valuesFromLink();
+    if (app.readTopics(older.topics).length !== 12 || older.topics.indexOf('Module 12') === -1) filledDifferences.push('an older link without a number isn\'t 12 modules');
+    app.history.replaceState(null, '', '#kind:workshop=1&title=Older');
+    older = app.valuesFromLink();
+    if (older['session-titles'] !== 'Session 1\nSession 2\nSession 3') filledDifferences.push('an older workshop link: ' + JSON.stringify(older['session-titles']));
+    // [a list, how many weeks it makes]
+    var lineCounts = [['', 1], ['A\nB', 2], ['A\n\n\n', 1], ['A\n-', 1], ['A\n- Lab\nB', 2], ['A\n\nC', 3], ['A\nWeek 5', 5], ['Week 1\nWeek 2', 2], ['4. D', 4]];
+    lineCounts.forEach(function (pair) {
+      var made = app.countLines(app.readTopics(pair[0]), app.mostWeeks);
+      if (made !== pair[1]) filledDifferences.push(JSON.stringify(pair[0]) + ' makes ' + made + ' weeks, not ' + pair[1]);
+    });
+    if (app.readTopics('A\nWeek 2').join('|') !== 'A|') filledDifferences.push('"Week 2" alone counts as a topic');
+    app.history.replaceState(null, '', '#kind:course=1&title=Newer&titles-version=1');
+    var newer = app.valuesFromLink();
+    if (newer.topics !== start.topics) filledDifferences.push('a new link loses the examples');
+    // a saved course counts as used once it has its own title or is published
+    if (!app.isUnused({ 'kind:guide': true }, 'course')) filledDifferences.push('a course is used when only a guide was made');
+    if (!app.isUnused({ 'kind:course': true, title: 'My Open Course' }, 'course')) filledDifferences.push('a course with the example title counts as used');
+    if (app.isUnused({ 'kind:course': true, title: 'Biology 101' }, 'course')) filledDifferences.push('a course with its own title counts as unused');
+    if (app.isUnused({ 'kind:guide': true, 'published-course': '{}' }, 'course')) filledDifferences.push('a published course counts as unused');
+    if (!app.hasExampleTitles('topics', app.readTopics(start.topics))) filledDifferences.push('there\'s no reminder about the example topics');
+    if (app.hasExampleTitles('topics', ['Introduction', 'Ecosystems'])) filledDifferences.push('one topic in common counts as the examples');
+  } catch (error) {
+    filledDifferences.push(String(error));
+  } finally {
+    app.history.replaceState(null, '', app.location.pathname);
+  }
+  report('Weekly topics and Session titles set how many weeks and sessions there are, for older links too', filledDifferences);
 
   // 1b8b. the sidebar shows topics only in a course without dates, and the Schedule never repeats them in its headings
   var sidebarDifferences = [];
