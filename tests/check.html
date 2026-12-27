@@ -54,8 +54,8 @@ var answers = {
   guide: {
     kind: 'guide', title: 'My Open Guide', description: '', license: 'by-nc', licenseLabel: 'CC BY-NC 4.0',
     sectionLabel: 'Section',
-    outline: 'Getting Started\n- Why This Guide\n- How to Use It\nCore Ideas\n- The First Idea\n- The Second Idea\n' +
-      'Putting It into Practice\n- An Example\n- Further Reading',
+    outline: 'Getting Started\n- Overview\n- Why This Guide\n- How to Use It\nCore Ideas\n- Overview\n- The First Idea\n  - The Main Point\n' +
+      '  - A Closer Look\n  - In Practice\n- The Second Idea\nPutting It into Practice\n- Overview\n- An Example\n- Try It Yourself',
     count: 6, unit: 'Week', topics: [], start: null, sections: [], pages: [], guidePages: ['glossary', 'about'], lms: [],
     customCSS: '', colours: null, destination: 'docsify-this'
   },
@@ -97,10 +97,13 @@ var checkNames = {
 var results = document.getElementById('results');
 var failed = 0;
 
-// An outline's sections and pages in a line, such as "Alpha (One, Two) Beta (Three)"
+// An outline's sections and pages in a line, such as "Alpha (One, Two) Beta (Three)", with any headings after their page,
+// as in "Alpha (One [First, Second], Two)"
 function outlineText(sections) {
   return sections.map(function (section) {
-    var titles = section.pages.map(function (page) { return page.title; });
+    var titles = section.pages.map(function (page) {
+      return page.title + (page.headings.length ? ' [' + page.headings.join(', ') + ']' : '');
+    });
     return section.title + ' (' + titles.join(', ') + ')';
   }).join(' ');
 }
@@ -353,6 +356,63 @@ document.getElementById('app').addEventListener('load', function () {
     outlineDifferences.push(String(error));
   }
   report('An outline pasted as headings, numbers or a list gives the right sections and pages', outlineDifferences);
+
+  // 1b4b2. the same with a third level: the headings on a page
+  var headingDifferences = [];
+  var detailedOutlines = {
+    'Site Starter\'s own': 'Alpha\n- One\n  - First\n  - Second\n- Two\nBeta\n- Three',
+    'pages with a space before them': 'Alpha\n - One\n   - First\n   - Second\n - Two\nBeta\n - Three',
+    'indented with tabs': 'Alpha\n\tOne\n\t\tFirst\n\t\tSecond\n\tTwo\nBeta\n\tThree',
+    'numbers': '1. Alpha\n1.1 One\n1.1.1 First\n1.1.2 Second\n1.2 Two\n2. Beta\n2.1 Three',
+    'a numbered list in a list': '1. Alpha\n   1. One\n      1. First\n      2. Second\n   2. Two\n2. Beta\n   1. Three',
+    'headings': '# Alpha\n## One\n### First\n### Second\n## Two\n# Beta\n## Three',
+    'headings below a title': '# My Book\n## Alpha\n### One\n#### First\n#### Second\n### Two\n## Beta\n### Three',
+    'a list in a list': '- Alpha\n  - One\n    - First\n    - Second\n  - Two\n- Beta\n  - Three',
+    'Google Docs\' list': '* Alpha\n   * One\n      * First\n      * Second\n   * Two\n* Beta\n   * Three',
+    'Word\'s bullets below plain sections': 'Alpha\n•\tOne\no\tFirst\no\tSecond\n•\tTwo\nBeta\n•\tThree'
+  };
+  try {
+    Object.keys(detailedOutlines).forEach(function (style) {
+      var found = outlineText(app.readOutline(detailedOutlines[style]));
+      if (found !== 'Alpha (One [First, Second], Two) Beta (Three)') headingDifferences.push(style + ' gives ' + found);
+    });
+  } catch (error) {
+    headingDifferences.push(String(error));
+  }
+  report('A third level in an outline gives headings on a page', headingDifferences);
+
+  // 1b4b3. someone's own outline: only the pages listed, their headings on them, and no sample text
+  var ownDifferences = [];
+  try {
+    var ownOutline = 'Plants\n- Roses\n  - Climbing\n- Ferns\nTrees\n- Overview\n- Oak\nMoss';
+    var ownPages = app.makePages(Object.assign({}, answers.guide, { outline: ownOutline, guidePages: [] }));
+    var ownFiles = Object.keys(ownPages).filter(function (file) { return /\/[^_]/.test(file); }).join(' ');
+    if (ownFiles !== 'plants/roses.md plants/ferns.md trees/README.md trees/oak.md moss/README.md') ownDifferences.push('a guide\'s pages are ' + ownFiles);
+    if (ownPages['_sidebar.md'] !== '- Plants\n  - [Roses](plants/roses.md)\n  - [Ferns](plants/ferns.md)\n- Trees\n  - [Overview](trees/README.md)\n  - [Oak](trees/oak.md)\n- [Moss](moss/README.md)\n') ownDifferences.push('a guide\'s sidebar is\n' + ownPages['_sidebar.md']);
+    ['](plants/roses.md ":class=button', '## [Plants](plants/roses.md)', '## [Trees](trees/README.md)', '## [Moss](moss/README.md)'].forEach(function (link) {
+      if (ownPages['home.md'].indexOf(link) === -1) ownDifferences.push('a guide\'s home page doesn\'t have ' + link);
+    });
+    if (ownPages['plants/roses.md'].indexOf('## Climbing\n\nWrite this part here.\n') === -1) ownDifferences.push('a guide\'s page doesn\'t have its heading');
+    Object.keys(ownPages).forEach(function (file) {
+      if (/\[!|A First Heading|## An Image/.test(ownPages[file])) ownDifferences.push(file + ' has sample text');
+    });
+    // a heading with the name of something built into JavaScript, as API docs may have
+    var apiPages = app.makePages(Object.assign({}, answers.project, { outline: 'API\n- Classes\n  - constructor' }));
+    if (apiPages['api/classes.md'].indexOf('## constructor\n\nWrite this part here.\n') === -1) ownDifferences.push('a heading called constructor has the wrong text');
+    // headings listed under a page with sample text take its place
+    var ownProject = app.makePages(Object.assign({}, answers.project, { outline: 'Start\n- Installation\n  - On a Mac\n- FAQ' }));
+    if (!/## On a Mac/.test(ownProject['start/installation.md']) || /Before You Start/.test(ownProject['start/installation.md'])) ownDifferences.push('a project page\'s own headings don\'t replace its sample text');
+    if (!/A common question/.test(ownProject['start/faq.md'])) ownDifferences.push('a project\'s FAQ page has no sample text');
+  } catch (error) {
+    ownDifferences.push(String(error));
+  }
+  report('Someone\'s own outline makes just the pages and headings it lists', ownDifferences);
+
+  // 1b4b4. an outline saved before Overview pages and headings were in it makes the same pages as it did then
+  var oldDifferences = [];
+  if (app.updateOldOutline('Alpha\n- One\n  - First\nBeta', true) !== 'Alpha\n- Overview\n- One\n- First\nBeta') oldDifferences.push('a guide\'s outline becomes\n' + app.updateOldOutline('Alpha\n- One\n  - First\nBeta', true));
+  if (app.updateOldOutline('Alpha\n- One\n  - First\nBeta', false) !== 'Alpha\n- One\n- First\nBeta') oldDifferences.push('a project\'s outline gets an Overview');
+  report('An older setup\'s outline keeps its Overview pages', oldDifferences);
 
   // 1b4c. lists pasted into the course and workshop boxes lose their bullets, and numbers go to the right week
   var listDifferences = [];

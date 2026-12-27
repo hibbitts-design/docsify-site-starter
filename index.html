@@ -832,19 +832,26 @@ Activities</textarea>
         <legend id="sections-legend">Sections and pages</legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section; a line starting with "-" is a page in it. Pasted headings and numbered or nested lists work too.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">A line on its own is a section, "-" is a page in it and an indented "-" is a heading on that page. Pasted lists and headings work.</span>
         <textarea id="outline" aria-describedby="outline-help" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
+- Overview
 - Why This Guide
 - How to Use It
 Core Ideas
+- Overview
 - The First Idea
+  - The Main Point
+  - A Closer Look
+  - In Practice
 - The Second Idea
-- The Third Idea
 Putting It into Practice
+- Overview
 - An Example
 - Try It Yourself
 Next Steps
 - Where to Go from Here</textarea>
+        <!-- saved with the outlines, so a setup saved before they worked this way can be told apart (see updateOldOutline) -->
+        <input type="hidden" id="outline-version" value="2">
         <!-- project documentation: its own outline, grouped like most documentation sites (and the Project
              Documentation templates): Getting Started, Guides (how to do things) and Reference (what to look up) -->
         <textarea id="project-outline" aria-describedby="outline-help" rows="10" class="field-input font-mono !text-[15px]" spellcheck="false" hidden>Getting Started
@@ -2774,7 +2781,8 @@ function uniqueName(name, used) {
   return candidate;
 }
 
-// Rewrites a pasted outline in Site Starter's own style: a section on a line, then its pages starting with "- "
+// Rewrites a pasted outline in Site Starter's own style: a section on a line, then its pages starting with "- ", then
+// each page's headings, indented further than the page ("  - ")
 function tidyOutline(text) {
   var lines = wordsOnly(text).split('\n').filter(function (line) { return line.trim() !== ''; });
 
@@ -2787,7 +2795,7 @@ function isIndented(line) {
   return /^\s/.test(line);
 }
 
-// ---- Markdown headings: "# Ecosystems", then "## Food Webs" ----
+// ---- Markdown headings: "# Ecosystems", then "## Food Webs", then "### Food Chains" ----
 
 function isHeading(line) {
   return /^#+\s/.test(line);
@@ -2818,15 +2826,22 @@ function tidyHeadings(lines) {
     sectionLevel = biggestLevel(headings.slice(1));
   }
 
+  // the next biggest headings are pages, and any smaller ones are headings on those pages
+  var belowSections = headings.filter(function (heading) {
+    return headingLevel(heading) > sectionLevel;
+  });
+  var pageLevel = biggestLevel(belowSections);
+
   return lines.map(function (line) {
     if (!isHeading(line)) return line;
     var title = line.replace(/^#+\s+/, '');
-    if (headingLevel(line) === sectionLevel) return title;
-    return '- ' + title;
+    if (headingLevel(line) <= sectionLevel) return title;
+    if (headingLevel(line) === pageLevel) return '- ' + title;
+    return '  - ' + title;
   });
 }
 
-// ---- a list in a list: "- Ecosystems", then "  - Food Webs" ----
+// ---- a list in a list: "- Ecosystems", then "  - Food Webs", then "    - Food Chains" ----
 
 function isNestedList(lines) {
   var allBullets = lines.every(function (line) { return /^[-*•]\s/.test(line.trim()); });
@@ -2838,11 +2853,12 @@ function tidyNestedList(lines) {
   return lines.map(function (line) { return line.replace(/^[-*•]\s+/, ''); });
 }
 
-// ---- numbers: "1. Ecosystems", then "1.1 Food Webs" or an indented "1. Food Webs" ----
+// ---- numbers: "1. Ecosystems", then "1.1 Food Webs" or an indented "1. Food Webs", then "1.1.1 Food Chains" ----
 
 function tidyNumbers(lines) {
   var listNumber = /^\d+[.)]\s+/;        // "1. " or "1) "
-  var pageNumber = /^\d+\.\d[\d.]*\s+/;   // "1.1 "
+  var pageNumber = /^\d+\.\d[\d.]*\s+/;   // "1.1 " (and a heading's "1.1.1 ")
+  var headingNumber = /^\d+\.\d+\.\d/;   // "1.1.1"
   var section = 0;                       // the number of the section we're in
 
   return lines.map(function (line, index) {
@@ -2856,8 +2872,12 @@ function tidyNumbers(lines) {
     }
 
     // a page's number starts with its section's, so a title such as "2.0 Release Notes" stays whole
+    if (headingNumber.test(text) && number === section) return '  - ' + text.replace(pageNumber, '');
     if (pageNumber.test(text) && number === section) return '- ' + text.replace(pageNumber, '');
-    if (listNumber.test(text) && isIndented(line) && index > 0) return '- ' + text.replace(listNumber, '');
+    if (listNumber.test(text) && isIndented(line) && index > 0) {
+      var indent = line.slice(0, line.indexOf(text));   // kept, as it tells a page from a heading
+      return indent + '- ' + text.replace(listNumber, '');
+    }
 
     if (listNumber.test(text)) {
       section = number;
@@ -2874,12 +2894,24 @@ function tidyNumbers(lines) {
   });
 }
 
-// The outline → sections, each with its folder and pages. A line on its own is a section;
-// a line starting with "-" is a page in the section above it.
+// How far in a line is, to tell a page from a heading on it. Word's bullets aren't indented, so its second-level (o or ◦)
+// and third-level (▪) bullets count as further in
+function outlineDepth(line) {
+  var text = line.trim();
+  var spaces = line.slice(0, line.indexOf(text)).replace(/\t/g, '    ');   // a tab counts as 4 spaces
+  var indent = spaces.length;
+  if (/^(o\t|◦)/.test(text)) return indent + 1;
+  if (/^▪/.test(text)) return indent + 2;
+  return indent;
+}
+
+// The outline → sections, each with its folder and pages. A line on its own is a section, a line starting with "-" is a
+// page in the section above it, and one indented further than that page is a heading on it.
 // An outline pasted from Word works too: a bulleted (•, ◦, ▪, –, * or Word's "o") or indented line is a page, and a section's own
 // number, such as "1." or "Chapter 1:", is dropped (each section is numbered for you). See tidyOutline for other styles
 function readOutline(text) {
   var sections = [];
+  var pageDepth = 0;   // how far in the latest page's line is
   tidyOutline(text).split('\n').forEach(function (line) {
     var trimmed = line.trim();
     if (trimmed === '') {
@@ -2891,7 +2923,15 @@ function readOutline(text) {
       if (sections.length === 0) {
         sections.push({ title: 'Getting Started', pages: [] });   // a page before any section
       }
-      sections[sections.length - 1].pages.push({ title: trimmed.replace(bullet, '') || 'Untitled Page' });
+      var sectionPages = sections[sections.length - 1].pages;
+      var latestPage = sectionPages[sectionPages.length - 1];
+      var lineTitle = trimmed.replace(bullet, '');
+      if (latestPage && outlineDepth(line) > pageDepth) {
+        if (lineTitle) latestPage.headings.push(lineTitle);   // further in than the page: a heading on it
+        return;
+      }
+      pageDepth = outlineDepth(line);
+      sectionPages.push({ title: lineTitle || 'Untitled Page', headings: [] });
     } else {
       // "1. Ecosystems", "1) Ecosystems" or "Chapter 1: Ecosystems" → "Ecosystems"
       var title = trimmed.replace(/^((chapter|section|part|unit|module)\s+\d+\s*[:.)–-]?|\d+[.):](?=\s))\s*/i, '');
@@ -2899,17 +2939,59 @@ function readOutline(text) {
     }
   });
   if (sections.length === 0) {
-    sections.push({ title: 'Getting Started', pages: [{ title: 'First Page' }] });
+    sections.push({ title: 'Getting Started', pages: [{ title: 'First Page', headings: [] }] });
   }
   var usedFolders = {};
   sections.forEach(function (section) {
     section.folder = uniqueName(slugify(section.title), usedFolders);
-    var usedFiles = { readme: true };   // README.md is the section's overview
+    var usedFiles = { readme: true };   // README.md is a guide section's overview
     section.pages.forEach(function (page) {
       page.file = uniqueName(slugify(page.title), usedFiles) + '.md';
     });
   });
   return sections;
+}
+
+// A guide's outline, with each section's first page. A page called Overview (when it's first), or a section with no
+// pages, is the README.md in the section's folder
+function readGuideOutline(text) {
+  var sections = readOutline(text);
+  sections.forEach(function (section) {
+    var firstFile = 'README.md';
+    if (section.pages.length) {
+      var first = section.pages[0];
+      if (first.title.toLowerCase() === 'overview') first.file = 'README.md';
+      firstFile = first.file;
+    }
+    section.firstPage = section.folder + '/' + firstFile;
+  });
+  return sections;
+}
+
+// The headings listed under a page in the outline, each with a line to replace
+function outlineHeadings(headings) {
+  return headings.map(function (heading) {
+    var text = 'Write this part here.';
+    if (sampleHeadingText.hasOwnProperty(heading)) text = sampleHeadingText[heading];
+    return '\n## ' + heading + '\n\n' + text + '\n';
+  }).join('');
+}
+
+// Updates an outline saved before Overview pages and headings were listed in it, so it still makes the same pages:
+// every guide section had an Overview, and every indented line was a page
+function updateOldOutline(text, isGuide) {
+  var lines = [];
+  readOutline(text).forEach(function (section) {
+    lines.push(section.title);
+    if (isGuide && section.pages.length) lines.push('- Overview');
+    section.pages.forEach(function (page) {
+      lines.push('- ' + page.title);
+      page.headings.forEach(function (heading) {
+        lines.push('- ' + heading);
+      });
+    });
+  });
+  return lines.join('\n');
 }
 
 // The lines at the end of a guide page outside its reading order (its cover, About …) that hide the sidebar,
@@ -2922,14 +3004,52 @@ var hideSidebar = '<!-- Hides the sidebar on this page -->\n<style>aside.sidebar
 var hidePageToC = '<!-- Hides the Table of Contents on this page -->\n<style>aside.nav { display: none !important; } ' +
   'section.content { justify-content: start !important; }</style>\n';
 
-// A guide's sample longer page, with headings and subheadings that suit most topics
-var sampleLongerPage = 'A longer page is easier to read in parts – rename these headings to suit your topic, and delete any you don\'t need.\n\n' +
-  '## The Main Point\n\nSay it in a sentence or two, for readers who are short of time.\n\n' +
-  '## A Closer Look\n\nExplain it in more detail, with a subheading for each part.\n\n' +
-  '### First Part\n\nStart with what your readers already know.\n\n' +
-  '### Second Part\n\nThen add what\'s new to them.\n\n' +
-  '## In Practice\n\nShow what it looks like, such as a story, a case or an example from your own work.\n\n' +
-  '## Questions to Think About\n\n- Add a question for your readers\n- Add another\n';
+// What to write below each heading of the example outline's longer page, The First Idea
+var sampleHeadingText = {
+  'The Main Point': 'Say it in a sentence or two, for readers who are short of time.',
+  'A Closer Look': 'Explain it in more detail, starting with what your readers already know.',
+  'In Practice': 'Show what it looks like, such as a story, a case or an example from your own work.'
+};
+
+// Sample text for the example outline's pages, by title. Any other page has none.
+// (The callouts move to Grav Open Publishing Space as its own callouts)
+function guideSampleText(title, hasGlossary) {
+  if (title === 'Why This Guide') {
+    // a glossary term, a footnote and References
+    var termSentence = 'This guide is an open educational resource.[^1]\n\n';
+    if (hasGlossary) {
+      termSentence = 'This guide is an [open educational resource](glossary.md?id=glossary-open-educational-resource ' +
+        '"Teaching and learning materials that are free to use and openly licensed.") – a term like this links to its ' +
+        'entry in the glossary and shows its definition.[^1]\n\n';
+    }
+    // two headings, which with References are enough for the Page Table of Contents (it needs three)
+    return termSentence +
+      '## A First Heading\n\nHeadings split a longer page into parts that are easy to scan.\n\n' +
+      '## A Second Heading\n\nAdd a heading for each part of your page, in your own words.\n\n' +
+      '## References\n\n- Author, A. A. (Year). *Title of the work*. Publisher. https://example.org\n\n' +
+      '[^1]: A footnote like this one adds a source or a side note at the bottom of the page.\n';
+  }
+  if (title === 'How to Use It') {
+    return '> [!NOTE]\n> **Exercise**\n>\n> Give your readers something to try – a question to answer or a task to do.\n';
+  }
+  if (title === 'The Second Idea') {
+    return '> [!IMPORTANT]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n';
+  }
+  if (title === 'Try It Yourself') {
+    return '> [!WARNING]\n> **Common Mistake**\n>\n> Point out a mistake people often make, and how to avoid it.\n';
+  }
+  if (title === 'An Example') {
+    return 'A few things a page can have – keep what\'s useful and delete the rest.\n\n' +
+      // the page is in its section's folder and the image in the top-level images folder, and Docsify reads an
+      // image's address from the page's own folder – so it starts with ../ (which works on GitHub and Codeberg too)
+      '## An Image\n\n![Describe the image for readers who can\'t see it](../' + coverImage + ' ":size=50%")\n\n*A caption, if the image needs one.*\n\n' +
+      '## A Table\n\n| Term | What it means | Example |\n| --- | --- | --- |\n| A term | What it means | An example |\n| Another term | What it means | An example |\n\n' +
+      '## A Video\n\n' + exampleVideo + '\n\n' +
+      // Mermaid diagrams work in Docsify-This and every Starter Kit
+      '## A Diagram\n\n```mermaid\nflowchart LR\n  Read --> Discuss --> Apply\n```\n';
+  }
+  return '';
+}
 
 // The glossary's two sample entries
 var sampleGlossaryTerms = [
@@ -2952,7 +3072,7 @@ function guideSectionList(sections, hasPreface, hasGlossary) {
   var list = '';
   if (hasPreface) list += '- **[Preface](preface.md)** – Why this guide was written and how to use it.\n';
   sections.forEach(function (section) {
-    list += '- **[' + section.title + '](' + section.folder + '/README.md)** – Describe this section (' + section.title + ').\n';
+    list += '- **[' + section.title + '](' + section.firstPage + ')** – Describe this section (' + section.title + ').\n';
   });
   if (hasGlossary) list += '- **[Glossary](glossary.md)** – Terms used in this guide.\n';
   return list + '\n';
@@ -2976,8 +3096,8 @@ function guideSectionCards(course, sections, hasPreface, hasGlossary) {
     cards += card + '\n\n' + extraCardImage + '## [Preface](preface.md) <!-- {docsify-ignore} -->\n\nWhy this guide was written and how to use it.\n\n</div>\n\n';
   }
   sections.forEach(function (section, index) {
-    cards += card + '\n\n' + cardImage + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
-      '/README.md) <!-- {docsify-ignore} -->\n\nDescribe this section (' + section.title + ').\n\n</div>\n\n';   // each its own, for find and replace
+    cards += card + '\n\n' + cardImage + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.firstPage +
+      ') <!-- {docsify-ignore} -->\n\nDescribe this section (' + section.title + ').\n\n</div>\n\n';   // each its own, for find and replace
   });
   // then the glossary's card, unnumbered, as in a Pressbooks book
   if (hasGlossary) {
@@ -2987,17 +3107,36 @@ function guideSectionCards(course, sections, hasPreface, hasGlossary) {
   return cards;
 }
 
-// A guide: a cover, then a folder per section with an overview and its pages,
-// laid out like the Open Publishing Starter Kit
+// A guide section's overview, or a section that's a page of its own
+function guideSectionPage(title, numberLine, headings) {
+  var text = '# ' + title + '\n\n' + numberLine + '\n\n';
+  // sample learning objectives, for the example outline's first section
+  if (title === 'Getting Started' && headings.length === 0) {
+    text += '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n';
+  }
+  text += 'Introduce this section – what it covers and what your readers will learn.\n';
+  return text + outlineHeadings(headings);
+}
+
+// A guide page: a line to replace, then its headings from the outline, or any sample text for its title
+function guidePage(page, hasGlossary) {
+  var text = '# ' + page.title + '\n\nWrite this page here – start with a sentence that says what it\'s about.\n';
+  if (page.headings.length) return text + outlineHeadings(page.headings);
+  var sample = guideSampleText(page.title, hasGlossary);
+  if (sample) text += '\n' + sample;
+  return text;
+}
+
+// A guide: a cover, then a folder per section with its pages, laid out like the Open Publishing Starter Kit
 function makeGuidePages(course) {
-  var sections = readOutline(course.outline);
+  var sections = readGuideOutline(course.outline);
   var label = course.sectionLabel || 'Section';   // what sections are called, such as "Chapter"
 
   var pages = {};
   var hasGlossary = course.guidePages.indexOf('glossary') !== -1;
   var hasPreface = course.guidePages.indexOf('preface') !== -1;
-  // where reading starts: the preface, or the first section's overview
-  var firstPage = sections[0].folder + '/README.md';
+  // where reading starts: the preface, or the first section's first page
+  var firstPage = sections[0].firstPage;
   if (hasPreface) {
     firstPage = 'preface.md';
   }
@@ -3022,11 +3161,15 @@ function makeGuidePages(course) {
   cover += hideSidebar;
   pages['home.md'] = cover;
 
-  // the sidebar: the preface, each section's name, its overview and its pages, then the glossary
+  // the sidebar: the preface, each section's name and its pages (or a link, for a section with none), then the glossary
   var sidebar = '';
   if (hasPreface) sidebar += '- [Preface](preface.md)\n';
   sections.forEach(function (section) {
-    sidebar += '- ' + section.title + '\n  - [Overview](' + section.folder + '/README.md)\n';
+    if (section.pages.length === 0) {
+      sidebar += '- [' + section.title + '](' + section.firstPage + ')\n';
+      return;
+    }
+    sidebar += '- ' + section.title + '\n';
     section.pages.forEach(function (page) {
       sidebar += '  - [' + page.title + '](' + section.folder + '/' + page.file + ')\n';
     });
@@ -3039,89 +3182,21 @@ function makeGuidePages(course) {
     pages['preface.md'] = '# Preface\n\nSay why you wrote this guide, who it\'s for and how readers might use it.\n';
   }
 
-  // each section's overview, then its pages
+  // each section's pages
   sections.forEach(function (section, index) {
-    var overview = '# ' + section.title + '\n\n' + label + ' ' + (index + 1) + '\n\n';
-    // learning objectives on the first section only, as an example to repeat where they help
-    if (index === 0) {
-      overview += '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n';
+    var numberLine = label + ' ' + (index + 1);   // such as "Section 1"
+    if (section.pages.length === 0) {
+      pages[section.firstPage] = guideSectionPage(section.title, numberLine, []);
     }
-    pages[section.folder + '/README.md'] = overview + 'Introduce this section – what it covers and what your readers will learn.\n';
     section.pages.forEach(function (page) {
-      pages[section.folder + '/' + page.file] = '# ' + page.title + '\n\nWrite this page here – start with a sentence that says what it\'s about.\n';
+      var file = section.folder + '/' + page.file;
+      if (page.file === 'README.md') {
+        pages[file] = guideSectionPage(section.title, numberLine, page.headings);
+      } else {
+        pages[file] = guidePage(page, hasGlossary);
+      }
     });
   });
-
-  // the guide's first page shows a glossary term (linked at its first use, when there's a glossary) and a footnote, as examples
-  var firstSection = sections[0];
-  var examplePage = firstSection.folder + '/README.md';
-  if (firstSection.pages.length) {
-    examplePage = firstSection.folder + '/' + firstSection.pages[0].file;
-  }
-  var termSentence = 'This guide is an open educational resource.[^1]\n\n';
-  if (hasGlossary) {
-    termSentence = 'This guide is an [open educational resource](glossary.md?id=glossary-open-educational-resource ' +
-      '"Teaching and learning materials that are free to use and openly licensed.") – a term like this links to its ' +
-      'entry in the glossary and shows its definition.[^1]\n\n';
-  }
-  // two headings, which with References are enough for the Page Table of Contents (it needs three)
-  var headings = '## A First Heading\n\nHeadings split a longer page into parts that are easy to scan.\n\n' +
-    '## A Second Heading\n\nAdd a heading for each part of your page, in your own words.\n\n';
-  pages[examplePage] += '\n' + termSentence + headings +
-    // a References section, the heading open textbooks use most
-    '## References\n\n- Author, A. A. (Year). *Title of the work*. Publisher. https://example.org\n\n' +
-    '[^1]: A footnote like this one adds a source or a side note at the bottom of the page.\n';
-
-  // the second section's first page, such as The First Idea, is a longer page to build on. A guide of one or two
-  // sections goes without it, as its pages have other examples (below)
-  if (sections.length > 2 && sections[1].pages.length) {
-    pages[sections[1].folder + '/' + sections[1].pages[0].file] += '\n' + sampleLongerPage;
-  }
-
-  // the next page shows an Exercise and Key Takeaways, callouts that textbooks often have (and that move to
-  // Grav Open Publishing Space as its own callouts)
-  var calloutPage = examplePage;
-  if (firstSection.pages.length > 1) {
-    calloutPage = firstSection.folder + '/' + firstSection.pages[1].file;
-  }
-  // sample callouts, each in its own style and one per page at most, spread through the guide: an exercise on the first
-  // section's second page, key takeaways on the second section's last page, and a common mistake on the third
-  // section's last page (such as How to Use It, The Third Idea and Try It Yourself)
-  var calloutPages = {};
-  function addCallout(section, pageIndex, callout) {
-    if (!section || !section.pages[pageIndex]) return;
-    var file = section.folder + '/' + section.pages[pageIndex].file;
-    if (calloutPages[file]) return;   // one callout per page
-    calloutPages[file] = true;
-    pages[file] += '\n' + callout;
-  }
-  if (firstSection.pages.length > 1) {
-    addCallout(firstSection, 1, '> [!NOTE]\n> **Exercise**\n>\n> Give your readers something to try – a question to answer or a task to do.\n');
-  } else if (firstSection.pages.length) {
-    // just one page: the exercise goes on it (an overview alone keeps only its learning objectives)
-    pages[calloutPage] += '\n> [!NOTE]\n> **Exercise**\n>\n> Give your readers something to try – a question to answer or a task to do.\n';
-  }
-  if (sections[1]) addCallout(sections[1], sections[1].pages.length - 1, '> [!IMPORTANT]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n');
-  if (sections[2]) addCallout(sections[2], sections[2].pages.length - 1, '> [!WARNING]\n> **Common Mistake**\n>\n> Point out a mistake people often make, and how to avoid it.\n');
-
-  // one more page shows a few things a page can have, each with a heading: an image, a table, a video and a diagram.
-  // It's the first page of the third section (or the last, in a shorter guide), such as "An Example", unless that page
-  // already has an example – not a closing section such as Next Steps
-  var showcaseSection = sections[Math.min(2, sections.length - 1)];
-  if (showcaseSection.pages.length) {
-    var showcasePage = showcaseSection.folder + '/' + showcaseSection.pages[0].file;
-    if (showcasePage !== examplePage && showcasePage !== calloutPage) {
-      var showcase = '\nA few things a page can have – keep what\'s useful and delete the rest.\n\n' +
-        // the page is in its section's folder and the image in the top-level images folder, and Docsify reads an
-        // image's address from the page's own folder – so it starts with ../ (which works on GitHub and Codeberg too)
-        '## An Image\n\n![Describe the image for readers who can\'t see it](../' + coverImage + ' ":size=50%")\n\n*A caption, if the image needs one.*\n\n' +
-        '## A Table\n\n| Term | What it means | Example |\n| --- | --- | --- |\n| A term | What it means | An example |\n| Another term | What it means | An example |\n\n' +
-        '## A Video\n\n' + exampleVideo + '\n';
-      // a diagram: Mermaid diagrams work in Docsify-This and every Starter Kit
-      showcase += '\n## A Diagram\n\n```mermaid\nflowchart LR\n  Read --> Discuss --> Apply\n```\n';
-      pages[showcasePage] += showcase;
-    }
-  }
 
   // the glossary: two samples. Each entry is an anchor (for links), the term in bold, then its definition
   if (hasGlossary) {
@@ -3204,8 +3279,10 @@ var projectSamplePages = {
 // The text of one documentation page: its title, then its sample text
 function projectPage(page) {
   var name = page.file.replace('.md', '');
-  var sample = projectSamplePages[name] || 'Write this page here – start with a sentence that says what it\'s about.\n';
-  return '# ' + page.title + '\n\n' + sample;
+  var plain = 'Write this page here – start with a sentence that says what it\'s about.\n';
+  // headings listed in the outline take the place of any sample text
+  if (page.headings.length) return '# ' + page.title + '\n\n' + plain + outlineHeadings(page.headings);
+  return '# ' + page.title + '\n\n' + (projectSamplePages[name] || plain);
 }
 
 // The cover's buttons, as its last lines (Docsify makes the first the main one). An empty main button is Get started,
@@ -3358,8 +3435,8 @@ function projectCards(sections, withIcons, perRow) {
 }
 
 // Project documentation: a plain home page, then groups of pages in the sidebar. It uses the same outline as a
-// guide, but a section with pages is just a heading in the sidebar (no overview page), and a section with no pages
-// is a page of its own, such as Contributing.
+// guide, but Overview is a page like any other, and a section with no pages is a page of its own at the top, such as
+// Contributing.
 function makeProjectPages(course) {
   var sections = readOutline(course.outline);
   var pages = {};
@@ -3396,7 +3473,7 @@ function makeProjectPages(course) {
       // a single page, such as Contributing
       var file = section.folder + '.md';
       sidebar += '- [' + section.title + '](' + file + ')\n';
-      pages[file] = projectPage({ title: section.title, file: file });
+      pages[file] = projectPage({ title: section.title, file: file, headings: [] });
       return;
     }
     // a group: its name, then its pages
@@ -3490,7 +3567,7 @@ function addingLaterNote(course) {
       oldItem = 'its line in `home.md`';
     }
     return 'To add a page later, add its Markdown file to its section\'s folder, then a line for it in `_sidebar.md`. ' +
-      'A new section is a new folder with its own `README.md`, ' + newItem + ' on the cover (`home.md`) and its lines in `_sidebar.md`. ' +
+      'A new section is a new folder with its pages, ' + newItem + ' on the cover (`home.md`) and its lines in `_sidebar.md`. ' +
       'To remove a page, delete its file and its line in `_sidebar.md`; for a whole section, its folder, ' + oldItem + ' and its lines.\n';
   }
   if (course.kind === 'workshop') {
@@ -4531,7 +4608,7 @@ function sampleTextStep(course, folder, format) {
     return 'Replace the sample text on each page – the home page\'s description and About this project' + others + ', and each page\'s sample.';
   }
   var about = course.guidePages.indexOf('about') !== -1 ? ', and the About page (with How to Cite, and Attributions for anything you adapted)' : '';
-  return 'Replace the sample text on each page – the learning objectives, "Write this page here…", the first page\'s sample footnote and reference' + about + '.';
+  return 'Replace the sample text on each page, such as "Write this page here…"' + about + '.';
 }
 
 // A guide's cover: its author and edition lines (so the author isn't left as "Your Name"), and any section card images
@@ -4915,6 +4992,7 @@ var addressBySite = {};   // such as { github: 'https://github.com/…', other: 
 // Codeberg (both when the site isn't known)
 function replaceEverywhereTip(course) {
   var example = 'a name or "Add a learning objective"';
+  if (course.kind === 'guide') example = 'a name or "Write this page here"';
   var unitWord = 'Section';
   if (course.sectionLabel) unitWord = course.sectionLabel;
   if (course.kind === 'course') {
@@ -5602,7 +5680,7 @@ function editSection(course, folder) {
       text += ' The cover page is `_coverpage.md`: its logo is `images/logo.png`, and its last lines are its buttons.';
     }
   } else if (course.kind === 'guide') {
-    text += 'Each page is a Markdown file' + where + '. `home.md` is the cover, and each section has a folder with `README.md` (its overview) and a file per page. ' +
+    text += 'Each page is a Markdown file' + where + '. `home.md` is the cover, and each section has a folder with a file per page (its overview, if it has one, is `README.md`). ' +
       'The sidebar is `_sidebar.md`.';
   } else {
     var examplePage = course.kind === 'workshop' ? 'session-01.md' : 'module-01.md';
@@ -5757,6 +5835,12 @@ function editSection(course, folder) {
     more.push('To add a license later, create ' + footerFile + ' with your license line, such as ' +
       '`This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).`, then ' +
       switchOn + (usesOutline(course.kind) ? ', and copy ' + footerFile + ' into each ' + (course.kind === 'project' ? 'group' : 'section') + '\'s folder' : '') + '.');
+  }
+  // a callout to copy, as pages named in the outline have no sample text to learn from
+  if (usesOutline(course.kind)) {
+    goodToKnow.push('To add a callout, such as an exercise or a tip, start each of its lines with `>`:\n\n' +
+      '```\n> [!NOTE]\n> **Exercise**\n>\n> Give your readers something to try.\n```\n\n' +
+      'For other colors, change `NOTE` to `TIP`, `IMPORTANT` or `WARNING`.');
   }
   // math and diagrams: diagrams always work; math in Docsify-This, or in a Starter Kit with it enabled
   var diagramExample = 'A diagram is a `mermaid` code block, such as:\n\n```mermaid\nflowchart LR\n  Read --> Discuss --> Apply\n```';
@@ -7736,6 +7820,11 @@ function applyValues(values) {
   if ('pages:modules' in values && !('modules-page' in values)) {
     document.getElementById('modules-page').value = oldModulesPage(values['pages:modules'], values['modules-place-choice']);
   }
+  // a setup saved before the outline listed Overview pages and headings
+  if (!('outline-version' in values)) {
+    if ('outline' in values) document.getElementById('outline').value = updateOldOutline(values.outline, true);
+    if ('project-outline' in values) document.getElementById('project-outline').value = updateOldOutline(values['project-outline'], false);
+  }
   // a setup saved while a guide could have 3 section cards per row
   if (values['section-per-row'] === '3') document.getElementById('section-per-row').value = '2';
   // a setup saved while a project's home page had a Cards tick box: unticked now means the list
@@ -7806,7 +7895,10 @@ function answersLink() {
     if (key.indexOf('published-') === 0) return;   // the sharer's own published repository, like the repo address
     // a course's first day is always in the link, as the page's own (a sample date) changes with today's date
     var keepFirstDay = key === 'start' && values['kind:course'];
-    if (values[key] === defaultValues[key] && !keepFirstDay) return;
+    // a changed outline needs its version in the link, as a link without one has an older outline
+    var outlineChanged = values.outline !== defaultValues.outline || values['project-outline'] !== defaultValues['project-outline'];
+    var keepVersion = key === 'outline-version' && outlineChanged;
+    if (values[key] === defaultValues[key] && !keepFirstDay && !keepVersion) return;
     var value = values[key];
     if (typeof value === 'boolean') {
       value = value ? '1' : '0';
@@ -7858,6 +7950,11 @@ function valuesFromLink() {
   if (params.has('pages:modules') && !params.has('modules-page')) {
     values['modules-page'] = oldModulesPage(params.get('pages:modules') === '1', params.get('modules-place-choice'));
     found = true;
+  }
+  // a link from before the outline listed Overview pages and headings (one with the example outline gets the new example)
+  if (!params.has('outline-version')) {
+    if (params.has('outline')) values.outline = updateOldOutline(values.outline, true);
+    if (params.has('project-outline')) values['project-outline'] = updateOldOutline(values['project-outline'], false);
   }
   // a link from before Add dates: an empty First day meant no dates
   if (!params.has('use-dates') && values.start === '') values['use-dates'] = false;
@@ -8406,9 +8503,9 @@ function showFieldsFor(kind) {
   document.getElementById('guide-only-fields').hidden = isProject;
   document.getElementById('guide-layout-fields').hidden = !isGuide;
   document.getElementById('outline-label').htmlFor = isProject ? 'project-outline' : 'outline';
-  var outlineHelp = 'A line on its own is a section; a line starting with "-" is a page in it. Pasted headings and numbered or nested lists work too.';
+  var outlineHelp = 'A line on its own is a section, "-" is a page in it and an indented "-" is a heading on that page. Pasted lists and headings work.';
   if (isProject) {
-    outlineHelp = 'A line on its own is a group in the sidebar; a line starting with "-" is a page in it. A line with no pages under it is a page of its own. Pasted headings and numbered or nested lists work too.';
+    outlineHelp = 'A line on its own is a group (or a page, with nothing under it), "-" is a page in it and an indented "-" is a heading on that page. Pasted lists and headings work.';
   }
   document.getElementById('outline-help').textContent = outlineHelp;
   document.getElementById('sections-legend').textContent = isProject ? 'Groups and pages' : 'Sections and pages';
@@ -8770,10 +8867,11 @@ document.getElementById('project-outline').addEventListener('input', function ()
 });
 
 // Continue reading only shows once a page has been read, so switching it on gives the preview an example place to go
-// back to, the first section, so the link shows right away
+// back to, the first section's first page, so the link shows right away
 function showExamplePlace() {
-  var firstSection = readOutline(document.getElementById('outline').value)[0];
-  var place = { path: '/' + firstSection.folder + '/README', title: firstSection.title };
+  var firstPage = readGuideOutline(document.getElementById('outline').value)[0].firstPage;
+  var heading = pages[firstPage].match(/^# (.+)$/m);
+  var place = { path: '/' + firstPage.replace('.md', ''), title: heading[1] };
   previewStorage['docsify-keep-my-place|example'] = JSON.stringify(place);
 }
 document.getElementById('keep-my-place').addEventListener('input', function () {

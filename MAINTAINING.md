@@ -139,7 +139,7 @@ too. Otherwise Site Starter carries on without an error, but courses or guides l
 ### The pages it makes
 
 The generated pages follow each kit's layout: one page per week or module for courses, and for guides a cover
-(`home.md`), a folder per section with a `README.md` overview, and a `_footer.md` copy in each section folder
+(`home.md`), a folder per section, and a `_footer.md` copy in each section folder
 (Docsify's footer plugin only looks in the current page's folder).
 
 With the Page Table of Contents on, a course's or workshop's `home.md` ends with a comment and a `<style>` line that hide
@@ -187,6 +187,14 @@ sessions raises How many to match (`raiseCount`); typed ones past the last get a
 
 ### Guides
 
+- **The outline lists everything a guide or project documentation gets** (`readOutline`): a line is a section, `-` a page in
+  it, and a `-` indented further than that page a heading on it. No other pages are added, and sample text is only on the
+  example outline's own pages, matched by title (`guideSampleText`, `projectSamplePages`). Headings listed under a
+  page take the place of its sample text.
+- A section's first page called Overview is its folder's `README.md`, as is a section with no pages
+  (`readGuideOutline`). A section without an Overview has just its name in the sidebar, and its card goes to its first page.
+- Setups and links from before the outline worked this way have no `outline-version`: `updateOldOutline` adds their
+  Overview lines and keeps indented lines as pages, so updating a published site doesn't remove any.
 - A guide's Preface (off by default) is `preface.md`: first in the sidebar and the first card, and Start Reading
   goes to it.
 
@@ -194,7 +202,7 @@ sessions raises How many to match (`raiseCount`); typed ones past the last get a
 
 - The Project documentation card (kind `project`) uses the Open Publishing Starter
   Kit and its own outline box (`project-outline`), read by the same `readOutline`: a section with pages is a group in the
-  sidebar (a folder, with no overview page), and a section with none is a page of its own, such as `contributing.md`
+  sidebar (a folder), and a section with none is a page of its own, such as `contributing.md`
   (`makeProjectPages`). `home.md` is a plain page with the sidebar showing, not a cover.
 - `tidyOutline` rewrites an outline pasted in another style (Markdown headings, a list in a list, or numbers such as
   1.1) in Site Starter's own, before `readOutline` reads it. The box itself keeps what was pasted.
