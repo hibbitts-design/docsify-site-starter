@@ -630,7 +630,7 @@
       <fieldset aria-describedby="units-help">
         <legend>Weeks, modules or units</legend>
         <!-- the one set of answers that's slow to change after the download: the name and dates are on many pages -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="units-help">Best answered first – they show on many pages.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="units-help">Add a line for each in Weekly topics, below.</span>
         <!-- how many there are comes from Weekly topics, which has a line for each -->
         <label class="sr-only" for="unit">Called</label>
         <select id="unit" class="field-input" style="width:auto">
@@ -1142,7 +1142,7 @@ Changelog</textarea>
   <!-- the download -->
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]" id="download-card">
     <h2 class="text-[19px] font-semibold mb-1">Looks right? Publish it</h2>
-    <p id="destination-intro" class="text-[16px] text-stone-500 dark:text-stone-400 mb-4">Choose your kind of site – not sure? Start with a Docsify-This site; your pages can move to your own site later.</p>
+    <p id="destination-intro" class="text-[16px] text-stone-500 dark:text-stone-400 mb-4">Choose how to publish – not sure? Start with a Docsify-This site; your pages can move to your own site later.</p>
     <!-- the same cards as "What would you like to start?": each is a radio button underneath, hidden visually -->
     <div id="destination-cards" class="kind-cards mb-4" role="radiogroup" aria-label="Your kind of site">
       <label class="kind-card">
@@ -8932,6 +8932,7 @@ function update() {
   // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
+  document.getElementById('units-help').textContent = 'Add a line for each in ' + topicsLabel + ', below.';
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
   showTitlesHelp('topics', course.topics, mostWeeks, unitName, 'A course');
   showTitlesHelp('session-titles', course.sessionTitles, mostSessions, 'session', 'A workshop');
