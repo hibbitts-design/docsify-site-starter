@@ -223,7 +223,7 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   Cards puts a card for each group (to its first page) or page of its own on
   `home.md`, in Docsify-This's `card-list` layout, or `card-list-rows` with 1 per row, where icons sit beside the titles (`projectCards`). A Changelog page stays in the
   sidebar only: it's rarely where people start, and the example's other four cards make two even rows on a wide screen. Icons on the cards (a Font Awesome icon before each title, matched to its words by `cardIcon`,
-  file-lines when none match; in Docsify's short form at the start of the title's link, such as `[:fas fa-rocket: Getting Started](...)`, which the list's `card-icons-above`
+  a folder for a section or file-lines for a single page when none match; in Docsify's short form at the start of the title's link, such as `[:fas fa-rocket: Getting Started](...)`, which the list's `card-icons-above`
   class shows on its own line above the title, a little larger, in the theme colour) is a sub-choice shown with the cards, on at first. Each card starts with a line matched to its title the same way (`cardLine`), or "Describe this part here."
   The list's `card-titles-plain` class (in `docsify-v5-core.css`) shows the linked titles in the heading colour; while a
   card is hovered or focused, its title is underlined and its border takes the theme colour. `<!-- {docsify-ignore} -->` keeps the card titles out of the sidebar.

@@ -738,8 +738,17 @@ document.getElementById('app').addEventListener('load', function () {
     var rocket = '## [:fas fa-rocket: Getting Started](';
     if (iconCards.indexOf(rocket) === -1) cardDifferences.push('Getting Started has no rocket icon:\n' + iconCards);
     if (iconCards.indexOf('<div class="card-list card-titles-plain card-icons-above">') === -1) cardDifferences.push('the icons aren\'t set to sit above the titles (card-icons-above)');
-    if (app.cardIcon('Documentation') !== 'book' || app.cardIcon('Contributing') !== 'handshake' || app.cardIcon('Changelog') !== 'clock-rotate-left') cardDifferences.push('a card title gets the wrong icon');
-    if (app.cardIcon('Roadmap') !== 'file-lines') cardDifferences.push('a title with no match doesn\'t get file-lines');
+    var titleIcons = {
+      'Quick Start': 'rocket', 'Documentation': 'book', 'API Reference': 'terminal', 'Reference': 'sliders', 'Contributing': 'handshake',
+      'Changelog': 'clock-rotate-left', 'Tutorials': 'graduation-cap', 'Core Concepts': 'lightbulb', 'Architecture': 'sitemap', 'Roadmap': 'map'
+    };
+    Object.keys(titleIcons).forEach(function (title) {
+      var icon = app.cardIcon({ title: title, pages: [] });
+      if (icon !== titleIcons[title]) cardDifferences.push(title + ' gets the icon ' + icon);
+    });
+    // no match ("Starter" isn't "start"): a folder for a section with pages, or a page for a page of its own
+    if (app.cardIcon({ title: 'Starter Kits', pages: [{ title: 'One' }] }) !== 'folder') cardDifferences.push('a section with no match doesn\'t get a folder');
+    if (app.cardIcon({ title: 'Starter Kits', pages: [] }) !== 'file-lines') cardDifferences.push('a page with no match doesn\'t get file-lines');
     // each card's starting line: picked by its title, with a line asking for one when no title matches
     if (iconCards.indexOf('Take your first steps with the project.') === -1) cardDifferences.push('the Getting Started card doesn\'t get its line');
     if (app.cardLine('Roadmap') !== 'Describe this part here.') cardDifferences.push('a title with no match doesn\'t ask for a line');

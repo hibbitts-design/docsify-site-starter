@@ -3533,28 +3533,36 @@ function logoPlaceholder(course) {
   return bannerCache[key];
 }
 
-// A card's icon, from words in its title, such as rocket for Getting Started (file-lines when none match): the name
-// of a free Font Awesome icon, which the kits and Docsify-This already load
+// A card's icon, from words in its title, such as rocket for Getting Started: the name of a free Font Awesome icon,
+// which the kits and Docsify-This already load. The first pattern that matches is used. (\b is the edge of a word, so
+// "Starter Kits" doesn't count as "start")
 var cardIcons = [
-  [/start|install|quick/i, 'rocket'],
+  [/\bstart(ed)?\b|install|quick/i, 'rocket'],
+  [/\bapi\b|command/i, 'terminal'],
   [/guide|documentation|usage/i, 'book'],
   [/reference|config|setting|option/i, 'sliders'],
   [/faq|question/i, 'circle-question'],
   [/troubleshoot|help|support/i, 'screwdriver-wrench'],
   [/contribut/i, 'handshake'],
-  [/changelog|release|news|version/i, 'clock-rotate-left']
+  [/changelog|release|news|version/i, 'clock-rotate-left'],
+  [/tutorial|example/i, 'graduation-cap'],
+  [/concept|overview|\babout\b/i, 'lightbulb'],
+  [/architecture|design/i, 'sitemap'],
+  [/roadmap|\bplans?\b/i, 'map']
 ];
-function cardIcon(title) {
+// Other titles get a folder for a section with pages, or a page for a page of its own
+function cardIcon(section) {
   for (var i = 0; i < cardIcons.length; i++) {
-    if (cardIcons[i][0].test(title)) return cardIcons[i][1];
+    if (cardIcons[i][0].test(section.title)) return cardIcons[i][1];
   }
+  if (section.pages.length) return 'folder';
   return 'file-lines';
 }
 
 // A starting line for each card, picked the same way as its icon: the first pattern that matches the title. Other
 // titles get a line asking for one
 var cardLines = [
-  [/start|install|quick/i, 'Take your first steps with the project.'],
+  [/\bstart(ed)?\b|install|quick/i, 'Take your first steps with the project.'],
   [/guide|documentation|usage/i, 'Step-by-step help with common tasks.'],
   [/reference|config|setting|option/i, 'Settings, options and answers to common questions.'],
   [/faq|question/i, 'Answers to common questions.'],
@@ -3609,7 +3617,7 @@ function projectCards(sections, withIcons, perRow) {
     // Docsify's Font Awesome short form, such as :fas fa-rocket:, at the start of the title's link, so each card is one
     // link, in the theme colour
     if (withIcons) {
-      icon = ':fas fa-' + cardIcon(section.title) + ': ';
+      icon = ':fas fa-' + cardIcon(section) + ': ';
     }
     cards += '<div class="card">\n\n' +
       '## [' + icon + section.title + '](' + link + ') <!-- {docsify-ignore} -->\n\n' +
