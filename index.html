@@ -2234,10 +2234,10 @@ function makePages(course) {
   if (course.kind === 'project') {
     return makeProjectPages(course);
   }
-  if (course.kind === 'workshop') {
-    return makeWorkshopPages(course);
-  }
-  return makeCoursePages(course);
+  var pages = course.kind === 'workshop' ? makeWorkshopPages(course) : makeCoursePages(course);
+  // the home page is for finding your way around, as the sidebar is, so it goes without a Table of Contents
+  if (course.pageToC) pages['home.md'] += '\n' + hidePageToC;
+  return pages;
 }
 
 // The license line at the bottom of every page ('' with no license)
@@ -2917,6 +2917,11 @@ function readOutline(text) {
 var hideSidebar = '<!-- Hides the sidebar on this page -->\n<style>aside.sidebar, button.sidebar-toggle { display: none !important; } ' +
   'section.content { left: 0 !important; transition: none !important; }</style>\n';
 
+// The same for the Page Table of Contents, on a course's or workshop's home page (see makePages). The second style
+// keeps the text starting at the same place as on the other pages
+var hidePageToC = '<!-- Hides the Table of Contents on this page -->\n<style>aside.nav { display: none !important; } ' +
+  'section.content { justify-content: start !important; }</style>\n';
+
 // The glossary's two sample entries
 var sampleGlossaryTerms = [
   { term: 'Open educational resource', id: 'glossary-open-educational-resource',
@@ -3166,7 +3171,8 @@ var projectSamplePages = {
   'quick-start': 'The shortest path to something working – a few steps people can follow in a minute or two.\n\n' +
     '1. Do the first thing\n2. Do the next thing\n3. See the result\n',
   'how-it-works': 'How your project works behind the scenes – its main parts and how they fit together.\n',
-  'usage': 'How to use your project day to day, with an example for each common task.\n',
+  'usage': 'How to use your project day to day.\n\n## Everyday Tasks\n\nThe things people do most often, step by step.\n\n' +
+    '## Examples\n\nOne or two real examples to learn from or copy.\n\n## Tips\n\nAdvice that saves people time.\n',
   'configuration': 'The settings people can change, what each one does and its default.\n\n' +
     '| Setting | What it does | Default |\n| --- | --- | --- |\n| `example` | Describe the setting | `true` |\n',
   'faq': 'Answers to questions people often ask.\n\n### A common question?\n\nIts answer.\n\n### Another common question?\n\nIts answer.\n\n### One more common question?\n\nIts answer.\n',
@@ -8438,7 +8444,7 @@ function showFieldsFor(kind) {
   }
   photoFieldset.hidden = isProject || kind === 'course';
   // the most useful options inside for each kind of site, starting with its additional pages.
-  // Short enough for one line; a phone shows "…" in place of the rest, for two lines
+  // Short enough for two lines in most windows; a phone shows "…" in place of the rest, for two lines
   var moreOptions = 'additional pages, modules list, favicon';
   if (document.getElementById('unit').value === 'Unit') moreOptions = 'additional pages, units list, favicon';
   var restOfOptions = ', CSS and more';

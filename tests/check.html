@@ -622,6 +622,8 @@ document.getElementById('app').addEventListener('load', function () {
     if (app.webPageBuilderLink(withToC, coursePages, 'HOME').indexOf(tocSettings) === -1) tocDifferences.push('the Web Page Builder link doesn\'t have it');
     if (app.embedAddress(withToC).indexOf('&toc=true') === -1) tocDifferences.push('the embedded page doesn\'t have it');
     if (app.docsifyThisLink(answers.course, coursePages, 'BASE').indexOf('toc') !== -1) tocDifferences.push('the site link has it when it\'s off');
+    if (coursePages['home.md'].indexOf(app.hidePageToC) === -1) tocDifferences.push('a course\'s home page still shows it');
+    if (app.makePages(answers.course)['home.md'].indexOf(app.hidePageToC) !== -1) tocDifferences.push('the home page hides it when it\'s off');
   } catch (error) {
     tocDifferences.push(String(error));
   }
