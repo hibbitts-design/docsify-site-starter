@@ -739,7 +739,7 @@ document.getElementById('app').addEventListener('load', function () {
     if (iconCards.indexOf(rocket) === -1) cardDifferences.push('Getting Started has no rocket icon:\n' + iconCards);
     if (iconCards.indexOf('<div class="card-list card-titles-plain card-icons-above">') === -1) cardDifferences.push('the icons aren\'t set to sit above the titles (card-icons-above)');
     var titleIcons = {
-      'Quick Start': 'rocket', 'Documentation': 'book', 'API Reference': 'terminal', 'Reference': 'sliders', 'Contributing': 'handshake',
+      'Quick Start': 'rocket', 'Documentation': 'book', 'API Reference': 'terminal', 'APIs': 'terminal', 'Reference': 'sliders', 'Contributing': 'handshake',
       'Changelog': 'clock-rotate-left', 'Tutorials': 'graduation-cap', 'Core Concepts': 'lightbulb', 'Architecture': 'sitemap', 'Roadmap': 'map'
     };
     Object.keys(titleIcons).forEach(function (title) {
