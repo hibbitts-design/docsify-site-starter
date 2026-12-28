@@ -7166,9 +7166,8 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
       '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button><span class="sr-only" role="status"></span>' +
     '</p>' +
     firstEdit +
-    // where everything went: the files are theirs, not Site Starter's
-    '<p class="mt-3 publish-files"><strong>Your files:</strong> ' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) +
-      ' – yours to keep, edit and reuse anywhere.</p>' +
+    // where everything went
+    '<p class="mt-3 publish-files"><strong>Your files:</strong> ' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</p>' +
     accountNote +
     replacedPicturesNote(forCourse);
 }
