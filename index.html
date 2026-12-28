@@ -194,7 +194,8 @@
     font-weight: 700; text-decoration: none; }
   #next-steps .publish-open:hover { background: #15803d; }
   /* long addresses wrap at a hyphen or slash where they can, and anywhere only if they must (phones) */
-  .publish-files a { word-break: normal; overflow-wrap: anywhere; }
+  /* inline-block: a link too long to fit beside its label moves to the next line in one piece */
+  .publish-files a { display: inline-block; word-break: normal; overflow-wrap: anywhere; }
   .publish-status[data-kind="problem"] { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
   .publish-status[data-kind] a, .publish-status[data-kind] button { color: inherit; }
   @media (prefers-color-scheme: dark) {
@@ -7124,9 +7125,10 @@ function setConfirmShown(shown) {
   document.getElementById('publish-help').hidden = shown;
 }
 
+// A link that opens in a new tab (&nbsp; keeps its arrow on the same line as the end of its text)
 function linkHtml(address, text) {
   return '<a href="' + escapeHtml(address) + '" target="_blank" rel="noopener" class="underline underline-offset-2 break-all">' + escapeHtml(text) +
-    ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>';
+    '&nbsp;<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>';
 }
 
 // Right after publishing: a link to the first page's Markdown file, where the pencil edits it as for any page
