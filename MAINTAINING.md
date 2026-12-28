@@ -285,9 +285,10 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   (`firstEditNote`). A later visit leaves it out, as the form may no longer match the published pages, and so does Replace.
 - **The update link.** For a repository published to GitHub from here (not one typed in by hand), the README's tips
   give its update link (`?replace=…`), and Save a copy says to open that link, then the saved file, to update it
-  from another browser. Once published, "Changed the form above? Update your guide" sits just below the box,
-  and says it replaces all the files, including pages edited on GitHub. Publish as a separate guide (a new
-  repository, from the form as it is now) is a line of its own.
+  from another browser. Once published, "Changed the form above?" sits just below the box, with two choices that
+  use the form as it is now: Update your guide (GitHub only; replaces all the files, right there, with the same checks
+  and confirm step as `?replace=…`, in `updatePublishedSite`) and Publish as a separate guide (a new repository). A link
+  below them downloads the files as a zip, such as to upload only the new ones.
 - **Replace** (GitHub only): with `?replace=your-name/your-repo` (or `#replace=…`) in the address, Publish replaces
   every file in that repository in one commit instead of creating one. It only works on the signed-in person's own
   repository, on `main`, with a "Publish from Docsify Site Starter" commit among its latest 100. The confirm step

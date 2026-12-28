@@ -179,6 +179,9 @@
   #next-steps .text-link { color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
     text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
   #next-steps .text-link:hover { text-decoration-color: currentColor; }
+  /* the choices after publishing: Update and Publish as a separate guide */
+  .publish-choices { list-style: disc; margin-top: 0.25rem; padding-left: 1.25rem; }
+  .publish-choices li { margin-top: 0.375rem; }
   /* the status line takes no space while it's empty, so the link stays close to the button */
   .publish-status:empty { display: none; }
   /* while publishing, and once it's done or stopped: a box that stands out from the help text around it */
@@ -422,7 +425,7 @@
   .pv-tree .dim { color: #64748b; }
   @media (prefers-color-scheme: dark) { .pv-tree .dim { color: #94a3b8; } }
   /* the link to the Docsify-This Web Page Builder: a light label in the Builder's own purple, so the colour follows the click */
-  /* the update link's words wrap between words, not mid-word as long addresses can */
+  /* these links' words wrap between words, not mid-word as long addresses can */
   .publish-later a { word-break: normal; }
   /* the page styling step shows only once published, as it opens the published files in the Web Page Builder */
   #making-it-yours:not(.is-published) .styling-step { display: none; }
@@ -1214,11 +1217,17 @@ Changelog</textarea>
           <p id="publish-sign-out" class="text-[16px] text-stone-500 dark:text-stone-400 mt-2"></p>
         </div>
         <div id="publish-status" class="publish-status mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed" role="status" aria-live="polite"></div>
-        <!-- after Done, in place of the name and button above: updating the same repository (GitHub), or publishing again,
-             which makes a second repository -->
+        <!-- after Done, in place of the name and button above: what to do with a changed form -->
         <div id="publish-again-line" class="publish-later mt-3 text-[16px]" hidden>
-          <p id="publish-update" class="mb-3" hidden></p>
-          <button type="button" id="publish-again" class="text-link text-left" hidden>Publish as a separate guide</button>
+          <p id="publish-choices-label"><strong>Changed the form above?</strong></p>
+          <ul class="publish-choices" aria-labelledby="publish-choices-label">
+            <!-- the same repository, for a site published to GitHub from here -->
+            <li id="publish-update" hidden><button type="button" id="publish-update-button" class="text-link">Update your guide</button>
+              – replaces all its files, including any edits on GitHub</li>
+            <!-- a second repository (or, with ?replace=…, Replace again) -->
+            <li><button type="button" id="publish-again" class="text-link text-left">Publish as a separate guide</button></li>
+          </ul>
+          <button type="button" id="publish-download" class="text-link block text-left mt-3">Download the files as a zip</button>
         </div>
         <!-- the repository last published from here, one for each kind (saved with the form) -->
         <input type="hidden" id="published-guide" value="">
@@ -5365,11 +5374,11 @@ function showAlreadyPublished() {
       'new to the one you have, download its files as a zip from this card and upload only the new files, so the pages you\'ve ' +
       'changed stay as they are.';
   }
-  // published to GitHub from here: the update link (or Replace) is simpler while no pages have been edited on GitHub
+  // published to GitHub from here: Update your guide (or Replace) is simpler while no pages have been edited on GitHub
   var isReplacing = replaceRepo !== null && publishSite === 'github';
   var hasUpdateLink = publishSite === 'github' && rememberedPublish() !== null;
   if (withPublish && (isReplacing || hasUpdateLink)) {
-    var updateWay = 'use the update link above';
+    var updateWay = 'use Update your ' + course.kind + ' above';
     if (isReplacing) updateWay = 'use Replace on GitHub';
     published = '<strong>Already published?</strong> While you\'re still setting it up, ' + updateWay + '. Once you\'ve edited ' +
       'pages on GitHub, download its files as a zip from this card and upload only the new files, so those pages stay as they are.';
@@ -5386,7 +5395,7 @@ function showAlreadyPublished() {
     published += ' A new color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
   }
   // once published, the steps above say how to edit and change it, so only Teaching it again is left
-  if (!document.getElementById('publish-again').hidden) published = '';
+  if (document.getElementById('publish-start-area').hidden) published = '';
   if (course.kind === 'course' && course.start) {
     // the setup is what a new term's download comes from, and a browser's copy may be gone by then
     published += ' <strong>Teaching it again next term?</strong> Save a copy of your setup now, then see "Teaching it again" in the README.';
@@ -7194,13 +7203,17 @@ function errorMessage(error, site, owner, name, repoCreated) {
     'popup-closed': 'The ' + site.name + ' sign-in window was closed before signing in finished – nothing was created. Try again when you\'re ready.',
     'not-set-up': 'Publishing to ' + site.name + ' isn\'t available right now – download the zip and set it up yourself instead (the link below).',
     'no-token': site.name + ' didn\'t complete the sign-in – try again.',
-    // replacing a repository's files (?replace=…): nothing was changed
+    // replacing a repository's files (?replace=… or Update your guide): nothing was changed
+    'choice-changed': 'The kind of site or where to publish it changed while updating, so nothing was changed.',
     'not-your-repo': 'You\'re signed in as <strong>' + escapeHtml(owner) + '</strong>, so only your own repositories can be replaced – nothing was changed.',
     'no-such-repo': 'There\'s no repository named <code>' + escapeHtml(owner + '/' + name) + '</code> on GitHub – check the ?replace part of the address. Nothing was changed.',
     'not-main': 'Site Starter replaces files on a repository\'s <code>main</code> branch, and this one uses another – nothing was changed.',
     'not-from-site-starter': 'Site Starter only replaces repositories it published, and <code>' + escapeHtml(owner + '/' + name) + '</code> isn\'t one of them – nothing was changed.',
     'too-many-changes': '<code>' + escapeHtml(owner + '/' + name) + '</code> has over 100 changes since Site Starter published it, if it did – too many to replace safely, so nothing was changed.'
   };
+  if (isUpdatingHere) {
+    known['no-such-repo'] = '<code>' + escapeHtml(owner + '/' + name) + '</code> isn\'t on GitHub any more – it may have been renamed or deleted.';
+  }
   // the form saves as it's filled in, so whatever went wrong, the setup is still here to try again with
   var stillSaved = ' Your setup is still saved here.';
   if (known[error.message]) return known[error.message] + stillSaved;
@@ -7259,6 +7272,7 @@ function insideAnotherSite() {
 // replaces every file in that GitHub repository (one Site Starter published) instead of creating a new one.
 // Read now, before loadAnswers() tidies the address. null when it isn't there.
 var replaceRepo = null;
+var isUpdatingHere = false;   // true while Update your guide replaces the files, on this page
 // the answers as they were last replaced, so a change after that can bring the button back ('' before replacing)
 var replacedAnswers = '';
 var changesReadyText = 'Your changes are ready – choose Replace on GitHub to update your site with them.';
@@ -7440,7 +7454,7 @@ function confirmReplace(owner, name, laterChanges, changedFiles, switchPagesOff,
     document.getElementById('publish-confirm-text').innerHTML +=
       ' Its Docsify-This link <strong>will stop working</strong>, and its Starter Kit site has a new address' + linksNote;
   }
-  document.getElementById('publish-yes').textContent = 'Replace now';
+  document.getElementById('publish-yes').textContent = isUpdatingHere ? 'Update now' : 'Replace now';
   setConfirmShown(true);
   document.getElementById('publish-yes').focus();
   return new Promise(function (resolve) {
@@ -7484,6 +7498,7 @@ async function finishReplaceOnGitHub(token, owner, name, forCourse) {
 }
 
 // useExampleTitle: true once someone with an empty title box has chosen to publish with the example title (see below)
+// Returns 'cancelled' if they changed their mind, so Update your guide can bring the published box back
 async function publishSiteNow(useExampleTitle) {
   var button = document.getElementById('publish-start');
   if (button.getAttribute('aria-disabled') === 'true') return;   // already publishing
@@ -7503,6 +7518,7 @@ async function publishSiteNow(useExampleTitle) {
   if (titleBox.value.trim() === '' && !useExampleTitle) {
     var exampleTitle = exampleTitles[course.kind];
     var titleGoes = 'it goes on every page and in the repository\'s name';
+    var isUpdate = isUpdatingHere;   // kept, as it's false again by the time a button here is chosen
     if (replaceRepo) titleGoes = 'it goes on every page';   // replacing: the repository keeps its name
     showPublishStatus('Your ' + course.kind + ' has no title yet – ' + titleGoes + '. ' +
       '<span class="block mt-2"><button type="button" id="publish-add-title" class="underline underline-offset-2">Add a title</button> · ' +
@@ -7511,7 +7527,13 @@ async function publishSiteNow(useExampleTitle) {
       titleBox.scrollIntoView({ block: 'center' });
       titleBox.focus({ preventScroll: true });
     };
-    document.getElementById('publish-title-anyway').onclick = function () { publishSiteNow(true); };
+    document.getElementById('publish-title-anyway').onclick = function () {
+      if (isUpdate) {
+        updatePublishedSite(true);
+      } else {
+        publishSiteNow(true);
+      }
+    };
     return;
   }
   // replacing works with GitHub only, for now
@@ -7532,6 +7554,8 @@ async function publishSiteNow(useExampleTitle) {
   var name = askedFor;
   var repoCreated = false;
   var isDone = false;
+  var result = '';
+  var choiceAtStart = publishBoxChoice;   // the site, kind and destination
   button.setAttribute('aria-disabled', 'true');
   document.getElementById('publish-name').readOnly = true;   // the name is set once publishing starts
   publishing = { site: site, token: null, started: false };
@@ -7567,6 +7591,8 @@ async function publishSiteNow(useExampleTitle) {
       confirmed = await confirmPublish(site, owner, name, askedFor);
     }
     if (!confirmed) throw new Error('cancelled');
+    // switched to another kind while updating: stop, so a course can't replace a guide by mistake
+    if (isUpdatingHere && publishBoxChoice !== choiceAtStart) throw new Error('choice-changed');
     publishing.started = true;   // from here on, closing the tab asks first
 
     // put the real address in the repository field, so the README's links point to it
@@ -7602,13 +7628,14 @@ async function publishSiteNow(useExampleTitle) {
     showPublishedState(true);
     rememberPublished(siteKey, owner, name, publishedCourse);
     showUpdateLink();          // now that the repository is remembered
-    showAlreadyPublished();   // its note now points to the update link
+    showAlreadyPublished();   // its note now points to Update your guide
     showPublishedNote();      // and the note at the top says it's published
-    if (replaceRepo) replacedAnswers = publishedAnswers;
+    if (replaceRepo && !isUpdatingHere) replacedAnswers = publishedAnswers;
     isDone = true;
     var status = document.getElementById('publish-status');
     status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } catch (error) {
+    if (error.message === 'cancelled') result = 'cancelled';
     showPublishStatus(errorMessage(error, site, owner, name, repoCreated), 'problem');
   } finally {
     // whatever happened, forget the token (and cancel it, where the site allows)
@@ -7646,6 +7673,7 @@ async function publishSiteNow(useExampleTitle) {
       }
     }
   }
+  return result;
 }
 
 document.getElementById('publish-start').addEventListener('click', function () { publishSiteNow(false); });
@@ -7691,27 +7719,54 @@ function rememberedPublish() {
   return published;
 }
 
-// After publishing to GitHub from here: "Changed the form above? Update your guide", above Publish as a separate guide.
-// The link (?replace=…) opens the same setup, ready to replace all its files, so it says edited pages are replaced too
+// Update your guide, the first choice under "Changed the form above?": only for a site published to GitHub from here
 function showUpdateLink() {
   var published = rememberedPublish();
   var isReplacing = replaceRepo !== null && publishSite === 'github';
-  var update = '';
-  if (published && published.site === 'github' && !isReplacing) {
-    var updateAddress = location.origin + location.pathname + '?replace=' + published.owner + '/' + published.name;
-    update = '<strong>Changed the form above?</strong> ' + linkHtml(updateAddress, 'Update your ' + course.kind) +
-      '. This replaces all its files, including any pages you\'ve edited on GitHub.';
-  }
-  document.getElementById('publish-update').innerHTML = update;
-  document.getElementById('publish-update').hidden = !update;
+  var canUpdate = published !== null && published.site === 'github' && !isReplacing;
+  document.getElementById('publish-update-button').textContent = 'Update your ' + course.kind;
+  document.getElementById('publish-update').hidden = !canUpdate;
 }
 
-// Once published, Done is the end: the name and button make way for "Publish as a separate guide", and the link to the
-// steps by hand offers a copy of the files instead (the steps would make a second site)
+// Update your guide: replaces the files of the repository published from here, on this page. It works as ?replace=…
+// does, with the same checks and confirm step, but only until it's done.
+async function updatePublishedSite(useExampleTitle) {
+  var published = rememberedPublish();
+  var isPublishingNow = document.getElementById('publish-start').getAttribute('aria-disabled') === 'true';
+  if (!published || isPublishingNow) return;
+
+  var choiceBefore = publishBoxChoice;
+  replaceRepo = { owner: published.owner, name: published.name };
+  isUpdatingHere = true;
+  document.getElementById('publish-again-line').hidden = true;   // not while it updates
+  var result = await publishSiteNow(useExampleTitle);
+  replaceRepo = null;
+  isUpdatingHere = false;
+
+  // the site or kind was changed while it updated: showPublishBox has shown that choice instead
+  if (publishBoxChoice !== choiceBefore) {
+    if (rememberedPublish()) {
+      publishBoxChoice = '';   // so it shows that one's own published box
+    } else {
+      showPublishedState(false);
+    }
+    showPublishBox();
+    return;
+  }
+  showPublishBox();   // the usual words again, for publishing a separate one
+  if (result === 'cancelled') {
+    showPublishStatus(doneMessage(githubSite, published.owner, published.name, 'earlier', course, pages), 'done');
+  }
+  showPublishedState(true);
+  if (result === 'cancelled') document.getElementById('publish-update-button').focus();   // back where they were
+}
+document.getElementById('publish-update-button').addEventListener('click', function () { updatePublishedSite(false); });
+
+// Once published, Done is the end: the name, button and link to the steps by hand make way for "Changed the form
+// above?" and its choices
 function showPublishedState(published) {
   document.getElementById('publish-start-area').hidden = published;
   if (published) document.getElementById('making-it-yours').open = true;   // its next steps matter now
-  document.getElementById('publish-again').hidden = !published;
   document.getElementById('publish-again-line').hidden = !published;
   // the page styling step in Making it yours shows only once published
   document.getElementById('making-it-yours').classList.toggle('is-published', published);
@@ -7720,9 +7775,7 @@ function showPublishedState(published) {
   var isReplacing = replaceRepo !== null && publishSite === 'github';
   document.getElementById('publish-again').textContent = isReplacing ? 'Replace again' : 'Publish as a separate ' + course.kind;
   showUpdateLink();
-  var link = document.getElementById('show-manual');
-  link.dataset.afterPublish = published ? 'yes' : '';
-  link.textContent = published ? 'Download a copy of its files as a zip' : 'Or view steps to download the zip and set it up yourself';
+  document.getElementById('show-manual').hidden = published;
 }
 
 // ---- automatic or by hand ----
@@ -7734,12 +7787,11 @@ var publishBoxSite = '';   // the site the publish box last showed
 var publishBoxChoice = '';   // the site, kind and destination the box last showed, such as "github|guide|kit"
 var publishMethod = 'automatic';
 
+document.getElementById('publish-download').addEventListener('click', function () {
+  document.getElementById('download').click();
+});
+
 document.getElementById('show-manual').addEventListener('click', function () {
-  // after publishing, this link downloads a copy of the files instead (see showPublishedState)
-  if (this.dataset.afterPublish === 'yes') {
-    document.getElementById('download').click();
-    return;
-  }
   publishMethod = 'manual';
   showDownloadDetails();   // the box, and the Already published? note below it
   document.getElementById('show-automatic').focus();
@@ -7764,7 +7816,7 @@ function showPublishBox() {
       'Create a free account <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>, then come back here – your answers stay saved in this browser.';
     document.getElementById('publish-start-text').textContent = 'Publish to ' + site.name;
     document.getElementById('publish-help').innerHTML = escapeHtml(site.help()) + ' ' + signInInfoLink;
-    document.getElementById('publish-sign-out').innerHTML = 'Not your account? ' + site.signOutHtml + ', then choose Publish to ' + site.name + ' again.';
+    document.getElementById('publish-sign-out').innerHTML = 'Not your account? ' + site.signOutHtml + ', then try again.';
     document.getElementById('show-automatic').textContent = '← Back to Publish to ' + site.name;
     publishBoxSite = publishSite;
   }
@@ -7789,7 +7841,7 @@ function showPublishBox() {
   var isPublishingNow = document.getElementById('publish-start').getAttribute('aria-disabled') === 'true';
   if (isReplacing && replacedAnswers && !isPublishingNow) {
     var hasChanges = answersToCompare() !== replacedAnswers;
-    var isShowingDone = !document.getElementById('publish-again').hidden;
+    var isShowingDone = document.getElementById('publish-start-area').hidden;
     if (hasChanges && isShowingDone) {
       showPublishedState(false);
       showPublishStatus(changesReadyText);

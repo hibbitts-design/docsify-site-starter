@@ -1415,6 +1415,44 @@ document.getElementById('app').addEventListener('load', function () {
       report('?replace only replaces your own repository that Site Starter published', differences);
     });
   }).then(function () {
+    // 5b. Update your guide replaces the repository published from here, on this page, then goes back to normal.
+    //     Publishing itself is made up here, so nothing is sent.
+    var differences = [];
+    var keepPublish = app.publishSiteNow;
+    var keepSite = app.publishSite;
+    var savedBox = app.document.getElementById('published-' + app.course.kind);
+    var keepSaved = savedBox.value;
+    var updateButton = app.document.getElementById('publish-update-button');
+    var replacedRepo = '';
+    app.publishSite = 'github';
+    savedBox.value = JSON.stringify({ site: 'github', owner: 'me', name: 'my-site', destination: app.course.destination });
+    app.showPublishBox();
+    app.showPublishedState(true);
+    if (app.document.getElementById('publish-update').hidden) differences.push('Update your guide is hidden after publishing');
+    if (app.document.getElementById('publish-again-line').hidden) differences.push('the choices are hidden after publishing');
+    if (!app.document.getElementById('show-manual').hidden) differences.push('the link to the steps by hand still shows after publishing');
+    if (updateButton.textContent !== 'Update your ' + app.course.kind) differences.push('the button says "' + updateButton.textContent + '"');
+    app.publishSiteNow = function () {
+      if (app.replaceRepo) replacedRepo = app.replaceRepo.owner + '/' + app.replaceRepo.name;
+      return Promise.resolve('cancelled');
+    };
+    return app.updatePublishedSite(false).then(function () {
+      if (replacedRepo !== 'me/my-site') differences.push('it would update "' + replacedRepo + '"');
+      if (app.replaceRepo !== null || app.isUpdatingHere) differences.push('it\'s still set to replace the repository afterwards');
+      if (!/ is published/.test(app.document.getElementById('publish-status').textContent)) differences.push('cancelling doesn\'t bring the published box back');
+      if (app.document.getElementById('publish-start-text').textContent !== 'Publish to GitHub') differences.push('the Publish button doesn\'t get its usual words back');
+    }).catch(function (error) {
+      differences.push(String(error));
+    }).then(function () {
+      app.publishSiteNow = keepPublish;
+      app.publishSite = keepSite;
+      savedBox.value = keepSaved;
+      app.showPublishStatus('');
+      app.showPublishedState(false);
+      app.showPublishBox();
+      report('Update your guide replaces the repository published from here, without leaving the page', differences);
+    });
+  }).then(function () {
     // 6. The title box starts with the example title, which follows Guide or Course, and Publish with no title asks first
     var differences = [];
     var titleBox = app.document.getElementById('title');
