@@ -452,7 +452,7 @@
         <svg aria-hidden="true" class="shrink-0 mt-0.5" style="height:44px; width:auto;" viewBox="3.4 2.8 17.6 19.4" stroke="#0e1320" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15C7.6 15 4.2 12.2 4.2 7.6C8.6 7.6 12 10.4 12 15Z" fill="#2ece53"/><path d="M12 12.6C12 7.4 15.2 3.6 20.2 3.6C20.2 8.8 17 12.6 12 12.6Z" fill="#2ece53"/><rect x="10.9" y="11.4" width="2.2" height="10" rx="1.1" fill="#2ece53"/><path d="M15.3 7.5C16.1 6.5 17.1 5.8 18.3 5.5" fill="none" stroke="#fff" stroke-width="0.9"/><circle cx="14.5" cy="8.8" r="0.45" fill="#fff" stroke="none"/></svg>
         <div>
           <h1 class="text-[28px] leading-9 font-bold tracking-tight"><span class="title-docsify">Docsify</span> <span class="title-name">Site Starter</span> <span class="version-tag">v1.0</span></h1>
-          <div class="header-description text-[17px] text-stone-600 dark:text-stone-300 mt-0.5">Answer a few questions and watch your guide, textbook, course, project documentation or workshop website take shape, then publish it to GitHub or Codeberg to display <span id="header-both">with Docsify-This or as your own <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a> site</span><span id="header-docsify-this" hidden>with Docsify-This, built on <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a></span><span id="header-kit" hidden>as your own <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a> site</span>. Edit your Markdown files right where they're stored.</div>
+          <div class="header-description text-[17px] text-stone-600 dark:text-stone-300 mt-0.5">Turn a few answers into a <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a> guide, course, documentation or workshop website, ready to edit on GitHub or Codeberg.</div>
         </div>
       </div>
     </div>
@@ -8400,7 +8400,7 @@ function plainPageAddress() {
 }
 
 // Sets up a page for one kind of site, before the site is first made: chooses its card (even if the other was kept
-// from before) and hides the cards, with the intro line and header saying where the site will be shown. A link to
+// from before) and hides the cards, with the intro line saying where the site will be shown. A link to
 // the usual page keeps the other kind in reach
 function showOnlySite() {
   if (onlySite === '') return;
@@ -8417,9 +8417,6 @@ function showOnlySite() {
     intro.innerHTML = 'Your site gets its own web address (or your domain), with full control of its look and features, ' +
       'using a Docsify Starter Kit. Rather start with the simplest way? ' + allOptions;
   }
-  document.getElementById('header-both').hidden = true;
-  if (onlySite === 'docsify-this') document.getElementById('header-docsify-this').hidden = false;
-  if (onlySite === 'kit') document.getElementById('header-kit').hidden = false;
   // the form's heading names the kind too (the usual page says "Your site", as the kind is chosen at the end)
   if (onlySite === 'docsify-this') document.getElementById('form-heading').textContent = 'Your Docsify-This site';
   if (onlySite === 'kit') document.getElementById('form-heading').textContent = 'Your Docsify Starter Kit site';
