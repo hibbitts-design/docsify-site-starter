@@ -193,11 +193,8 @@
   #next-steps .publish-open { display: inline-block; padding: 8px 18px; border-radius: 8px; background: #158740; color: #fff;
     font-weight: 700; text-decoration: none; }
   #next-steps .publish-open:hover { background: #15803d; }
-  .publish-addresses { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; }
-  .publish-addresses dt { font-weight: 600; }
-  .publish-addresses dd { margin: 0; min-width: 0; }
   /* long addresses wrap at a hyphen or slash where they can, and anywhere only if they must (phones) */
-  .publish-addresses a { word-break: normal; overflow-wrap: anywhere; }
+  .publish-files a { word-break: normal; overflow-wrap: anywhere; }
   .publish-status[data-kind="problem"] { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
   .publish-status[data-kind] a, .publish-status[data-kind] button { color: inherit; }
   @media (prefers-color-scheme: dark) {
@@ -426,9 +423,7 @@
   /* the link to the Docsify-This Web Page Builder: a light label in the Builder's own purple, so the colour follows the click */
   /* the update link's words wrap between words, not mid-word as long addresses can */
   .publish-later a { word-break: normal; }
-  /* once published, the box above says how to change a page, so Making it yours leaves that step out */
-  #making-it-yours.is-published .edit-step { display: none; }
-  /* and the page styling step shows only then, as it opens the published files in the Web Page Builder */
+  /* the page styling step shows only once published, as it opens the published files in the Web Page Builder */
   #making-it-yours:not(.is-published) .styling-step { display: none; }
   /* #next-steps too, as the published box's links have their own colour */
   .builder-label, #next-steps a.builder-label { display: inline-block; margin-left: 4px; padding: 3px 12px; border: 1px solid rgba(79, 70, 229, 0.15);
@@ -5067,12 +5062,12 @@ function publishSteps(course) {
   var lmsStep = quickLinksStep(course, docsFolder, asHtml);   // null once they're the course's own
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
   var changeStep = editStep(course, asHtml, inDocsFolder + ' in your repository', publishSite);
-  // with Edit this Page (the guide default), the same way as the published box: from the page itself
+  // with Edit this Page (the guide default), from the page itself
   if (course.pageLink === 'edit' && publishSite !== 'other') {
     changeStep = 'To change a page, open it on your site, choose <strong>Edit this Page</strong> and the pencil, then <strong>Commit changes</strong> – the ' +
       thing + ' updates within a few minutes.' + otherEditorsNote();
   }
-  // with the repository link (the course default), the same way as the published box: from any page of the site
+  // with the repository link (the course default), from any page of the site
   // (an earlier kit release has no repository link, so then it's the repository's files as above)
   var siteHasRepoLink = course.destination !== 'kit' || kitHasRepositoryLink(currentKit().page);
   if (course.pageLink === 'repo' && publishSite !== 'other' && siteHasRepoLink) {
@@ -5087,9 +5082,10 @@ function publishSteps(course) {
       escapeHtml(embedAddress(course)) + '</code> – change <code>module-01</code> to another page. The README has more.'
     : null;
   var workshopStep = course.kind === 'workshop' ? presentStep(course, docsFolder, asHtml) : null;
-  // the pages aren't fixed: the README says how to add or remove one (before the change step, which stays last)
+  // the pages aren't fixed: the README says how to add or remove one
   var addRemoveStep = 'Pages can be added or removed at any time – the README says how.';
-  var later = [coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep(course), workshopStep, ownPhoto, weeklyStep, embedStep, addRemoveStep, changeStep];
+  // how to change a page comes first, as the other steps need it
+  var later = [changeStep, coverLines, sampleTextStep(course, docsFolder, asHtml), topicsStep(course), workshopStep, ownPhoto, weeklyStep, embedStep, addRemoveStep];
   if (onOwnServer()) return ownServerSteps(course, lmsStep, later);
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
@@ -5385,7 +5381,7 @@ function showAlreadyPublished() {
     // a Starter Kit keeps the colour and custom CSS in custom.css
     published += ' A new color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
   }
-  // once published, the box above says how to edit and change it, so only Teaching it again is left
+  // once published, the steps above say how to edit and change it, so only Teaching it again is left
   if (!document.getElementById('publish-again').hidden) published = '';
   if (course.kind === 'course' && course.start) {
     // the setup is what a new term's download comes from, and a browser's copy may be gone by then
@@ -5471,11 +5467,7 @@ function showDownloadDetails() {
   document.getElementById('before-publish').innerHTML = beforePublish;
   document.getElementById('before-publish').hidden = !beforePublish;
   var laterSteps = steps.later.filter(function (step) { return step !== beforePublish; });
-  // the last step is how to change a page: marked, as it's left out once the box above says it (after publishing)
-  var editStepText = steps.later[steps.later.length - 1];
-  document.getElementById('later-steps-list').innerHTML = laterSteps.filter(Boolean).map(function (step) {
-    return (step === editStepText ? '<li class="edit-step">' : '<li>') + step + '</li>';
-  }).join('') + stylingStep(course, pages);
+  document.getElementById('later-steps-list').innerHTML = asListItems(laterSteps) + stylingStep(course, pages);
   showAlreadyPublished();
   showPublishedNote();
   ['github', 'codeberg', 'other'].forEach(function (site) {
@@ -7072,8 +7064,7 @@ var githubSite = {
   forget: revokeGitHubToken,
   siteAddress: function (owner, name) { return githubPagesAddress({ owner: owner, name: name }); },
   signUp: 'https://github.com/signup',
-  folderPath: '/tree/main/',   // a folder's page in a repository, such as …/tree/main/docs
-  editPath: '/edit/main/',     // a file ready to edit, such as …/edit/main/home.md
+  filePath: '/blob/main/',     // a file's page in a repository, such as …/blob/main/home.md
   signOutHtml: '<a href="https://github.com/logout" target="_blank" rel="noopener" class="underline underline-offset-2">Sign out of GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>',
   help: function () {
     return 'You\'ll be asked to securely sign in to GitHub ' + signInPlace() + ' and allow Site Starter to create repositories. ' +
@@ -7093,15 +7084,14 @@ var codebergSite = {
   forget: function () { /* Codeberg can't cancel a token: it expires within an hour */ },
   siteAddress: codebergPagesAddress,
   signUp: 'https://codeberg.org/user/sign_up',
-  folderPath: '/src/branch/main/',   // a folder's page in a repository, such as …/src/branch/main/docs
-  editPath: '/_edit/branch/main/',   // a file ready to edit, such as …/_edit/branch/main/home.md
+  filePath: '/src/branch/main/',     // a file's page in a repository, such as …/src/branch/main/home.md
   // Codeberg signs out from its own menu (a link can't do it)
   signOutHtml: 'Sign out of <a href="https://codeberg.org/" target="_blank" rel="noopener" class="underline underline-offset-2">Codeberg <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> (under your picture)',
   help: function () {
     return 'You\'ll be asked to securely sign in to Codeberg ' + signInPlace() + '. Codeberg asks to allow full access to your account – ' +
       'Site Starter uses it only to create this one new public repository with your site, and its access ends within an hour.';
   },
-  doneNote: ' Remove Site Starter\'s access any time in <strong>Settings</strong> → <strong>Applications</strong>.'
+  doneNote: 'You can remove Site Starter\'s access any time in <strong>Settings</strong> → <strong>Applications</strong>.'
 };
 
 var publishSites = { github: githubSite, codeberg: codebergSite };
@@ -7139,17 +7129,17 @@ function linkHtml(address, text) {
     ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>';
 }
 
-// Right after publishing: a link that opens the first page ready to edit, so a first change is one step away
+// Right after publishing: a link to the first page's Markdown file, where the pencil edits it as for any page
 function firstEditNote(site, repoAddress, forCourse, forPages) {
   var file = firstContentPage(forCourse);
   var heading = forPages[file].match(/^# (.+)$/m);
-  var pageName = 'your first page';
+  var pageName = 'first';   // "the first page"
   if (heading) pageName = heading[1];
   var folder = '';
   if (forCourse.destination === 'kit') folder = 'docs/';
-  var editAddress = repoAddress + site.editPath + folder + file;
-  return '<p class="mt-3 publish-later"><strong>Try your first edit:</strong> open ' + linkHtml(editAddress, pageName) +
-    ', change a sentence, then choose <strong>Commit changes</strong>.</p>';
+  var fileAddress = repoAddress + site.filePath + folder + file;
+  return '<p class="mt-3 publish-later"><strong>Try your first edit:</strong> open the ' + linkHtml(fileAddress, pageName) +
+    ' page, choose the pencil, make your changes, then choose <strong>Commit changes</strong>. Your ' + forCourse.kind + ' updates in a few minutes.</p>';
 }
 
 // The message once it's published: a heading with a tick, a button to open the site, Copy the link, and where its
@@ -7163,25 +7153,12 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
   var heading = 'Published! Your ' + forCourse.kind + ' will be live in a few minutes.';
   if (when === 'live') heading = 'Your ' + forCourse.kind + ' is live!';
   if (when === 'earlier') heading = 'Your ' + forCourse.kind + ' is published';
-  // where the pages are: a link to a Starter Kit's docs folder (worth bookmarking); for Docsify-This they're at the
-  // repository's top level, already linked above
-  var openPages = isKit ? linkHtml(repoAddress + site.folderPath + 'docs', 'open your pages') + ', choose' : 'in the repository, choose';
-  var editWay = openPages + ' its <code>.md</code> file and the pencil';
-  // with Edit this Page on (the default), each page links to its own file – easier than finding it in the repository
-  if (forCourse.pageLink === 'edit') editWay = 'open it on your site, choose <strong>Edit this Page</strong> and the pencil';
-  // with the repository link (the course default), every page links to all the files
-  if (forCourse.pageLink === 'repo') {
-    editWay = 'open your ' + forCourse.kind + ', choose <strong>' + repositoryLinkText(forCourse, site.name.toLowerCase()) +
-      '</strong> at the ' + (forCourse.pageLinkTop ? 'top' : 'bottom') + ' of any page, its <code>.md</code> file and the pencil';
-  }
-  // not on a later visit, as the form's pages may no longer match the published ones, or after replacing, when it's not
-  // a first edit
+  // no first edit on a later visit, as the form's pages may no longer match the published ones, or after replacing.
+  // (Making it yours, below the box, says how to edit any page)
   var firstEdit = '';
-  var editLabel = 'To edit a page';
-  if (when !== 'earlier' && !replaceRepo) {
-    firstEdit = firstEditNote(site, repoAddress, forCourse, forPages);
-    editLabel = 'To edit any page';
-  }
+  if (when !== 'earlier' && !replaceRepo) firstEdit = firstEditNote(site, repoAddress, forCourse, forPages);
+  var accountNote = '';
+  if (site.doneNote) accountNote = '<p class="mt-3">' + site.doneNote + '</p>';
   return '<p class="publish-done-heading"><span class="publish-tick" aria-hidden="true">✓</span>' + heading + '</p>' +
     '<p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">' +
       '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + forCourse.kind +
@@ -7189,17 +7166,10 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
       '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button><span class="sr-only" role="status"></span>' +
     '</p>' +
     firstEdit +
-    // the addresses, so it's clear where everything went
-    '<dl class="publish-addresses mt-3">' +
-      (isKit ? '<dt>Site:</dt><dd>' + linkHtml(siteLink, siteLink.replace('https://', '')) + '</dd>' : '') +
-      '<dt>Repository:</dt><dd>' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</dd>' +
-    '</dl>' +
-    // what the repository above means for them: the files are theirs, not Site Starter's
-    '<p class="mt-3">Its Markdown files are in your own repository – yours to keep, edit and reuse anywhere, including on your own Grav site with the ' +
-      '<a href="https://grav-docsify-bridge.hibbittsdesign.org/" target="_blank" rel="noopener" class="underline underline-offset-2">Grav Docsify Bridge' +
-      ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>.</p>' +
-    '<p class="mt-3"><strong>' + editLabel + '</strong>, ' + editWay + ', then <strong>Commit changes</strong> – it updates within a few minutes, at the same link.' + otherEditorsNote() + ' ' +
-    site.doneNote + '</p>' +
+    // where everything went: the files are theirs, not Site Starter's
+    '<p class="mt-3 publish-files"><strong>Your files:</strong> ' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) +
+      ' – yours to keep, edit and reuse anywhere.</p>' +
+    accountNote +
     replacedPicturesNote(forCourse);
 }
 
@@ -7740,7 +7710,7 @@ function showPublishedState(published) {
   if (published) document.getElementById('making-it-yours').open = true;   // its next steps matter now
   document.getElementById('publish-again').hidden = !published;
   document.getElementById('publish-again-line').hidden = !published;
-  // once published, the box above says how to edit and publish again, so Making it yours leaves those out
+  // the page styling step in Making it yours shows only once published
   document.getElementById('making-it-yours').classList.toggle('is-published', published);
   showAlreadyPublished();
   // with ?replace=…, the button below replaces the same repository again

@@ -346,9 +346,9 @@ document.getElementById('app').addEventListener('load', function () {
       var onDocsifyThis = Object.assign({}, edit[0], { destination: 'docsify-this' });
       var asKit = Object.assign({}, edit[0], { destination: 'kit' });
       var github = app.doneMessage(app.githubSite, 'me', 'my-site', 'live', onDocsifyThis, editPages);
-      if (github.indexOf('https://github.com/me/my-site/edit/main/' + file + '"') === -1) firstEditDifferences.push('GitHub has no link to edit ' + file);
+      if (github.indexOf('https://github.com/me/my-site/blob/main/' + file + '"') === -1) firstEditDifferences.push('GitHub has no link to ' + file);
       var codeberg = app.doneMessage(app.codebergSite, 'me', 'my-site', 'soon', asKit, editPages);
-      if (codeberg.indexOf('https://codeberg.org/me/my-site/_edit/branch/main/docs/' + file + '"') === -1) firstEditDifferences.push('Codeberg has no link to edit docs/' + file);
+      if (codeberg.indexOf('https://codeberg.org/me/my-site/src/branch/main/docs/' + file + '"') === -1) firstEditDifferences.push('Codeberg has no link to docs/' + file);
       var later = app.doneMessage(app.githubSite, 'me', 'my-site', 'earlier', onDocsifyThis, editPages);
       if (/first edit/.test(later)) firstEditDifferences.push('a later visit shows the first edit link for ' + file);
     });
@@ -359,7 +359,7 @@ document.getElementById('app').addEventListener('load', function () {
   } catch (error) {
     firstEditDifferences.push(String(error));
   }
-  report('Right after publishing, a link opens the first page ready to edit', firstEditDifferences);
+  report('Right after publishing, a link opens the first page\'s Markdown file to edit', firstEditDifferences);
 
   // 1b4b. an outline pasted in other styles gives the same sections and pages
   var outlineDifferences = [];

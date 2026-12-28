@@ -281,7 +281,7 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   and destination). Coming back shows "Your guide is published" and Publish another copy instead of a fresh Publish
   button – while the kind, tab and destination are the ones it was published with. A note under the form's heading
   then says it's published and links down to that card, as someone coming back looks there first.
-- **The first edit link.** Right after publishing, the box links to the first page in GitHub's or Codeberg's editor
+- **The first edit link.** Right after publishing, the box links to the first page's Markdown file on GitHub or Codeberg
   (`firstEditNote`). A later visit leaves it out, as the form may no longer match the published pages, and so does Replace.
 - **The update link.** For a repository published to GitHub from here (not one typed in by hand), the README's tips
   give its update link (`?replace=…`), and Save a copy says to open that link, then the saved file, to update it
