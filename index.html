@@ -1553,10 +1553,73 @@ function readOutlineBox(boxName) {
   return box.defaultValue;
 }
 
+// ---- lists pasted from Google Docs, Word for the web and web pages, whose plain text can lose its indents ----
+
+var outlineBoxes = ['outline', 'project-outline', 'topics', 'session-titles'];
+
+// How many lists an item is in: 1 for an outer item, 2 for one in a list inside it, and 0 for a paragraph
+function listDepth(element) {
+  // Word for the web puts each item in a list of its own, with its level as a number
+  var level = element.getAttribute('data-aria-level');
+  if (level) return parseInt(level, 10);
+
+  var depth = 0;
+  while (element) {
+    if (element.matches('ul, ol')) depth++;
+    element = element.parentElement;
+  }
+  return depth;
+}
+
+// An item's own words, without the lists inside it
+function ownText(element) {
+  var copy = element.cloneNode(true);
+  copy.querySelectorAll('ul, ol').forEach(function (list) { list.remove(); });
+  return copy.textContent.replace(/\s+/g, ' ').trim();
+}
+
+// A formatted list → Site Starter's own style: "Ecosystems", then "- Food Webs", then "  - Food Chains"
+function listToOutline(html) {
+  var page = new DOMParser().parseFromString(html, 'text/html');
+  var lines = [];
+  page.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li').forEach(function (element) {
+    var isInsideItem = element.tagName !== 'LI' && element.closest('li');
+    var text = ownText(element);
+    if (text !== '' && !isInsideItem) lines.push({ text: text, depth: listDepth(element) });
+  });
+
+  // the outer lines have no "-", whether they're paragraphs or list items
+  var lowest = 100;
+  lines.forEach(function (line) { lowest = Math.min(lowest, line.depth); });
+  return lines.map(function (line) {
+    var level = line.depth - lowest;
+    if (level === 0) return line.text;
+    return '  '.repeat(level - 1) + '- ' + line.text;
+  }).join('\n');
+}
+
+// The outline to paste in place of the plain text, or '' when the plain text is fine as it is
+function outlineToPaste(plainText, html) {
+  var plainLines = plainText.split(/\r?\n/).filter(isNotBlank);
+  if (html === '' || plainLines.some(isIndented)) return '';
+  var outline = listToOutline(html);
+  var outlineLines = outline.split('\n');
+  var hasLevels = outlineLines.some(function (line) { return /^\s*- /.test(line); });
+  var hasEveryLine = outlineLines.length === plainLines.length;   // so nothing pasted is ever left out
+  if (hasLevels && hasEveryLine) return outline;
+  return '';
+}
+
+function pasteOutline(event) {
+  var outline = outlineToPaste(event.clipboardData.getData('text/plain'), event.clipboardData.getData('text/html'));
+  if (outline === '') return;   // the browser pastes the plain text
+  event.preventDefault();
+  document.execCommand('insertText', false, outline);   // unlike setting the box's value, this keeps Undo working
+}
+
 // True when a change to the form was a whole document going into an outline box, so there's nothing new to preview
 function isUnusedDocument(event) {
   if (!event) return false;
-  var outlineBoxes = ['outline', 'project-outline', 'topics', 'session-titles'];
   return outlineBoxes.indexOf(event.target.id) !== -1 && looksLikeDocument(event.target.value);
 }
 
@@ -9052,6 +9115,10 @@ function showExampleLinks() {
   });
   markCssTabs();
 }
+
+outlineBoxes.forEach(function (boxName) {
+  document.getElementById(boxName).addEventListener('paste', pasteOutline);
+});
 
 // An outline change brings the first changed section's card into view in the preview
 var outlineBefore = readOutline(readOutlineBox('outline'));

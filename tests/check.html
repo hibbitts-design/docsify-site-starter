@@ -457,6 +457,36 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A list pasted into the course and workshop boxes gives clean titles', listDifferences);
 
+  // 1b4c1. a formatted list keeps its levels when its plain text has none: [plain text, formatted, what's pasted]
+  var formattedDifferences = [];
+  var docsList = '<b id="docs-internal-guid-1"><ul><li aria-level="1"><p><span>Alpha</span></p></li>' +
+    '<ul><li aria-level="2"><p>One</p></li><ul><li aria-level="3"><p>Part</p></li></ul></ul><li><p>Beta</p></li></ul></b>';
+  var wordList = '<div><ul><li data-aria-level="1"><p>Alpha<span>&nbsp;</span></p></li></ul></div>' +
+    '<div><ul><li data-aria-level="2"><p>One<span>&nbsp;</span></p></li></ul></div>' +
+    '<div><ul><li data-aria-level="3"><p>Part<span>&nbsp;</span></p></li></ul></div>' +
+    '<div><ul><li data-aria-level="1"><p>Beta<span>&nbsp;</span></p></li></ul></div>';
+  var formattedLists = [
+    ['Alpha \nOne \nPart \nBeta ', wordList, 'Alpha\n- One\n  - Part\nBeta'],
+    ['Alpha\nOne\nPart\nBeta', docsList, 'Alpha\n- One\n  - Part\nBeta'],
+    ['* Alpha\r\n* One\r\n* Part\r\n* Beta', docsList, 'Alpha\n- One\n  - Part\nBeta'],
+    ['Alpha\nOne\nBeta', '<ol><li>Alpha<ul><li>One</li></ul></li><li>Beta</li></ol>', 'Alpha\n- One\nBeta'],
+    ['Alpha\n\nOne\nTwo', '<p>Alpha</p><ul><li>One</li><li>Two</li></ul>', 'Alpha\n- One\n- Two'],
+    // '' leaves the plain text as it is
+    ['* Alpha\n   * One\n      * Part\n* Beta', docsList, ''],
+    ['Alpha\nBeta', '<ul><li>Alpha</li><li>Beta</li></ul>', ''],
+    ['Alpha\nOne\nPart\nBeta\nMore', docsList, ''],
+    ['Alpha\nBeta', '', '']
+  ];
+  try {
+    formattedLists.forEach(function (list) {
+      var found = app.outlineToPaste(list[0], list[1]);
+      if (found !== list[2]) formattedDifferences.push(JSON.stringify(list[0]) + ' gives ' + JSON.stringify(found));
+    });
+  } catch (error) {
+    formattedDifferences.push(String(error));
+  }
+  report('A list pasted from Google Docs, Word for the web or a web page keeps its levels', formattedDifferences);
+
   // 1b4c2. a whole document pasted into an outline box gets a message below the box, and an outline doesn't
   var documentDifferences = [];
   var longText = new Array(40).join('word ');   // 195 characters, as in a paragraph
