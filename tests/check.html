@@ -1382,6 +1382,7 @@ document.getElementById('app').addEventListener('load', function () {
       // after replacing, its button replaces again (not Publish as a separate guide)
       var againButton = app.document.getElementById('publish-again').textContent;
       if (againButton !== 'Replace again') differences.push('after replacing, the button says "' + againButton + '"');
+      if (!app.document.getElementById('publish-again-note').hidden) differences.push('after replacing, Replace again says it makes a new site');
       app.showPublishBox();
       if (!app.document.getElementById('publish-start-area').hidden) differences.push('after replacing, the button comes back with nothing changed');
       app.replacedAnswers = '{"title":"an earlier title"}';
