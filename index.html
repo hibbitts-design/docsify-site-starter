@@ -1215,8 +1215,11 @@ Changelog</textarea>
         </div>
         <div id="publish-status" class="publish-status mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed" role="status" aria-live="polite"></div>
         <!-- after Done, in place of the name and button above: updating the same repository (GitHub), or publishing again,
-             which makes a second repository, side by side so the difference shows -->
-        <p id="publish-again-line" class="publish-later mt-3 text-[16px]" hidden><span id="publish-update"></span><button type="button" id="publish-again" class="text-link text-left" hidden>Publish another copy</button></p>
+             which makes a second repository -->
+        <div id="publish-again-line" class="publish-later mt-3 text-[16px]" hidden>
+          <p id="publish-update" class="mb-3" hidden></p>
+          <button type="button" id="publish-again" class="text-link text-left" hidden>Publish as a separate guide</button>
+        </div>
         <!-- the repository last published from here, one for each kind (saved with the form) -->
         <input type="hidden" id="published-guide" value="">
         <input type="hidden" id="published-course" value="">
@@ -7652,7 +7655,7 @@ document.getElementById('title').addEventListener('input', function () {
   if (document.getElementById('publish-title-anyway')) showPublishStatus('');
 });
 
-// Publish another copy: brings back the name and button (the name check will suggest a new name, such as -2).
+// Publish as a separate guide: brings back the name and button (the name check will suggest a new name, such as -2).
 // Replace again (with ?replace=…): brings back the button, as there's no name to type.
 document.getElementById('publish-again').addEventListener('click', function () {
   showPublishStatus('');
@@ -7688,23 +7691,22 @@ function rememberedPublish() {
   return published;
 }
 
-// After publishing to GitHub from here: "Changed something above? Update this guide …, or publish another copy",
-// so updating the same repository and making a second one sit side by side. The update link (?replace=…) opens the
-// same setup ready to replace its files, which is why it's only for before adding your own content
+// After publishing to GitHub from here: "Changed the form above? Update your guide", above Publish as a separate guide.
+// The link (?replace=…) opens the same setup, ready to replace all its files, so it says edited pages are replaced too
 function showUpdateLink() {
   var published = rememberedPublish();
   var isReplacing = replaceRepo !== null && publishSite === 'github';
   var update = '';
   if (published && published.site === 'github' && !isReplacing) {
     var updateAddress = location.origin + location.pathname + '?replace=' + published.owner + '/' + published.name;
-    update = '<strong>Changed something above?</strong> ' + linkHtml(updateAddress, 'Update this ' + course.kind) +
-      ' before you add your own content, or ';
-    document.getElementById('publish-again').textContent = 'publish another copy';
+    update = '<strong>Changed the form above?</strong> ' + linkHtml(updateAddress, 'Update your ' + course.kind) +
+      '. This replaces all its files, including any pages you\'ve edited on GitHub.';
   }
   document.getElementById('publish-update').innerHTML = update;
+  document.getElementById('publish-update').hidden = !update;
 }
 
-// Once published, Done is the end: the name and button make way for "Publish another copy", and the link to the
+// Once published, Done is the end: the name and button make way for "Publish as a separate guide", and the link to the
 // steps by hand offers a copy of the files instead (the steps would make a second site)
 function showPublishedState(published) {
   document.getElementById('publish-start-area').hidden = published;
@@ -7716,7 +7718,7 @@ function showPublishedState(published) {
   showAlreadyPublished();
   // with ?replace=…, the button below replaces the same repository again
   var isReplacing = replaceRepo !== null && publishSite === 'github';
-  document.getElementById('publish-again').textContent = isReplacing ? 'Replace again' : 'Publish another copy';
+  document.getElementById('publish-again').textContent = isReplacing ? 'Replace again' : 'Publish as a separate ' + course.kind;
   showUpdateLink();
   var link = document.getElementById('show-manual');
   link.dataset.afterPublish = published ? 'yes' : '';

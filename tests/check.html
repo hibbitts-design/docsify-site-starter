@@ -1378,7 +1378,7 @@ document.getElementById('app').addEventListener('load', function () {
       var sameAnswers = app.answersToCompare();
       app.replacedAnswers = sameAnswers;
       app.showPublishedState(true);
-      // after replacing, its button replaces again (not Publish another copy)
+      // after replacing, its button replaces again (not Publish as a separate guide)
       var againButton = app.document.getElementById('publish-again').textContent;
       if (againButton !== 'Replace again') differences.push('after replacing, the button says "' + againButton + '"');
       app.showPublishBox();

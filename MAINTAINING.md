@@ -278,15 +278,16 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
 ### Publishing
 
 - **After Publish**, the repository is kept with the answers (`published-guide` or `published-course`, with its site
-  and destination). Coming back shows "Your guide is published" and Publish another copy instead of a fresh Publish
+  and destination). Coming back shows "Your guide is published" and Publish as a separate guide instead of a fresh Publish
   button – while the kind, tab and destination are the ones it was published with. A note under the form's heading
   then says it's published and links down to that card, as someone coming back looks there first.
 - **The first edit link.** Right after publishing, the box links to the first page's Markdown file on GitHub or Codeberg
   (`firstEditNote`). A later visit leaves it out, as the form may no longer match the published pages, and so does Replace.
 - **The update link.** For a repository published to GitHub from here (not one typed in by hand), the README's tips
   give its update link (`?replace=…`), and Save a copy says to open that link, then the saved file, to update it
-  from another browser. Right after publishing, the box pairs it with Publish another copy ("Changed something
-  above? Update this guide ..., or publish another copy"), so updating and making a second repository sit side by side.
+  from another browser. Once published, "Changed the form above? Update your guide" sits just below the box,
+  and says it replaces all the files, including pages edited on GitHub. Publish as a separate guide (a new
+  repository, from the form as it is now) is a line of its own.
 - **Replace** (GitHub only): with `?replace=your-name/your-repo` (or `#replace=…`) in the address, Publish replaces
   every file in that repository in one commit instead of creating one. It only works on the signed-in person's own
   repository, on `main`, with a "Publish from Docsify Site Starter" commit among its latest 100. The confirm step
