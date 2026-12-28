@@ -1365,8 +1365,9 @@ document.getElementById('app').addEventListener('load', function () {
       refused.status = 422;
       var refusedText = app.errorMessage(refused, app.publishSites.github, 'me', 'my-site', false);
       if (refusedText.indexOf('changed while') === -1) differences.push('a refused replace says: ' + refusedText);
-      if (app.replacedPicturesNote({ kind: 'guide' }).indexOf('the cover') === -1) differences.push('after replacing a guide, the reload note doesn\'t mention the cover');
-      if (app.replacedPicturesNote({ kind: 'course' }).indexOf('the banners') === -1) differences.push('after replacing a course, the reload note doesn\'t mention the banners');
+      // after an update, the box says so, and how long the old version can show
+      var updatedText = app.doneMessage(app.githubSite, 'me', 'my-site', 'updated', app.course, app.pages);
+      if (updatedText.indexOf(' is updated!') === -1 || updatedText.indexOf('reload the page') === -1) differences.push('after an update, the box doesn\'t say it\'s updated');
       app.showPublishBox();
       var buttonText = app.document.getElementById('publish-start-text').textContent;
       if (buttonText !== 'Replace on GitHub') differences.push('the button says "' + buttonText + '"');

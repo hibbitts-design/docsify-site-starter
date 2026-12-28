@@ -7158,7 +7158,7 @@ function firstEditNote(site, repoAddress, forCourse, forPages) {
 
 // The message once it's published: a heading with a tick, a button to open the site, Copy the link, and where its
 // files are
-// when: 'live', 'soon' (still building) or 'earlier' (published on an earlier visit)
+// when: 'live', 'soon' (still building), 'updated' (its files were replaced) or 'earlier' (published on an earlier visit)
 // forCourse, forPages: what was published (the form may have changed since)
 function doneMessage(site, owner, name, when, forCourse, forPages) {
   var repoAddress = 'https://' + site.host + '/' + owner + '/' + name;
@@ -7166,6 +7166,7 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
   var siteLink = isKit ? site.siteAddress(owner, name) : docsifyThisLink(forCourse, forPages, repoBasePath(repoAddress));
   var heading = 'Published! Your ' + forCourse.kind + ' will be live in a few minutes.';
   if (when === 'live') heading = 'Your ' + forCourse.kind + ' is live!';
+  if (when === 'updated') heading = 'Your ' + forCourse.kind + ' is updated!';
   if (when === 'earlier') heading = 'Your ' + forCourse.kind + ' is published';
   // no first edit on a later visit, as the form's pages may no longer match the published ones, or after replacing.
   // (Making it yours, below the box, says how to edit any page)
@@ -7180,19 +7181,17 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
       '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button><span class="sr-only" role="status"></span>' +
     '</p>' +
     firstEdit +
+    (when === 'updated' ? updatedNote(forCourse) : '') +
     // where everything went
     '<p class="mt-3 publish-files"><strong>Your files:</strong> ' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</p>' +
-    accountNote +
-    replacedPicturesNote(forCourse);
+    accountNote;
 }
 
-// After replacing: browsers can keep the old pictures (same names) for up to 10 minutes, so say how to see the new ones
-function replacedPicturesNote(forCourse) {
-  if (!replaceRepo || publishSite !== 'github') return '';
-  if (forCourse.kind === 'project') return '';   // a project has no pictures
-  var pictures = forCourse.kind === 'guide' ? 'the cover' : 'the banners';
-  return '<p class="mt-3">If a picture still looks as it was, such as ' + pictures + ' in your old color, your browser is ' +
-    'showing its saved copy – reload the page with Shift held down, or look again in 10 minutes.</p>';
+// After updating: GitHub, and the browser, can keep showing the old files for a while, so say how long
+function updatedNote(forCourse) {
+  var pictures = ' (pictures can take up to 10)';
+  if (forCourse.kind === 'project') pictures = '';   // a project has no pictures
+  return '<p class="mt-3">Your changes show within a few minutes' + pictures + '. If you still see the old version, reload the page.</p>';
 }
 
 // A plain message for what went wrong. repoCreated says whether a repository was already made.
@@ -7624,7 +7623,10 @@ async function publishSiteNow(useExampleTitle) {
 
       live = await site.finish(token, owner, name);
     }
-    showPublishStatus(doneMessage(site, owner, name, live ? 'live' : 'soon', publishedCourse, publishedPages) + pagesNote, 'done');
+    var when = 'soon';
+    if (replaceRepo) when = 'updated';
+    if (live) when = 'live';
+    showPublishStatus(doneMessage(site, owner, name, when, publishedCourse, publishedPages) + pagesNote, 'done');
     showPublishedState(true);
     rememberPublished(siteKey, owner, name, publishedCourse);
     showUpdateLink();          // now that the repository is remembered
