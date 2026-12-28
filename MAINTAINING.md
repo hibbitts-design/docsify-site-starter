@@ -160,7 +160,7 @@ tips) and, for Docsify-This, its settings. A Starter Kit's own README follows be
 
 ### Courses
 
-Weekly topics and Session titles set how many weeks or sessions there are, one a line (`countLines`; an emptied box makes
+Course Topics Outline and Workshop Outline set how many weeks or sessions there are, one a line (`countLines`; an emptied box makes
 one), and start filled in, so the box and the preview match. "Week 7" alone is a week without a topic yet, and "3. Review"
 puts a topic in week 3 (`readTopicBox`). A line without a number between "Week 1" and "Week 2" belongs to week 1, and a
 pasted table keeps just its week and topic (`topicFromRow`). Setups and links

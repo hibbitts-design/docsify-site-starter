@@ -213,7 +213,7 @@
   .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; color: #334155; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #475569; background: #0f172a; color: #e2e8f0; } }
-  /* Weekly topics and Session titles grow to show their whole list, from 9 and 5 lines up (in older browsers they scroll) */
+  /* Course Topics Outline and Workshop Outline grow to show their whole list, from 9 and 5 lines up (in older browsers they scroll) */
   #topics, #session-titles { field-sizing: content; }
   #topics { min-height: calc(9lh + 1rem + 2px); }
   #session-titles { min-height: calc(5lh + 1rem + 2px); }
@@ -630,8 +630,8 @@
       <fieldset aria-describedby="units-help">
         <legend>Weeks, modules or units</legend>
         <!-- the one set of answers that's slow to change after the download: the name and dates are on many pages -->
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="units-help">Add a line for each in Weekly topics, below.</span>
-        <!-- how many there are comes from Weekly topics, which has a line for each -->
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-3" id="units-help">Add a line for each in Course Topics Outline, below.</span>
+        <!-- how many there are comes from Course Topics Outline, which has a line for each -->
         <label class="sr-only" for="unit">Called</label>
         <select id="unit" class="field-input" style="width:auto">
           <option value="Week" selected>Weeks</option>
@@ -653,7 +653,7 @@
       <!-- what's in each week: its topic, assignments and headings (its legend follows the unit's name, such as "Each module") -->
       <fieldset>
         <legend>Topics and assignments</legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics"><span id="topics-label">Weekly topics</span></label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="topics">Course Topics Outline</label>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="topics-help">One line per week, typed or pasted. A <span class="whitespace-nowrap">"-"</span> line under it is a heading on its page.</span>
         <textarea id="topics" aria-describedby="topics-help topics-message" rows="9" class="field-input" placeholder="1. Introduction&#10;- Readings&#10;- Lab&#10;2. Key Concepts&#10;3. Core Methods&#10;4. Putting Ideas into Practice">Introduction
 Key Concepts
@@ -744,7 +744,7 @@ Activities</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="leave-with-help">Optional – one per line, shown with a checkmark on the home page.</span>
       </fieldset>
       <fieldset>
-        <legend id="session-titles-legend">Session titles</legend>
+        <legend id="session-titles-legend">Workshop Outline</legend>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One line per session, typed or pasted. A <span class="whitespace-nowrap">"-"</span> line under it is a heading on its page.</span>
         <textarea id="session-titles" aria-labelledby="session-titles-legend" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Why Publish Openly?&#10;- Warm-Up&#10;- Group Activity&#10;2. Writing in Markdown&#10;3. Publishing and Sharing">Why Publish Openly?
 Writing in Markdown
@@ -837,7 +837,7 @@ Publishing and Sharing
 
       <fieldset>
         <legend>Sections and pages</legend>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Outline</label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline" id="outline-label">Guide Outline</label>
         <!-- the help above the box, so it's read before the box is tried -->
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="outline-help">One line per section, typed or pasted. A <span class="whitespace-nowrap">"-"</span> line under it is a page, and an indented <span class="whitespace-nowrap">"-"</span> is a heading.</span>
         <textarea id="outline" aria-describedby="outline-help outline-message" rows="12" class="field-input font-mono !text-[15px]" spellcheck="false" placeholder="Getting Started&#10;- Why This Guide&#10;- How to Use It&#10;  - Before You Begin&#10;  - Where to Start&#10;Core Ideas&#10;- The First Idea&#10;Next Steps">Getting Started
@@ -1632,7 +1632,7 @@ function showOutlineMessage(boxName, isInUse) {
   showBoxMessage(boxName, message, isDocument);
 }
 
-// The help above Weekly topics or Session titles, with a message below the box when a whole document was pasted, or when
+// The help above Course Topics Outline or Workshop Outline, with a message below the box when a whole document was pasted, or when
 // it has more lines than there can be weeks or sessions.
 // boxName: 'topics' or 'session-titles'; unitName: such as 'week'; site: 'A course' or 'A workshop'
 function showTitlesHelp(boxName, titles, most, unitName, site) {
@@ -2773,7 +2773,7 @@ function makeSessions(course) {
       title: title,
       headings: headings,   // the ones listed under its title, in place of the sample activity
       name: name,   // on the home page, such as "Session 1 · Why Publish Openly?"
-      sidebarName: title || name,   // just the title, as in the Session titles box
+      sidebarName: title || name,   // just the title, as in the Workshop Outline box
       file: 'session-' + (n < 10 ? '0' + n : n) + '.md',
       image: 'images/session-' + (n < 10 ? '0' + n : n) + '.jpg'
     });
@@ -4943,8 +4943,6 @@ function presentStep(course, folder, format) {
 // Shown above Where to publish it, as it's for before publishing.
 function topicsStep(course) {
   if (course.kind !== 'course') return '';
-  var boxName = course.unit + ' topics';
-  if (course.unit === 'Week') boxName = 'Weekly topics';
   var hasTopic = course.topics.some(function (topic) { return topic !== ''; });
   if (hasTopic) return '';
 
@@ -4953,7 +4951,7 @@ function topicsStep(course) {
   if (course.pages.indexOf('schedule') !== -1) {
     step += ', with "Add ' + unit + ' 2\'s topic" in the schedule';
   }
-  return step + ' – <strong>' + boxName + '</strong> above sets them all at once, before you publish.';
+  return step + ' – <strong>Course Topics Outline</strong> above sets them all at once, before you publish.';
 }
 
 // How to change a page once it's published (a new download wouldn't have the changes made in the repository).
@@ -6025,7 +6023,7 @@ function editSection(course, folder) {
         'so the new one can replace yours – then copy over any notes you added.' : ''));
     // a full week off moves every date after it: counting it as a week does that
     if (course.unit === 'Week') {
-      teachingAgain.push('A full week off, such as a reading week? In your setup, add a line for it in **Weekly topics**, ' +
+      teachingAgain.push('A full week off, such as a reading week? In your setup, add a line for it in **Course Topics Outline**, ' +
         'such as `Reading Week`, where it falls in the term. The weeks after it get the right dates.');
     }
   }
@@ -8800,7 +8798,14 @@ function showFieldsFor(kind) {
   document.getElementById('cover-buttons-help').hidden = !coverOn;
   document.getElementById('guide-only-fields').hidden = isProject;
   document.getElementById('guide-layout-fields').hidden = !isGuide;
-  document.getElementById('outline-label').htmlFor = isProject ? 'project-outline' : 'outline';
+  var outlineLabel = document.getElementById('outline-label');
+  if (isProject) {
+    outlineLabel.textContent = 'Documentation Outline';
+    outlineLabel.htmlFor = 'project-outline';
+  } else {
+    outlineLabel.textContent = 'Guide Outline';
+    outlineLabel.htmlFor = 'outline';
+  }
   document.getElementById('course-fields').hidden = kind !== 'course';
   document.getElementById('workshop-fields').hidden = !isWorkshop;
   // options inside More options for one or the other
@@ -9034,10 +9039,7 @@ function update(event) {
   document.getElementById('last-viewed-field').hidden = document.getElementById('modules-page').value === 'none';
   document.getElementById('change-week-sections-unit').textContent = unitName;
   document.getElementById('week-sections-help').textContent = 'One per line, in order – every ' + unitName + ' starts with these.';
-  // the Topics and Assignments fields named after the weeks, modules or units, such as "Weekly topics"
-  var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
-  document.getElementById('topics-label').textContent = topicsLabel;
-  document.getElementById('units-help').textContent = 'Add a line for each in ' + topicsLabel + ', below.';
+  // named after the weeks, modules or units, such as "Module assignments"
   document.getElementById('assignments-label').textContent = course.unit === 'Week' ? 'Weekly assignments' : course.unit + ' assignments';
   showTitlesHelp('topics', course.topics, mostWeeks, unitName, 'A course');
   showTitlesHelp('session-titles', course.sessionTitles, mostSessions, 'session', 'A workshop');
@@ -9247,7 +9249,7 @@ document.getElementById('unit').addEventListener('change', function () {
 });
 document.getElementById('course-form').addEventListener('change', offerPreview);
 document.getElementById('course-form').addEventListener('input', showExampleLinks);
-// What each week or session had before a change to Weekly topics or Session titles: its topic and headings
+// What each week or session had before a change to Course Topics Outline or Workshop Outline: its topic and headings
 var linesBefore = { 'topics': [], 'session-titles': [] };
 
 function rememberLines() {

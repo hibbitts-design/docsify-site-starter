@@ -891,7 +891,7 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A course\'s Modules page has a card for each week', modulesDifferences);
 
-  // 1b8a. Weekly topics and Session titles set how many weeks or sessions there are, and an older link (from when How many
+  // 1b8a. Course Topics Outline and Workshop Outline set how many weeks or sessions there are, and an older link (from when How many
   // was a box of its own) gets a line for each of its weeks
   var filledDifferences = [];
   try {
@@ -925,7 +925,7 @@ document.getElementById('app').addEventListener('load', function () {
   } finally {
     app.history.replaceState(null, '', app.location.pathname);
   }
-  report('Weekly topics and Session titles set how many weeks and sessions there are, for older links too', filledDifferences);
+  report('Course Topics Outline and Workshop Outline set how many weeks and sessions there are, for older links too', filledDifferences);
 
   // 1b8b. the sidebar shows topics only in a course without dates, and the Schedule never repeats them in its headings
   var sidebarDifferences = [];
