@@ -1610,10 +1610,21 @@ function outlineToPaste(plainText, html) {
   return '';
 }
 
+// True when a list is pasted into a box that still has its example, so the list replaces it. A single line is only added to it
+function replacesExample(box, plainText) {
+  var isList = plainText.split('\n').filter(isNotBlank).length > 1;
+  return isList && box.value === box.defaultValue;
+}
+
 function pasteOutline(event) {
-  var outline = outlineToPaste(event.clipboardData.getData('text/plain'), event.clipboardData.getData('text/html'));
-  if (outline === '') return;   // the browser pastes the plain text
+  var plainText = event.clipboardData.getData('text/plain');
+  var outline = outlineToPaste(plainText, event.clipboardData.getData('text/html'));
+  var isReplacing = replacesExample(this, plainText);
+  if (outline === '' && !isReplacing) return;   // the browser pastes the plain text
+  if (outline === '') outline = plainText;
+
   event.preventDefault();
+  if (isReplacing) this.select();
   document.execCommand('insertText', false, outline);   // unlike setting the box's value, this keeps Undo working
 }
 

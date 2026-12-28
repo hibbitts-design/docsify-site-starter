@@ -217,6 +217,8 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   1.1) in Site Starter's own, before `readOutline` reads it. The box itself keeps what was pasted.
 - A list copied from Google Docs, Word for the web or a web page can lose its indents as plain text, so `pasteOutline` takes them from the
   formatted copy instead (all four boxes). It's used only when the plain text has no indents and every line is there.
+- A list pasted into an outline box that still has its example replaces the example (`replacesExample`). A single line, or a
+  paste into an edited box, goes in where the cursor is.
 - The example outline is grouped like most documentation sites and the Project Documentation templates: Getting
   Started, Guides (how to do things) and Reference (what to look up), then Contributing and Changelog. Pages with common
   names get sample text (`projectSamplePages`). `_navbar.md` has the

@@ -487,6 +487,24 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('A list pasted from Google Docs, Word for the web or a web page keeps its levels', formattedDifferences);
 
+  // 1b4c1b. a list pasted over an untouched example replaces it, but a single line or an edited box doesn't
+  var replaceDifferences = [];
+  try {
+    ['outline', 'project-outline', 'topics', 'session-titles'].forEach(function (boxName) {
+      var box = app.document.getElementById(boxName);
+      var before = box.value;
+      box.value = box.defaultValue;
+      if (!app.replacesExample(box, 'Alpha\nBeta')) replaceDifferences.push(boxName + ' keeps its example');
+      if (app.replacesExample(box, 'Alpha\n')) replaceDifferences.push(boxName + ' loses its example to a single line');
+      box.value = box.defaultValue + '\nMy Topic';
+      if (app.replacesExample(box, 'Alpha\nBeta')) replaceDifferences.push(boxName + ' loses what was typed');
+      box.value = before;
+    });
+  } catch (error) {
+    replaceDifferences.push(String(error));
+  }
+  report('A list pasted over an example replaces it, and what people typed stays', replaceDifferences);
+
   // 1b4c2. a whole document pasted into an outline box gets a message below the box, and an outline doesn't
   var documentDifferences = [];
   var longText = new Array(40).join('word ');   // 195 characters, as in a paragraph
