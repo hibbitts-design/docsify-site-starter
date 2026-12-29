@@ -5382,7 +5382,7 @@ function codebergPagesAddress(owner, name) {
 function showAlreadyPublished() {
   var published = '<strong>Already published?</strong> Upload only new files, so the pages you\'ve changed stay as they are.';
   // with Publish, publishing again makes a separate site, so new files are uploaded to the existing one
-  var withPublish = automaticSites.indexOf(publishSite) !== -1 && publishMethod === 'automatic';
+  var withPublish = publishesAutomatically();
   if (withPublish) {
     published = '<strong>Already published?</strong> Publishing again creates a separate ' + aSiteWord(course.kind) + '. To add something ' +
       'new to the one you have, download its files as a zip from this card and upload only the new files, so the pages you\'ve ' +
@@ -5494,6 +5494,11 @@ function showDownloadDetails() {
   document.getElementById('before-publish').innerHTML = beforePublish;
   document.getElementById('before-publish').hidden = !beforePublish;
   var laterSteps = steps.later.filter(function (step) { return step !== beforePublish; });
+  // the steps by hand have the reminder about the sample Quick Links, which people using Publish don't see, so for them
+  // it goes here, after how to change a page
+  if (publishesAutomatically()) {
+    laterSteps.splice(1, 0, quickLinksStep(course, kitPagesFolder(course), asHtml));
+  }
   document.getElementById('later-steps-list').innerHTML = asListItems(laterSteps) + stylingStep(course, pages);
   showAlreadyPublished();
   showPublishedNote();
@@ -7810,6 +7815,11 @@ var automaticSites = ['github', 'codeberg'];
 var publishBoxSite = '';   // the site the publish box last showed
 var publishBoxChoice = '';   // the site, kind and destination the box last showed, such as "github|guide|kit"
 var publishMethod = 'automatic';
+
+// True while the Publish button is shown, not the steps by hand
+function publishesAutomatically() {
+  return automaticSites.indexOf(publishSite) !== -1 && publishMethod === 'automatic';
+}
 
 document.getElementById('publish-download').addEventListener('click', function () {
   document.getElementById('download').click();
