@@ -5737,7 +5737,7 @@ function repositoryLinkText(course, site) {
   var kindName = 'Guide';
   if (course.kind === 'course') kindName = 'Course';
   if (course.kind === 'workshop') kindName = 'Workshop';
-  if (course.kind === 'project') kindName = 'Project';
+  if (course.kind === 'project') kindName = 'Documentation';
   var siteName = 'GitHub';
   if (site === 'codeberg') siteName = 'Codeberg';
   return kindName + ' files on ' + siteName;
@@ -8815,7 +8815,7 @@ function showEditLinkHelp(kind) {
   var choice = document.getElementById('edit-link').value;
   var help = 'No link to the Markdown.';
   if (choice === 'repo') {
-    help = 'A link on every page to all the ' + kind + '\'s files.';
+    help = 'A link on every page to all the ' + siteWord(kind) + '\'s files.';
   }
   if (choice === 'edit') help = 'A link to each page\'s file, so readers can suggest a change.';
   if (choice === 'markdown') help = 'A link to each page as plain text, to read or copy.';
