@@ -1227,6 +1227,15 @@ document.getElementById('app').addEventListener('load', function () {
         }
         // Last viewed, on a course's Modules page: its settings are filled in and its script line is switched on
         if (kind === 'course') {
+          // to change a page, the repository link's step goes through the docs folder, where a Starter Kit's pages are
+          var keepPage = kit.page;
+          kit.page = html;
+          app.publishSite = 'github';
+          app.course = Object.assign({}, answers.course, { destination: 'kit', pageLink: 'repo' });
+          app.pages = app.makePages(app.course);
+          var kitStep = app.publishSteps(app.course).later[0];
+          if (!/Course files on GitHub.*<code>docs<\/code> folder, its <code>\.md<\/code> file/.test(kitStep)) differences.push('the step to change a page doesn\'t go through the docs folder');
+          kit.page = keepPage;
           var tocPage = app.kitPageToC(html, { pageToC: true });
           if (tocPage.indexOf('var ToC = true;') === -1 || tocPage.indexOf('subMaxLevel: 0,') === -1) differences.push('doesn\'t get the Page Table of Contents');
           if (tocPage.split(app.pageToCPlugin).length !== 3) differences.push('doesn\'t load the Page Table of Contents plugin\'s two files');

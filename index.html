@@ -5148,8 +5148,10 @@ function publishSteps(course) {
   // (an earlier kit release has no repository link, so then it's the repository's files as above)
   var siteHasRepoLink = course.destination !== 'kit' || kitHasRepositoryLink(currentKit().page);
   if (course.pageLink === 'repo' && publishSite !== 'other' && siteHasRepoLink) {
+    // the link opens the repository itself, and a Starter Kit's pages are in its docs folder
+    var docsFirst = course.destination === 'kit' ? 'the <code>docs</code> folder, ' : '';
     changeStep = 'To change a page, open your ' + thing + ', choose <strong>' + repositoryLinkText(course, publishSite) + '</strong> at the ' +
-      (course.pageLinkTop ? 'top' : 'bottom') + ' of any page, its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – the ' +
+      (course.pageLinkTop ? 'top' : 'bottom') + ' of any page, ' + docsFirst + 'its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – the ' +
       thing + ' updates within a few minutes.' + otherEditorsNote();
   }
   var weeklyStep = course.kind === 'course' ? thisWeekStep(course, docsFolder, asHtml) : null;
