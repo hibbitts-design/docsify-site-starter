@@ -7157,6 +7157,7 @@ var githubSite = {
   siteAddress: function (owner, name) { return githubPagesAddress({ owner: owner, name: name }); },
   signUp: 'https://github.com/signup',
   filePath: '/blob/main/',     // a file's page in a repository, such as …/blob/main/home.md
+  docsPath: '/tree/main/docs',     // a Starter Kit's docs folder, which has its pages
   signOutHtml: '<a href="https://github.com/logout" target="_blank" rel="noopener" class="underline underline-offset-2">Sign out of GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>',
   help: function () {
     return 'You\'ll be asked to securely sign in to GitHub ' + signInPlace() + ' and allow Site Starter to create repositories. ' +
@@ -7177,6 +7178,7 @@ var codebergSite = {
   siteAddress: codebergPagesAddress,
   signUp: 'https://codeberg.org/user/sign_up',
   filePath: '/src/branch/main/',     // a file's page in a repository, such as …/src/branch/main/home.md
+  docsPath: '/src/branch/main/docs',     // a Starter Kit's docs folder, which has its pages
   // Codeberg signs out from its own menu (a link can't do it)
   signOutHtml: 'Sign out of <a href="https://codeberg.org/" target="_blank" rel="noopener" class="underline underline-offset-2">Codeberg <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> (under your picture)',
   help: function () {
@@ -7236,7 +7238,7 @@ function firstEditNote(site, repoAddress, forCourse, forPages) {
 }
 
 // The message once it's published: a heading with a tick, a button to open the site, Copy the link, and where its
-// files are
+// pages are
 // when: 'live', 'soon' (still building), 'updated' (its files were replaced) or 'earlier' (published on an earlier visit)
 // forCourse, forPages: what was published (the form may have changed since)
 function doneMessage(site, owner, name, when, forCourse, forPages) {
@@ -7251,6 +7253,13 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
   // (Making it yours, below the box, says how to edit any page)
   var firstEdit = '';
   if (when !== 'earlier' && !replaceRepo) firstEdit = firstEditNote(site, repoAddress, forCourse, forPages);
+  // where the pages are: the repository itself for Docsify-This, or a Starter Kit's docs folder
+  var pagesAddress = repoAddress;
+  var pagesText = site.host + '/' + owner + '/' + name;
+  if (isKit) {
+    pagesAddress += site.docsPath;
+    pagesText += '/docs';
+  }
   var accountNote = '';
   if (site.doneNote) accountNote = '<p class="mt-3">' + site.doneNote + '</p>';
   return '<p class="publish-done-heading"><span class="publish-tick" aria-hidden="true">✓</span>' + heading + '</p>' +
@@ -7261,8 +7270,7 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
     '</p>' +
     firstEdit +
     (when === 'updated' ? updatedNote(forCourse) : '') +
-    // where everything went
-    '<p class="mt-3 publish-files"><strong>Your files:</strong> ' + linkHtml(repoAddress, site.host + '/' + owner + '/' + name) + '</p>' +
+    '<p class="mt-3 publish-files"><strong>Your pages:</strong> ' + linkHtml(pagesAddress, pagesText) + '</p>' +
     accountNote;
 }
 

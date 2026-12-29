@@ -351,6 +351,11 @@ document.getElementById('app').addEventListener('load', function () {
       if (github.indexOf('https://github.com/me/my-site/blob/main/' + file + '"') === -1) firstEditDifferences.push('GitHub has no link to ' + file);
       var codeberg = app.doneMessage(app.codebergSite, 'me', 'my-site', 'soon', asKit, editPages);
       if (codeberg.indexOf('https://codeberg.org/me/my-site/src/branch/main/docs/' + file + '"') === -1) firstEditDifferences.push('Codeberg has no link to docs/' + file);
+      // Your pages: the repository for Docsify-This, or a Starter Kit's docs folder
+      var githubKit = app.doneMessage(app.githubSite, 'me', 'my-site', 'live', asKit, editPages);
+      if (github.indexOf('href="https://github.com/me/my-site"') === -1) firstEditDifferences.push('Your pages doesn\'t open the repository');
+      if (githubKit.indexOf('href="https://github.com/me/my-site/tree/main/docs"') === -1) firstEditDifferences.push('Your pages doesn\'t open docs on GitHub');
+      if (codeberg.indexOf('href="https://codeberg.org/me/my-site/src/branch/main/docs"') === -1) firstEditDifferences.push('Your pages doesn\'t open docs on Codeberg');
       var later = app.doneMessage(app.githubSite, 'me', 'my-site', 'earlier', onDocsifyThis, editPages);
       if (/first edit/.test(later)) firstEditDifferences.push('a later visit shows the first edit link for ' + file);
     });
@@ -361,7 +366,7 @@ document.getElementById('app').addEventListener('load', function () {
   } catch (error) {
     firstEditDifferences.push(String(error));
   }
-  report('Right after publishing, a link opens the first page\'s Markdown file to edit', firstEditDifferences);
+  report('Right after publishing, links open the first page\'s Markdown file and all the pages', firstEditDifferences);
 
   // 1b4b. an outline pasted in other styles gives the same sections and pages
   var outlineDifferences = [];

@@ -294,6 +294,8 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   then says it's published and links down to that card, as someone coming back looks there first.
 - **The first edit link.** Right after publishing, the box links to the first page's Markdown file on GitHub or Codeberg
   (`firstEditNote`). A later visit leaves it out, as the form may no longer match the published pages, and so does Replace.
+- **Your pages.** The box ends with a link to where the pages are: the repository for Docsify-This, or its `docs` folder
+  for a Starter Kit.
 - **Sample Quick Links.** While a course's links still go to example.edu, or a workshop's feedback link to Google Forms, a step
   says to replace them (`quickLinksStep`): in the steps by hand, or in Making it yours for people using Publish.
 - **The update link.** For a repository published to GitHub from here (not one typed in by hand), the README's tips
