@@ -240,6 +240,7 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   page's heading, its Docsify id from `docsifyHeadingId`) and GitHub or Codeberg once the repository's address is
   known, so the pages are made again when it changes (`remakeWorkshopPages`).
   Docsify-This gets `coverpage=_coverpage.md`; the kit gets `coverpage: '_coverpage.md',` after its homepage line (`kitCoverPage`).
+- The steps, messages and README call it "your documentation" (`siteWord`), as "your project" would mean the project itself.
 - Search is always on, Previous/Next is at the end of each page, Continue reading is off, the page link starts as Edit this Page, and the
   license starts as Choose later. There are no pictures, and no move to Grav in the README (Open Publishing Space is for guides).
 

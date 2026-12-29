@@ -1988,6 +1988,19 @@ function siteKindName(course) {
   return 'A course site';
 }
 
+// What the steps, messages and README call the site, such as "Your guide is live!". Project documentation is
+// "documentation", as "your project" would mean the project itself
+function siteWord(kind) {
+  if (kind === 'project') return 'documentation';
+  return kind;
+}
+
+// The same after "a", such as "a separate guide" or "a separate documentation site"
+function aSiteWord(kind) {
+  if (kind === 'project') return 'documentation site';
+  return kind;
+}
+
 // The AI tools choice: only a Starter Kit gets the files, so it's 'none' for Docsify-This
 function readAITools() {
   var destination = document.querySelector('input[name="destination"]:checked').value;
@@ -4742,7 +4755,7 @@ function showSite() {
   if (!kit.page) {
     showSiteNote('');   // the preview itself says it's being set up
     document.getElementById('open-full').hidden = true;   // nothing to open until the preview is made
-    showLoading('Setting up your ' + course.kind + '…');
+    showLoading('Setting up your ' + siteWord(course.kind) + '…');
     loadKitVersion(kit)
       .then(function () {
         return fetchFile(kit.address + 'index.html', true);
@@ -4767,7 +4780,7 @@ function showSite() {
         });
       })
       .catch(function () {
-        showLoading('Your ' + course.kind + ' couldn\'t be shown – check your connection and reload the page.', true);
+        showLoading('Your ' + siteWord(course.kind) + ' couldn\'t be shown – check your connection and reload the page.', true);
       });
     return;
   }
@@ -4979,12 +4992,12 @@ function topicsStep(course) {
 function editStep(course, format, place, site) {
   if (site === 'other') {
     return 'To change a page, edit its ' + format.code('.md') + ' file in any text editor and upload it to the same place again – the ' +
-      course.kind + ' updates straight away.';
+      siteWord(course.kind) + ' updates straight away.';
   }
   var editButton = { github: 'the pencil (' + format.bold('Edit') + ')', codeberg: format.bold('Edit') }[site] ||
     format.bold('Edit') + ' (the pencil on GitHub)';
   return 'To change a page, open its ' + format.code('.md') + ' file' + place + ', choose ' + editButton + ', then ' +
-    format.bold('Commit changes') + ' – the ' + course.kind + ' updates within a few minutes.' + otherEditorsNote();
+    format.bold('Commit changes') + ' – the ' + siteWord(course.kind) + ' updates within a few minutes.' + otherEditorsNote();
 }
 
 // The pages are plain Markdown files, so any editor works, not just the repository's own
@@ -4996,7 +5009,7 @@ function otherEditorsNote() {
 // newRepo: the first step, creating the repository (above the address field), publish: the steps after the download, check: the "Not showing?" line after them,
 // later: the steps under "Making it yours" }
 function publishSteps(course) {
-  var thing = course.kind;   // "course", "guide" or "workshop"
+  var thing = siteWord(course.kind);   // "course", "guide", "documentation" or "workshop"
   var onGitHub = publishSite === 'github';
   var repo = repoParts(document.getElementById('repo').value.trim());
   if (repo && repo.site !== publishSite) repo = null;   // a repo on the other site isn't used for these steps
@@ -5200,17 +5213,17 @@ function ownServerSteps(course, lmsStep, later) {
 
   var steps = {
     account: 'Any web server or web host that serves files will do – there\'s nothing to install and no database.',
-    newRepo: 'Choose a folder for your ' + kind + ' on your web server, such as ' + exampleFolder + ' – your web host\'s file manager or an FTP app can make one.',
+    newRepo: 'Choose a folder for your ' + siteWord(kind) + ' on your web server, such as ' + exampleFolder + ' – your web host\'s file manager or an FTP app can make one.',
     later: later
   };
 
   // A Starter Kit: upload, then open the folder's address
   if (course.destination === 'kit') {
-    var openStep = 'Open the folder\'s web address – that\'s your ' + kind + '.';
+    var openStep = 'Open the folder\'s web address – that\'s your ' + siteWord(kind) + '.';
     if (folderAddress) {
       var siteAddress = folderAddress + '/';
       openStep = 'Open the folder\'s web address, <a href="' + escapeHtml(siteAddress) + '" target="_blank" rel="noopener">' +
-        escapeHtml(siteAddress) + '</a> – that\'s your ' + kind + '.';
+        escapeHtml(siteAddress) + '</a> – that\'s your ' + siteWord(kind) + '.';
     }
     // a workshop's Present this session links show its pages through Docsify-This, which needs to read the files
     var presentCorsStep = null;
@@ -5229,11 +5242,11 @@ function ownServerSteps(course, lmsStep, later) {
     '<code>Header set Access-Control-Allow-Origin "*"</code>. That works on most web hosts – others have a CORS setting, or their help can switch it on. ' +
     '(A Starter Kit site needs no settings like this.)';
   var linkStep = 'In the download\'s <code>README.md</code>, copy its Docsify-This link and replace https://YOUR-WEB-ADDRESS with the folder\'s ' +
-    'web address (or paste it above for a link that\'s ready to use) – that\'s your ' + kind + '.';
+    'web address (or paste it above for a link that\'s ready to use) – that\'s your ' + siteWord(kind) + '.';
   if (folderAddress) {
     var siteLink = docsifyThisLink(course, pages, folderAddress);
-    linkStep = 'Open <a href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">your ' + kind + '\'s Docsify-This link ' +
-      '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – that\'s your ' + kind + '. ' +
+    linkStep = 'Open <a href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">your ' + siteWord(kind) + '\'s Docsify-This link ' +
+      '<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – that\'s your ' + siteWord(kind) + '. ' +
       '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button>' +
       '<span class="sr-only" role="status"></span>';
   }
@@ -5371,7 +5384,7 @@ function showAlreadyPublished() {
   // with Publish, publishing again makes a separate site, so new files are uploaded to the existing one
   var withPublish = automaticSites.indexOf(publishSite) !== -1 && publishMethod === 'automatic';
   if (withPublish) {
-    published = '<strong>Already published?</strong> Publishing again creates a separate ' + course.kind + '. To add something ' +
+    published = '<strong>Already published?</strong> Publishing again creates a separate ' + aSiteWord(course.kind) + '. To add something ' +
       'new to the one you have, download its files as a zip from this card and upload only the new files, so the pages you\'ve ' +
       'changed stay as they are.';
   }
@@ -5379,7 +5392,7 @@ function showAlreadyPublished() {
   var isReplacing = replaceRepo !== null && publishSite === 'github';
   var hasUpdateLink = publishSite === 'github' && rememberedPublish() !== null;
   if (withPublish && (isReplacing || hasUpdateLink)) {
-    var updateWay = 'use Update your ' + course.kind + ' above';
+    var updateWay = 'use Update your ' + siteWord(course.kind) + ' above';
     if (isReplacing) updateWay = 'use Replace on GitHub';
     published = '<strong>Already published?</strong> While you\'re still setting it up, ' + updateWay + '. Once you\'ve edited ' +
       'pages on GitHub, download its files as a zip from this card and upload only the new files, so those pages stay as they are.';
@@ -5415,7 +5428,7 @@ function showPublishedNote() {
   if (!published) return;
   var whatToDo = 'edit it';
   if (published.site === 'github') whatToDo = 'edit or update it';   // updating (Replace) works with GitHub
-  note.innerHTML = '<strong>Your ' + course.kind + ' is published</strong> – <a href="#publish-status" ' +
+  note.innerHTML = '<strong>Your ' + siteWord(course.kind) + ' is published</strong> – <a href="#publish-status" ' +
     'class="underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">its link, how to ' + whatToDo +
     ' <span aria-hidden="true">↓</span></a>';
 }
@@ -5534,7 +5547,7 @@ function showOwnServerField() {
   var example = 'https://example.edu/' + slugify(course.title) + '/';
   setRepoLabel('Paste the folder\'s web address here', '(optional)');
   document.getElementById('repo').placeholder = example;
-  var help = 'Such as ' + example + ' – then the steps below and the README link to your ' + course.kind + '.';
+  var help = 'Such as ' + example + ' – then the steps below and the README link to your ' + siteWord(course.kind) + '.';
   var typed = document.getElementById('repo').value.trim();
   var warning = typed !== '' && !ownServerAddress();   // something typed, but not a usable web address
   if (warning) {
@@ -5547,7 +5560,7 @@ function showOwnServerField() {
   if (!warning && /^http:\/\//i.test(typed)) {
     warning = true;
     help = course.destination === 'kit'
-      ? 'Your ' + course.kind + ' works at this address, but most LMSs need an https:// address to show its pages – most web hosts switch it on for free.'
+      ? 'Your ' + siteWord(course.kind) + ' works at this address, but most LMSs need an https:// address to show its pages – most web hosts switch it on for free.'
       : 'Docsify-This needs an https:// address to read your files, and so do most LMSs – most web hosts switch it on for free.';
   }
   document.getElementById('repo-help').textContent = help;
@@ -5780,7 +5793,7 @@ function makeReadme(course, pages) {
         'and let Docsify-This read them: add a file named `.htaccess` to that folder ' +
         'with the line `Header set Access-Control-Allow-Origin "*"` (on most web hosts – others have a CORS setting).\n'
       : '1. Make sure this repository is public.\n') +
-    '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n' +
+    '2. Open the ' + siteWord(course.kind) + ' with Docsify-This: [' + course.title + '](' + link + ')\n' +
     '3. Share that link with your ' + audience(course) +
     (course.kind === 'guide' || course.lms.length ? ', or add it to your LMS' : '') + '.\n\n' +
     // the usual reasons it doesn't show yet (the same check as under the steps in Site Starter)
@@ -5816,7 +5829,7 @@ function makeReadme(course, pages) {
 // where to see the site ('' while its address isn't known)
 function readmeVisitorLine(course, address) {
   if (!address) return '';
-  var label = '**View the ' + course.kind + ':** ';
+  var label = '**View the ' + siteWord(course.kind) + ':** ';
   if (course.kind === 'guide') label = '**Read the guide:** ';
   if (course.kind === 'project') label = '**Read the documentation:** ';
   return label + '[' + course.title + '](' + address + ')\n\n';
@@ -5825,7 +5838,7 @@ function readmeVisitorLine(course, address) {
 // The README's steps and tips, under one heading for whoever works on the site (Working on this guide), so visitors can tell they're
 // not for them. Their own headings go one level down (## becomes ###)
 function readmeForOwner(course, text) {
-  return '## Working on this ' + course.kind + '\n\n' + text.replace(/^## /gm, '### ');
+  return '## Working on this ' + siteWord(course.kind) + '\n\n' + text.replace(/^## /gm, '### ');
 }
 
 // A Starter Kit's web address, once it's known: from the repository's address, or the web server's ('' otherwise)
@@ -5934,10 +5947,10 @@ function readmeUpdateLinkStep(course) {
   // (a Docsify-This site's colors and fonts belong in the Web Page Builder, which keeps edited pages)
   var parts = (course.kind === 'course' ? course.unit : course.sectionLabel || 'Section').toLowerCase() + 's';
   if (course.kind === 'workshop') parts = 'sessions';
-  return '**Changing its setup?** While you\'re still setting it up, [reopen this ' + course.kind + '\'s setup in Site Starter](' + updateAddress + ') in the browser ' +
+  return '**Changing its setup?** While you\'re still setting it up, [reopen this ' + siteWord(course.kind) + '\'s setup in Site Starter](' + updateAddress + ') in the browser ' +
     'you published it from (or open your saved copy there), change what you need, such as its ' + parts + ' or pages, then choose **Replace on GitHub**.\n\n' +
     // a GitHub warning alert, as replacing loses edits (this step is only for sites published to GitHub)
-    '> [!WARNING]\n> Replacing it from Site Starter also replaces pages you\'ve edited here. Once you\'re writing your ' + course.kind +
+    '> [!WARNING]\n> Replacing it from Site Starter also replaces pages you\'ve edited here. Once you\'re writing your ' + siteWord(course.kind) +
     '\'s pages, make changes here instead.';
 }
 
@@ -6061,18 +6074,18 @@ function editSection(course, folder) {
     if (readmeSite() === 'codeberg') hostRules = 'Codeberg\'s';
     var filesPlace = 'in this repository, where ' + hostRules + ' own rules apply';
     if (onOwnServer()) filesPlace = 'on your web server, where its own rules apply';
-    goodToKnow.push('docsify-this.net asks search engines and AI crawlers to skip its page addresses, including your ' + course.kind + '\'s. ' +
+    goodToKnow.push('docsify-this.net asks search engines and AI crawlers to skip its page addresses, including your ' + siteWord(course.kind) + '\'s. ' +
       'Your Markdown files are ' + filesPlace + '.');
   }
   // the AI tools files, when chosen (Starter Kit only)
   if (course.aiTools === 'welcome') {
     more.push('`' + folder + 'llms.txt` points AI tools to your pages\' Markdown. AI tools look for it at the top of a site\'s own domain, ' +
-      'so it takes effect once your ' + course.kind + ' has one. Delete it if you\'d rather not have it.');
+      'so it takes effect once your ' + siteWord(course.kind) + ' has one. Delete it if you\'d rather not have it.');
   }
   if (course.aiTools === 'decline') {
     more.push('`' + folder + 'robots.txt` and a `noai` line in `' + folder + 'index.html` ask AI tools not to use your pages. ' +
       'They\'re requests that well-known AI crawlers follow, not locks, as your pages stay public. Crawlers only read robots.txt ' +
-      'at the top of a site\'s own domain, so it takes effect once your ' + course.kind + ' has one; the noai line works at any address.');
+      'at the top of a site\'s own domain, so it takes effect once your ' + siteWord(course.kind) + ' has one; the noai line works at any address.');
   }
   // a kit's page link needs the repository's address, which wasn't entered
   // (an earlier kit release has no repository link, so then there's nothing to fill in)
@@ -6168,13 +6181,13 @@ function editSection(course, folder) {
   }
   // Docsify-This sites: restyling gives an updated link, so it's best done before sharing the first one
   if (course.destination !== 'kit') {
-    beforeSharing.push('Want different fonts or other page styling? Change them now, as it gives the ' + course.kind +
+    beforeSharing.push('Want different fonts or other page styling? Change them now, as it gives the ' + siteWord(course.kind) +
       ' an updated link – see **Change its appearance in Docsify-This** below.');
   }
   // the way on to Grav, when a guide, course or workshop needs more than Docsify
   // (the Bridge makes a workshop's sessions a course; not project documentation, as Open Publishing Space is for guides)
   if (course.kind === 'guide' || course.kind === 'course' || course.kind === 'workshop') {
-    goodToKnow.push('Outgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
+    goodToKnow.push('Outgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + siteWord(course.kind) +
       ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.');
   }
   // each group under its heading, its paragraphs a blank line apart
@@ -6240,7 +6253,7 @@ function kitPublishSteps(course) {
     var address = ownServerAddress();
     return '1. Upload the zip to a folder on your web server and choose **Extract** in your web host\'s file manager. Or unzip it and upload ' +
       'everything inside, including the files whose names start with `_`, such as `_sidebar.md`. This README and `LICENSE` can stay or go.\n' +
-      '2. Open that folder\'s web address' + (address ? ', ' + address + '/' : '') + ' – that\'s your ' + course.kind + '.\n' +
+      '2. Open that folder\'s web address' + (address ? ', ' + address + '/' : '') + ' – that\'s your ' + siteWord(course.kind) + '.\n' +
       // a workshop's Present this session links show its pages through Docsify-This, which needs to read the files
       (course.kind === 'workshop'
         ? '3. For the **Present this session** links, let Docsify-This read the files: add a file named `.htaccess` to the folder with the line ' +
@@ -6253,9 +6266,9 @@ function kitPublishSteps(course) {
       '**Add file › Create new file**, name it `.nojekyll` (with the dot) and choose **Commit changes** – it\'s empty, and GitHub Pages ' +
       'needs it to show the sidebar and menu.\n' +
     '2. In this repository\'s **Settings › Pages**, choose **Deploy from a branch**, then **main** and **/docs**, and **Save**.\n' +
-    '3. After a minute or two, reload **Settings › Pages** – your ' + course.kind + '\'s web address appears at the top.\n' +
+    '3. After a minute or two, reload **Settings › Pages** – your ' + siteWord(course.kind) + '\'s web address appears at the top.\n' +
     '4. Optional: in the repository\'s **About** settings (⚙), tick **Use your GitHub Pages website**, so the address shows on its main page.\n';
-  var codeberg = 'nothing to set up – Codeberg Pages shows your ' + course.kind + ' at ';
+  var codeberg = 'nothing to set up – Codeberg Pages shows your ' + siteWord(course.kind) + ' at ';
   if (repo && repo.site === 'codeberg') return 'There\'s ' + codeberg + codebergPagesAddress(repo.owner, repo.name) + '.\n';
   if (repo) return github;
   return '**On GitHub:**\n\n' + github + '\n**On Codeberg:** there\'s ' + codeberg + '`' + codebergPagesAddress('YOUR-NAME', 'YOUR-REPO') +
@@ -6350,7 +6363,7 @@ function aiFiles(course) {
   if (course.aiTools === 'welcome') {
     // llms.txt: the site's name and description, then where its Markdown is
     var summary = course.description;
-    if (!summary) summary = 'A ' + course.kind + ' made with Docsify.';
+    if (!summary) summary = 'A ' + aSiteWord(course.kind) + ' made with Docsify.';
     files['llms.txt'] = '# ' + course.title + '\n\n> ' + summary + '\n\n' +
       'Every page is a Markdown file: add .md to a link in _sidebar.md to get that page\'s Markdown.\n\n' +
       '## Pages\n\n- [Home](home.md): the home page\n- [Sidebar](_sidebar.md): every page, in order\n';
@@ -6680,7 +6693,7 @@ document.getElementById('download').addEventListener('click', function () {
       link.download = name;
       link.click();
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
-      status.textContent = 'Your ' + course.kind + ' is ready! Here\'s how to share it with your ' +
+      status.textContent = 'Your ' + siteWord(course.kind) + ' is ready! Here\'s how to share it with your ' +
         audience(course) + '.';
       // the steps light up briefly (removing the class first lets it play again on the next download)
       var steps = document.getElementById('next-steps-list');
@@ -7121,7 +7134,7 @@ function confirmPublish(site, owner, name, askedFor) {
   var taken = name !== askedFor ? ' (<code>' + escapeHtml(askedFor) + '</code> is taken)' : '';
   document.getElementById('publish-confirm-text').innerHTML =
     'You\'re signed in to ' + site.name + ' as <strong>' + escapeHtml(owner) + '</strong>. ' +
-    'Your ' + course.kind + ' will be created at <strong>' + site.host + '/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>' + taken +
+    'Your ' + siteWord(course.kind) + ' will be created at <strong>' + site.host + '/' + escapeHtml(owner) + '/' + escapeHtml(name) + '</strong>' + taken +
     ', and it\'s public as soon as it\'s there.';
   // the question replaces the Publish button while it's shown
   setConfirmShown(true);
@@ -7154,7 +7167,7 @@ function firstEditNote(site, repoAddress, forCourse, forPages) {
   if (forCourse.destination === 'kit') folder = 'docs/';
   var fileAddress = repoAddress + site.filePath + folder + file;
   return '<p class="mt-3 publish-later"><strong>Happy with the setup? Try your first edit:</strong> open the ' + linkHtml(fileAddress, pageName) +
-    ' page on ' + site.name + ', choose the pencil, make your changes, then choose <strong>Commit changes</strong>. Your ' + forCourse.kind + ' updates within a few minutes.</p>';
+    ' page on ' + site.name + ', choose the pencil, make your changes, then choose <strong>Commit changes</strong>. Your ' + siteWord(forCourse.kind) + ' updates within a few minutes.</p>';
 }
 
 // The message once it's published: a heading with a tick, a button to open the site, Copy the link, and where its
@@ -7165,10 +7178,10 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
   var repoAddress = 'https://' + site.host + '/' + owner + '/' + name;
   var isKit = forCourse.destination === 'kit';
   var siteLink = isKit ? site.siteAddress(owner, name) : docsifyThisLink(forCourse, forPages, repoBasePath(repoAddress));
-  var heading = 'Published! Your ' + forCourse.kind + ' will be live in a few minutes.';
-  if (when === 'live') heading = 'Your ' + forCourse.kind + ' is live!';
-  if (when === 'updated') heading = 'Your ' + forCourse.kind + ' is updated!';
-  if (when === 'earlier') heading = 'Your ' + forCourse.kind + ' is published';
+  var heading = 'Published! Your ' + siteWord(forCourse.kind) + ' will be live in a few minutes.';
+  if (when === 'live') heading = 'Your ' + siteWord(forCourse.kind) + ' is live!';
+  if (when === 'updated') heading = 'Your ' + siteWord(forCourse.kind) + ' is updated!';
+  if (when === 'earlier') heading = 'Your ' + siteWord(forCourse.kind) + ' is published';
   // no first edit on a later visit, as the form's pages may no longer match the published ones, or after replacing.
   // (Making it yours, below the box, says how to edit any page)
   var firstEdit = '';
@@ -7177,7 +7190,7 @@ function doneMessage(site, owner, name, when, forCourse, forPages) {
   if (site.doneNote) accountNote = '<p class="mt-3">' + site.doneNote + '</p>';
   return '<p class="publish-done-heading"><span class="publish-tick" aria-hidden="true">✓</span>' + heading + '</p>' +
     '<p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">' +
-      '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + forCourse.kind +
+      '<a class="publish-open" href="' + escapeHtml(siteLink) + '" target="_blank" rel="noopener">Open your ' + siteWord(forCourse.kind) +
         ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>' +
       '<button type="button" class="min-h-6 underline underline-offset-2" data-copy-link="' + escapeHtml(siteLink) + '">Copy the link</button><span class="sr-only" role="status"></span>' +
     '</p>' +
@@ -7435,7 +7448,7 @@ function confirmReplace(owner, name, laterChanges, changedFiles, switchPagesOff,
   }
   document.getElementById('publish-confirm-text').innerHTML = editsText +
     'You\'re signed in to GitHub as <strong>' + escapeHtml(owner) + '</strong>. Every file in ' + repoText +
-    ' will be replaced with your ' + course.kind + '\'s files.';
+    ' will be replaced with your ' + siteWord(course.kind) + '\'s files.';
   // another browser's site: this one may have only the example, or an older setup
   if (!publishedHere(owner, name)) {
     document.getElementById('publish-confirm-text').innerHTML +=
@@ -7446,7 +7459,7 @@ function confirmReplace(owner, name, laterChanges, changedFiles, switchPagesOff,
   var sameFamily = kindNow === 'guide' && course.kind === 'project';
   if (kindNow && kindNow !== course.kind && !sameFamily) {
     document.getElementById('publish-confirm-text').innerHTML +=
-      ' It has a ' + kindNow + ' now – <strong>it will become a ' + course.kind + '</strong>.';
+      ' It has a ' + kindNow + ' now – <strong>it will become a ' + aSiteWord(course.kind) + '</strong>.';
   }
   // switching between a Starter Kit and Docsify-This changes the address, so links to the old one need updating
   var linksNote = ' – update any links to it, such as in your LMS.';
@@ -7527,7 +7540,7 @@ async function publishSiteNow(useExampleTitle) {
     var titleGoes = 'it goes on every page and in the repository\'s name';
     var isUpdate = isUpdatingHere;   // kept, as it's false again by the time a button here is chosen
     if (replaceRepo) titleGoes = 'it goes on every page';   // replacing: the repository keeps its name
-    showPublishStatus('Your ' + course.kind + ' has no title yet – ' + titleGoes + '. ' +
+    showPublishStatus('Your ' + siteWord(course.kind) + ' has no title yet – ' + titleGoes + '. ' +
       '<span class="block mt-2"><button type="button" id="publish-add-title" class="underline underline-offset-2">Add a title</button> · ' +
       '<button type="button" id="publish-title-anyway" class="underline underline-offset-2">Publish as ' + exampleTitle + '</button></span>', 'problem');
     document.getElementById('publish-add-title').onclick = function () {
@@ -7666,7 +7679,7 @@ async function publishSiteNow(useExampleTitle) {
       // nothing published for the new choice: say it worked and how to see it again
       if (document.getElementById('publish-status').textContent === '') {
         var chooseAgain = [];
-        var kindNames = { guide: 'Guide', course: 'Course', workshop: 'Workshop' };
+        var kindNames = { guide: 'Guide', project: 'Project docs', course: 'Course', workshop: 'Workshop' };
         if (course.kind !== publishedCourse.kind) chooseAgain.push(kindNames[publishedCourse.kind]);
         if (course.destination !== publishedCourse.destination) {
           chooseAgain.push(publishedCourse.destination === 'kit' ? 'Starter Kit' : 'Docsify-This');
@@ -7678,7 +7691,7 @@ async function publishSiteNow(useExampleTitle) {
         if (chooseAgain.length > 0) {
           chooseText = chooseAgain.join(', ') + ' and ' + lastChoice;
         }
-        showPublishStatus('Your ' + publishedCourse.kind + ' is published – choose ' + chooseText +
+        showPublishStatus('Your ' + siteWord(publishedCourse.kind) + ' is published – choose ' + chooseText +
           ' again to see its link.', 'done');
       }
     }
@@ -7734,7 +7747,7 @@ function showUpdateLink() {
   var published = rememberedPublish();
   var isReplacing = replaceRepo !== null && publishSite === 'github';
   var canUpdate = published !== null && published.site === 'github' && !isReplacing;
-  document.getElementById('publish-update-button').textContent = 'Update your ' + course.kind;
+  document.getElementById('publish-update-button').textContent = 'Update your ' + siteWord(course.kind);
   document.getElementById('publish-update').hidden = !canUpdate;
 }
 
@@ -7783,7 +7796,7 @@ function showPublishedState(published) {
   showAlreadyPublished();
   // with ?replace=…, the button below replaces the same repository again
   var isReplacing = replaceRepo !== null && publishSite === 'github';
-  document.getElementById('publish-again').textContent = isReplacing ? 'Replace again' : 'Publish as a separate ' + course.kind;
+  document.getElementById('publish-again').textContent = isReplacing ? 'Replace again' : 'Publish as a separate ' + aSiteWord(course.kind);
   document.getElementById('publish-again-note').hidden = isReplacing;
   showUpdateLink();
   document.getElementById('show-manual').hidden = published;
@@ -8500,13 +8513,13 @@ function saveAnswersFile() {
   link.download = slugify(course.title) + '.site-starter.json';
   link.click();
   setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
-  var savedMessage = 'Saved as ' + link.download + ' – open it here any time to keep working on this ' + course.kind +
+  var savedMessage = 'Saved as ' + link.download + ' – open it here any time to keep working on this ' + siteWord(course.kind) +
     '. Once it\'s published, make changes in its repository, or open it here next term for new dates.';
   // published to GitHub from here: the file and the update link together update it from any browser
   var published = rememberedPublish();
   if (published && published.site === 'github') {
-    savedMessage += ' To update the published ' + course.kind + ' from another browser, open its update link there ' +
-      '(it\'s in the ' + course.kind + '\'s README), then this file.';
+    savedMessage += ' To update the published ' + siteWord(course.kind) + ' from another browser, open its update link there ' +
+      '(it\'s in the ' + siteWord(course.kind) + '\'s README), then this file.';
   }
   showSetupStatus(savedMessage);
 }
@@ -8960,10 +8973,8 @@ function showFieldsFor(kind) {
   var titleLabels = { guide: 'Guide title', project: 'Documentation title', course: 'Course title', workshop: 'Workshop title' };
   document.getElementById('title-label').textContent = titleLabels[kind];
   document.getElementById('description-label').textContent = 'Short ' + kind + ' description';
-  // project documentation: "the documentation's", as in its title (its description is the project's)
-  var siteWord = isProject ? 'documentation' : kind;
-  document.getElementById('edit-link-legend').textContent = 'Link to the ' + siteWord + '\'s Markdown';
-  document.getElementById('edit-link-label').textContent = 'Link to the ' + siteWord + '\'s Markdown';
+  document.getElementById('edit-link-legend').textContent = 'Link to the ' + siteWord(kind) + '\'s Markdown';
+  document.getElementById('edit-link-label').textContent = 'Link to the ' + siteWord(kind) + '\'s Markdown';
   var descriptionHint = isGuide ? 'Shown below the cover' : 'Shown on the Welcome page';
   if (isWorkshop) descriptionHint = 'Shown on the home and Welcome pages';
   if (isProject) descriptionHint = 'Shown on the home page';
@@ -8974,11 +8985,11 @@ function showFieldsFor(kind) {
     document.getElementById('kind-switch-' + eachKind).setAttribute('aria-pressed', eachKind === kind ? 'true' : 'false');
   });
   // A project's site is its docs, so the frame title and button say docs rather than project
-  var siteWord = kind;
-  if (isProject) siteWord = 'docs';
-  document.getElementById('site-frame').title = 'Preview of the ' + siteWord + ' as a site';
+  var shortWord = kind;
+  if (isProject) shortWord = 'docs';
+  document.getElementById('site-frame').title = 'Preview of the ' + shortWord + ' as a site';
   document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + audience({ kind: kind }) + ' will see.';
-  document.getElementById('open-full-text').textContent = 'View your ' + siteWord + ' in a new tab';
+  document.getElementById('open-full-text').textContent = 'View your ' + shortWord + ' in a new tab';
   var titleBox = document.getElementById('title');
   var descriptionBox = document.getElementById('description');
   titleBox.placeholder = exampleTitles[kind];

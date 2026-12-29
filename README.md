@@ -21,7 +21,7 @@ Everything runs in your browser – nothing you add is uploaded unless you choos
 
 ## Updating a Published Site
 
-To update a site that Site Starter published on GitHub, choose **Update your guide** (or course, project or workshop) below the published box, or add `?replace=` and your repository's name to Site Starter's address (`#replace=` works too):
+To update a site that Site Starter published on GitHub, choose **Update your guide** (or course, documentation or workshop) below the published box, or add `?replace=` and your repository's name to Site Starter's address (`#replace=` works too):
 
 ```
 https://docsify-site-starter.hibbittsdesign.org/?replace=your-name/your-repo
