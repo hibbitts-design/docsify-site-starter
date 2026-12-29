@@ -4007,7 +4007,7 @@ function photoListLine(course) {
 function docsifyThisSettingsNote(course) {
   var settings = [];
   if (course.colours) {
-    settings.push('link-color=' + course.colours.link.slice(1));
+    settings.push(linkColourSetting(course).slice(1).replace('&', ' and '));
   }
   if (course.customCSS) {
     settings.push('loadCSS=custom.css');
@@ -4024,11 +4024,39 @@ function docsifyThisSettingsNote(course) {
   return ', including ' + settings.join(', ');
 }
 
+// A lighter shade of a colour that's easy to read on Docsify's dark background (WCAG's 4.5 : 1), or the same colour when
+// it already is. White is mixed in a little at a time until it's readable
+function darkModeShade(colour) {
+  var shade = colour;
+  for (var white = 1; contrastRatio(shade, '#1f2428') < 4.5; white++) {
+    shade = '#' + [1, 3, 5].map(function (start) {
+      var value = parseInt(colour.substr(start, 2), 16);
+      var lighter = Math.round(value + (255 - value) * white / 100);
+      return ('0' + lighter.toString(16)).slice(-2);
+    }).join('');
+  }
+  return shade;
+}
+
+// The lighter colours for dark mode in a Starter Kit's custom.css. Buttons keep the chosen colour, as their text is
+// white. Pages embedded in an LMS stay light (the kit gives them the light-embed class)
+function kitDarkColours(course) {
+  var link = darkModeShade(course.colours.link);
+  var theme = darkModeShade(course.colours.theme);
+  var isSame = link === course.colours.link && theme === course.colours.theme;
+  if (course.scheme === 'light' || isSame) return '';
+  var rule = ':root:not(.light-embed) {\n  --link-color: ' + link + ';\n  --theme-color: ' + theme +
+    ';\n  --button-bg: ' + course.colours.theme + ';\n}\n';
+  if (course.scheme === 'dark') return '/* A lighter shade, for the dark background */\n' + rule;
+  return '/* A lighter shade in dark mode */\n@media (prefers-color-scheme: dark) {\n' + rule + '}\n';
+}
+
 // The Starter Kit's custom.css additions: the colours as the kit's CSS variables, then the course's own CSS
 function kitCustomCSS(course) {
   var css = '';
   if (course.colours) {
     css += ':root {\n  --link-color: ' + course.colours.link + ';\n  --theme-color: ' + course.colours.theme + ';\n}\n';
+    css += kitDarkColours(course);
   }
   if (course.customCSS) {
     css += course.customCSS + '\n';
@@ -4586,6 +4614,8 @@ function makeFramedPage(place) {
       '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sans@5/600.css">\n</head>');
   }
   if (extraCSS) {
+    // its dark mode rules follow the preview's switch, as the kit's do
+    extraCSS = forcedColourScheme(extraCSS, kitAddress + 'assets/css/custom.css');
     var style = '\n<style id="site-css">\n' + extraCSS.replace(/<\//g, '<\\/') + '</style>';
     var customLink = html.indexOf('assets/css/custom.css');
     var linkEnd = html.indexOf('>', customLink) + 1;
@@ -5655,7 +5685,7 @@ function docsifyThisLink(course, pages, basePath) {
     pageToCSetting(course) + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   // link-color also sets Docsify-This's theme color, so it's all the link needs (as the Web Page Builder gives)
   if (course.colours) {
-    link += '&link-color=' + course.colours.link.slice(1);
+    link += linkColourSetting(course);
   }
   // (not on your own web server, which has no page for editing a file)
   if (hasPageLink(course) && !onOwnServer()) {
@@ -5696,6 +5726,16 @@ function darkModeSetting(course) {
   return course.scheme === 'dark' ? '&dark-mode=on' : '&dark-mode=auto';
 }
 
+// Docsify-This's settings for the chosen colour, with a lighter shade for dark mode when it needs one
+function linkColourSetting(course) {
+  var setting = '&link-color=' + course.colours.link.slice(1);
+  var shade = darkModeShade(course.colours.link);
+  if (course.scheme !== 'light' && shade !== course.colours.link) {
+    setting += '&link-color-dark-mode=' + shade.slice(1);
+  }
+  return setting;
+}
+
 // ---- the README ----
 
 // A link that opens the Docsify-This Web Page Builder with the same settings, to change them there.
@@ -5716,7 +5756,7 @@ function webPageBuilderLink(course, pages, homeFile) {
   link += paginationSetting(course) + (course.search ? '&searchbox=true' : '') + keepMyPlaceSetting(course) +
     pageToCSetting(course) + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
-    link += '&link-color=' + course.colours.link.slice(1);
+    link += linkColourSetting(course);
   }
   if (course.pageLink === 'edit') {
     link += '&edit-link-checkbox=true';
@@ -8010,7 +8050,8 @@ function contrastRatio(colourA, colourB) {
 }
 
 // Marks the swatch that matches the current colours (or the custom dot, for any other colour),
-// and notes a link colour that's hard to read on a white page (under WCAG's 4.5 : 1)
+// and notes a link colour that's hard to read on a white page (under WCAG's 4.5 : 1). Dark mode gets its own lighter
+// shade (darkModeShade)
 function showSwatchState() {
   var ownColours = document.getElementById('own-colours').checked;
   var link = colourValue('link-colour', '#0374b5');
@@ -8035,9 +8076,6 @@ function showSwatchState() {
   var colourNote = '';
   if (ownColours && course.scheme !== 'dark' && contrastRatio(link, '#ffffff') < 4.5) {
     colourNote = 'This link color may be hard to read – a darker one would help.';
-  } else if (ownColours && course.scheme !== 'light' && contrastRatio(link, '#1f2428') < 2.5) {
-    // on Docsify's dark background (#1f2428), the swatches and the kits' own blue are about 3:1, so only a much darker colour is flagged
-    colourNote = 'In dark mode this link color may be hard to read – a lighter one would help.';
   }
   document.getElementById('colour-note').textContent = colourNote;
 }

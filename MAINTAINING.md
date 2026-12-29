@@ -147,6 +147,11 @@ File and folder names come from titles (`slugify`). Accented letters keep their 
 The repository's suggested name, also used for the web folder and downloads, comes from the site's title the same way (`suggestedName`), but it's
 `my-guide`, `my-course`, `my-docs` or `my-workshop` when there are no Latin letters or numbers, and at most 90 characters.
 
+A chosen color gets a lighter shade in dark mode (`darkModeShade`), as the swatches are only about 3:1 on Docsify's dark
+background: in `custom.css` for a Starter Kit (its buttons keep the chosen color, for their white text), and as
+`link-color-dark-mode` for Docsify-This. Embedded pages stay light, with the chosen color. The kits' own blue has no lighter
+shade in dark mode, as that's commented out in their `theme.css`.
+
 With the Page Table of Contents on, a course's or workshop's `home.md` ends with a comment and a `<style>` line that hide
 it there (`hidePageToC`), as the sidebar already does that page's job. The Grav Docsify Bridge looks for the same
 comment and style to leave them out in Grav (`Helpers::withoutHidePageToC`), so **change both together**.

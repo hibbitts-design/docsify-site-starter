@@ -1168,6 +1168,25 @@ document.getElementById('app').addEventListener('load', function () {
   });
   report('Titles with accents get readable file names', nameDifferences);
 
+  // a chosen colour gets a lighter shade in dark mode, easy to read on Docsify's dark background
+  var shadeDifferences = [];
+  app.swatchColours.map(function (swatch) { return swatch[1]; }).concat(['#000000', '#8b1e5c', '#ffe066']).forEach(function (colour) {
+    var shade = app.darkModeShade(colour);
+    if (!/^#[0-9a-f]{6}$/.test(shade)) shadeDifferences.push(colour + ' gives ' + shade);
+    if (app.contrastRatio(shade, '#1f2428') < 4.5) shadeDifferences.push(colour + '\'s shade ' + shade + ' is hard to read in dark mode');
+  });
+  if (app.darkModeShade('#ffe066') !== '#ffe066') shadeDifferences.push('a light colour is changed');
+  var violet = { link: '#7d55d3', theme: '#7d55d3' };
+  ['light', 'dark', 'auto'].forEach(function (scheme) {
+    var coloured = { colours: violet, scheme: scheme, customCSS: '' };
+    var css = app.kitCustomCSS(coloured);
+    var hasShade = scheme !== 'light';
+    if ((css.indexOf(':not(.light-embed)') !== -1) !== hasShade) shadeDifferences.push('custom.css is wrong for ' + scheme);
+    if ((css.indexOf('@media') !== -1) !== (scheme === 'auto')) shadeDifferences.push('custom.css follows the device for ' + scheme);
+    if ((app.linkColourSetting(coloured).indexOf('link-color-dark-mode=') !== -1) !== hasShade) shadeDifferences.push('the Docsify-This link is wrong for ' + scheme);
+  });
+  report('Chosen colors are easy to read in dark mode', shadeDifferences);
+
   // the suggested repository name always works on GitHub and Codeberg
   var repoDifferences = [];
   var words = 'interface design '.repeat(10).trim();   // 169 characters
