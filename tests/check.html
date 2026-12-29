@@ -1168,6 +1168,23 @@ document.getElementById('app').addEventListener('load', function () {
   });
   report('Titles with accents get readable file names', nameDifferences);
 
+  // the suggested repository name always works on GitHub and Codeberg
+  var repoDifferences = [];
+  var words = 'interface design '.repeat(10).trim();   // 169 characters
+  var repoNames = [
+    ['guide', 'Core Ideas', 'core-ideas'],
+    ['guide', '日本語ガイド', 'my-guide'],
+    ['project', '日本語', 'my-docs'],
+    ['course', words, 'interface-design-interface-design-interface-design-interface-design-interface-design'],
+    ['workshop', 'a'.repeat(120), 'a'.repeat(90)]
+  ];
+  repoNames.forEach(function (item) {
+    var made = app.suggestedName({ kind: item[0], title: item[1] });
+    if (made !== item[2]) repoDifferences.push('"' + item[1] + '" gives ' + made + ', not ' + item[2]);
+    if (!app.validRepoName(made)) repoDifferences.push(made + ' can\'t be used as a repository name');
+  });
+  report('Every title gets a repository name that can be used', repoDifferences);
+
   // 2. each kit still has what Site Starter relies on (each kit's latest release)
   Promise.all(pageChecks).then(function () {
     return Promise.all(['course', 'guide'].map(function (kind) {

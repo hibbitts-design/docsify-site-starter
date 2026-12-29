@@ -3047,6 +3047,24 @@ function slugify(text) {
   return plainLetters.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page';
 }
 
+// The site's name for its repository, web folder and downloads, from its title: "Core Ideas" → "core-ideas"
+function suggestedName(course) {
+  // a title with no Latin letters or numbers, such as one in Japanese
+  if (!/[a-z0-9]/i.test(course.title.normalize('NFD'))) {
+    if (course.kind === 'project') return 'my-docs';
+    return 'my-' + course.kind;
+  }
+  var name = slugify(course.title);
+  // GitHub and Codeberg allow 100 characters, so a longer name ends at a whole word (with room for a -2 when it's taken)
+  var longest = 90;
+  if (name.length > longest) {
+    var lastDash = name.lastIndexOf('-', longest);
+    if (lastDash === -1) lastDash = longest;   // one very long word
+    name = name.slice(0, lastDash);
+  }
+  return name;
+}
+
 // Gives a name that isn't used yet, by adding -2, -3 … when needed
 function uniqueName(name, used) {
   var candidate = name;
@@ -5016,7 +5034,7 @@ function publishSteps(course) {
   var repo = repoParts(document.getElementById('repo').value.trim());
   if (repo && repo.site !== publishSite) repo = null;   // a repo on the other site isn't used for these steps
   // the repo's name: from its address if entered, otherwise from the title
-  var repoName = slugify(course.title);
+  var repoName = suggestedName(course);
   if (repo) {
     repoName = repo.name;
   }
@@ -5204,7 +5222,7 @@ function publishSteps(course) {
 function ownServerSteps(course, lmsStep, later) {
   var kind = course.kind;                     // 'guide', 'project', 'course' or 'workshop'
   var folderAddress = ownServerAddress();     // null until one is typed in
-  var exampleFolder = '<code>public_html/' + slugify(course.title) + '</code>';
+  var exampleFolder = '<code>public_html/' + suggestedName(course) + '</code>';
   var readers = audience(course);
   var shareStep = 'Share the link with your ' + readers + (kind === 'guide' || course.lms.length ? ', or add it to your LMS.' : '.');
 
@@ -5515,7 +5533,7 @@ function showDownloadDetails() {
   setRepoLabel('Paste its address here', '(recommended)');
   var onGitHub = publishSite === 'github';
   // such as "https://github.com/your-name/my-course"
-  var exampleRepo = (onGitHub ? 'https://github.com/' : 'https://codeberg.org/') + 'your-name/' + slugify(course.title);
+  var exampleRepo = (onGitHub ? 'https://github.com/' : 'https://codeberg.org/') + 'your-name/' + suggestedName(course);
   document.getElementById('repo').placeholder = exampleRepo;
   var repoHelp;
   if (course.destination === 'kit') {
@@ -5551,7 +5569,7 @@ function setRepoLabel(text, note) {
 
 // The address field on the Other tab: the folder's web address, used for the links in the steps and README
 function showOwnServerField() {
-  var example = 'https://example.edu/' + slugify(course.title) + '/';
+  var example = 'https://example.edu/' + suggestedName(course) + '/';
   setRepoLabel('Paste the folder\'s web address here', '(optional)');
   document.getElementById('repo').placeholder = example;
   var help = 'Such as ' + example + ' – then the steps below and the README link to your ' + siteWord(course.kind) + '.';
@@ -6639,7 +6657,7 @@ document.getElementById('next-steps').addEventListener('click', function (event)
 
 // The zip's name, such as "my-open-course-docsify-this.zip"
 function zipName() {
-  var slug = slugify(course.title);
+  var slug = suggestedName(course);
   var endings = { 'kit': '-starter-kit', 'docsify-this': '-docsify-this' };
   return slug + endings[course.destination] + '.zip';
 }
@@ -7571,7 +7589,7 @@ async function publishSiteNow(useExampleTitle) {
   var askedFor = document.getElementById('publish-name').value.trim();
   if (replaceRepo) askedFor = replaceRepo.name;
   if (!validRepoName(askedFor)) {
-    showPublishStatus('Use letters, numbers, - _ or . for the repository name, such as <code>' + escapeHtml(slugify(course.title)) + '</code>.', 'problem');
+    showPublishStatus('Use letters, numbers, - _ or . for the repository name, such as <code>' + escapeHtml(suggestedName(course)) + '</code>.', 'problem');
     document.getElementById('publish-name').focus();
     return;
   }
@@ -7906,7 +7924,7 @@ function showPublishBox() {
   // the repository name follows the title, until someone types their own
   var nameField = document.getElementById('publish-name');
   if (nameField.readOnly) return;   // publishing: the name stays as it is
-  var suggested = slugify(course.title);
+  var suggested = suggestedName(course);
   var followsTitle = !nameField.value || nameField.value === nameField.dataset.suggested;
   if (followsTitle && nameField.value !== suggested) {
     nameField.value = suggested;
@@ -8528,7 +8546,7 @@ function saveAnswersFile() {
   var blob = new Blob([JSON.stringify(saved, null, 2) + '\n'], { type: 'application/json' });
   var link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = slugify(course.title) + '.site-starter.json';
+  link.download = suggestedName(course) + '.site-starter.json';
   link.click();
   setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
   var savedMessage = 'Saved as ' + link.download + ' – open it here any time to keep working on this ' + siteWord(course.kind) +
