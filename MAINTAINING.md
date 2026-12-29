@@ -142,6 +142,9 @@ The generated pages follow each kit's layout: one page per week or module for co
 (`home.md`), a folder per section, and a `_footer.md` copy in each section folder
 (Docsify's footer plugin only looks in the current page's folder).
 
+File, folder and repository names come from titles (`slugify`). Accented letters keep their plain letter
+("Évaluation" is `evaluation`), and a title with no Latin letters or numbers, such as one in Japanese, gets `page`, `page-2` and so on.
+
 With the Page Table of Contents on, a course's or workshop's `home.md` ends with a comment and a `<style>` line that hide
 it there (`hidePageToC`), as the sidebar already does that page's job. The Grav Docsify Bridge looks for the same
 comment and style to leave them out in Grav (`Helpers::withoutHidePageToC`), so **change both together**.

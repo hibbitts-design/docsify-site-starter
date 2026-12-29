@@ -1159,6 +1159,15 @@ document.getElementById('app').addEventListener('load', function () {
   });
   pageChecks = pageChecks.concat(textChecks);
 
+  // file and folder names keep the plain letter of an accented one
+  var nameDifferences = [];
+  var names = { 'Core Ideas': 'core-ideas', 'Évaluation': 'evaluation', 'Übung 2': 'ubung-2', 'Introducción': 'introduccion', '日本語': 'page' };
+  Object.keys(names).forEach(function (title) {
+    var made = app.slugify(title);
+    if (made !== names[title]) nameDifferences.push('"' + title + '" gives ' + made + ', not ' + names[title]);
+  });
+  report('Titles with accents get readable file names', nameDifferences);
+
   // 2. each kit still has what Site Starter relies on (each kit's latest release)
   Promise.all(pageChecks).then(function () {
     return Promise.all(['course', 'guide'].map(function (kind) {
@@ -1262,9 +1271,9 @@ document.getElementById('app').addEventListener('load', function () {
       app.publishSite = keepSite;
     }
     return fetch(savedAddress).then(function (response) { return response.json(); }).then(function (saved) {
-      if ('published-guide' in saved.answers || 'published-course' in saved.answers) {
-        differences.push('a saved copy has the published repository');
-      }
+      Object.keys(saved.answers).forEach(function (key) {
+        if (key.indexOf('published-') === 0) differences.push('a saved copy has ' + key);
+      });
       report(checkName, differences);
     }).catch(function (error) {
       report(checkName, [String(error)]);

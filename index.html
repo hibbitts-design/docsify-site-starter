@@ -3040,9 +3040,11 @@ function makeWorkshopPages(course) {
   return pages;
 }
 
-// "Core Ideas" → "core-ideas", for folder and file names
+// "Core Ideas" → "core-ideas", for folder and file names. Accented letters keep their plain letter, so
+// "Évaluation" → "evaluation": normalize splits É into E and its accent, then the accents are taken out
 function slugify(text) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page';
+  var plainLetters = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return plainLetters.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page';
 }
 
 // Gives a name that isn't used yet, by adding -2, -3 … when needed
@@ -8508,14 +8510,20 @@ function showSetupStatus(message) {
   }, 100);
 }
 
+// Takes the published repository of every kind out of a saved copy's answers
+function removePublished(answers) {
+  Object.keys(answers).forEach(function (key) {
+    if (key.indexOf('published-') === 0) delete answers[key];
+  });
+}
+
 // Saves the answers file
 function saveAnswersFile() {
   var course = readForm();
   var today = new Date().toISOString().slice(0, 10);   // such as 2026-12-06
   var answers = readValues();
   // a published repository is the saver's own (a copy may go to a colleague), so it stays in this browser
-  delete answers['published-guide'];
-  delete answers['published-course'];
+  removePublished(answers);
   var saved = { type: answersFileType, saved: today, answers: answers };
   var blob = new Blob([JSON.stringify(saved, null, 2) + '\n'], { type: 'application/json' });
   var link = document.createElement('a');
@@ -8553,8 +8561,7 @@ document.getElementById('open-answers-file').addEventListener('change', function
     var hasOwnAnswers = JSON.stringify(readValues()) !== JSON.stringify(defaultValues);
     if (hasOwnAnswers && !window.confirm('Open ' + file.name + '? It replaces what\'s in the form now.')) return;
     // a fresh Publish button, as the file may be someone else's (or another guide or course than the one published here)
-    saved.answers['published-guide'] = '';
-    saved.answers['published-course'] = '';
+    removePublished(saved.answers);
     // keep the answers in this browser, then reload, as Start over does
     try {
       localStorage.setItem(savedFormKey, JSON.stringify(saved.answers));
@@ -8578,7 +8585,7 @@ document.getElementById('copy-answers').addEventListener('click', function () {
     // images are too long for a link, so say which were left out
     var values = readValues();
     var leftOut = [];
-    if (values['photo-data-guide'] || values['photo-data-course']) leftOut.push('photo');
+    if (values['photo-data-guide'] || values['photo-data-course'] || values['photo-data-workshop']) leftOut.push('photo');
     if (values['favicon-data']) leftOut.push('favicon');
     var message = 'Link copied – opening it fills in this site setup';
     if (leftOut.length) {
