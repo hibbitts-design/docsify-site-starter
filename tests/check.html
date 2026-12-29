@@ -198,7 +198,7 @@ function kitDifferences(kit, html) {
   if (!/<script src="[^"]*docsify-keep-my-place\.js"><\/script>/.test(html)) {
     differences.push('no longer has the Keep My Place script line');
   }
-  // Previous/Next: the pagination script line, commented out for project documentation
+  // Previous/Next: the pagination script line, commented out for workshops
   if (!/^\s*<script src="[^"]*docsify-pagination\.min\.js"><\/script>/m.test(html)) {
     differences.push('no longer has the pagination script line (assets/js/docsify-pagination.min.js)');
   }
@@ -210,6 +210,8 @@ function kitDifferences(kit, html) {
 
 document.getElementById('app').addEventListener('load', function () {
   var app = this.contentWindow;
+  // the answers saved in this browser, put back once the checks are done (some checks fill in the form)
+  var savedBefore = localStorage.getItem(app.savedFormKey);
   results.innerHTML = '';
 
   // 1. the pages for each, compared with the saved copies
@@ -1494,7 +1496,7 @@ document.getElementById('app').addEventListener('load', function () {
     }).catch(function (error) {
       differences.push(String(error));
     }).then(function () {
-      // put everything back (the app shares this browser's saved answers)
+      // put the form back
       titleBox.value = keepTitle;
       app.publishSite = keepSite;
       app.showPublishStatus('');
@@ -1502,6 +1504,13 @@ document.getElementById('app').addEventListener('load', function () {
       report('The title box starts with the example title, and Publish with no title asks first', differences);
     });
   }).then(function () {
+    // put this browser's saved answers back, and stop the app saving over them
+    app.saveForm = function () {};
+    if (savedBefore === null) {
+      localStorage.removeItem(app.savedFormKey);
+    } else {
+      localStorage.setItem(app.savedFormKey, savedBefore);
+    }
     document.getElementById('summary').textContent = failed === 0 ? 'All checks passed.' : failed + ' check(s) failed.';
   });
 });
