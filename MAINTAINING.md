@@ -332,9 +332,11 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
 ### Words
 
 - Use en dashes (–), never em dashes, in anything people read. Say "web server", never a bare "server".
-- Word things positively: say what people get, not what they're spared ("ready to publish for free", not "no web
-  server needed").
-- List Docsify before Grav, and free projects before Grav Premium Helios.
+- Word things positively: say what people get, not what they're spared ("publish right from your browser", not
+  "no web server needed").
+- Describe the projects as open source, not free. Keep "free" for accounts, hosting and icons, or to compare with the
+  paid Grav Premium Helios theme.
+- List Docsify before Grav, and the other Grav projects before the Grav Premium Helios ones.
 
 ### The form
 
