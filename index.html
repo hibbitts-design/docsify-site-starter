@@ -3932,10 +3932,8 @@ function makeFileList(course, pages) {
     lines.push('docs/');
     lines.push('  index.html, assets/ <span class="dim">from the kit</span>');
     // GitHub Pages needs it to publish _sidebar.md and the other _ files. It's hidden on a Mac, so it's easy to
-    // think it's missing; it goes up with the docs folder. Codeberg Pages doesn't need it (see buildSiteFiles)
-    if (publishSite !== 'codeberg') {
-      lines.push('  .nojekyll <span class="dim">an empty file GitHub Pages needs (hidden on a Mac)</span>');
-    }
+    // think it's missing; it goes up with the docs folder
+    lines.push('  .nojekyll <span class="dim">an empty file GitHub Pages needs (hidden on a Mac)</span>');
     if (photoListLine(course)) lines.push('  ' + photoListLine(course));
     indent = '  ';
   }
@@ -5081,7 +5079,7 @@ function otherEditorsNote() {
 function publishSteps(course) {
   var thing = siteWord(course.kind);   // "course", "guide", "documentation" or "workshop"
   var onGitHub = publishSite === 'github';
-  var repo = repoParts(document.getElementById('repo').value.trim());
+  var repo = enteredRepo();
   if (repo && repo.site !== publishSite) repo = null;   // a repo on the other site isn't used for these steps
   // the repo's name: from its address if entered, otherwise from the title
   var repoName = suggestedName(course);
@@ -5191,9 +5189,6 @@ function publishSteps(course) {
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var notShowing = 'Not showing? Check that the repository is public and <code>home.md</code> is at its top level, then try again in a few minutes.';
   if (course.destination === 'kit') {
-    notShowing = 'Not showing? Check that the repository is public and the <code>docs</code> folder is at its top level, then try again in a few minutes.';
-  }
-  if (course.destination === 'kit' && onGitHub) {
     // GitHub Pages is set up by hand, in the steps
     notShowing = 'Not showing? Check that the repository is public, the <code>docs</code> folder is at its top level and Pages uses ' +
       '<strong>/docs</strong>, then try again in a few minutes. No sidebar or menu? Check that <code>docs/.nojekyll</code> is there.';
@@ -5202,21 +5197,6 @@ function publishSteps(course) {
   notShowing += ' See one folder holding everything instead? Delete the repository (<strong>Settings</strong>, at the bottom) ' +
     'and upload again from inside the unzipped folder.';
 
-  if (course.destination === 'kit' && !onGitHub) {
-    // Codeberg Pages shows any branch's files, so the kit's docs folder needs nothing set up
-    var address = codebergPagesAddress(repo ? repo.owner : 'YOUR-NAME', repoName);
-    var shownAt;
-    if (repo) {
-      shownAt = '<a href="' + address + '" target="_blank" rel="noopener">' + address + '</a>.';
-    } else {
-      shownAt = '<code>' + address + '</code>, with your Codeberg user name for YOUR-NAME.';
-    }
-    return { account: signUp, newRepo: newRepoStep, publish: [
-      upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong> to save them.',
-      'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt,
-      lmsStep
-    ], check: notShowing, later: later };
-  }
   if (course.destination === 'kit') {
     // with too many files, the images folder (in docs) goes up on its own afterwards
     var includingDocs = tooManyFiles ? '' : ', including the <code>docs</code> folder';
@@ -5339,16 +5319,34 @@ var addressBySite = {};   // such as { github: 'https://github.com/…', other: 
 ['github', 'codeberg', 'other'].forEach(function (site) {
   document.getElementById('publish-' + site).addEventListener('click', function () {
     if (site !== publishSite) {
-      var field = document.getElementById('repo');
-      addressBySite[publishSite] = field.value;      // keep the address of the tab being left
-      field.value = addressBySite[site] || '';       // show the new tab's address, or nothing yet
-      publishSite = site;
+      choosePublishSite(site);
       saveForm();
     }
     remakeWorkshopPages();
     showDownloadDetails();
   });
 });
+
+function choosePublishSite(site) {
+  var field = document.getElementById('repo');
+  addressBySite[publishSite] = field.value;      // keep the address of the tab being left
+  field.value = addressBySite[site] || '';       // show the new tab's address, or nothing yet
+  publishSite = site;
+}
+
+// A Starter Kit needs extra setup on Codeberg Pages, so its tabs are GitHub and Other
+function showPublishTabs() {
+  var isKit = course.destination === 'kit';
+  document.getElementById('publish-codeberg').hidden = isKit;
+  if (isKit && publishSite === 'codeberg') choosePublishSite('github');
+}
+
+// The repository in the address field, or null when there isn't one (a Starter Kit's is on GitHub)
+function enteredRepo() {
+  var repo = repoParts(document.getElementById('repo').value.trim());
+  if (repo && repo.site === 'codeberg' && course.destination === 'kit') return null;
+  return repo;
+}
 
 // The README's tip on changing the same words in every file at once: github.dev for GitHub, a desktop editor for
 // Codeberg (both when the site isn't known)
@@ -5410,7 +5408,8 @@ function remakeWorkshopPages() {
 // isn't known (the README then covers both GitHub and Codeberg)
 function readmeSite() {
   if (onOwnServer()) return 'other';
-  var repo = repoParts(document.getElementById('repo').value.trim());
+  if (course.destination === 'kit') return 'github';
+  var repo = enteredRepo();
   return repo ? repo.site : null;
 }
 
@@ -5422,9 +5421,8 @@ function placeholderSite() {
 // Where Docsify-This reads the files: from the repo's address, or a placeholder on the site chosen
 function basePathOrPlaceholder() {
   if (onOwnServer()) return ownServerAddress() || 'https://YOUR-WEB-ADDRESS';
-  var basePath = repoBasePath(document.getElementById('repo').value.trim());
-  if (basePath) return basePath;
-  return placeholderSite() === 'codeberg' ? 'https://raw.codeberg.page/YOUR-NAME/YOUR-REPO' : 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
+  if (enteredRepo()) return repoBasePath(document.getElementById('repo').value.trim());
+  return placeholderSite() === 'codeberg' ? codebergFilesAddress('YOUR-NAME', 'YOUR-REPO') : 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
 }
 
 // True when the Welcome page links to the LMS syllabus and that link is still an example (example.edu)
@@ -5439,16 +5437,6 @@ function githubPagesAddress(repo) {
   var owner = repo.owner.toLowerCase();
   if (repo.name.toLowerCase() === owner + '.github.io') return 'https://' + owner + '.github.io/';
   return 'https://' + owner + '.github.io/' + repo.name + '/';
-}
-
-// A Starter Kit's address on Codeberg Pages, which shows the main branch's docs folder
-function codebergPagesAddress(owner, name) {
-  // Codeberg Pages addresses use the user name in lower case (YOUR-NAME stays as it is, to be replaced)
-  var user = owner.toLowerCase();
-  if (owner === 'YOUR-NAME') {
-    user = owner;
-  }
-  return 'https://' + user + '.codeberg.page/' + name + '/@main/docs/';
 }
 
 // The Already published? note under Making it yours: how to add to a site that's already out there
@@ -5590,7 +5578,7 @@ function showDownloadDetails() {
   document.getElementById('repo').placeholder = exampleRepo;
   var repoHelp;
   if (course.destination === 'kit') {
-    repoHelp = 'then the steps below link to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '.';
+    repoHelp = 'then the steps below link to its upload page and Pages settings.';
   } else {
     // creating the repository first saves replacing YOUR-NAME and YOUR-REPO in the README's links by hand
     repoHelp = 'then the README\'s link and the steps below are ready to use.';
@@ -5655,7 +5643,12 @@ function repoBasePath(address) {
   if (repo.site === 'github') {
     return 'https://raw.githubusercontent.com/' + repo.owner + '/' + repo.name + '/main';
   }
-  return 'https://raw.codeberg.page/' + repo.owner + '/' + repo.name;
+  return codebergFilesAddress(repo.owner, repo.name);
+}
+
+// Where Docsify-This reads a Codeberg repository's files
+function codebergFilesAddress(owner, name) {
+  return codebergApp.api + '/repos/' + owner + '/' + name + '/raw';
 }
 
 // A GitHub or Codeberg repo's address → { site: 'github' or 'codeberg', owner, name } (null for anything else).
@@ -5866,7 +5859,7 @@ function builderMissingNote(course) {
 
 // The README for the Docsify-This download
 function makeReadme(course, pages) {
-  var placeholder = !repoParts(document.getElementById('repo').value.trim());
+  var placeholder = !enteredRepo();
   var basePath = basePathOrPlaceholder();
   var link = docsifyThisLink(course, pages, basePath);
   // the link to the site, once its address is known (it has no YOUR-NAME or YOUR-WEB-ADDRESS left in it)
@@ -5894,7 +5887,7 @@ function makeReadme(course, pages) {
     readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your Codeberg name and this repository\'s name.\n';
   } else if (placeholder) {
     readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your GitHub name and this repository\'s name ' +
-      '(for Codeberg, use https://raw.codeberg.page/YOUR-NAME/YOUR-REPO in place of the raw.githubusercontent.com address, ' +
+      '(for Codeberg, use ' + codebergFilesAddress('YOUR-NAME', 'YOUR-REPO') + ' in place of the raw.githubusercontent.com address, ' +
       'and https://codeberg.org/YOUR-NAME/YOUR-REPO/src/branch/main/home.md in place of the github.com one).\n';
   }
   readme += '\n' + editSection(course, '');
@@ -5935,9 +5928,8 @@ function kitSiteAddress() {
     var folder = ownServerAddress();
     return folder ? folder + '/' : '';
   }
-  var repo = repoParts(document.getElementById('repo').value.trim());
+  var repo = enteredRepo();
   if (!repo) return '';
-  if (repo.site === 'codeberg') return codebergPagesAddress(repo.owner, repo.name);
   return githubPagesAddress(repo);
 }
 
@@ -5988,7 +5980,7 @@ function firstContentPage(course) {
 // for a Starter Kit, the site's own address with ?embedded=true (its sidebar and navbar hidden)
 function embedAddress(course) {
   var page = firstContentPage(course);
-  var repo = repoParts(document.getElementById('repo').value.trim());
+  var repo = enteredRepo();
   var owner = repo ? repo.owner : 'YOUR-NAME';
   var name = repo ? repo.name : 'YOUR-REPO';
   if (course.destination === 'kit' && onOwnServer()) {
@@ -5996,9 +5988,6 @@ function embedAddress(course) {
   }
   if (course.destination === 'kit') {
     var site = 'https://' + (repo ? owner.toLowerCase() : owner) + '.github.io/' + name + '/';
-    if (repo && repo.site === 'codeberg') {
-      site = codebergPagesAddress(owner, name);
-    }
     return site + '?embedded=true#/' + page.replace('.md', '');
   }
   var basePath = basePathOrPlaceholder();
@@ -6023,7 +6012,7 @@ function embedAddress(course) {
 // The README's update link, for a repository Site Starter publishes (or published) to GitHub – the only kind it can
 // replace. Empty for a download, as a repository set up by hand can't be replaced.
 function readmeUpdateLinkStep(course) {
-  var repo = repoParts(document.getElementById('repo').value.trim());
+  var repo = enteredRepo();
   if (!repo || repo.site !== 'github') return '';
   var isPublishingNow = publishing !== null && publishing.started;
   var published = rememberedPublish();
@@ -6178,7 +6167,7 @@ function editSection(course, folder) {
   // a kit's page link needs the repository's address, which wasn't entered
   // (an earlier kit release has no repository link, so then there's nothing to fill in)
   var kitShowsLink = course.pageLink !== 'repo' || kitHasRepositoryLink(currentKit().page);
-  if (hasPageLink(course) && kitShowsLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim()) && !onOwnServer()) {
+  if (hasPageLink(course) && kitShowsLink && course.destination === 'kit' && !enteredRepo() && !onOwnServer()) {
     var linkName = 'Edit this Page';
     if (course.pageLink === 'markdown') linkName = 'This page as Markdown (.md)';
     if (course.pageLink === 'repo') linkName = repositoryLinkText(course, placeholderSite());
@@ -6305,7 +6294,6 @@ function kitReadmeTop(course) {
   var forOwner = '## Publish it\n\n' + kitPublishSteps(course) + '\n' + kitNotShowing() + '\n\n' +
     editSection(course, kitPagesFolder(course)) +
     // the kit's own README, below, sets the site up on GitHub
-    (readmeSite() === 'codeberg' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the Codeberg ones are above.\n' : '') +
     (onOwnServer() ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '');
   return '# ' + course.title + '\n\n' + readmeVisitorLine(course, kitSiteAddress()) +
     siteKindName(course) + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
@@ -6331,13 +6319,11 @@ function kitNotShowing() {
     return 'Not showing? Check that `index.html` is right inside the folder, not inside another folder, and that `_sidebar.md` and the other files ' +
       'starting with `_` are there too.';
   }
-  var check = 'Not showing? Check that this repository is public and the `docs` folder is at its top level, not inside another folder';
-  if (site === 'github') check += ', and that Pages uses **/docs**';
-  if (!site) check += ', and on GitHub that Pages uses **/docs**';
-  return check + ', then try again in a few minutes.';
+  return 'Not showing? Check that this repository is public and the `docs` folder is at its top level, not inside another folder, ' +
+    'and that Pages uses **/docs**, then try again in a few minutes.';
 }
 
-// The kit README's publishing steps: GitHub Pages, Codeberg Pages, or both when the repo isn't known
+// The kit README's publishing steps: GitHub Pages, or your own web server
 function kitPublishSteps(course) {
   if (onOwnServer()) {
     var address = ownServerAddress();
@@ -6350,19 +6336,13 @@ function kitPublishSteps(course) {
           '`Header set Access-Control-Allow-Origin "*"` (on most web hosts – others have a CORS setting).\n'
         : '');
   }
-  var repo = repoParts(document.getElementById('repo').value.trim());
   // docs/.nojekyll first: uploads leave it out (its name starts with a dot), and without it GitHub Pages hides _sidebar.md and the others
-  var github = '1. Check that `docs/.nojekyll` is in this repository. If it isn\'t (uploads leave it out), in the `docs` folder choose ' +
+  return '1. Check that `docs/.nojekyll` is in this repository. If it isn\'t (uploads leave it out), in the `docs` folder choose ' +
       '**Add file › Create new file**, name it `.nojekyll` (with the dot) and choose **Commit changes** – it\'s empty, and GitHub Pages ' +
       'needs it to show the sidebar and menu.\n' +
     '2. In this repository\'s **Settings › Pages**, choose **Deploy from a branch**, then **main** and **/docs**, and **Save**.\n' +
     '3. After a minute or two, reload **Settings › Pages** – your ' + siteWord(course.kind) + '\'s web address appears at the top.\n' +
     '4. Optional: in the repository\'s **About** settings (⚙), tick **Use your GitHub Pages website**, so the address shows on its main page.\n';
-  var codeberg = 'nothing to set up – Codeberg Pages shows your ' + siteWord(course.kind) + ' at ';
-  if (repo && repo.site === 'codeberg') return 'There\'s ' + codeberg + codebergPagesAddress(repo.owner, repo.name) + '.\n';
-  if (repo) return github;
-  return '**On GitHub:**\n\n' + github + '\n**On Codeberg:** there\'s ' + codeberg + '`' + codebergPagesAddress('YOUR-NAME', 'YOUR-REPO') +
-    '`, with your Codeberg user name and this repository\'s name.\n';
 }
 
 // ---- the zips: shared helpers, the Docsify-This zip and the Starter Kit's extra files ----
@@ -6504,7 +6484,7 @@ function kitEditLink(html, course, forPreview) {
     html = html.replace("var editThisPageLinkText = 'Edit this Page';", "var editThisPageLinkText = 'This page as Markdown (.md)';");
     html = html.replace("'[:memo:' + linkText", "'[:page_facing_up:' + linkText");   // 📄 instead of the kit's 📝
   }
-  var repo = repoParts(document.getElementById('repo').value.trim());
+  var repo = enteredRepo();
   // the repository link, set even before there's an address, so it's ready once gitLinkRepoURL is filled in
   if (course.pageLink === 'repo') {
     var linkSite = repo ? repo.site : placeholderSite();
@@ -6736,8 +6716,6 @@ function buildSiteFiles() {
     return buildDocsifyThisZip(zip);
   }).then(function () {
     if (course.destination === 'kit' && onOwnServer()) return kitZipForWebServer(zip);
-    // docs/.nojekyll is only for GitHub Pages, so a Starter Kit for Codeberg leaves it out
-    if (course.destination === 'kit' && publishSite === 'codeberg') zip.remove('docs/.nojekyll');
     return zip;
   });
 }
@@ -7149,11 +7127,11 @@ async function addFilesToCodeberg(token, owner, name, files) {
   });
 }
 
-// Codeberg Pages shows any repository with nothing to switch on: checks every 5 seconds (for up to a minute) until
-// it serves the site's first file. Returns true once it's live.
+// Docsify-This shows a Codeberg repository with nothing to switch on: checks every 5 seconds (for up to a minute) until
+// the site's first file can be read. Returns true once it's live.
 async function finishOnCodeberg(token, owner, name) {
-  showPublishStatus('Getting your site ready on Codeberg Pages…', 'working');
-  var firstFile = 'https://raw.codeberg.page/' + owner + '/' + name + '/' + (course.destination === 'kit' ? 'docs/index.html' : 'home.md');
+  showPublishStatus('Getting your site ready on Codeberg…', 'working');
+  var firstFile = codebergFilesAddress(owner, name) + '/home.md';
   for (var check = 0; check < 12; check++) {
     var ready = await fetch(firstFile + '?check=' + Date.now()).then(function (response) { return response.ok; }, function () { return false; });
     if (ready) return true;
@@ -7200,10 +7178,8 @@ var codebergSite = {
   addFiles: addFilesToCodeberg,
   finish: finishOnCodeberg,
   forget: function () { /* Codeberg can't cancel a token: it expires within an hour */ },
-  siteAddress: codebergPagesAddress,
   signUp: 'https://codeberg.org/user/sign_up',
   filePath: '/src/branch/main/',     // a file's page in a repository, such as …/src/branch/main/home.md
-  docsPath: '/src/branch/main/docs',     // a Starter Kit's docs folder, which has its pages
   // Codeberg signs out from its own menu (a link can't do it)
   signOutHtml: 'Sign out of <a href="https://codeberg.org/" target="_blank" rel="noopener" class="underline underline-offset-2">Codeberg <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> (under your picture)',
   help: function () {
@@ -9195,6 +9171,7 @@ document.getElementById('change-week-sections').addEventListener('click', functi
 function update(event) {
   showFieldsFor(chosenKind());
   course = readForm();
+  showPublishTabs();
   showWorkshopIcon();
   showCourseLinkRows();
   showWeekSections();
@@ -9476,7 +9453,7 @@ document.getElementById('course-form').addEventListener('input', update);
 document.getElementById('course-form').addEventListener('change', update);
 document.getElementById('repo').addEventListener('input', function () {
   var repo = repoParts(this.value.trim());
-  if (repo) publishSite = repo.site;
+  if (repo && !(repo.site === 'codeberg' && course.destination === 'kit')) publishSite = repo.site;
   remakeWorkshopPages();
   showDownloadDetails();
   saveForm();
@@ -9486,6 +9463,7 @@ document.getElementById('download-card').addEventListener('change', function () 
   document.getElementById('download-status').textContent = '';
   var hadMath = hasMath(course);
   course = readForm();
+  showPublishTabs();
   remakeWorkshopPages();
   showDownloadDetails();
   // math on or off in the preview too

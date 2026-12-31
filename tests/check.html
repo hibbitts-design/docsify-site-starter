@@ -349,13 +349,13 @@ document.getElementById('app').addEventListener('load', function () {
       var asKit = Object.assign({}, edit[0], { destination: 'kit' });
       var github = app.doneMessage(app.githubSite, 'me', 'my-site', 'live', onDocsifyThis, editPages);
       if (github.indexOf('https://github.com/me/my-site/blob/main/' + file + '"') === -1) firstEditDifferences.push('GitHub has no link to ' + file);
-      var codeberg = app.doneMessage(app.codebergSite, 'me', 'my-site', 'soon', asKit, editPages);
-      if (codeberg.indexOf('https://codeberg.org/me/my-site/src/branch/main/docs/' + file + '"') === -1) firstEditDifferences.push('Codeberg has no link to docs/' + file);
+      var codeberg = app.doneMessage(app.codebergSite, 'me', 'my-site', 'soon', onDocsifyThis, editPages);
+      if (codeberg.indexOf('https://codeberg.org/me/my-site/src/branch/main/' + file + '"') === -1) firstEditDifferences.push('Codeberg has no link to ' + file);
       // Your pages: the repository for Docsify-This, or a Starter Kit's docs folder
       var githubKit = app.doneMessage(app.githubSite, 'me', 'my-site', 'live', asKit, editPages);
       if (github.indexOf('href="https://github.com/me/my-site"') === -1) firstEditDifferences.push('Your pages doesn\'t open the repository');
       if (githubKit.indexOf('href="https://github.com/me/my-site/tree/main/docs"') === -1) firstEditDifferences.push('Your pages doesn\'t open docs on GitHub');
-      if (codeberg.indexOf('href="https://codeberg.org/me/my-site/src/branch/main/docs"') === -1) firstEditDifferences.push('Your pages doesn\'t open docs on Codeberg');
+      if (codeberg.indexOf('href="https://codeberg.org/me/my-site"') === -1) firstEditDifferences.push('Your pages doesn\'t open the repository on Codeberg');
       var later = app.doneMessage(app.githubSite, 'me', 'my-site', 'earlier', onDocsifyThis, editPages);
       if (/first edit/.test(later)) firstEditDifferences.push('a later visit shows the first edit link for ' + file);
     });
@@ -1135,12 +1135,10 @@ document.getElementById('app').addEventListener('load', function () {
     'course, Docsify-This, Codeberg': ['course', 'docsify-this', 'codeberg', ''],
     'course, Docsify-This, with a repository': ['course', 'docsify-this', 'github', 'https://github.com/your-name/my-open-course'],
     'course, Starter Kit, GitHub': ['course', 'kit', 'github', ''],
-    'course, Starter Kit, Codeberg': ['course', 'kit', 'codeberg', ''],
     'course, Starter Kit, with a repository': ['course', 'kit', 'github', 'https://github.com/your-name/my-open-course'],
     'course with assignments, Docsify-This': ['course-assignments', 'docsify-this', 'github', ''],
     'guide, Docsify-This, GitHub': ['guide', 'docsify-this', 'github', ''],
     'guide, Starter Kit, GitHub': ['guide', 'kit', 'github', ''],
-    'guide, Starter Kit, Codeberg': ['guide', 'kit', 'codeberg', ''],
     'guide with a preface, Docsify-This': ['guide-preface', 'docsify-this', 'github', ''],
     'course, Docsify-This, your own web server': ['course', 'docsify-this', 'other', ''],
     'course, Starter Kit, your own web server with its address': ['course', 'kit', 'other', 'https://example.edu/my-open-course/'],
@@ -1148,7 +1146,7 @@ document.getElementById('app').addEventListener('load', function () {
     'guide, Starter Kit, your own web server': ['guide', 'kit', 'other', ''],
     'workshop, Docsify-This, GitHub': ['workshop', 'docsify-this', 'github', ''],
     'workshop, Docsify-This, with a repository': ['workshop', 'docsify-this', 'github', 'https://github.com/your-name/my-open-workshop'],
-    'workshop, Starter Kit, Codeberg with a repository': ['workshop', 'kit', 'codeberg', 'https://codeberg.org/your-name/my-open-workshop'],
+    'workshop, Docsify-This, Codeberg with a repository': ['workshop', 'docsify-this', 'codeberg', 'https://codeberg.org/your-name/my-open-workshop'],
     'workshop, Starter Kit, your own web server': ['workshop', 'kit', 'other', ''],
     'project, Docsify-This, GitHub': ['project', 'docsify-this', 'github', ''],
     'project, Starter Kit, GitHub with a repository': ['project', 'kit', 'github', 'https://github.com/your-name/my-project']

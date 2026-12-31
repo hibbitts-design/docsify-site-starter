@@ -117,6 +117,9 @@ The same button can work on the Codeberg tab. Checked against codeberg.org (Forg
   requests from any web page (`Access-Control-Allow-Origin: *`), as does its API. The popup returns to a small
   static page in this repository (such as `codeberg-return.html`), which hands the token to Site Starter, its own
   page, with `postMessage`. No `token.php`, no secret.
+- **Changed 2026-12-31:** Codeberg closed `raw.codeberg.page` and the `@main/docs/` addresses below. Docsify-This now reads
+  Codeberg's API (`codeberg.org/api/v1/repos/owner/name/raw`), and Starter Kits publish to GitHub only, as Codeberg Pages
+  now needs a webhook or an Action for each repository.
 - **No Pages step.** Codeberg Pages shows any branch, so a Starter Kit is live at
   `username.codeberg.page/name/@main/docs/` with nothing switched on (as Site Starter's Codeberg steps already
   say). Docsify-This works at once through `raw.codeberg.page`.
