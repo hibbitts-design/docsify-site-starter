@@ -193,6 +193,8 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   a card (`makeModulesPage`): its full title, a line to describe it, then its name and dates in small type at the
   bottom, with `card-titles-plain` and the `cubes` icon.
 - The home page's This Week box and "Looking Ahead" use the full name, "Week 1: Introduction (Jan 4 – 10)".
+  A self-paced course (modules or units without dates, `isSelfPaced`) has "Start Here" and "Up Next" instead, and no
+  weekly step to update the box.
 - The schedule is a list, as in the Open Course Starter Kit (a table overflowed on phones): each week is an h2
   linking to its page with its short name, then the bold topic and an assignment line with a "Due …" badge.
   `scheduleIcons` gives it the same calendar and keyboard icons as a workshop's Agenda.

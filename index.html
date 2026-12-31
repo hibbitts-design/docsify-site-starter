@@ -578,7 +578,7 @@
             <input type="radio" name="kind" value="course" class="sr-only" aria-labelledby="course-card-title" aria-describedby="course-card-text">
             <span class="kind-card-check" aria-hidden="true">✓</span>
             <span class="kind-card-title" id="course-card-title">Course</span>
-            <span class="kind-card-text" id="course-card-text">Weeks or modules, a schedule and a syllabus for a term of&nbsp;teaching.</span>
+            <span class="kind-card-text" id="course-card-text">Weeks or modules, a schedule and a syllabus for teaching or&nbsp;training.</span>
           </label>
           <label class="kind-card">
             <input type="radio" name="kind" value="project" class="sr-only" aria-labelledby="project-card-title" aria-describedby="project-card-text">
@@ -739,17 +739,17 @@ Activities</textarea>
       <!-- what people leave with: shown on the home page, each line with a check -->
       <fieldset>
         <legend id="leave-with-legend">What people leave with</legend>
-        <textarea id="leave-with" aria-labelledby="leave-with-legend" aria-describedby="leave-with-help" rows="3" class="field-input" placeholder="A page of your own, published at a link you can share&#10;A Creative Commons license chosen for your work&#10;Next steps for growing that page into a guide or course"></textarea>
+        <textarea id="leave-with" aria-labelledby="leave-with-legend" aria-describedby="leave-with-help" rows="3" class="field-input" placeholder="Something you made during the workshop&#10;Practice you can build on&#10;Resources and next steps to keep going"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="leave-with-help">Optional – one per line, shown with a checkmark on the home page.</span>
       </fieldset>
       <fieldset>
         <legend id="session-titles-legend">Workshop Outline</legend>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mb-2" id="session-titles-help">One line per session, typed or pasted. A <span class="whitespace-nowrap">"-"</span> line under it is a heading on its page.</span>
-        <textarea id="session-titles" aria-labelledby="session-titles-legend" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Why Publish Openly?&#10;- Warm-Up&#10;- Group Activity&#10;2. Writing in Markdown&#10;3. Publishing and Sharing">Why Publish Openly?
-Writing in Markdown
-Publishing and Sharing
-- Publish Your Page
-- Share and Discuss</textarea>
+        <textarea id="session-titles" aria-labelledby="session-titles-legend" aria-describedby="session-titles-help session-titles-message" rows="5" class="field-input" placeholder="1. Getting Started&#10;- Warm-Up&#10;- Group Activity&#10;2. Hands-On Practice&#10;3. Bringing It Together">Getting Started
+Hands-On Practice
+Bringing It Together
+- Share and Discuss
+- Next Steps</textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="session-titles-message" hidden></span>
         <span id="session-titles-status" class="sr-only" role="status"></span>
         <!-- in each link, as one without it is from when How many was a box of its own (see valuesFromLink) -->
@@ -2627,13 +2627,24 @@ function makeCoursePages(course) {
   if (modules[1]) {
     nextWeek = '## ' + modules[1].name + '\n';
   }
-  nextWeek += 'Let your students know what to read or prepare for next week.\n';
-  pages['home.md'] = '<blockquote class="announcement announcement-card">\n\n# What’s Happening This Week\n\n' +
+  // a self-paced course has no "this week", so its headings and example lines leave weeks out
+  var boxTitle = 'What’s Happening This Week';
+  var readingLine = 'List this week\'s required reading';
+  var nextTitle = 'Looking Ahead to Next Week';
+  var nextLine = 'Let your students know what to read or prepare for next week.';
+  if (isSelfPaced(course)) {
+    boxTitle = 'Start Here';
+    readingLine = 'List this ' + course.unit.toLowerCase() + '\'s required reading';
+    nextTitle = 'Up Next';
+    nextLine = 'Let your students know what comes next.';
+  }
+  nextWeek += nextLine + '\n';
+  pages['home.md'] = '<blockquote class="announcement announcement-card">\n\n# ' + boxTitle + '\n\n' +
     '## ' + modules[0].name + '\n\n' +
     '### Important Reminders\n' + welcomeReminder + firstReminders + '\n' +
-    '### Required Reading\n* List this week\'s required reading\n\n' +
+    '### Required Reading\n* ' + readingLine + '\n\n' +
     '[View ' + course.unit + ' 1 »](' + modules[0].file + ' \':class=button-rounded\')\n\n' +
-    '</blockquote>\n\n# Looking Ahead to Next Week\n' +
+    '</blockquote>\n\n# ' + nextTitle + '\n' +
     nextWeek;
 
   if (has('welcome')) {
@@ -2703,8 +2714,9 @@ function makeCoursePages(course) {
     // the whole term, a week at a time, as in the Open Course Starter Kit: each week's heading links to its page,
     // then its topic and assignments (or placeholders), with icons. A list reads well on phones
     // first a note that it may change, as real course sites have
-    var schedule = '# Schedule\n\n' +
-      '> [!NOTE]\n> This schedule may change as the term goes on – check back regularly.\n';
+    var mayChange = 'This schedule may change as the term goes on';
+    if (isSelfPaced(course)) mayChange = 'This schedule may change';
+    var schedule = '# Schedule\n\n> [!NOTE]\n> ' + mayChange + ' – check back regularly.\n';
     var lmsScheduleText = schedule;
     var icons = scheduleIcons(course);
     modules.forEach(function (module, index) {
@@ -2790,7 +2802,7 @@ function makeCoursePages(course) {
 // The Welcome page's placeholder banner, drawn like the Course Welcome page's
 var workshopWelcomeImage = 'images/welcome.jpg';
 
-// Each session's number, title, names and file, such as { name: 'Session 1 · Why Publish Openly?', file: 'session-01.md' }
+// Each session's number, title, names and file, such as { name: 'Session 1 · Getting Started', file: 'session-01.md' }
 function makeSessions(course) {
   var sessions = [];
   for (var n = 1; n <= course.sessionCount; n++) {
@@ -2805,7 +2817,7 @@ function makeSessions(course) {
       number: n,
       title: title,
       headings: headings,   // the ones listed under its title, in place of the sample activity
-      name: name,   // on the home page, such as "Session 1 · Why Publish Openly?"
+      name: name,   // on the home page, such as "Session 1 · Getting Started"
       sidebarName: title || name,   // just the title, as in the Workshop Outline box
       file: 'session-' + (n < 10 ? '0' + n : n) + '.md',
       image: 'images/session-' + (n < 10 ? '0' + n : n) + '.jpg'
@@ -4998,7 +5010,13 @@ function quickLinksStep(course, folder, format) {
     ' still point to example.edu – replace them with your own, or remove them.';
 }
 
-// A course's one weekly task: the home page's This Week box is filled in for the first week only
+// A course of modules or units without dates, where people go at their own pace
+function isSelfPaced(course) {
+  return course.kind === 'course' && course.unit !== 'Week' && !course.start;
+}
+
+// A course's one weekly task: the home page's This Week box is filled in for the first week only. (A self-paced course's
+// box stays the same, so it isn't given this step)
 function thisWeekStep(course, folder, format) {
   var unitWord = course.unit.toLowerCase();
   return 'At the start of each ' + unitWord + ', update the This Week box at the top of ' + format.code(folder + 'home.md') +
@@ -5154,7 +5172,8 @@ function publishSteps(course) {
       (course.pageLinkTop ? 'top' : 'bottom') + ' of any page, ' + docsFirst + 'its <code>.md</code> file and the pencil, then <strong>Commit changes</strong> – the ' +
       thing + ' updates within a few minutes.' + otherEditorsNote();
   }
-  var weeklyStep = course.kind === 'course' ? thisWeekStep(course, docsFolder, asHtml) : null;
+  var weeklyStep = null;
+  if (course.kind === 'course' && !isSelfPaced(course)) weeklyStep = thisWeekStep(course, docsFolder, asHtml);
   // with an LMS, how to show a page inside it (the README has more, such as the LMS Schedule's address)
   var embedStep = course.kind === 'course' && course.lms.length
     ? 'To show a page inside your LMS, such as in a Canvas External URL module item, use <code class="break-all">' +
@@ -6066,7 +6085,7 @@ function editSection(course, folder) {
   if (course.kind !== 'project') {
     edit.push('A few bits of a page style how it looks, such as ' + extras + ' – leave them as they are when you edit the text around them.');
   }
-  if (course.kind === 'course') eachWeek.push(thisWeekStep(course, folder, asMarkdown));
+  if (course.kind === 'course' && !isSelfPaced(course)) eachWeek.push(thisWeekStep(course, folder, asMarkdown));
   // a quick start for people new to Markdown, and a page to look things up while editing
   edit.push('New to Markdown? [Learn it in 60 seconds](https://commonmark.org/help/), and keep the ' +
     '[Markdown Guide cheat sheet](https://www.markdownguide.org/cheat-sheet/) handy.');
@@ -6174,7 +6193,9 @@ function editSection(course, folder) {
   } else if (course.kind === 'course') {
     beforeSharing.push(bannersStep(course, folder, asMarkdown));
     // a preview card (Embedly) of a reading or video, as the Open Course Starter Kit shows on its home page
-    goodToKnow.push('To show a preview card of an article or video under next week, such as a required reading, add a line like this to `' + folder +
+    var cardPlace = 'next week';
+    if (isSelfPaced(course)) cardPlace = 'Up Next';
+    goodToKnow.push('To show a preview card of an article or video under ' + cardPlace + ', such as a required reading, add a line like this to `' + folder +
       'home.md`, with your own address in both places:\n\n' +
       '```html\n<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="https://example.com/an-article">https://example.com/an-article</a>\n```');
   } else if (course.kind === 'guide') {

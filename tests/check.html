@@ -997,6 +997,26 @@ document.getElementById('app').addEventListener('load', function () {
   }
   report('The sidebar shows topics in a course without dates', sidebarDifferences);
 
+  // 1b8c. a self-paced course (modules or units without dates) has a home page, Schedule and README that don't mention this week or a term
+  var pacedDifferences = [];
+  try {
+    var selfPaced = Object.assign({}, answers.course, { unit: 'Module', start: null });
+    var selfPacedPages = app.makePages(selfPaced);
+    if (selfPacedPages['home.md'].indexOf('# Start Here\n') === -1) pacedDifferences.push('the home page has no Start Here box');
+    if (selfPacedPages['home.md'].indexOf('# Up Next\n') === -1) pacedDifferences.push('the home page has no Up Next');
+    if (/as the term goes on/.test(selfPacedPages['schedule.md'])) pacedDifferences.push('the Schedule mentions a term');
+    if (/\bweek\b/i.test(selfPacedPages['home.md'])) pacedDifferences.push('the home page mentions a week');
+    if (/this week|next week/i.test(app.makeReadme(selfPaced, selfPacedPages))) pacedDifferences.push('the README mentions this week or next week');
+    // dated modules, and weeks without dates, keep This Week
+    [{ unit: 'Module' }, { unit: 'Week', start: null }].forEach(function (setting) {
+      var home = app.makePages(Object.assign({}, answers.course, setting))['home.md'];
+      if (home.indexOf('# What’s Happening This Week\n') === -1) pacedDifferences.push('no This Week box for ' + JSON.stringify(setting));
+    });
+  } catch (error) {
+    pacedDifferences.push(String(error));
+  }
+  report('A self-paced course\'s home page says Start Here and Up Next, and its Schedule has no term', pacedDifferences);
+
   // 1b9. Add dates: unticked, the course has no dates and the First day stays in its box (ticked again, it's back)
   var datesDifferences = [];
   try {
