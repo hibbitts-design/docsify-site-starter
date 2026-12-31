@@ -1004,6 +1004,7 @@ document.getElementById('app').addEventListener('load', function () {
     var selfPacedPages = app.makePages(selfPaced);
     if (selfPacedPages['home.md'].indexOf('# Start Here\n') === -1) pacedDifferences.push('the home page has no Start Here box');
     if (selfPacedPages['home.md'].indexOf('# Up Next\n') === -1) pacedDifferences.push('the home page has no Up Next');
+    if (/class discussion/.test(selfPacedPages['module-01.md'])) pacedDifferences.push('the first module mentions a class discussion');
     if (/as the term goes on/.test(selfPacedPages['schedule.md'])) pacedDifferences.push('the Schedule mentions a term');
     if (/\bweek\b/i.test(selfPacedPages['home.md'])) pacedDifferences.push('the home page mentions a week');
     if (/this week|next week/i.test(app.makeReadme(selfPaced, selfPacedPages))) pacedDifferences.push('the README mentions this week or next week');
