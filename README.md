@@ -71,3 +71,5 @@ Uses [Tailwind CSS](https://tailwindcss.com), [JSZip](https://stuk.github.io/jsz
 ## License
 
 MIT – see [LICENSE](LICENSE). By [Paul Hibbitts](https://hibbittsdesign.org).
+
+[![View as web page](https://docsify-this.net/images/view-as-web-page.svg)](https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-site-starter/HEAD&homepage=README.md&sidebar=true&searchbox=true)
