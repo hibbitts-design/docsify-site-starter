@@ -73,6 +73,7 @@ If a check fails with a network error, reload: Python's web server sometimes dro
 | GitHub's sign-in | `github-publish/token.php` on tools.hibbittsdesign.org (grav-converters repository) | Holds the GitHub app's secret; `github-publish/local/token.php` is the copy for `localhost:8790` |
 | Codeberg's sign-in | codeberg.org, with `codeberg-return.html` here | A public app with no secret (PKCE), so no web server piece |
 | GitHub's and Codeberg's APIs | api.github.com, codeberg.org/api/v1 | Creating and replacing repositories, and switching on Pages |
+| Codeberg Pages | `https://your-name.codeberg.page/your-repo/` (git-pages) | Showing a Starter Kit published to Codeberg |
 | Docsify-This | docsify-this.net | Showing a published Docsify-This site |
 
 `shared.css` and `tools.css` each have one copy, in their own repository. This page links them with a `?v=` number;
@@ -296,6 +297,10 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   then says it's published and links down to that card, as someone coming back looks there first.
 - **The first edit link.** Right after publishing, the box links to the first page's Markdown file on GitHub or Codeberg
   (`firstEditNote`). A later visit leaves it out, as the form may no longer match the published pages, and so does Replace.
+- **A Starter Kit on Codeberg Pages.** It shows a repository's `pages` branch, from the top, each time its webhook says the
+  files changed. So the files go on a branch named `pages` (`codebergBranch`), the webhook is added before them
+  (`connectCodebergPages`), and a small `index.html` at the top goes on to `docs/` (`kitZipForCodeberg`). There
+  are no steps by hand (`publishButtonOnly`), as Codeberg's upload page takes 5 files at a time and a kit has about 50.
 - **Your pages.** The box ends with a link to where the pages are: the repository for Docsify-This, or its `docs` folder
   for a Starter Kit.
 - **Sample Quick Links.** While a course's links still go to example.edu, or a workshop's feedback link to Google Forms, a step

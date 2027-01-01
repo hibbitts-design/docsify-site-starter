@@ -3933,7 +3933,9 @@ function makeFileList(course, pages) {
     lines.push('  index.html, assets/ <span class="dim">from the kit</span>');
     // GitHub Pages needs it to publish _sidebar.md and the other _ files. It's hidden on a Mac, so it's easy to
     // think it's missing; it goes up with the docs folder
-    lines.push('  .nojekyll <span class="dim">an empty file GitHub Pages needs (hidden on a Mac)</span>');
+    if (publishSite !== 'codeberg') {
+      lines.push('  .nojekyll <span class="dim">an empty file GitHub Pages needs (hidden on a Mac)</span>');
+    }
     if (photoListLine(course)) lines.push('  ' + photoListLine(course));
     indent = '  ';
   }
@@ -5097,6 +5099,9 @@ function publishSteps(course) {
   var signUpAddress = onGitHub ? 'https://github.com/signup' : 'https://codeberg.org/user/sign_up';
   var signUp = 'New to ' + (onGitHub ? 'GitHub' : 'Codeberg') + '? <a href="' + signUpAddress +
     '" target="_blank" rel="noopener">Create a free account <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> first – your answers stay saved in this browser.';
+  if (!onGitHub) {
+    signUp += ' Codeberg takes 5 files at a time, so <strong>Publish to Codeberg</strong> is the quicker way – it adds them all at once.';
+  }
   var newRepoStep;
   if (onGitHub) {
     newRepoStep = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> – a folder for your files. The link fills in its name, ' + name + '.';
@@ -5115,6 +5120,7 @@ function publishSteps(course) {
   }
   var unzip = '<strong>Unzip</strong> the download (on Windows, right-click it › <strong>Extract All</strong>). ';
   var upload = unzip + uploadPage + ', drag in everything <em>inside</em> the unzipped folder';
+  if (!onGitHub) upload += ', 5 files at a time';
   // GitHub's upload page takes up to 100 files at a time. A long course goes over that (a 52-week Starter Kit course
   // has about 150 files, a third of them images), so the images folder goes up on its own, after everything else.
   // The count: the pages and the drawn images (one per week, plus the welcome banner or a guide's cover), then
@@ -5197,6 +5203,10 @@ function publishSteps(course) {
   notShowing += ' See one folder holding everything instead? Delete the repository (<strong>Settings</strong>, at the bottom) ' +
     'and upload again from inside the unzipped folder.';
 
+  // only the Publish button, so no steps by hand
+  if (publishButtonOnly()) {
+    return { account: '', newRepo: '', publish: [], check: '', later: later };
+  }
   if (course.destination === 'kit') {
     // with too many files, the images folder (in docs) goes up on its own afterwards
     var includingDocs = tooManyFiles ? '' : ', including the <code>docs</code> folder';
@@ -5334,18 +5344,9 @@ function choosePublishSite(site) {
   publishSite = site;
 }
 
-// A Starter Kit needs extra setup on Codeberg Pages, so its tabs are GitHub and Other
-function showPublishTabs() {
-  var isKit = course.destination === 'kit';
-  document.getElementById('publish-codeberg').hidden = isKit;
-  if (isKit && publishSite === 'codeberg') choosePublishSite('github');
-}
-
-// The repository in the address field, or null when there isn't one (a Starter Kit's is on GitHub)
+// The repository in the address field, or null when there isn't one
 function enteredRepo() {
-  var repo = repoParts(document.getElementById('repo').value.trim());
-  if (repo && repo.site === 'codeberg' && course.destination === 'kit') return null;
-  return repo;
+  return repoParts(document.getElementById('repo').value.trim());
 }
 
 // The README's tip on changing the same words in every file at once: github.dev for GitHub, a desktop editor for
@@ -5408,9 +5409,11 @@ function remakeWorkshopPages() {
 // isn't known (the README then covers both GitHub and Codeberg)
 function readmeSite() {
   if (onOwnServer()) return 'other';
-  if (course.destination === 'kit') return 'github';
   var repo = enteredRepo();
-  return repo ? repo.site : null;
+  if (repo) return repo.site;
+  // a Starter Kit is set up differently on each, so its README is for the tab that's shown
+  if (course.destination === 'kit') return publishSite;
+  return null;
 }
 
 // The site for the YOUR-NAME and YOUR-REPO placeholder links: the repo's, or else the GitHub or Codeberg steps shown
@@ -5439,6 +5442,17 @@ function githubPagesAddress(repo) {
   return 'https://' + owner + '.github.io/' + repo.name + '/';
 }
 
+// A Starter Kit's address on Codeberg Pages (the site is in the repository's docs folder)
+function codebergPagesAddress(repo) {
+  return 'https://' + repo.owner.toLowerCase() + '.codeberg.page/' + repo.name + '/docs/';
+}
+
+// A Starter Kit's address on GitHub Pages or Codeberg Pages
+function kitPagesAddress(repo) {
+  if (repo.site === 'codeberg') return codebergPagesAddress(repo);
+  return githubPagesAddress(repo);
+}
+
 // The Already published? note under Making it yours: how to add to a site that's already out there
 function showAlreadyPublished() {
   var published = '<strong>Already published?</strong> Upload only new files, so the pages you\'ve changed stay as they are.';
@@ -5448,6 +5462,11 @@ function showAlreadyPublished() {
     published = '<strong>Already published?</strong> Publishing again creates a separate ' + aSiteWord(course.kind) + '. To add something ' +
       'new to the one you have, download its files as a zip from this card and upload only the new files, so the pages you\'ve ' +
       'changed stay as they are.';
+  }
+  // no zip to download from this card before publishing
+  if (publishButtonOnly()) {
+    published = '<strong>Already published?</strong> Publishing again creates a separate ' + aSiteWord(course.kind) +
+      '. To change the one you have, edit its pages on Codeberg.';
   }
   // published to GitHub from here: Update your guide (or Replace) is simpler while no pages have been edited on GitHub
   var isReplacing = replaceRepo !== null && publishSite === 'github';
@@ -5465,7 +5484,7 @@ function showAlreadyPublished() {
   if (course.destination !== 'kit') {
     // Docsify-This keeps the colour and other settings in the link, not in the files
     published += ' A new color or setting means a new link – it\'s in the download\'s README.';
-  } else {
+  } else if (!publishButtonOnly()) {
     // a Starter Kit keeps the colour and custom CSS in custom.css
     published += ' A new color or CSS? Upload the new <code>docs/assets/css/custom.css</code> too.';
   }
@@ -5930,7 +5949,7 @@ function kitSiteAddress() {
   }
   var repo = enteredRepo();
   if (!repo) return '';
-  return githubPagesAddress(repo);
+  return kitPagesAddress(repo);
 }
 
 // How to switch the Previous/Next bar at the bottom of phone screens: it's on for guides and off for courses, as in the
@@ -5987,7 +6006,9 @@ function embedAddress(course) {
     return (ownServerAddress() || 'https://YOUR-WEB-ADDRESS') + '/?embedded=true#/' + page.replace('.md', '');
   }
   if (course.destination === 'kit') {
-    var site = 'https://' + (repo ? owner.toLowerCase() : owner) + '.github.io/' + name + '/';
+    var site = 'https://YOUR-NAME.github.io/YOUR-REPO/';
+    if (publishSite === 'codeberg') site = 'https://YOUR-NAME.codeberg.page/YOUR-REPO/docs/';
+    if (repo) site = kitPagesAddress(repo);
     return site + '?embedded=true#/' + page.replace('.md', '');
   }
   var basePath = basePathOrPlaceholder();
@@ -6294,7 +6315,8 @@ function kitReadmeTop(course) {
   var forOwner = '## Publish it\n\n' + kitPublishSteps(course) + '\n' + kitNotShowing() + '\n\n' +
     editSection(course, kitPagesFolder(course)) +
     // the kit's own README, below, sets the site up on GitHub
-    (onOwnServer() ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '');
+    (onOwnServer() ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '') +
+    (readmeSite() === 'codeberg' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the Codeberg ones are above.\n' : '');
   return '# ' + course.title + '\n\n' + readmeVisitorLine(course, kitSiteAddress()) +
     siteKindName(course) + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
     'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' + kitLicenseNote(course) + '\n\n' +
@@ -6319,11 +6341,15 @@ function kitNotShowing() {
     return 'Not showing? Check that `index.html` is right inside the folder, not inside another folder, and that `_sidebar.md` and the other files ' +
       'starting with `_` are there too.';
   }
+  if (site === 'codeberg') {
+    return 'Not showing? Check that this repository is public, its files are on the `pages` branch and the webhook is there, ' +
+      'then try again in a few minutes.';
+  }
   return 'Not showing? Check that this repository is public and the `docs` folder is at its top level, not inside another folder, ' +
     'and that Pages uses **/docs**, then try again in a few minutes.';
 }
 
-// The kit README's publishing steps: GitHub Pages, or your own web server
+// The kit README's publishing steps: GitHub Pages, Codeberg Pages or your own web server
 function kitPublishSteps(course) {
   if (onOwnServer()) {
     var address = ownServerAddress();
@@ -6335,6 +6361,13 @@ function kitPublishSteps(course) {
         ? '3. For the **Present this session** links, let Docsify-This read the files: add a file named `.htaccess` to the folder with the line ' +
           '`Header set Access-Control-Allow-Origin "*"` (on most web hosts – others have a CORS setting).\n'
         : '');
+  }
+  if (readmeSite() === 'codeberg') {
+    var shownAt = kitSiteAddress() || 'https://YOUR-NAME.codeberg.page/YOUR-REPO/docs/, with your Codeberg name and this repository\'s name';
+    return '1. Check that this repository\'s files are on a branch named `pages`, the one Codeberg Pages shows.\n' +
+      '2. Check that **Settings › Webhooks** has a webhook, which lets Codeberg Pages know when a page changes. If it doesn\'t, choose ' +
+        '**Add webhook**, then **git-pages**, and **Add webhook** to save it. Then open it and choose **Test delivery**.\n' +
+      '3. Open your ' + siteWord(course.kind) + ' at ' + shownAt + '. Each change you make here shows there within a few minutes.\n';
   }
   // docs/.nojekyll first: uploads leave it out (its name starts with a dot), and without it GitHub Pages hides _sidebar.md and the others
   return '1. Check that `docs/.nojekyll` is in this repository. If it isn\'t (uploads leave it out), in the `docs` folder choose ' +
@@ -6496,6 +6529,8 @@ function kitEditLink(html, course, forPreview) {
   if (!repo && forPreview && !onOwnServer()) {
     repo = { site: placeholderSite(), owner: 'YOUR-NAME', name: 'YOUR-REPO' };
   }
+  // on Codeberg, a Starter Kit's files are on the pages branch
+  if (publishSite === 'codeberg') html = html.replace(/\/branch\/main\/docs\//g, '/branch/pages/docs/');
   if (!repo) return html;
   var address = (repo.site === 'codeberg' ? 'https://codeberg.org/' : 'https://github.com/') + repo.owner + '/' + repo.name;
   return html.replace("var gitLinkRepoURL = '';", function () { return 'var gitLinkRepoURL = ' + asScriptValue(address) + ';'; });
@@ -6711,13 +6746,25 @@ function zipName() {
 // Publish, so what's published is exactly what's downloaded
 function buildSiteFiles() {
   var zip = new JSZip();
+  var forCodeberg = publishSite === 'codeberg';   // as it is now, as the tab can change while the files load
   return loadKitVersion(currentKit()).then(function () {
     if (course.destination === 'kit') return buildKitZip(zip);
     return buildDocsifyThisZip(zip);
   }).then(function () {
     if (course.destination === 'kit' && onOwnServer()) return kitZipForWebServer(zip);
+    if (course.destination === 'kit' && forCodeberg) return kitZipForCodeberg(zip);
     return zip;
   });
+}
+
+// Codeberg Pages opens the top of the repository, so a small page there goes on to the site in docs/
+function kitZipForCodeberg(zip) {
+  zip.remove('docs/.nojekyll');
+  zip.file('index.html', '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n' +
+    '  <meta http-equiv="refresh" content="0; url=docs/">\n' +
+    '  <title>' + escapeHtml(course.title) + '</title>\n</head>\n<body>\n' +
+    '  <p><a href="docs/">' + escapeHtml(course.title) + '</a></p>\n</body>\n</html>\n');
+  return zip;
 }
 
 // For your own web server (the Other tab): a copy of a Starter Kit's zip with what's inside docs/ moved to the top,
@@ -7038,9 +7085,9 @@ async function findFreeRepoName(site, token, owner, name) {
 
 // Creates an empty public repository. auto_init adds GitHub's own README, because GitHub's API can't add files to a
 // repository with no commits at all; our files replace it.
-async function createGitHubRepo(token, name) {
+async function createGitHubRepo(token, name, forCourse) {
   await askGitHub(token, 'POST', '/user/repos', {
-    name: name, description: course.description || course.title, private: false, auto_init: true
+    name: name, description: forCourse.description || forCourse.title, private: false, auto_init: true
   });
 }
 
@@ -7082,8 +7129,8 @@ async function addFilesToGitHub(token, owner, name, files) {
 
 // A Docsify-This site works straight away. A Starter Kit: switches on GitHub Pages for the docs folder, then checks
 // every 5 seconds (for up to 3 minutes) whether the site is built. Returns true once it's live.
-async function finishOnGitHub(token, owner, name) {
-  if (course.destination !== 'kit') return true;
+async function finishOnGitHub(token, owner, name, forCourse) {
+  if (forCourse.destination !== 'kit') return true;
   var repoPath = '/repos/' + owner + '/' + name;
   showPublishStatus('Switching on GitHub Pages…', 'working');
   await askGitHub(token, 'POST', repoPath + '/pages', { source: { branch: 'main', path: '/docs' } });
@@ -7102,10 +7149,16 @@ async function finishOnGitHub(token, owner, name) {
 
 // ---- Codeberg: creating the repository and adding the files ----
 
+// The branch the files go on (Codeberg Pages shows the one named pages)
+function codebergBranch(forCourse) {
+  if (forCourse.destination === 'kit') return 'pages';
+  return 'main';
+}
+
 // Creates an empty public repository (Codeberg can add files to one with no commits, so no README of its own)
-async function createCodebergRepo(token, name) {
+async function createCodebergRepo(token, name, forCourse) {
   await askCodeberg(token, 'POST', '/user/repos', {
-    name: name, description: course.description || course.title, private: false, auto_init: false, default_branch: 'main'
+    name: name, description: forCourse.description || forCourse.title, private: false, auto_init: false, default_branch: codebergBranch(forCourse)
   });
 }
 
@@ -7117,22 +7170,40 @@ function textToBase64(text) {
   return btoa(binary);
 }
 
+// Lets Codeberg Pages know each time the files change, so it shows the latest ones (a webhook)
+async function connectCodebergPages(token, owner, name) {
+  await askCodeberg(token, 'POST', '/repos/' + owner + '/' + name + '/hooks', {
+    type: 'forgejo',
+    active: true,
+    events: ['push'],
+    branch_filter: 'pages',
+    config: { url: 'https://' + owner.toLowerCase() + '.codeberg.page/' + name + '/', content_type: 'json' }
+  });
+}
+
 // Adds all the files in one request, as a single commit ("change files")
-async function addFilesToCodeberg(token, owner, name, files) {
+async function addFilesToCodeberg(token, owner, name, files, forCourse) {
+  // first, so Codeberg Pages hears about the files when they're added
+  if (forCourse.destination === 'kit') await connectCodebergPages(token, owner, name);
   var changes = files.map(function (file) {
     return { operation: 'create', path: file.path, content: file.base64 !== undefined ? file.base64 : textToBase64(file.text) };
   });
   await askCodeberg(token, 'POST', '/repos/' + owner + '/' + name + '/contents', {
-    branch: 'main', message: 'Publish from Docsify Site Starter', files: changes
+    branch: codebergBranch(forCourse), message: 'Publish from Docsify Site Starter', files: changes
   });
 }
 
-// Docsify-This shows a Codeberg repository with nothing to switch on: checks every 5 seconds (for up to a minute) until
-// the site's first file can be read. Returns true once it's live.
-async function finishOnCodeberg(token, owner, name) {
+// Checks every 5 seconds until the site's first file can be read, for up to a minute (3 for a Starter Kit, as Codeberg
+// Pages takes longer). Returns true once it's live.
+async function finishOnCodeberg(token, owner, name, forCourse) {
   showPublishStatus('Getting your site ready on Codeberg…', 'working');
   var firstFile = codebergFilesAddress(owner, name) + '/home.md';
-  for (var check = 0; check < 12; check++) {
+  var checks = 12;
+  if (forCourse.destination === 'kit') {
+    firstFile = codebergPagesAddress({ owner: owner, name: name }) + 'home.md';
+    checks = 36;
+  }
+  for (var check = 0; check < checks; check++) {
     var ready = await fetch(firstFile + '?check=' + Date.now()).then(function (response) { return response.ok; }, function () { return false; });
     if (ready) return true;
     await wait(5000);
@@ -7160,6 +7231,7 @@ var githubSite = {
   siteAddress: function (owner, name) { return githubPagesAddress({ owner: owner, name: name }); },
   signUp: 'https://github.com/signup',
   filePath: '/blob/main/',     // a file's page in a repository, such as …/blob/main/home.md
+  kitFilePath: '/blob/main/docs/',     // the same, for a Starter Kit's pages
   docsPath: '/tree/main/docs',     // a Starter Kit's docs folder, which has its pages
   signOutHtml: '<a href="https://github.com/logout" target="_blank" rel="noopener" class="underline underline-offset-2">Sign out of GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>',
   help: function () {
@@ -7179,7 +7251,10 @@ var codebergSite = {
   finish: finishOnCodeberg,
   forget: function () { /* Codeberg can't cancel a token: it expires within an hour */ },
   signUp: 'https://codeberg.org/user/sign_up',
+  siteAddress: function (owner, name) { return codebergPagesAddress({ owner: owner, name: name }); },
   filePath: '/src/branch/main/',     // a file's page in a repository, such as …/src/branch/main/home.md
+  kitFilePath: '/src/branch/pages/docs/',     // the same, for a Starter Kit's pages
+  docsPath: '/src/branch/pages/docs',     // a Starter Kit's docs folder, which has its pages
   // Codeberg signs out from its own menu (a link can't do it)
   signOutHtml: 'Sign out of <a href="https://codeberg.org/" target="_blank" rel="noopener" class="underline underline-offset-2">Codeberg <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> (under your picture)',
   help: function () {
@@ -7231,9 +7306,9 @@ function firstEditNote(site, repoAddress, forCourse, forPages) {
   var heading = forPages[file].match(/^# (.+)$/m);
   var pageName = 'first';   // "the first page"
   if (heading) pageName = heading[1];
-  var folder = '';
-  if (forCourse.destination === 'kit') folder = 'docs/';
-  var fileAddress = repoAddress + site.filePath + folder + file;
+  var folder = site.filePath;
+  if (forCourse.destination === 'kit') folder = site.kitFilePath;
+  var fileAddress = repoAddress + folder + file;
   return '<p class="mt-3 publish-later"><strong>Happy with the setup? Try your first edit:</strong> open the ' + linkHtml(fileAddress, pageName) +
     ' page on ' + site.name + ', choose the pencil, make your changes, then choose <strong>Commit changes</strong>. Your ' + siteWord(forCourse.kind) + ' updates within a few minutes.</p>';
 }
@@ -7710,13 +7785,13 @@ async function publishSiteNow(useExampleTitle) {
       live = await finishReplaceOnGitHub(token, owner, name, publishedCourse);
     } else {
       showPublishStatus('Creating ' + repoText + '…', 'working');
-      await site.createRepo(token, name);
+      await site.createRepo(token, name, publishedCourse);
       repoCreated = true;
 
       showPublishStatus('Adding your files to ' + repoText + '…', 'working');
-      await site.addFiles(token, owner, name, files);
+      await site.addFiles(token, owner, name, files, publishedCourse);
 
-      live = await site.finish(token, owner, name);
+      live = await site.finish(token, owner, name, publishedCourse);
     }
     var when = 'soon';
     if (replaceRepo) when = 'updated';
@@ -7873,7 +7948,7 @@ function showPublishedState(published) {
   document.getElementById('publish-again').textContent = isReplacing ? 'Replace again' : 'Publish as a separate ' + aSiteWord(course.kind);
   document.getElementById('publish-again-note').hidden = isReplacing;
   showUpdateLink();
-  document.getElementById('show-manual').hidden = published;
+  document.getElementById('show-manual').hidden = published || publishButtonOnly();
 }
 
 // ---- automatic or by hand ----
@@ -7885,8 +7960,14 @@ var publishBoxSite = '';   // the site the publish box last showed
 var publishBoxChoice = '';   // the site, kind and destination the box last showed, such as "github|guide|kit"
 var publishMethod = 'automatic';
 
+// A Starter Kit has about 50 files and Codeberg's upload page takes 5 at a time, so there it has only the Publish button
+function publishButtonOnly() {
+  return course.destination === 'kit' && publishSite === 'codeberg';
+}
+
 // True while the Publish button is shown, not the steps by hand
 function publishesAutomatically() {
+  if (publishButtonOnly()) return true;
   return automaticSites.indexOf(publishSite) !== -1 && publishMethod === 'automatic';
 }
 
@@ -7907,7 +7988,7 @@ document.getElementById('show-automatic').addEventListener('click', function () 
 
 function showPublishBox() {
   var siteHasAutomatic = automaticSites.indexOf(publishSite) !== -1;
-  var showAutomatic = siteHasAutomatic && publishMethod === 'automatic';
+  var showAutomatic = publishesAutomatically();
   document.getElementById('publish-box').hidden = !showAutomatic;
   document.getElementById('manual-steps').hidden = showAutomatic;
   document.getElementById('show-automatic').hidden = !siteHasAutomatic;   // no way back for a site without it
@@ -9171,7 +9252,6 @@ document.getElementById('change-week-sections').addEventListener('click', functi
 function update(event) {
   showFieldsFor(chosenKind());
   course = readForm();
-  showPublishTabs();
   showWorkshopIcon();
   showCourseLinkRows();
   showWeekSections();
@@ -9453,7 +9533,7 @@ document.getElementById('course-form').addEventListener('input', update);
 document.getElementById('course-form').addEventListener('change', update);
 document.getElementById('repo').addEventListener('input', function () {
   var repo = repoParts(this.value.trim());
-  if (repo && !(repo.site === 'codeberg' && course.destination === 'kit')) publishSite = repo.site;
+  if (repo) publishSite = repo.site;
   remakeWorkshopPages();
   showDownloadDetails();
   saveForm();
@@ -9463,7 +9543,6 @@ document.getElementById('download-card').addEventListener('change', function () 
   document.getElementById('download-status').textContent = '';
   var hadMath = hasMath(course);
   course = readForm();
-  showPublishTabs();
   remakeWorkshopPages();
   showDownloadDetails();
   // math on or off in the preview too

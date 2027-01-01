@@ -118,8 +118,10 @@ The same button can work on the Codeberg tab. Checked against codeberg.org (Forg
   static page in this repository (such as `codeberg-return.html`), which hands the token to Site Starter, its own
   page, with `postMessage`. No `token.php`, no secret.
 - **Changed 2026-12-31:** Codeberg closed `raw.codeberg.page` and the `@main/docs/` addresses below. Docsify-This now reads
-  Codeberg's API (`codeberg.org/api/v1/repos/owner/name/raw`), and Starter Kits publish to GitHub only, as Codeberg Pages
-  now needs a webhook or an Action for each repository.
+  Codeberg's API (`codeberg.org/api/v1/repos/owner/name/raw`), and Starter Kits published to GitHub only for a while, as
+  Codeberg Pages now needs a webhook or an Action for each repository.
+- **Changed 2027-01-01:** Starter Kits publish to Codeberg again. Site Starter adds the webhook itself (see "A Starter Kit on
+  Codeberg Pages" in MAINTAINING.md). Tested with a real course: live in about 20 seconds, and an edit in 7.
 - **No Pages step.** Codeberg Pages shows any branch, so a Starter Kit is live at
   `username.codeberg.page/name/@main/docs/` with nothing switched on (as Site Starter's Codeberg steps already
   say). Docsify-This works at once through `raw.codeberg.page`.
