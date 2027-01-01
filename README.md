@@ -1,10 +1,10 @@
 # Docsify Site Starter
 
+[![View as web page](https://docsify-this.net/images/view-as-web-page.svg)](https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-site-starter/HEAD&homepage=README.md&sidebar=true&searchbox=true)
+
 **Docsify Site Starter** is an open-source web app that sets up your own guide, textbook, course, project documentation or workshop website. Answer a few questions, see it take shape in a live preview, then publish it to GitHub or Codeberg right from your browser (a free GitHub or Codeberg account is all you need) – or download it for your own web server – ready for your content. Your pages stay plain Markdown files, with room to grow and the freedom to leave.
 
 **Try it:** [docsify-site-starter.hibbittsdesign.org](https://docsify-site-starter.hibbittsdesign.org/)
-
-[![View as web page](https://docsify-this.net/images/view-as-web-page.svg)](https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-site-starter/HEAD&homepage=README.md&sidebar=true&searchbox=true)
 
 ## What You Get
 
