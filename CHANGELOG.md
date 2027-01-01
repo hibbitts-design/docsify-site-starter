@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0] - XX/XX/2027
+
+**New:**  
+* Your own site (Starter Kit) can now be published to Codeberg Pages
+
+**Improved:**  
+* The Codeberg steps to set a site up yourself say that it takes 5 files at a time
+
 ## [1.0.0] - 01/01/2027
 
 **New:**  
