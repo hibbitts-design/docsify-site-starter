@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.0] - XX/XX/2027
+## [1.0.1] - XX/XX/2027
 
 **New:**  
 * Your own site (Starter Kit) can now be published to Codeberg Pages
