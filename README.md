@@ -4,6 +4,8 @@
 
 **Try it:** [docsify-site-starter.hibbittsdesign.org](https://docsify-site-starter.hibbittsdesign.org/)
 
+[![View as web page](https://docsify-this.net/images/view-as-web-page.svg)](https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-site-starter/HEAD&homepage=README.md&sidebar=true&searchbox=true)
+
 ## What You Get
 
 - **A guide or textbook** – a cover, sections and pages, read from start to finish, with an optional Preface and a Glossary, built on the [Docsify Open Publishing Starter Kit](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit)
@@ -71,5 +73,3 @@ Uses [Tailwind CSS](https://tailwindcss.com), [JSZip](https://stuk.github.io/jsz
 ## License
 
 MIT – see [LICENSE](https://github.com/hibbitts-design/docsify-site-starter/blob/main/LICENSE). By [Paul Hibbitts](https://hibbittsdesign.org).
-
-[![View as web page](https://docsify-this.net/images/view-as-web-page.svg)](https://docsify-this.net/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-site-starter/HEAD&homepage=README.md&sidebar=true&searchbox=true)
