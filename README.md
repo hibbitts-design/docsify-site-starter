@@ -21,6 +21,13 @@
 
 Everything runs in your browser – nothing you add is uploaded unless you choose Publish to GitHub or Codeberg, which sends your site's files straight to your new repository.
 
+## What's Kept Private and What's Counted
+
+- **Your setup and pictures stay in your browser**, and in any copy you save or setup link you share, until you publish.
+- **Publishing sends your site's files** to your own public repository on GitHub or Codeberg.
+- **Visits are counted with Google Analytics** – pages opened, when someone starts using the form, and links chosen, which can include your published site's address. What you type in the form isn't sent.
+- **The sites you make have no analytics** unless you add your own.
+
 ## Updating a Published Site
 
 To update a site that Site Starter published on GitHub, choose **Update your guide** (or course, documentation or workshop) below the published box, or add `?replace=` and your repository's name to Site Starter's address (`#replace=` works too):

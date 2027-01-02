@@ -9602,9 +9602,10 @@ update();
 </script>
 
 <!-- Google Analytics (GA4, Site Starter's own property): counts visits to this page only, on the live site.
-     It sends page visits, not anything typed in the form, and isn't added to the preview or the downloads. -->
+     It sends page visits and the links people choose, not what they type in the form, and isn't added to the preview or
+     the downloads. An address with ?replace=your-name/your-repo isn't counted, as it names someone's repository. -->
 <script>
-  if (location.hostname === 'docsify-site-starter.net') {
+  if (location.hostname === 'docsify-site-starter.net' && !replaceSetting) {
     var gaScript = document.createElement('script');
     gaScript.async = true;
     gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-885HGZNCHE';
