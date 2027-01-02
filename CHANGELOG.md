@@ -4,6 +4,7 @@
 
 **New:**  
 * Your own site (Starter Kit) can now be published to Codeberg Pages
+* Site Starter has its own address, docsify-site-starter.net – links to the earlier address still work
 
 **Improved:**  
 * The Codeberg steps to set a site up yourself say that it takes 5 files at a time

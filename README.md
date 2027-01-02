@@ -4,7 +4,7 @@
 
 **Docsify Site Starter** is an open-source web app that sets up your own guide, textbook, course, project documentation or workshop website. Answer a few questions, see it take shape in a live preview, then publish it to GitHub or Codeberg right from your browser (a free GitHub or Codeberg account is all you need) – or download it for your own web server – ready for your content. Your pages stay plain Markdown files, with room to grow and the freedom to leave.
 
-**Try it:** [docsify-site-starter.hibbittsdesign.org](https://docsify-site-starter.hibbittsdesign.org/)
+**Try it:** [docsify-site-starter.net](https://docsify-site-starter.net/)
 
 ## What You Get
 
@@ -26,7 +26,7 @@ Everything runs in your browser – nothing you add is uploaded unless you choos
 To update a site that Site Starter published on GitHub, choose **Update your guide** (or course, documentation or workshop) below the published box, or add `?replace=` and your repository's name to Site Starter's address (`#replace=` works too):
 
 ```
-https://docsify-site-starter.hibbittsdesign.org/?replace=your-name/your-repo
+https://docsify-site-starter.net/?replace=your-name/your-repo
 ```
 
 With your setup open – in the same browser, or from **Open a saved copy** – make your changes and choose **Replace on GitHub**. Site Starter replaces every file in that repository with your site's latest files, in one commit, and your site updates within a few minutes.

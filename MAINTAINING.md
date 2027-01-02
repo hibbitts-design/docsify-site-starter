@@ -23,7 +23,7 @@ Both are read from their latest release on jsDelivr.
 | `tests/check.html` and `tests/expected/` | The checks to run before each commit, and the pages they expect |
 | `assets/vendor/` | Site Starter's own copies of Tailwind 3.4.17, Coloris and fake-indexeddb, so they can't change under it |
 | `notes/` | Plans and designs written while building features |
-| `CNAME` | The live site's address, docsify-site-starter.hibbittsdesign.org |
+| `CNAME` | The live site's address, docsify-site-starter.net |
 
 ## Trying it
 

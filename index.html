@@ -7,17 +7,17 @@
 <!-- the preview shown when a link to the Site Starter is shared (Mastodon, LinkedIn, Bluesky and others);
      after changing og-image.png, raise ?v= so services that stored the old image fetch the new one -->
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://docsify-site-starter.hibbittsdesign.org/">
+<meta property="og:url" content="https://docsify-site-starter.net/">
 <meta property="og:title" content="Docsify Site Starter">
 <meta property="og:description" content="Start a guide, course, documentation or workshop website with a live preview, publish it to GitHub or Codeberg, then write your content there in Markdown.">
-<meta property="og:image" content="https://docsify-site-starter.hibbittsdesign.org/assets/og-image.png?v=9">
+<meta property="og:image" content="https://docsify-site-starter.net/assets/og-image.png?v=9">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Docsify Site Starter: its form on the left, and a live preview of a guide, with its blue cover, on the right">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Docsify Site Starter">
 <meta name="twitter:description" content="Start a guide, course, documentation or workshop website with a live preview, publish it to GitHub or Codeberg, then write your content there in Markdown.">
-<meta name="twitter:image" content="https://docsify-site-starter.hibbittsdesign.org/assets/og-image.png?v=9">
+<meta name="twitter:image" content="https://docsify-site-starter.net/assets/og-image.png?v=9">
 <title>Docsify Site Starter | Set Up a Guide, Course, Documentation or Workshop Site in Your Browser</title>
 <!-- the Docsify and Grav Site Tools mark, the same on every tool (each page keeps its own icon by its title) -->
 <!-- Favicon: a seedling, a sibling of the Docsify logo – its green, outlined in its dark navy, with a white highlight like the Docsify face's. A compact version of the header's: cropped square and a shorter stem, so it holds up at 16px, with an outline as fine as the Docsify logo's -->
@@ -5885,7 +5885,7 @@ function makeReadme(course, pages) {
   var siteAddress = link.indexOf('YOUR-') === -1 ? link : '';
   var top = '# ' + course.title + '\n\n' + readmeVisitorLine(course, siteAddress) +
     siteKindName(course) +
-    ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/), shown by [Docsify-This](https://docsify-this.net).' +
+    ' made with [Docsify Site Starter](https://docsify-site-starter.net/), shown by [Docsify-This](https://docsify-this.net).' +
     (licenses[course.license] ? ' Its pages are licensed under a ' + licenses[course.license] + ', as their footer shows.' : '') + '\n\n';
   var readme = '## View it\n\n' +
     (onOwnServer()
@@ -6040,7 +6040,7 @@ function readmeUpdateLinkStep(course) {
   var wasPublishedHere = published !== null && published.site === 'github' &&
     published.owner.toLowerCase() === repo.owner.toLowerCase() && published.name.toLowerCase() === repo.name.toLowerCase();
   if (!isPublishingNow && !wasPublishedHere) return '';
-  var updateAddress = 'https://docsify-site-starter.hibbittsdesign.org/?replace=' + repo.owner + '/' + repo.name;
+  var updateAddress = 'https://docsify-site-starter.net/?replace=' + repo.owner + '/' + repo.name;
   // a structural change as the example (its weeks, or its sections or chapters), as only Site Starter can make those
   // (a Docsify-This site's colors and fonts belong in the Web Page Builder, which keeps edited pages)
   var parts = (course.kind === 'course' ? course.unit : course.sectionLabel || 'Section').toLowerCase() + 's';
@@ -6148,7 +6148,7 @@ function editSection(course, folder) {
     var replaceable = ['`' + folder + '_sidebar.md`'];
     if (course.pages.indexOf('schedule') !== -1) replaceable.push('`' + folder + 'schedule.md`');
     var byHand = dateFiles.filter(function (place) { return replaceable.indexOf(place) === -1; });
-    teachingAgain.push('Open your setup in [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
+    teachingAgain.push('Open your setup in [Docsify Site Starter](https://docsify-site-starter.net/) ' +
       '(it\'s kept in the browser you used, or open the copy you saved), change **First day** and download again. ' +
       'If you haven\'t edited ' + replaceable.join(' or ') + ', upload just ' + (replaceable.length > 1 ? 'those two' : 'that file') +
       (folder ? ' into your repository\'s `docs` folder' : '') +   // GitHub and Codeberg upload into the folder that's open
@@ -6318,7 +6318,7 @@ function kitReadmeTop(course) {
     (onOwnServer() ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the ones for your web server are above.\n' : '') +
     (readmeSite() === 'codeberg' ? '\nThe setup steps in the Starter Kit\'s README below are for GitHub – the Codeberg ones are above.\n' : '');
   return '# ' + course.title + '\n\n' + readmeVisitorLine(course, kitSiteAddress()) +
-    siteKindName(course) + ' made with [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) ' +
+    siteKindName(course) + ' made with [Docsify Site Starter](https://docsify-site-starter.net/) ' +
     'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' + kitLicenseNote(course) + '\n\n' +
     readmeForOwner(course, forOwner) +
     '\n---\n\n';
@@ -9577,7 +9577,7 @@ update();
 <!-- Google Analytics (GA4, the same property as hibbittsdesign.org): counts visits to this page only, on the live site.
      It sends page visits, not anything typed in the form, and isn't added to the preview or the downloads. -->
 <script>
-  if (location.hostname === 'docsify-site-starter.hibbittsdesign.org') {
+  if (location.hostname === 'docsify-site-starter.net') {
     var gaScript = document.createElement('script');
     gaScript.async = true;
     gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-5BW4N72FHR';
