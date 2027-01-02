@@ -21,6 +21,7 @@ Both are read from their latest release on jsDelivr.
 | `signing-in.html` | How Signing In Works, linked from the publish step |
 | `codeberg-return.html` | Where Codeberg sends people back after signing in; it hands the sign-in to Site Starter and closes |
 | `tests/check.html` and `tests/expected/` | The checks to run before each commit, and the pages they expect |
+| `assets/favicon.png` and `assets/apple-touch-icon.png` | The seedling favicon as PNG files, for search results, older browsers and phone home screens. Browser tabs use the SVG in each page's `<head>`, so change all three together |
 | `assets/vendor/` | Site Starter's own copies of Tailwind 3.4.17, Coloris and fake-indexeddb, so they can't change under it |
 | `notes/` | Plans and designs written while building features |
 | `CNAME` | The live site's address, docsify-site-starter.net |
