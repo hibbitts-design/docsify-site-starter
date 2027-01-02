@@ -357,8 +357,9 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
 ### The look
 
 Site Starter belongs to the [Docsify and Grav Site Tools](https://tools.hibbittsdesign.org/) family, with the
-converters and the Bridge: the same family bar at the top of the header, type and card styles. Docsify things are
-green, Grav things purple, the Bridge blue.
+converters and the Bridge: the same type and card styles. Docsify things are green, Grav things purple, the Bridge
+blue. As it has its own address, its name comes first: only "by HibbittsDesign.org" is above it, as on Docsify-This,
+and the link to the other tools is at the end of the page.
 
 Many people arrive from docsify-this.net, so unlike the other tools it also looks like Docsify-This's sibling:
 
