@@ -25,7 +25,7 @@ Everything runs in your browser – nothing you add is uploaded unless you choos
 
 - **Your setup and pictures stay in your browser**, and in any copy you save or setup link you share, until you publish.
 - **Publishing sends your site's files** to your own public repository on GitHub or Codeberg.
-- **Visits are counted with Google Analytics** – pages opened, when someone starts using the form, and links chosen, which can include your published site's address. What you type in the form isn't sent.
+- **Visits to Site Starter itself are counted with Google Analytics** – including when someone starts using the form, and the links they choose there, which can include your published site's address. What you type in the form isn't sent.
 - **The sites you make have no analytics** unless you add your own.
 
 ## Updating a Published Site
