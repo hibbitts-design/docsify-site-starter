@@ -8,6 +8,7 @@
 
 **Improved:**  
 * The Codeberg steps to set a site up yourself say that it takes 5 files at a time
+* ReadMe updated
 
 ## [1.0.0] - 01/01/2027
 
