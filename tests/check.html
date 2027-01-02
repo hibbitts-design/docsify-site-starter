@@ -1444,6 +1444,47 @@ document.getElementById('app').addEventListener('load', function () {
         app.course = keepCourse;
       });
     }).then(function () {
+      // the check remembers the latest commit, not Site Starter's own, which can be further back
+      pretendGitHub({ default_branch: 'main' }, [
+        { sha: 'latest-edit', commit: editCommit.commit },
+        { sha: 'our-publish', commit: ourCommit.commit }
+      ]);
+      return app.checkRepoToReplace('token', 'me', 'my-site');
+    }).then(function () {
+      if (app.latestCheckedCommit !== 'latest-edit') differences.push('the check remembers ' + app.latestCheckedCommit + ' as the latest commit');
+
+      // adding the files when main is at mainCommit: gives the requests that would change something, and any error
+      function tryAddingFiles(mainCommit, checkedCommit) {
+        var result = { changes: [], parent: '', error: '' };
+        app.askGitHub = function (token, method, path, body) {
+          if (method === 'GET') return Promise.resolve({ object: { sha: mainCommit } });
+          result.changes.push(method + ' ' + path);
+          if (body.parents) result.parent = body.parents[0];
+          return Promise.resolve({ sha: 'new' });
+        };
+        var files = [{ path: 'home.md', text: '# Home' }];
+        return app.addFilesToGitHub('token', 'me', 'my-site', files, app.course, checkedCommit).catch(function (error) {
+          result.error = error.message;
+        }).then(function () { return result; });
+      }
+
+      // an edit made while the confirmation is open: nothing is replaced, and the message says why
+      return tryAddingFiles('newer-edit', 'latest-edit').then(function (result) {
+        if (result.error !== 'changed-since-check') differences.push('an edit during the confirmation gives "' + result.error + '"');
+        if (result.changes.length > 0) differences.push('an edit during the confirmation is still replaced: ' + result.changes.join(', '));
+        var changedText = app.errorMessage(new Error('changed-since-check'), app.publishSites.github, 'me', 'my-site', false);
+        if (changedText.indexOf('nothing was replaced') === -1) differences.push('an edit during the confirmation says: ' + changedText);
+        // no edit since the check: the files are replaced, on top of the commit that was checked
+        return tryAddingFiles('latest-edit', 'latest-edit');
+      }).then(function (result) {
+        if (result.error || result.changes.length !== 3) differences.push('an unchanged repository isn\'t replaced: ' + result.error);
+        if (result.parent !== 'latest-edit') differences.push('the new commit follows ' + result.parent + ', not the one checked');
+        // a new repository has no commit to check
+        return tryAddingFiles('first-commit', undefined);
+      }).then(function (result) {
+        if (result.error || result.changes.length !== 3) differences.push('a new repository doesn\'t get its files: ' + result.error);
+      });
+    }).then(function () {
       // the Publish box: the button names the repository, and the name box is hidden until ?replace is gone
       var keepSite = app.publishSite;
       app.publishSite = 'github';

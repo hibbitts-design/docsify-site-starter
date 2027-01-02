@@ -316,7 +316,8 @@ or 12 sessions gets a message below the box (`showTitlesHelp`).
   every file in that repository in one commit instead of creating one. It only works on the signed-in person's own
   repository, on `main`, with a "Publish from Docsify Site Starter" commit among its latest 100. The confirm step
   starts with how many changes were made on GitHub since, and in which files (they stay in the repository's history).
-  With any, its button says Replace my edits and Cancel has the focus. Replacing a Starter Kit with
+  With any, its button says Replace my edits and Cancel has the focus. If the repository changes while the confirm
+  step is open, nothing is replaced (`latestCheckedCommit`). Replacing a Starter Kit with
   Docsify-This switches off the repository's GitHub Pages site when it's built from `docs` (otherwise every build
   fails), and the confirm step says so.
 - **Only in its own tab.** Publish only starts in Site Starter's own tab (`insideAnotherSite()`). Shown in a frame on

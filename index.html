@@ -7112,7 +7112,9 @@ async function createGitHubRepo(token, name, forCourse) {
 
 // Adds all the files to the repository in a single commit, using GitHub's Git API:
 // 1. find the latest commit  2. upload images  3. make a tree (the list of files)  4. make a commit  5. move main to it
-async function addFilesToGitHub(token, owner, name, files) {
+// checkedCommit: only when replacing, the latest commit when the repository was checked. If someone has changed the
+// repository since, it stops before replacing anything.
+async function addFilesToGitHub(token, owner, name, files, forCourse, checkedCommit) {
   var repoPath = '/repos/' + owner + '/' + name;
 
   // 1. the latest commit on main (a brand-new repository can take a moment to be ready)
@@ -7123,6 +7125,7 @@ async function addFilesToGitHub(token, owner, name, files) {
     await wait(1500);
     main = await askGitHub(token, 'GET', repoPath + '/git/ref/heads/main');
   }
+  if (checkedCommit && main.object.sha !== checkedCommit) throw new Error('changed-since-check');
 
   // 2. text files go straight into the tree; images are uploaded first, one at a time, and the tree points to them
   var tree = [];
@@ -7386,6 +7389,7 @@ function errorMessage(error, site, owner, name, repoCreated) {
     'no-token': site.name + ' didn\'t complete the sign-in – try again.',
     // replacing a repository's files (?replace=… or Update your guide): nothing was changed
     'choice-changed': 'The kind of site or where to publish it changed while updating, so nothing was changed.',
+    'changed-since-check': 'Your repository was changed on GitHub after Site Starter checked it, so nothing was replaced. Try again to see what changed first.',
     'not-your-repo': 'You\'re signed in as <strong>' + escapeHtml(owner) + '</strong>, so only your own repositories can be replaced – nothing was changed.',
     'no-such-repo': 'There\'s no repository named <code>' + escapeHtml(owner + '/' + name) + '</code> on GitHub – check the ?replace part of the address. Nothing was changed.',
     'not-main': 'Site Starter replaces files on a repository\'s <code>main</code> branch, and this one uses another – nothing was changed.',
@@ -7498,6 +7502,7 @@ async function checkRepoToReplace(token, owner, name) {
   for (var i = 0; i < commits.length; i++) {
     if (commits[i].commit.message.indexOf('Publish from Docsify Site Starter') === 0) {
       lastPublishCommit = commits[i].sha;
+      latestCheckedCommit = commits[0].sha;
       return i;
     }
   }
@@ -7508,6 +7513,9 @@ async function checkRepoToReplace(token, owner, name) {
 
 // Site Starter's last publish commit, found by checkRepoToReplace
 var lastPublishCommit = null;
+
+// The repository's latest commit when checkRepoToReplace looked, to notice a change made while the confirmation is open
+var latestCheckedCommit = null;
 
 // The files changed since that commit, such as ['docs/home.md'] – an empty list if GitHub can't say
 async function filesChangedSince(token, owner, name) {
@@ -7799,7 +7807,7 @@ async function publishSiteNow(useExampleTitle) {
     var pagesNote = '';   // a note for the done message, if GitHub Pages couldn't be switched off
     if (replaceRepo) {
       showPublishStatus('Replacing the files in ' + repoText + '…', 'working');
-      await site.addFiles(token, owner, name, files);
+      await site.addFiles(token, owner, name, files, publishedCourse, latestCheckedCommit);
       pagesNote = await switchKitPagesOff(token, owner, name, publishedCourse);
       live = await finishReplaceOnGitHub(token, owner, name, publishedCourse);
     } else {
